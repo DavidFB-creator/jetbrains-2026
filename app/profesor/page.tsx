@@ -9,7 +9,8 @@ import { InterruptorProyector } from "@/components/profesor/InterruptorProyector
 import { MapaClase } from "@/components/profesor/MapaClase";
 import { ParaMananaServidor } from "@/components/profesor/ParaMananaServidor";
 import { SesionCaducada } from "@/components/profesor/SesionCaducada";
-import { BARRA, FOCO, FONDO } from "@/components/ui/estilos";
+import { IconoPizarra } from "@/components/pizarra/iconos";
+import { BARRA, FOCO, FOCO_SOBRE_BARRA, FONDO } from "@/components/ui/estilos";
 import { fuenteCodigo, fuenteTexto } from "@/components/ui/fuentes";
 import { LogoRadar } from "@/components/ui/iconos";
 import { RadarIlustracion } from "@/components/ui/radar";
@@ -58,6 +59,14 @@ export default function ProfesorPage() {
           <p className="text-sm font-semibold whitespace-nowrap text-zinc-300">Radar de clase</p>
           <span aria-hidden className="h-4 w-px bg-white/15" />
           <p className="flex-1 truncate text-sm font-semibold">Profesor</p>
+          {/* In the title bar, so the row of actions under the title keeps its layout at 1024 px (#172). */}
+          <Link
+            href="/profesor/pizarra"
+            className={`inline-flex items-center gap-2 rounded-md px-2 py-1 text-sm font-semibold text-zinc-200 hover:bg-white/10 hover:text-white ${FOCO_SOBRE_BARRA}`}
+          >
+            <IconoPizarra className="size-4" />
+            Pizarra
+          </Link>
           <BotonTema />
         </div>
         <div aria-hidden className="h-0.5 bg-linear-to-r from-sky-700 via-sky-400 to-cyan-300" />
