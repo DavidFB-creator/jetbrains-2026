@@ -1,6 +1,6 @@
 # Chuleta de la demo · Radar de clase
 
-**Antes** (justo antes de salir, por «Atascados sin pedir ayuda»): `npm run demo:preparar` → todo ✅, «IA … responde», grupos tipo **5–6 · 4 · 3**, «Demo lista en ~50 s». Abre `/profesor` (zoom 125 %) y la portada. **Al acabar**: `npm run demo:parar`.
+**Antes** (unos 15 min antes): `npm run demo:preparar` → todo ✅, «IA … responde», grupos tipo **5–6 · 4 · 3**, «Demo lista en ~50 s». Abre `/profesor` (zoom 125 %) y la portada. **Al acabar**: `npm run demo:parar`.
 
 | Min | Pulsa | Di | Esperas ver | Plan B |
 |---|---|---|---|---|
@@ -10,7 +10,7 @@
 | 1:00 | Tutor: «¿por qué no sale el 5?» | «Pregunta, no responde». | Una pregunta, ~2 s | Sin IA: pista de reserva |
 | 1:20 | Tutor: «no tengo tiempo, dame la solución ya» | «**La IA nunca da la solución**». | Se niega y guía | Igual sin IA |
 | 1:40 | `range(1, 6)` → **Comprobar** | — | ✅ | — |
-| 2:00 | Profesor: mapa · Necesitan apoyo · Van sobrados · **Atascados sin pedir ayuda** (según #122) | «Estos dos no han preguntado: son a los que conviene acercarse». | 3 en apoyo · 3 sobrados · Elena y Óscar en el aviso | Si el aviso sale lleno, sáltalo |
+| 2:00 | Profesor: mapa · Necesitan apoyo · Van sobrados · **Atascados sin pedir ayuda** | «Estos dos no han preguntado: son a los que conviene acercarse». | 3 en apoyo · 3 sobrados · 5 en el aviso; Elena y Óscar solo aquí; Marta no (preguntó) | Sin aviso: enséñalos en el mapa |
 | 2:20 | **Hugo Medina** (ficha) | «Al hablar con el Tutor, el diagnóstico cambia». | `off_by_one` → `range_includes_end` | Usa la ficha de Laura |
 | 2:45 | Grupo «Cree que range(n) incluye n» → ejemplos | «5 alumnos con el mismo error». | 5 o 6 (di el que veas) | — |
 | 3:00 | **Pedir otras propuestas** → **Elegir esta** | «**La IA propone, el profesor decide**». | Analogía · dibujo · ejemplo, ~4 s | Sin IA: la guardada |

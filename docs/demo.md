@@ -6,7 +6,7 @@ Todos los comandos se han probado con `npm run demo:preparar` o con `npm run bui
 
 ## Antes de empezar
 
-**Cuándo.** Si vas a enseñar «Atascados sin pedir ayuda», haz los 4 pasos **justo antes** de empezar (unos 2–3 minutos): con el criterio de antes de la #122, el aviso se llena a los 5 minutos del seed, y el minuto del profesor empieza a los 2:00. Si no lo enseñas, puedes hacerlo 15 minutos antes. No vuelvas a lanzar `demo:preparar` después del paso 3: borra la base de datos y, con ella, la reserva guardada.
+**Cuándo.** Unos 15 minutos antes. No vuelvas a lanzar `demo:preparar` después del paso 3: borra la base de datos y, con ella, la reserva guardada.
 
 
 1. **Un solo comando lo deja todo listo.** Necesita `OPENAI_API_KEY` y `OPENAI_MODEL` en `.env.local`.
@@ -69,9 +69,9 @@ Todos los comandos se han probado con `npm run demo:preparar` o con `npm run bui
 
 ### 2:00–4:00 · El profesor
 
-1. Pestaña del profesor: **mapa de la clase**, con los 20 alumnos simulados, Hugo Medina, Elena Rubio, Óscar Vega, Marta Soler y Laura. Señala «Necesitan apoyo» y «Van sobrados». Después, **«Atascados sin pedir ayuda»** (su criterio cambia con la #122; comprueba qué sale tras fusionarla, unos 10 s): además de los de «Necesitan apoyo», salen **Elena Rubio** y **Óscar Vega**, atascados en un solo ejercicio. Di: «Estos dos no han preguntado: son a los que conviene acercarse». Marta Soler también está atascada, pero no sale porque sí le escribió al Tutor.
+1. Pestaña del profesor: **mapa de la clase**, con los 20 alumnos simulados, Hugo Medina, Elena Rubio, Óscar Vega, Marta Soler y Laura. Señala «Necesitan apoyo» y «Van sobrados». Después, **«Atascados sin pedir ayuda»** (unos 10 s): «Han fallado 3 veces el mismo ejercicio y no han escrito al Tutor en él». Salen **5**: Elena Rubio, Óscar Vega, Pablo Sánchez, Daniel Moreno y Carla Ortega. Los tres últimos también están en «Necesitan apoyo»; **Elena** y **Óscar** no, porque solo están atascados en un ejercicio. Di: «Estos dos no han preguntado: son a los que conviene acercarse». Marta Soler también está atascada, pero no sale porque sí le escribió al Tutor.
 
-   **Con el criterio de antes de la #122, solo funciona en los primeros 4–5 minutos después de `demo:preparar`.** A los 5 minutos, todo el que dejó un ejercicio a medias pasa a «Atascado» por tiempo. En la prueba, el aviso pasó de 5 alumnos a **15** a los 4 min 18 s del final del seed. Si vas a enseñar este aviso, lanza `npm run demo:preparar` justo antes de empezar, no 15 minutos antes.
+   Desde la #130, el aviso **no se llena con el tiempo**: medido el 2026-11-28, la misma lista de 5 justo después de `demo:preparar` y con los intentos atrasados 20 minutos. El mapa sí sigue marcando «Atascado» a los 5 minutos: ahí salen más celdas, pero el aviso no cambia.
 2. **Ficha del alumno: Hugo Medina.** Pulsa su nombre en el mapa y se abre su ficha, sin salir de la página. En «Cuenta atrás» (resuelto en 2 intentos) se ve **cómo cambia el diagnóstico al hablar con el Tutor**:
    - **Tras su intento** (dejó el código sin tocar, que se para en el 2): «Se pasa o se queda corto por uno» (`off_by_one`). Con el código solo, es lo razonable.
    - **Tras su mensaje** al Tutor («creía que range(10, 1, -1) llegaba hasta el 1, que el último número también entraba»): «Cree que range(n) incluye n» (`range_includes_end`), con la evidencia «El alumno afirma que `range(10, 1, -1)` llega hasta el 1 porque cree que el último límite de `range` también se incluye».
