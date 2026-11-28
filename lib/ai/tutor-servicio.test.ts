@@ -74,34 +74,53 @@ describe("answerStudent", () => {
     expect(conversation.some((m) => m.text.includes("range(1, 6)"))).toBe(false);
   });
 
-  it("diagnoses again with the new message and passes the diagnosis to the model", async () => {
-    const diagnose = vi.fn().mockResolvedValue({
-      category: "range_includes_end",
-      confidence: 0.9,
-      evidence: "Dice que range(1, 5) debería llegar al 5.",
-    });
-    const model = safeModel();
-    await answerStudent({ studentId: STUDENT, exercise, message: "creo que range llega al 5" }, { model, diagnose });
-
-    expect(diagnose).toHaveBeenCalledWith(STUDENT, exercise.id);
-    const prompt = JSON.stringify(model.mock.calls[0][0]);
-    expect(prompt).toContain("Dice que range(1, 5) debería llegar al 5.");
-    expect(prompt).toContain("creo que range llega al 5");
-  });
-
-  it("uses the stored diagnosis when diagnosing again is not possible", async () => {
+  it("re-diagnoses at the same time as the reply, which uses the stored diagnosis", async () => {
+    // The student's memory: what /api/intento saved on the last failed check.
     await db.insert(schema.diagnoses).values({
       studentId: STUDENT,
       exerciseId: exercise.id,
-      category: "off_by_one",
-      confidence: 0.6,
-      evidence: "Para en el 4.",
+      category: "range_includes_end",
+      confidence: 0.8,
+      evidence: "Usa range(1, 5) y la salida acaba en 4.",
     });
+    let finishDiagnosis!: () => void;
+    const diagnose = vi.fn(
+      () =>
+        new Promise<null>((resolve) => {
+          finishDiagnosis = () => resolve(null);
+        }),
+    );
     const model = safeModel();
-    await answerStudent(
+    let answered = false;
+    const answer = answerStudent(
+      { studentId: STUDENT, exercise, message: "creo que range llega al 5" },
+      { model, diagnose },
+    ).then((reply) => {
+      answered = true;
+      return reply;
+    });
+
+    // The model is called while the new diagnosis is still running…
+    await vi.waitFor(() => expect(model).toHaveBeenCalledOnce());
+    expect(diagnose).toHaveBeenCalledWith(STUDENT, exercise.id);
+    const prompt = JSON.stringify(model.mock.calls[0][0]);
+    expect(prompt).toContain("Usa range(1, 5) y la salida acaba en 4.");
+    expect(prompt).toContain("creo que range llega al 5");
+
+    // …and the request still waits for it, so the new diagnosis is saved.
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(answered).toBe(false);
+    finishDiagnosis();
+    await expect(answer).resolves.toMatchObject({ source: "model" });
+  });
+
+  it("answers even if diagnosing again fails", async () => {
+    const model = safeModel();
+    const reply = await answerStudent(
       { studentId: STUDENT, exercise, message: "hola" },
       { model, diagnose: vi.fn().mockRejectedValue(new Error("sin IA")) },
     );
-    expect(JSON.stringify(model.mock.calls[0][0])).toContain("Para en el 4.");
+    expect(reply.source).toBe("model");
+    expect(JSON.stringify(model.mock.calls[0][0])).toContain("Usa range(1, 5) y la salida acaba en 4.");
   });
 });
