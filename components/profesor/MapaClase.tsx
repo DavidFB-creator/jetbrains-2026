@@ -155,7 +155,9 @@ function Grid({
 }) {
   const cells = new Map<string, MapCell>(map.cells.map((c) => [`${c.studentId}/${c.exerciseId}`, c]));
   return (
-    <div className="overflow-x-auto rounded-xl ring-1 ring-zinc-300">
+    // relative: the screen-reader texts of the cells (absolute, sr-only) stay inside this
+    // scroll box; without it they widened the whole page on a narrow screen (#134).
+    <div className="relative overflow-x-auto rounded-xl ring-1 ring-zinc-300">
       <table className="w-full border-separate border-spacing-1.5 bg-white text-lg">
         <caption className="sr-only">
           Estado de cada alumno en cada ejercicio y cuántas veces ha pulsado «Comprobar»
