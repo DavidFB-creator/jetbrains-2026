@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import type { SavedExplanation } from "@/lib/clase/explicaciones";
 import { GROUP_MIN_CONFIDENCE, type ClassGroup } from "@/lib/clase/grupos";
+import { hideName } from "./alias";
 import { Explicaciones } from "./Explicaciones";
+import { useStudentName } from "./modo-proyector";
 import { sameOrder, stableOrder } from "./orden-estable";
 import { usePolling } from "./use-polling";
 
@@ -20,6 +22,7 @@ export function GruposClase({ initialExplanations = {} }: { initialExplanations?
   // React's pattern for state derived from the previous render.
   const [order, setOrder] = useState<string[] | null>(null);
   const sorted = status.kind === "ready" ? stableOrder(order, status.data.groups, (g) => g.category) : null;
+  const nameOf = useStudentName(sorted ? sorted.items.flatMap((g) => g.students.map((s) => s.id)) : []);
   if (sorted && !sameOrder(order, sorted.order)) setOrder(sorted.order);
 
   return (
@@ -51,7 +54,7 @@ export function GruposClase({ initialExplanations = {} }: { initialExplanations?
         <ul className="grid gap-4 lg:grid-cols-2">
           {sorted.items.map((group) => (
             <li key={group.category}>
-              <GroupCard group={group} saved={initialExplanations[group.category]} />
+              <GroupCard group={group} saved={initialExplanations[group.category]} nameOf={nameOf} />
             </li>
           ))}
         </ul>
@@ -63,7 +66,21 @@ export function GruposClase({ initialExplanations = {} }: { initialExplanations?
 /** How long the number of a card stays highlighted after it changes. */
 const FLASH_MS = 2000;
 
-function GroupCard({ group, saved }: { group: ClassGroup; saved?: SavedExplanation }) {
+function GroupCard({
+  group,
+  saved,
+  nameOf,
+}: {
+  group: ClassGroup;
+  saved?: SavedExplanation;
+  nameOf: (student: { id: string; name: string }) => string;
+}) {
+  // Examples only carry the name: find the student to show the same alias as everywhere else.
+  const exampleName = (studentName: string) => {
+    const student = group.students.find((s) => s.name === studentName);
+    // Not found: an unknown id gives «Alumno» in projector mode, never the real name.
+    return nameOf(student ?? { id: "", name: studentName });
+  };
   const count = group.students.length;
   const countRef = useRef<HTMLSpanElement>(null);
   const previousCount = useRef(count);
@@ -103,7 +120,7 @@ function GroupCard({ group, saved }: { group: ClassGroup; saved?: SavedExplanati
 
       <div className="flex flex-col gap-4 border-t border-zinc-200 p-5">
         <p className="text-lg text-zinc-900">
-          <span className="font-semibold">Quiénes:</span> {group.students.map((s) => s.name).join(", ")}
+          <span className="font-semibold">Quiénes:</span> {group.students.map(nameOf).join(", ")}
         </p>
         <div>
           <h3 className="mb-2 text-lg font-semibold text-zinc-950">
@@ -112,7 +129,7 @@ function GroupCard({ group, saved }: { group: ClassGroup; saved?: SavedExplanati
           <ul className="flex flex-col gap-3">
             {group.examples.map((example, i) => (
               <li key={i} className="rounded-lg bg-zinc-50 p-4 ring-1 ring-zinc-200">
-                <p className="mb-2 text-lg font-semibold text-zinc-950">{example.studentName}</p>
+                <p className="mb-2 text-lg font-semibold text-zinc-950">{exampleName(example.studentName)}</p>
                 {example.answer ? (
                   <pre className="mb-2 overflow-x-auto rounded-md bg-zinc-900 p-3 font-mono text-base text-zinc-50">
                     {example.answer}
@@ -121,7 +138,7 @@ function GroupCard({ group, saved }: { group: ClassGroup; saved?: SavedExplanati
                   <p className="mb-2 text-base italic text-zinc-600">Sin respuesta guardada.</p>
                 )}
                 <p className="text-lg text-zinc-800">
-                  <span className="font-semibold">Evidencia:</span> {example.evidence}
+                  <span className="font-semibold">Evidencia:</span> {hideName(example.evidence, example.studentName, exampleName(example.studentName))}
                 </p>
               </li>
             ))}

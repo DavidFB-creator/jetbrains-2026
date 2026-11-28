@@ -3,7 +3,12 @@
 import { useEffect, useRef } from "react";
 import type { FileExercise, StudentFile } from "@/lib/clase/ficha";
 import type { CellState } from "@/lib/types";
+import { hideName } from "./alias";
+import { useStudentName } from "./modo-proyector";
 import { usePolling } from "./use-polling";
+
+/** Hides the real name in free text (evidence, messages) when projector mode is on. */
+type Clean = (text: string) => string;
 
 const STATE_LABEL: Record<CellState, { label: string; className: string }> = {
   solved: { label: "Resuelto", className: "bg-emerald-700 text-white" },
@@ -21,6 +26,9 @@ const SOURCE_LABEL = { attempt: "tras un intento", tutor: "tras hablar con el Tu
 export function FichaAlumno({ student, onClose }: { student: { id: string; name: string }; onClose: () => void }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const status = usePolling<StudentFile>(`/api/clase/alumno/${student.id}`);
+  const nameOf = useStudentName([student.id]);
+  const shown = nameOf(student);
+  const clean: Clean = (text) => (shown === student.name ? text : hideName(text, student.name, shown));
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -43,7 +51,7 @@ export function FichaAlumno({ student, onClose }: { student: { id: string; name:
           <div>
             <p className="text-base font-medium text-zinc-600">Ficha del alumno</p>
             <h2 id="ficha-titulo" className="text-3xl font-bold tracking-tight">
-              {student.name}
+              {shown}
             </h2>
           </div>
           <button
@@ -61,7 +69,7 @@ export function FichaAlumno({ student, onClose }: { student: { id: string; name:
               {status.failed ? "No se ha podido cargar la ficha. Reintentando…" : "Cargando la ficha…"}
             </p>
           ) : (
-            <FileBody file={status.data} />
+            <FileBody file={status.data} clean={clean} />
           )}
         </div>
       </div>
@@ -69,7 +77,7 @@ export function FichaAlumno({ student, onClose }: { student: { id: string; name:
   );
 }
 
-function FileBody({ file }: { file: StudentFile }) {
+function FileBody({ file, clean }: { file: StudentFile; clean: Clean }) {
   const active = file.exercises.filter((e) => e.attempts > 0 || e.diagnoses.length > 0 || e.messages.length > 0);
   const untouched = file.exercises.filter((e) => !active.includes(e));
   return (
@@ -78,7 +86,7 @@ function FileBody({ file }: { file: StudentFile }) {
         <p className="text-xl text-zinc-700">Todavía no ha empezado ningún ejercicio.</p>
       )}
       {active.map((exercise) => (
-        <ExerciseCard key={exercise.id} exercise={exercise} />
+        <ExerciseCard key={exercise.id} exercise={exercise} clean={clean} />
       ))}
       {untouched.length > 0 && (
         <p className="text-lg text-zinc-700">
@@ -89,7 +97,7 @@ function FileBody({ file }: { file: StudentFile }) {
   );
 }
 
-function ExerciseCard({ exercise }: { exercise: FileExercise }) {
+function ExerciseCard({ exercise, clean }: { exercise: FileExercise; clean: Clean }) {
   const state = STATE_LABEL[exercise.state];
   return (
     <article className="flex flex-col gap-4 rounded-xl bg-white p-5 ring-1 ring-zinc-300">
@@ -119,7 +127,7 @@ function ExerciseCard({ exercise }: { exercise: FileExercise }) {
                     <span className="tabular-nums text-zinc-700">· confianza {Math.round(d.confidence * 100)} %</span>{" "}
                     <span className="text-base text-violet-800">· {SOURCE_LABEL[d.source]}</span>
                   </p>
-                  <p className="text-base text-zinc-800">{d.evidence}</p>
+                  <p className="text-base text-zinc-800">{clean(d.evidence)}</p>
                 </div>
               </li>
             ))}
@@ -147,7 +155,7 @@ function ExerciseCard({ exercise }: { exercise: FileExercise }) {
                 key={i}
                 className={`rounded-lg p-3 text-base ${m.role === "student" ? "bg-zinc-100" : "bg-sky-50 ring-1 ring-sky-200"}`}
               >
-                <span className="font-semibold">{m.role === "student" ? "Alumno" : "Tutor"}:</span> {m.text}
+                <span className="font-semibold">{m.role === "student" ? "Alumno" : "Tutor"}:</span> {clean(m.text)}
               </li>
             ))}
           </ul>

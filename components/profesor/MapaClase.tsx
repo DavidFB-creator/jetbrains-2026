@@ -4,9 +4,12 @@ import { useState } from "react";
 import { NEEDS_SUPPORT_MIN_STUCK, type ClassMap, type MapCell, type MapStudent } from "@/lib/clase/mapa";
 import type { CellState } from "@/lib/types";
 import { FichaAlumno } from "./FichaAlumno";
+import { useStudentName } from "./modo-proyector";
 import { REFRESH_MS, usePolling } from "./use-polling";
 
 type OpenFile = (student: MapStudent) => void;
+/** Name or, in projector mode, stable alias. */
+type NameOf = (student: MapStudent) => string;
 
 const STATE_STYLE: Record<CellState, { label: string; symbol: string; className: string }> = {
   solved: { label: "Resuelto", symbol: "✓", className: "bg-emerald-700 text-white" },
@@ -20,6 +23,7 @@ export function MapaClase() {
   const status = usePolling<ClassMap>("/api/clase/mapa");
   // The student whose file is open (from the map or from either list), or null.
   const [selected, setSelected] = useState<MapStudent | null>(null);
+  const nameOf = useStudentName(status.kind === "ready" ? status.data.students.map((s) => s.id) : []);
 
   if (status.kind === "loading") {
     return (
@@ -55,7 +59,7 @@ export function MapaClase() {
               Mapa de alumnos por ejercicio
             </h2>
             <Legend />
-            <Grid map={map} onOpen={setSelected} />
+            <Grid map={map} onOpen={setSelected} nameOf={nameOf} />
           </section>
           <aside className="grid gap-6 sm:grid-cols-2 xl:w-80 xl:grid-cols-1">
             <StudentList
@@ -65,6 +69,7 @@ export function MapaClase() {
               empty="Nadie está atascado en varios ejercicios."
               accent="border-red-700"
               onOpen={setSelected}
+              nameOf={nameOf}
             />
             <StudentList
               title="Van sobrados"
@@ -73,6 +78,7 @@ export function MapaClase() {
               empty="Nadie lo ha terminado todo todavía."
               accent="border-emerald-700"
               onOpen={setSelected}
+              nameOf={nameOf}
             />
           </aside>
         </div>
@@ -103,7 +109,7 @@ function Legend() {
   );
 }
 
-function Grid({ map, onOpen }: { map: ClassMap; onOpen: OpenFile }) {
+function Grid({ map, onOpen, nameOf }: { map: ClassMap; onOpen: OpenFile; nameOf: NameOf }) {
   const cells = new Map<string, MapCell>(map.cells.map((c) => [`${c.studentId}/${c.exerciseId}`, c]));
   return (
     <div className="overflow-x-auto rounded-xl ring-1 ring-zinc-300">
@@ -133,7 +139,7 @@ function Grid({ map, onOpen }: { map: ClassMap; onOpen: OpenFile }) {
                 scope="row"
                 className="sticky left-0 max-w-56 bg-white px-1 text-left text-xl font-semibold text-zinc-950"
               >
-                <StudentButton student={student} onOpen={onOpen} />
+                <StudentButton student={student} onOpen={onOpen} nameOf={nameOf} />
               </th>
               {map.exercises.map((exercise) => {
                 const cell = cells.get(`${student.id}/${exercise.id}`);
@@ -144,7 +150,7 @@ function Grid({ map, onOpen }: { map: ClassMap; onOpen: OpenFile }) {
                   <td
                     key={exercise.id}
                     className={`h-14 rounded-lg text-center text-xl font-bold tabular-nums ${style.className}`}
-                    aria-label={`${student.name}, ${exercise.title}: ${style.label.toLowerCase()}, ${attempts} ${attempts === 1 ? "intento" : "intentos"}`}
+                    aria-label={`${nameOf(student)}, ${exercise.title}: ${style.label.toLowerCase()}, ${attempts} ${attempts === 1 ? "intento" : "intentos"}`}
                   >
                     {state === "not_started" ? (
                       ""
@@ -174,6 +180,7 @@ function StudentList(props: {
   empty: string;
   accent: string;
   onOpen: OpenFile;
+  nameOf: NameOf;
 }) {
   return (
     <section className={`rounded-xl border-l-8 bg-white p-5 ring-1 ring-zinc-300 ${props.accent}`}>
@@ -187,7 +194,7 @@ function StudentList(props: {
         <ul className="flex flex-col gap-1 text-xl font-medium text-zinc-950">
           {props.students.map((s) => (
             <li key={s.id}>
-              <StudentButton student={s} onOpen={props.onOpen} />
+              <StudentButton student={s} onOpen={props.onOpen} nameOf={props.nameOf} />
             </li>
           ))}
         </ul>
@@ -197,15 +204,16 @@ function StudentList(props: {
 }
 
 /** A student's name that opens their file. */
-function StudentButton({ student, onOpen }: { student: MapStudent; onOpen: OpenFile }) {
+function StudentButton({ student, onOpen, nameOf }: { student: MapStudent; onOpen: OpenFile; nameOf: NameOf }) {
+  const name = nameOf(student);
   return (
     <button
       type="button"
       onClick={() => onOpen(student)}
-      title={`Ver la ficha de ${student.name}`}
+      title={`Ver la ficha de ${name}`}
       className="block max-w-full truncate rounded-md px-2 py-1 text-left underline decoration-zinc-400 decoration-2 underline-offset-4 hover:bg-violet-50 hover:decoration-violet-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700"
     >
-      {student.name}
+      {name}
     </button>
   );
 }
