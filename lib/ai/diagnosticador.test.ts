@@ -1,4 +1,4 @@
-import type OpenAI from "openai";
+import OpenAI from "openai";
 import { eq } from "drizzle-orm";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { getAiClient } from "@/lib/ai/client";
@@ -176,6 +176,23 @@ describe("diagnoseStudent (memoria por alumno)", () => {
 
     create.mockResolvedValueOnce({ output_text: "no es json" });
     expect(await diagnoseStudent(STUDENT, fixRaw.id)).toBeNull();
+  });
+
+  it("si el modelo no admite reasoning, deja en el log qué cambiar en .env.local", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const message = "Unsupported parameter: 'reasoning.effort' is not supported with this model.";
+    create.mockRejectedValueOnce(
+      OpenAI.APIError.generate(
+        400,
+        { error: { code: "unsupported_parameter", param: "reasoning.effort", message } },
+        message,
+        new Headers(),
+      ),
+    );
+
+    expect(await diagnoseStudent(STUDENT, fixRaw.id)).toBeNull();
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("OPENAI_REASONING_EFFORT=default"));
   });
 
   it("con un ejercicio que no existe no llama al modelo", async () => {
