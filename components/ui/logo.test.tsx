@@ -1,27 +1,24 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { LogoRadar } from "./iconos";
 
-const read = (file: string) => readFileSync(path.join(process.cwd(), file), "utf8");
+const file = (name: string) => path.join(process.cwd(), name);
 
-describe("logo de la app: la cara de Kodee (#208)", () => {
-  it("es decorativo y usa la cabeza oficial de Kodee", () => {
-    const html = renderToStaticMarkup(<LogoRadar className="size-7" />);
-    expect(html).toContain('aria-hidden="true"');
-    expect(html).toContain('alt=""');
+describe("logo de la app: la cabeza de Kodee del zip oficial, tal cual (#208)", () => {
+  it("es solo la imagen oficial, decorativa y sin nada alrededor", () => {
+    // React 19 adds a <link rel="preload"> for the image when rendering: not part of the logo.
+    const html = renderToStaticMarkup(<LogoRadar className="size-7" />).replace(/^<link [^>]*>/, "");
+    expect(html).toMatch(/^<img [^>]*>$/); // nothing wrapped around it: no tile, no background
     expect(html).toContain('src="/kodee/cabeza.svg"');
-    expect(read("public/kodee/cabeza.svg")).toContain('viewBox="0 0 21 17.8"');
+    expect(html).toContain('alt=""');
+    expect(html).toContain('aria-hidden="true"');
   });
 
-  it("el favicon lleva la misma cabeza oficial, con sus colores, y el aviso de la licencia", () => {
-    const official = read("public/kodee/cabeza.svg");
-    const icon = read("app/icon.svg");
-    const paths = [...official.matchAll(/ d="([^"]+)"/g)].map((m) => m[1].replace(/\s+/g, " "));
-    expect(paths.length).toBe(4);
-    for (const d of paths) expect(icon.replace(/\s+/g, " ")).toContain(d);
-    expect(icon).toContain("#7F52FF");
-    expect(icon).toContain("Kodee by JetBrains s.r.o. is licensed under CC BY 4.0");
+  it("el favicon es el mismo fichero oficial, byte a byte, y no hay otro icono hecho a mano", () => {
+    expect(readFileSync(file("app/icon.svg")).equals(readFileSync(file("public/kodee/cabeza.svg")))).toBe(true);
+    expect(readFileSync(file("public/kodee/cabeza.svg"), "utf8")).toContain("Adobe Illustrator"); // as exported by JetBrains
+    expect(existsSync(file("app/favicon.ico"))).toBe(false);
   });
 });

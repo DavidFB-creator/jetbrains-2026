@@ -146,19 +146,14 @@ export const IconoArchivo = ({ className }: Props) => (
 );
 
 /**
- * The app's logo (#208): Kodee's face on a rounded tile, like an app icon. It is the official head
- * for 24–56 px from JetBrains' zip (public/kodee/cabeza.svg), unchanged, at least 24 px wide as
- * the guidelines ask for that version. White tile: the purple and the black visor show on the
- * dark title bar. Same as app/icon.svg. Kodee by JetBrains s.r.o. is licensed under CC BY 4.0.
+ * The app's logo (#208): Kodee's head exactly as it comes in JetBrains' official zip (the version
+ * for 24–56 px, public/kodee/cabeza.svg). Nothing added around it: no tile, no background, no
+ * recolouring. Also app/icon.svg, the same file. Kodee by JetBrains s.r.o. is licensed under CC BY 4.0.
  */
 export function LogoRadar({ className = "size-8" }: Props) {
-  return (
-    <span aria-hidden className={`inline-grid shrink-0 place-items-center rounded-[22%] bg-white ring-1 ring-black/10 ${className}`}>
-      {/* A plain <img>: a tiny static SVG, and the same file in every title bar. */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/kodee/cabeza.svg" alt="" className="block w-[86%] min-w-6" />
-    </span>
-  );
+  // A plain <img>: the official file as it is, the same in every title bar.
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src="/kodee/cabeza.svg" alt="" aria-hidden className={`shrink-0 object-contain ${className}`} />;
 }
 
 export const IconoSol = ({ className }: Props) => (
