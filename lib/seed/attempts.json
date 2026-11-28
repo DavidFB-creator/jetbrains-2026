@@ -6,12 +6,6 @@
     "expectedCategory": "range_includes_end"
   },
   {
-    "exerciseId": "contar-hasta-5",
-    "answer": "for i in range(1, 5):\n    print(i + 1)\n",
-    "studentMessage": "ahora sí sale el 5 pero se me ha ido el 1??",
-    "expectedCategory": "range_includes_end"
-  },
-  {
     "exerciseId": "predecir-range-3",
     "answer": "0\n1\n2\n3\n",
     "studentMessage": "range(3) llega hasta el 3, no?",
@@ -64,12 +58,6 @@
     "answer": "total = 0\nfor n in range(10):\n    total = total + n\nprint(total)\n",
     "studentMessage": "range(10) ya va del 1 al 10, ¿por qué da 45?",
     "expectedCategory": "range_starts_at_one"
-  },
-  {
-    "exerciseId": "cuenta-atras",
-    "answer": "for i in range(10, 1, -1):\n    print(i)\nprint(\"¡Despegue!\")\n",
-    "studentMessage": "no sé por qué no sale el 1",
-    "expectedCategory": "off_by_one"
   },
   {
     "exerciseId": "cuenta-atras",
