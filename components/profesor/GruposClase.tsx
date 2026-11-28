@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Kodee } from "@/components/ui/kodee";
 import { ISLA, TESELA_SECCION } from "@/components/ui/estilos";
 import { IconoGrupo } from "@/components/ui/iconos";
 import type { SavedExplanation } from "@/lib/clase/explicaciones";
@@ -66,6 +67,7 @@ export function GruposClase({ initialExplanations = {} }: { initialExplanations?
                 : " Sin conexión: mostrando los últimos datos recibidos.")}
           </p>
         </div>
+        {status.kind === "ready" && status.error && !expired && <Kodee pose="patinando" size="sm" />}
       </header>
 
       {status.kind === "loading" ? (

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Kodee } from "@/components/ui/kodee";
 import { CabeceraPanel } from "@/components/ui/cabecera-panel";
 import { ISLA } from "@/components/ui/estilos";
 import { IconoAviso, IconoFlecha } from "@/components/ui/iconos";
@@ -72,10 +73,11 @@ export function MapaClase() {
             ? `Sin conexión: mostrando los datos de las ${formatTime(updatedAt, true)}. Reintentando…`
             : // Hours and minutes: a clock ticking every 3 s distracts while the teacher talks (#160).
               `Se actualiza solo cada ${REFRESH_MS / 1000} s · última vez a las ${formatTime(updatedAt, false)}`}
+        {error && !expired && <Kodee pose="patinando" size="sm" />}
       </p>
 
       {map.students.length === 0 ? (
-        <EmptyState title="Todavía no ha entrado ningún alumno">
+        <EmptyState title="Todavía no ha entrado ningún alumno" kodee>
           Cuando un alumno escriba su nombre en la pantalla de inicio, aparecerá aquí con una casilla por ejercicio y
           verás en directo si va bien, si está trabajando o si se ha atascado.
         </EmptyState>
@@ -305,9 +307,11 @@ function StudentButton({ student, onOpen, nameOf }: { student: MapStudent; onOpe
   );
 }
 
-function EmptyState({ title, children }: { title: string; children: React.ReactNode }) {
+/** `kodee`: Kodee holding the sign of an empty class (#197). */
+function EmptyState({ title, kodee = false, children }: { title: string; kodee?: boolean; children: React.ReactNode }) {
   return (
     <div className="rounded-xl border-2 border-dashed border-zinc-400 bg-white p-10 text-center dark:border-white/20 dark:bg-[#1b1c20]">
+      {kodee && <Kodee pose="sosteniendo" size="md" className="mb-3" />}
       <h2 className="mb-3 text-3xl font-bold text-zinc-950 dark:text-zinc-50">{title}</h2>
       <p className="mx-auto max-w-2xl text-xl text-zinc-700 dark:text-zinc-300">{children}</p>
     </div>

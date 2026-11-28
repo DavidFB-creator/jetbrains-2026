@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { Kodee } from "@/components/ui/kodee";
 import type { TeachingStatus } from "@/lib/clase/explicado-servidor";
 import type { ExplanationStyle, MisconceptionId } from "@/lib/types";
 import { Boton } from "./Boton";
@@ -23,6 +24,7 @@ export function formatClock(iso: string): string {
 export function ResumenExplicado({ mark }: { mark: TeachingStatus }) {
   const all = mark.total > 0 && mark.solved === mark.total;
   return (
+    <span className="inline-flex flex-wrap items-center gap-2">
     <span
       className={`mt-2 inline-flex flex-wrap items-center gap-x-2 rounded-md px-2.5 py-1 text-base font-semibold ${
         all ? "bg-emerald-100 text-emerald-900 dark:bg-emerald-400/15 dark:text-emerald-200" : "bg-sky-100 text-sky-950 dark:bg-sky-400/15 dark:text-sky-100"
@@ -36,6 +38,9 @@ export function ResumenExplicado({ mark }: { mark: TeachingStatus }) {
       <span className="tabular-nums">
         desde entonces, {mark.solved} de {mark.total} lo {mark.solved === 1 ? "ha" : "han"} resuelto
       </span>
+    </span>
+    {/* The explanation worked (#197). */}
+    {mark.solved > 0 && <Kodee pose="enamorado-1" size="sm" />}
     </span>
   );
 }

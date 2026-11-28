@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Kodee } from "@/components/ui/kodee";
 import type { SavedExplanation } from "@/lib/clase/explicaciones";
 import type { ExplanationStyle, MisconceptionId } from "@/lib/types";
 import { Boton } from "./Boton";
@@ -193,7 +194,8 @@ export function Explicaciones({ category, initial }: { category: MisconceptionId
           {proposal === null ? "Proponer explicaciones" : "Pedir otras propuestas"}
         </Boton>
         {request.kind === "busy" && request.what === "propose" && (
-          <span className="text-base text-zinc-700 dark:text-zinc-300" role="status">
+          <span className="inline-flex items-center gap-2 text-base text-zinc-700 dark:text-zinc-300" role="status">
+            <Kodee pose="corriendo-2" size="sm" />
             El Analista está preparando las propuestas…
           </span>
         )}

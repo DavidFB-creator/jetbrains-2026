@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Kodee } from "@/components/ui/kodee";
 import { renderSVG } from "uqr";
 import type { AccessUrl } from "@/lib/clase/acceso";
 import { usePolling } from "./use-polling";
@@ -51,7 +52,8 @@ function AccessDialog({ onClose }: { onClose: () => void }) {
     >
       <div className="flex flex-col gap-6 p-8">
         <header className="flex items-start justify-between gap-4">
-          <div>
+          <Kodee pose="sosteniendo" size="sm" />
+          <div className="flex-1">
             <h2 id="acceso-titulo" className="text-3xl font-bold tracking-tight">
               Cómo entran los alumnos
             </h2>

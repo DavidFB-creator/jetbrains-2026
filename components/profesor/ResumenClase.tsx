@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Kodee } from "@/components/ui/kodee";
 import { CODIGO, FOCO, ISLA } from "@/components/ui/estilos";
 import { IconoCalendario, IconoCheck, IconoCifras, IconoGrupo, IconoReloj } from "@/components/ui/iconos";
 import type { ClassSummaryWithPlan } from "@/lib/clase/resumen-servidor";
@@ -185,7 +186,10 @@ function Errores({ summary }: { summary: ClassSummaryWithPlan }) {
   return (
     <Section id="resumen-errores" title="Errores del día" icon={<IconoGrupo />}>
       {summary.errors.length === 0 ? (
-        <p className={VACIO}>El Diagnosticador no ha detectado errores repetidos hoy.</p>
+        <div className="flex items-center gap-3">
+          <Kodee pose="relajado" size="sm" />
+          <p className={VACIO}>El Diagnosticador no ha detectado errores repetidos hoy.</p>
+        </div>
       ) : (
         // On a phone the four columns do not fit: the table scrolls inside its box, not the page.
         <div className={`${ISLA} overflow-x-auto`}>
