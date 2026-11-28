@@ -24,10 +24,10 @@ export function InterruptorProyector() {
     >
       <span
         aria-hidden
-        className={`relative inline-block h-6 w-11 rounded-full transition-colors ${on ? "bg-white/40" : "bg-zinc-300"}`}
+        className={`relative inline-block h-6 w-11 rounded-full motion-safe:transition-colors ${on ? "bg-white/40" : "bg-zinc-300"}`}
       >
         <span
-          className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${on ? "left-[1.375rem]" : "left-0.5"}`}
+          className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow motion-safe:transition-all ${on ? "left-[1.375rem]" : "left-0.5"}`}
         />
       </span>
       {on ? "Modo proyector: nombres ocultos" : "Modo proyector: desactivado"}

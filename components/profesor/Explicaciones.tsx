@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { SavedExplanation } from "@/lib/clase/explicaciones";
 import type { ExplanationStyle, MisconceptionId } from "@/lib/types";
+import { Boton } from "./Boton";
 
 const STYLE_LABEL: Record<ExplanationStyle, string> = {
   analogia: "Analogía",
@@ -36,6 +37,13 @@ export function Explicaciones({ category, initial }: { category: MisconceptionId
   const [request, setRequest] = useState<Request>({ kind: "idle" });
   const [saved, setSaved] = useState(false);
   const busy = request.kind === "busy";
+  // «Elegir esta» and «Volver al texto original» disappear once saved: the focus
+  // then goes to the text of the chosen explanation (#134). Bumped after those saves.
+  const editorRef = useRef<HTMLTextAreaElement>(null);
+  const [focusEditor, setFocusEditor] = useState(0);
+  useEffect(() => {
+    if (focusEditor > 0) editorRef.current?.focus();
+  }, [focusEditor]);
 
   async function propose() {
     setRequest({ kind: "busy", what: "propose" });
@@ -63,6 +71,8 @@ export function Explicaciones({ category, initial }: { category: MisconceptionId
       setDraft(chosenText(next));
       setRequest({ kind: "idle" });
       setSaved(true);
+      // Saved with a button that is gone now: choosing (no text) always is.
+      if (text === undefined) setFocusEditor((n) => n + 1);
     } catch (e) {
       setRequest({ kind: "error", message: (e as Error).message });
     }
@@ -98,14 +108,14 @@ export function Explicaciones({ category, initial }: { category: MisconceptionId
                       Elegida{proposal.editedText ? " · editada" : ""}
                     </span>
                   ) : (
-                    <button
+                    <Boton
                       type="button"
-                      disabled={busy}
+                      inactive={busy}
                       onClick={() => save(i)}
-                      className="rounded-md bg-white px-3 py-1 text-base font-semibold text-violet-800 ring-1 ring-violet-700 hover:bg-violet-50 disabled:opacity-50"
+                      className="rounded-md bg-white px-3 py-1 text-base font-semibold text-violet-800 ring-1 ring-violet-700 hover:bg-violet-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
                     >
                       Elegir esta
-                    </button>
+                    </Boton>
                   )}
                 </div>
 
@@ -121,6 +131,7 @@ export function Explicaciones({ category, initial }: { category: MisconceptionId
                       Texto de la explicación elegida
                     </label>
                     <textarea
+                      ref={editorRef}
                       id={`explicacion-${category}`}
                       value={draft}
                       onChange={(e) => {
@@ -131,22 +142,22 @@ export function Explicaciones({ category, initial }: { category: MisconceptionId
                       className={`w-full rounded-md bg-white p-3 text-lg text-zinc-950 ring-1 ring-zinc-300 focus:outline-none focus:ring-2 focus:ring-violet-700 ${option.style === "dibujo" ? "font-mono" : ""}`}
                     />
                     <div className="flex flex-wrap items-center gap-3">
-                      <button
+                      <Boton
                         type="submit"
-                        disabled={busy || !dirty || !draft.trim()}
-                        className="rounded-md bg-violet-700 px-4 py-1.5 text-base font-semibold text-white hover:bg-violet-800 disabled:opacity-50"
+                        inactive={busy || !dirty || !draft.trim()}
+                        className="rounded-md bg-violet-700 px-4 py-1.5 text-base font-semibold text-white hover:bg-violet-800 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
                       >
                         Guardar cambios
-                      </button>
+                      </Boton>
                       {proposal.editedText && (
-                        <button
+                        <Boton
                           type="button"
-                          disabled={busy}
+                          inactive={busy}
                           onClick={() => save(i)}
-                          className="text-base font-medium text-violet-800 underline disabled:opacity-50"
+                          className="text-base font-medium text-violet-800 underline aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
                         >
                           Volver al texto original
-                        </button>
+                        </Boton>
                       )}
                       <span className="text-base text-zinc-700" role="status">
                         {dirty ? "Cambios sin guardar" : saved ? "Guardado" : ""}
@@ -167,18 +178,18 @@ export function Explicaciones({ category, initial }: { category: MisconceptionId
       )}
 
       <div className="flex flex-wrap items-center gap-3">
-        <button
+        <Boton
           type="button"
-          disabled={busy}
+          inactive={busy}
           onClick={propose}
           className={
             proposal === null
-              ? "rounded-md bg-violet-700 px-4 py-2 text-lg font-semibold text-white hover:bg-violet-800 disabled:opacity-50"
-              : "rounded-md bg-white px-3 py-1.5 text-base font-semibold text-violet-800 ring-1 ring-violet-700 hover:bg-violet-50 disabled:opacity-50"
+              ? "rounded-md bg-violet-700 px-4 py-2 text-lg font-semibold text-white hover:bg-violet-800 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+              : "rounded-md bg-white px-3 py-1.5 text-base font-semibold text-violet-800 ring-1 ring-violet-700 hover:bg-violet-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
           }
         >
           {proposal === null ? "Proponer explicaciones" : "Pedir otras propuestas"}
-        </button>
+        </Boton>
         {request.kind === "busy" && request.what === "propose" && (
           <span className="text-base text-zinc-700" role="status">
             El Analista está preparando las propuestas…

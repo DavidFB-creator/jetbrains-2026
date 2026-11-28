@@ -5,8 +5,10 @@ import type { SavedExplanation } from "@/lib/clase/explicaciones";
 import type { TeachingStatus } from "@/lib/clase/explicado-servidor";
 import { GROUP_MIN_CONFIDENCE, type ClassGroup } from "@/lib/clase/grupos";
 import { hideName } from "./alias";
+import { Anuncio, useAnuncio } from "./Anuncio";
+import { groupChanges, markChanges } from "./anuncios";
 import { Explicaciones } from "./Explicaciones";
-import { BotonesExplicado, ResumenExplicado } from "./LoHeExplicado";
+import { BotonesExplicado, GROUPS_HEADING_ID, ResumenExplicado } from "./LoHeExplicado";
 import { useStudentName } from "./modo-proyector";
 import { sameOrder, stableOrder } from "./orden-estable";
 import { usePolling } from "./use-polling";
@@ -22,6 +24,11 @@ export function GruposClase({ initialExplanations = {} }: { initialExplanations?
   const teaching = usePolling<{ marks: TeachingStatus[] }>("/api/clase/explicado");
   const marks = teaching.kind === "ready" ? teaching.data.marks : [];
   const markOf = (category: string) => marks.find((m) => m.category === category);
+  // For screen readers: only what changed in a refresh (#134).
+  const groupsNews = useAnuncio(status.kind === "ready" ? status.data : null, (a, b) =>
+    groupChanges(sizes(a.groups), sizes(b.groups)),
+  );
+  const marksNews = useAnuncio(teaching.kind === "ready" ? teaching.data : null, (a, b) => markChanges(a.marks, b.marks));
 
   // Stable order while the page is open: sorted by size the first time, then each
   // card keeps its place (a reload sorts again). Updating state during render is
@@ -34,9 +41,11 @@ export function GruposClase({ initialExplanations = {} }: { initialExplanations?
   const emptied = sorted ? marks.filter((m) => !sorted.items.some((g) => g.category === m.category)) : [];
 
   return (
-    <section aria-labelledby="grupos-titulo" className="flex flex-col gap-4">
+    <section aria-labelledby={GROUPS_HEADING_ID} className="flex flex-col gap-4">
+      <Anuncio text={groupsNews} />
+      <Anuncio text={marksNews} />
       <header>
-        <h2 id="grupos-titulo" className="text-3xl font-bold tracking-tight text-zinc-950">
+        <h2 id={GROUPS_HEADING_ID} tabIndex={-1} className="text-3xl font-bold tracking-tight text-zinc-950">
           Errores repetidos
         </h2>
         <p className="mt-1 text-lg text-zinc-700">
@@ -81,6 +90,8 @@ export function GruposClase({ initialExplanations = {} }: { initialExplanations?
     </section>
   );
 }
+
+const sizes = (groups: ClassGroup[]) => groups.map((g) => ({ category: g.category, name: g.name, size: g.students.length }));
 
 /** How long the number of a card stays highlighted after it changes. */
 const FLASH_MS = 2000;
@@ -129,6 +140,8 @@ function GroupCard({
   useEffect(() => {
     if (previousCount.current === count) return;
     previousCount.current = count;
+    // The highlight is only decoration: skipped with «reduce motion» (#134). The number still changes.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     countRef.current?.animate(
       [
         { color: "#b45309", transform: "scale(1.35)" },
@@ -154,7 +167,7 @@ function GroupCard({
           <span className="block text-2xl font-bold leading-tight text-zinc-950">{group.name}</span>
           {mark && <ResumenExplicado mark={mark} />}
         </span>
-        <span aria-hidden className="mt-1 text-2xl text-zinc-500 transition-transform group-open:rotate-90">
+        <span aria-hidden className="mt-1 text-2xl text-zinc-500 group-open:rotate-90 motion-safe:transition-transform">
           ›
         </span>
       </summary>

@@ -1,10 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { TeachingStatus } from "@/lib/clase/explicado-servidor";
 import type { ExplanationStyle, MisconceptionId } from "@/lib/types";
+import { Boton } from "./Boton";
 
-const STYLE_LABEL: Record<ExplanationStyle, string> = { analogia: "la analogía", dibujo: "el dibujo", ejemplo: "el ejemplo" };
+/** The «Errores repetidos» heading: where the focus goes when a card disappears. */
+export const GROUPS_HEADING_ID = "grupos-titulo";
+
+const STYLE_LABEL: Record<ExplanationStyle, string> = {
+  analogia: "la analogía",
+  dibujo: "el dibujo",
+  ejemplo: "el ejemplo",
+};
 
 export function formatClock(iso: string): string {
   return new Date(iso).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
@@ -46,10 +54,14 @@ export function BotonesExplicado({
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const markRef = useRef<HTMLButtonElement>(null);
+  // Read out by screen readers after a click: the button label alone may change silently.
+  const [done, setDone] = useState("");
 
   async function send(method: "POST" | "DELETE") {
     setBusy(true);
     setError(null);
+    setDone("");
     try {
       const res = await fetch("/api/clase/explicado", {
         method,
@@ -62,6 +74,10 @@ export function BotonesExplicado({
         throw new Error(typeof message === "string" ? message : "No se ha podido conectar con el servidor.");
       }
       onChange();
+      setDone(method === "POST" ? "Marcado como explicado ahora." : "Marca quitada.");
+      // «Deshacer» disappears with the mark: leave the focus on the button that stays,
+      // or on the section title when the whole card goes away (an emptied group).
+      if (method === "DELETE") (markRef.current ?? document.getElementById(GROUPS_HEADING_ID))?.focus();
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -78,29 +94,35 @@ export function BotonesExplicado({
           : "Si lo explicas a la clase, márcalo: desde ese momento verás cuántos de este grupo lo resuelven."}
       </p>
       <div className="flex flex-wrap items-center gap-3">
-        {canMarkAgain && <button
-          type="button"
-          disabled={busy}
-          onClick={() => send("POST")}
-          className={
-            mark
-              ? "rounded-md bg-white px-3 py-1.5 text-base font-semibold text-sky-900 ring-1 ring-sky-700 hover:bg-sky-50 disabled:opacity-50"
-              : "rounded-md bg-sky-700 px-4 py-2 text-lg font-semibold text-white hover:bg-sky-800 disabled:opacity-50"
-          }
-        >
-          {mark ? "Lo he vuelto a explicar" : "Lo he explicado"}
-        </button>}
-        {mark && (
-          <button
+        {canMarkAgain && (
+          <Boton
+            ref={markRef}
             type="button"
-            disabled={busy}
+            inactive={busy}
+            onClick={() => send("POST")}
+            className={
+              mark
+                ? "rounded-md bg-white px-3 py-1.5 text-base font-semibold text-sky-900 ring-1 ring-sky-700 hover:bg-sky-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+                : "rounded-md bg-sky-700 px-4 py-2 text-lg font-semibold text-white hover:bg-sky-800 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+            }
+          >
+            {mark ? "Lo he vuelto a explicar" : "Lo he explicado"}
+          </Boton>
+        )}
+        {mark && (
+          <Boton
+            type="button"
+            inactive={busy}
             onClick={() => send("DELETE")}
-            className="text-base font-medium text-zinc-800 underline disabled:opacity-50"
+            className="text-base font-medium text-zinc-800 underline aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
           >
             Deshacer
-          </button>
+          </Boton>
         )}
       </div>
+      <p role="status" className="sr-only">
+        {done}
+      </p>
       {error && (
         <p className="rounded-md bg-red-50 p-3 text-base text-red-800 ring-1 ring-red-200" role="alert">
           {error}
