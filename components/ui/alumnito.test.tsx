@@ -40,7 +40,8 @@ describe("<Alumnito> (#214)", () => {
   });
 
   it("public/alumnitos/plantilla-anclas.svg está al día con el dibujo y las anclas", async () => {
-    const svg = `<?xml version="1.0" encoding="UTF-8"?>\n${renderToStaticMarkup(<PlantillaAnclas />)}\n`;
+    // One line, with no line breaks: git can't turn them into CRLF on Windows and break the comparison.
+    const svg = `<?xml version="1.0" encoding="UTF-8"?>${renderToStaticMarkup(<PlantillaAnclas />)}`;
     await expect(svg).toMatchFileSnapshot("../../public/alumnitos/plantilla-anclas.svg");
   });
 });
