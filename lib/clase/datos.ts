@@ -13,7 +13,7 @@ import { buildClassMap, type ClassMap } from "./mapa";
 export async function getClassGroups(): Promise<ClassGroup[]> {
   await connection();
   const { diagnoses, students, attempts } = schema;
-  const [misconceptions, rows] = await Promise.all([
+  const [misconceptions, rows, passedAttempts] = await Promise.all([
     getMisconceptions(),
     db
       .select({
@@ -21,6 +21,8 @@ export async function getClassGroups(): Promise<ClassGroup[]> {
         studentId: diagnoses.studentId,
         studentName: students.name,
         exerciseId: diagnoses.exerciseId,
+        attemptId: diagnoses.attemptId,
+        createdAt: diagnoses.createdAt,
         category: diagnoses.category,
         confidence: diagnoses.confidence,
         evidence: diagnoses.evidence,
@@ -29,8 +31,18 @@ export async function getClassGroups(): Promise<ClassGroup[]> {
       .from(diagnoses)
       .innerJoin(students, eq(students.id, diagnoses.studentId))
       .leftJoin(attempts, eq(attempts.id, diagnoses.attemptId)),
+    // Passing attempts: a student who solved the exercise after the diagnosis leaves that group.
+    db
+      .select({
+        id: attempts.id,
+        studentId: attempts.studentId,
+        exerciseId: attempts.exerciseId,
+        createdAt: attempts.createdAt,
+      })
+      .from(attempts)
+      .where(eq(attempts.passed, true)),
   ]);
-  return buildClassGroups({ diagnoses: rows, misconceptions });
+  return buildClassGroups({ diagnoses: rows, misconceptions, passedAttempts });
 }
 
 /** Current class map from the database. Always read at request time: it is live data. */
