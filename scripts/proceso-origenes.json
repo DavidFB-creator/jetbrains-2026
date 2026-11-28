@@ -1,0 +1,14 @@
+[
+  {
+    "issue": 62,
+    "file": "docs/demo.md",
+    "quote": "lo comprueba el servidor, sin Pyodide",
+    "why": "La issue dice que el plan B de docs/demo.md («lo comprueba el servidor, sin Pyodide») no se cumple."
+  },
+  {
+    "issue": 77,
+    "file": "docs/presentacion.md",
+    "quote": "Predecir vale sobre todo al primer intento",
+    "why": "La issue parte del límite que contaba docs/presentacion.md: tras fallar en predecir, se puede copiar la salida."
+  }
+]
