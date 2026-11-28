@@ -16,7 +16,8 @@
     "eval:diagnosticador": "tsx --conditions=react-server scripts/eval-diagnosticador.ts",
     "eval:comparar": "tsx --conditions=react-server scripts/eval-diagnosticador.ts --comparar low,medium,minimal",
     "eval:calibracion": "tsx --conditions=react-server scripts/eval-diagnosticador.ts --calibracion",
-    "docs:proceso": "tsx scripts/proceso-agentes.ts"
+    "docs:proceso": "tsx scripts/proceso-agentes.ts",
+    "carga": "tsx scripts/carga.ts"
   },
   "dependencies": {
     "@codemirror/commands": "^6.11.2",
