@@ -1,5 +1,7 @@
 # Auditoría de los casos de evaluación del Diagnosticador
 
+> «Claro #N» y «difícil #N» son **índices desde 0** del JSON (`lib/seed/attempts.json` y `lib/seed/attempts-dificiles.json`) en el momento de la auditoría, antes de la #148. **Aplicada en la #148**: los claros #1 y #11 pasaron a `attempts-dificiles.json` como ambiguos, así que desde entonces los índices de `attempts.json` a partir del 1 están desplazados.
+
 Segunda anotación de los **46 casos** con los que se mide el Diagnosticador: 34 claros (`lib/seed/attempts.json`) y 12 difíciles (`lib/seed/attempts-dificiles.json`). Fecha: 2026-11-28 (#143).
 
 **Este documento no cambia ningún JSON.** La #131 está midiendo con estos casos; los cambios propuestos se aplicarán en otra issue cuando se fusione.
