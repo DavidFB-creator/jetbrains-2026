@@ -18,7 +18,12 @@ const LABEL = {
   needsReview: "status:needs-review",
   changes: "status:changes-requested",
   approved: "status:approved",
+  manual: "manual",
 };
+// A person does the «manual» issues and PRs by hand: dev agents ignore them and the
+// reviewer acts only when that person pings this handle (a question or a review request).
+const MANUAL_PING = "@alvaroelpob";
+const REPLY_MARK = "<!-- agent-reply";
 const STATUS_LABELS = [LABEL.needsReview, LABEL.changes, LABEL.approved];
 const REVIEW_MARK = "<!-- agent-review";
 const FIX_MARK = "<!-- agent-fix";
@@ -139,7 +144,7 @@ function decideDev(role, s) {
     return (issue && issue.state === "CLOSED") || mergedToMain(n);
   };
 
-  const mine = s.openPRs.filter((p) => hasLabel(p, roleLabel)).sort(byNumber);
+  const mine = s.openPRs.filter((p) => hasLabel(p, roleLabel) && !hasLabel(p, LABEL.manual)).sort(byNumber);
 
   // 1. fix: changes requested on one of my PRs, or a human commented since my last reply
   const toFix = mine.find((p) => hasLabel(p, LABEL.changes));
@@ -207,7 +212,7 @@ function decideDev(role, s) {
   };
 
   const myIssues = s.issues
-    .filter((i) => i.state === "OPEN" && hasLabel(i, roleLabel) && !prForIssue(i.number) && !mergedToMain(i.number))
+    .filter((i) => i.state === "OPEN" && hasLabel(i, roleLabel) && !hasLabel(i, LABEL.manual) && !prForIssue(i.number) && !mergedToMain(i.number))
     .sort(byNumber);
 
   const inProgress = myIssues.find((i) => hasLabel(i, LABEL.inProgress));
@@ -390,9 +395,41 @@ function overlapsOf(pr) {
   return found;
 }
 
+// The last ping to MANUAL_PING on a «manual» issue or PR that has no reply after it.
+function pendingPing(number) {
+  const comments = ghJson(["api", `repos/{owner}/{repo}/issues/${number}/comments`], { allowFail: true }) || [];
+  const isReply = (c) => c.body.includes(REPLY_MARK) || c.body.includes(REVIEW_MARK);
+  const lastReply = comments.filter(isReply).at(-1);
+  const since = lastReply ? time(lastReply.created_at) : 0;
+  return comments.filter((c) => !isReply(c) && c.body.includes(MANUAL_PING) && time(c.created_at) > since).at(-1) || null;
+}
+
 function decideReviewer(s) {
+  const manual = [
+    ...s.openPRs.filter((p) => hasLabel(p, LABEL.manual)).map((p) => ({ ...p, kind: "pr" })),
+    ...s.issues.filter((i) => i.state === "OPEN" && hasLabel(i, LABEL.manual)).map((i) => ({ ...i, kind: "issue" })),
+  ];
+  for (const item of manual) {
+    const ping = pendingPing(item.number);
+    if (!ping) continue;
+    const where = item.kind === "pr" ? "PR" : "issue";
+    return result("ping", [
+      `${where.toUpperCase()}: #${item.number} ${item.title}  (manual: la hace un humano a mano)`,
+      `DE: ${ping.user?.login || "?"} · ${ping.created_at}`,
+      "MENSAJE:",
+      ...ping.body.trim().split("\n").map((l) => `  ${l}`),
+      "",
+      "PASOS:",
+      "  - Si pide una review (y es una PR): haz la review normal (pasos de «review», marcador agent-review),",
+      "    pero NO fusiones sin que lo pida y NO toques su código: los cambios los hace él.",
+      `  - Si pregunta algo: contesta en un comentario que empiece por ${REPLY_MARK} -->`,
+      `    (gh ${item.kind} comment ${item.number} --body-file .agent-tmp/reply-${item.number}.md). No escribas ${MANUAL_PING} en tu respuesta.`,
+      "  - Luego vuelve a ejecutar next.mjs.",
+    ]);
+  }
+
   const queue = s.openPRs
-    .filter((p) => hasLabel(p, LABEL.needsReview) && !p.isDraft)
+    .filter((p) => hasLabel(p, LABEL.needsReview) && !p.isDraft && !hasLabel(p, LABEL.manual))
     .sort((a, b) => (a.baseRefName === MAIN ? 0 : 1) - (b.baseRefName === MAIN ? 0 : 1) || byNumber(a, b));
 
   if (queue.length === 0) {
