@@ -111,5 +111,25 @@
       "other"
     ],
     "note": "Los números son correctos pero en una sola línea: es un fallo de formato, no de range."
+  },
+  {
+    "exerciseId": "contar-hasta-5",
+    "answer": "for i in range(1, 5):\n    print(i + 1)\n",
+    "studentMessage": "ahora sí sale el 5 pero se me ha ido el 1??",
+    "acceptedCategories": [
+      "range_includes_end",
+      "off_by_one"
+    ],
+    "note": "Parchea el valor (i + 1) en vez del límite: el origen es creer que el 5 entraba, pero el intento muestra un desplazamiento de uno (auditoría #143)."
+  },
+  {
+    "exerciseId": "cuenta-atras",
+    "answer": "for i in range(10, 1, -1):\n    print(i)\nprint(\"¡Despegue!\")\n",
+    "studentMessage": "no sé por qué no sale el 1",
+    "acceptedCategories": [
+      "off_by_one",
+      "range_includes_end"
+    ],
+    "note": "Con el mensaje, puede creer que el límite se incluye; con el código, solo da una vuelta de menos (auditoría #143)."
   }
 ]
