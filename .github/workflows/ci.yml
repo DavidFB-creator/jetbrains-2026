@@ -1,4 +1,5 @@
-# The same four checks every PR must pass (agents/FLUJO.md), on every PR and every push to main.
+# The four checks every PR must pass (agents/FLUJO.md) and a smoke test with the compiled app,
+# on every PR and every push to main.
 # No secrets: tests use the simulated OpenAI client and the build doesn't need the key.
 name: CI
 
@@ -33,3 +34,28 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+      # Smoke test with the compiled app running (#181): what the tests can't see, because they
+      # call the route handlers without a server (proxy.ts, fonts, public/pyodide, env, pages).
+      # Its own database and port, a fixed teacher code and no OpenAI key (the CI has no secrets).
+      - name: Smoke test (next start, sin clave de OpenAI)
+        timeout-minutes: 3
+        env:
+          DATABASE_URL: file:data/smoke.db
+          PROFESOR_CODIGO: "135790"
+          SMOKE_URL: http://localhost:3123
+        run: |
+          npm run pyodide:local
+          mkdir -p data
+          npm run db:push -- --force > /dev/null
+          npx next start -p 3123 > smoke-server.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -sf "$SMOKE_URL/api/salud" > /dev/null && break
+            sleep 1
+          done
+          curl -sf "$SMOKE_URL/api/salud" > /dev/null || { echo "✘ La app no ha arrancado en 60 s."; exit 1; }
+          npm run smoke -- --url "$SMOKE_URL" --sin-ia
+
+      - name: Log del servidor del smoke
+        if: failure()
+        run: cat smoke-server.log 2>/dev/null || true
