@@ -308,15 +308,10 @@ function PorAlumno({
                 >
                   {nameOf(s)}
                 </button>
+                {/* Text only, no bar: bars one under another invite comparing students
+                    if the summary is projected (product line: no rankings or comparisons). */}
                 <span className="text-base text-zinc-700 tabular-nums">
                   {s.solved} de {summary.exercises} resueltos
-                </span>
-                {/* The same in a bar (the sentence above says it). */}
-                <span aria-hidden className="h-1.5 w-full max-w-40 overflow-hidden rounded-full bg-zinc-200 print:hidden">
-                  <span
-                    className="block h-full rounded-full bg-emerald-600"
-                    style={{ width: `${summary.exercises > 0 ? Math.round((s.solved / summary.exercises) * 100) : 0}%` }}
-                  />
                 </span>
               </span>
               <span className="text-lg text-zinc-900">
