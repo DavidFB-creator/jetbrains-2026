@@ -208,6 +208,7 @@ Hecho el 2026-11-28, con la clave real (`gpt-5.6-luna`, esfuerzo `low`), sobre `
 | Profesor: «Deshacer» (`DELETE /api/clase/explicado`) | < 0,1 s → la marca desaparece |
 | Profesor: «Pedir otra propuesta» (para mañana) | 2,9 s |
 | `npm run demo:preparar` con familias y tutorías (#202), 2026-11-28 23:20–23:24, Windows | **49 s** sin rehacer la build y **65 s** rehaciéndola; seed 43 s, 0 errores; «Familias y tutorías» todo ✅; `/api/familia/resumen` en 19–25 ms |
+| Profesor: «Generar un enlace nuevo» en la ficha de Hugo (`POST /api/clase/familias/<id>`), 23:31 | 0,01 s → código, dirección de la red (`http://172.25.0.193:3000/familia/entrar?codigo=…`) y QR; el enlace de `demo:preparar` deja de valer |
 | Familia: entrar con el código (`POST /api/familia/entrar`), 23:25 | 0,01 s |
 | Familia: abrir `/familia` (la página entera, 38 KB) | 0,20 s |
 | Familia: `GET /api/familia/resumen` | 0,01 s → 3 entendidos, 0 en marcha |
