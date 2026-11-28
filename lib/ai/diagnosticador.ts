@@ -2,7 +2,7 @@ import "server-only";
 import { and, desc, eq } from "drizzle-orm";
 import { zodTextFormat } from "openai/helpers/zod";
 import { z } from "zod";
-import { AiUnavailableError, getAiClient } from "@/lib/ai/client";
+import { AiUnavailableError, getAiClient, reasoningParams } from "@/lib/ai/client";
 import { db, schema } from "@/lib/db";
 import { getExercise, getMisconceptions } from "@/lib/exercises";
 import { MISCONCEPTION_IDS, type Diagnosis, type Exercise, type Misconception, type MisconceptionId } from "@/lib/types";
@@ -56,6 +56,7 @@ export async function diagnose(input: DiagnoseInput): Promise<Diagnosis> {
 
   const response = await ai.client.responses.create({
     model: ai.model,
+    ...reasoningParams(ai),
     instructions: INSTRUCTIONS,
     input: buildPrompt(input),
     text: { format: zodTextFormat(modelSchema, "diagnosis") },
