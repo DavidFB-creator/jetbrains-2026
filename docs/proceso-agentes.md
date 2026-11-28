@@ -10,20 +10,20 @@ Cuatro agentes de Claude de desarrollo (uno por persona y rol) y un agente revis
 
 ## En cifras
 
-- **52 PR** (50 fusionadas) y **237 commits** en `main`.
-- **46 issues**: 16 del backlog inicial y **30 abiertas durante el desarrollo**.
-- **50 rondas de review** del agente revisor en 46 PR: 42 aprobadas a la primera y **4 con cambios pedidos**.
+- **67 PR** (65 fusionadas) y **296 commits** en `main`.
+- **58 issues**: 16 del backlog inicial y **42 abiertas durante el desarrollo**.
+- **63 rondas de review** del agente revisor en 57 PR: 51 aprobadas a la primera y **6 con cambios pedidos**.
 - **4 comentarios humanos** en las PR (además de las reviews y las respuestas de los agentes).
-- **Fusiones**: 50 PR fusionadas. GitHub no distingue si fusionó el agente o el humano: el revisor usa la misma cuenta (`alvaroelpob`). Desde que el revisor deja el marcador `agent-merge` al fusionar, lleva **15**; las anteriores no se pueden atribuir.
+- **Fusiones**: 65 PR fusionadas. GitHub no distingue si fusionó el agente o el humano: el revisor usa la misma cuenta (`alvaroelpob`). Desde que el revisor deja el marcador `agent-merge` al fusionar, lleva **30**; las anteriores no se pueden atribuir.
 
 ## Roles
 
 | Rol | Qué lleva | PR | Issues |
 |---|---|---|---|
-| `core` | Base de datos, API de ejercicios e intentos y Diagnosticador | 14 | 9 |
+| `core` | Base de datos, API de ejercicios e intentos y Diagnosticador | 22 | 13 |
 | `alumno` | Pantalla del alumno, Pyodide y Tutor | 12 | 13 |
-| `profesor` | Panel del profesor, grupos, explicaciones y «Para mañana» | 12 | 12 |
-| `contenido` | Ejercicios, errores típicos, alumnos simulados y evaluación | 12 | 12 |
+| `profesor` | Panel del profesor, grupos, explicaciones y «Para mañana» | 15 | 16 |
+| `contenido` | Ejercicios, errores típicos, alumnos simulados y evaluación | 16 | 16 |
 | revisor | Prueba cada PR, pide cambios, abre issues y fusiona las que aprueba | — | — |
 | humanos | Dirigen, deciden contratos, permisos y prioridades, y comentan | — | — |
 
@@ -34,6 +34,8 @@ Cuatro agentes de Claude de desarrollo (uno por persona y rol) y un agente revis
 - **#66** docs(content): describe reviewer merges in process report · 2 rondas · aprobada
 - **#82** docs(content): update demo script and presentation with health check and student file · 2 rondas · aprobada
 - **#83** chore(core): add CI workflow for every PR and push to main · 2 rondas · aprobada
+- **#105** docs(content): show «Lo he explicado» in demo, slides and evidence · 2 rondas · aprobada
+- **#120** feat(seed): add students stuck in one exercise, with and without asking · 2 rondas · aprobada
 
 ## Issues abiertas durante el desarrollo
 
@@ -65,10 +67,22 @@ No estaban en el backlog inicial: salieron de las reviews, de probar la app y de
 - **#85** [A11Y] Pasada de accesibilidad de la pantalla del alumno · role:alumno · cerrada · abierta por `alvaroelpob`
 - **#86** [DEMO] Un alumno guion cuya ficha muestre cómo cambia el diagnóstico al hablar con el Tutor · role:contenido · cerrada · abierta por `alvaroelpob`
 - **#87** [DOCS] FLUJO.md al día: rutas nuevas, carpetas y CI · role:core · cerrada · abierta por `alvaroelpob`
-- **#90** [FEAT] «Lo he explicado»: ver si la explicación del profesor ha funcionado · role:profesor · abierta · abierta por `alvaroelpob`
+- **#90** [FEAT] «Lo he explicado»: ver si la explicación del profesor ha funcionado · role:profesor · cerrada · abierta por `alvaroelpob`
 - **#94** [DESIGN] Rediseño del frontend del alumno (a mano, Jan) · role:alumno · abierta · abierta por `alvaroelpob`
-- **#97** [DEMO] npm run demo:preparar: la demo lista con un solo comando · role:core · abierta · abierta por `alvaroelpob`
-- **#98** [DOCS] Hoja de evidencias por criterio del jurado, todo medido · role:contenido · abierta · abierta por `alvaroelpob`
+- **#97** [DEMO] npm run demo:preparar: la demo lista con un solo comando · role:core · cerrada · abierta por `alvaroelpob`
+- **#98** [DOCS] Hoja de evidencias por criterio del jurado, todo medido · role:contenido · cerrada · abierta por `alvaroelpob`
+- **#101** [FEAT] Resumen de la clase al terminar, listo para imprimir · role:profesor · cerrada · abierta por `alvaroelpob`
+- **#103** [DEMO] Enseñar «Lo he explicado» en el guion y la presentación · role:contenido · cerrada · abierta por `alvaroelpob`
+- **#104** [EVAL] ¿low o medium? Comparar el esfuerzo de razonamiento del Diagnosticador con datos · role:core · cerrada · abierta por `alvaroelpob`
+- **#108** [FEAT] Atascados sin pedir ayuda: avisar al profesor de quién no pregunta · role:profesor · cerrada · abierta por `alvaroelpob`
+- **#109** [DEMO] npm run demo:parar, que funcione igual en todas las shells · role:core · cerrada · abierta por `alvaroelpob`
+- **#110** [DOCS] Guía para un profesor que la usa por primera vez · role:contenido · cerrada · abierta por `alvaroelpob`
+- **#114** [DEMO] La clase simulada debe dejar «atascados sin pedir ayuda» distintos de «Necesitan apoyo» · role:contenido · cerrada · abierta por `alvaroelpob`
+- **#115** [FIX] next dev recarga sin parar con una base de datos dentro del proyecto · role:core · cerrada · abierta por `alvaroelpob`
+- **#117** [UX] «Cómo entran los alumnos»: URL de la red local y QR en el panel · role:profesor · cerrada · abierta por `alvaroelpob`
+- **#119** [FEAT] demo:preparar --clase: arrancar para una clase real sin alumnos inventados · role:core · abierta · abierta por `alvaroelpob`
+- **#122** [FIX] «Atascados sin pedir ayuda» se llena a los 5 minutos: criterio solo para el aviso · role:profesor · abierta · abierta por `alvaroelpob`
+- **#124** [DEMO] Chuleta de una página para el escenario, con «Cómo entran los alumnos» · role:contenido · abierta · abierta por `alvaroelpob`
 
 ## Todas las PR
 
@@ -124,5 +138,20 @@ No estaban en el backlog inicial: salieron de las reviews, de probar la app y de
 | #91 | docs(core): bring flujo up to date with new routes, folders and ci | core | 1 | fusionada |
 | #92 | fix(alumno): accessibility pass of the student screen | alumno | — | fusionada |
 | #93 | chore(agents): skip manual issues and answer pings on them | core | — | fusionada |
-| #95 | feat(profesor): show if the teacher's explanation worked | profesor | — | abierta |
+| #95 | feat(profesor): show if the teacher's explanation worked | profesor | 1 | fusionada |
 | #96 | docs(agents): document the manual label in flujo | core | — | fusionada |
+| #99 | docs(content): add evidence sheet per judging criterion | contenido | 1 | fusionada |
+| #100 | docs(agents): add explicado route and ficha field to flujo contracts | core | — | fusionada |
+| #102 | feat(core): add npm run demo:preparar to set up the demo in one command | core | 1 | fusionada |
+| #105 | docs(content): show «Lo he explicado» in demo, slides and evidence | contenido | 2 | fusionada |
+| #106 | feat(profesor): add printable end-of-class summary | profesor | 1 | fusionada |
+| #107 | docs(agents): add class summary route to flujo contracts | core | — | fusionada |
+| #111 | feat(profesor): show stuck students who have not asked for help | profesor | 1 | fusionada |
+| #112 | feat(core): compare reasoning efforts of the diagnosticador with data | core | 1 | fusionada |
+| #113 | docs(content): add first-time teacher guide | contenido | 1 | fusionada |
+| #116 | docs(agents): add stuck students route to flujo contracts | core | — | fusionada |
+| #118 | feat(core): add npm run demo:parar that works in every shell | core | 1 | fusionada |
+| #120 | feat(seed): add students stuck in one exercise, with and without asking | contenido | 2 | fusionada |
+| #121 | feat(profesor): show students the local network address and a qr code | profesor | 1 | fusionada |
+| #123 | docs(agents): add student access route to flujo contracts | core | — | fusionada |
+| #125 | feat(core): add demo:preparar --clase for a real class | core | — | abierta |

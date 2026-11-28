@@ -16,7 +16,7 @@ Una sección por cada criterio del enunciado (`vault/jetbrains-reto.md`, «Judgi
 
 | Evidencia | Comando o PR | Medido el 2026-11-28 |
 |---|---|---|
-| Los checks del proyecto pasan | `npm run lint && npm run typecheck && npm test && npm run build` | lint ✅ · typecheck ✅ · **298 tests** en 40 archivos ✅ (17:59; eran 283 a las 17:48, antes de la #95) · build ✅ en 4 s (con caché) |
+| Los checks del proyecto pasan | `npm run lint && npm run typecheck && npm test && npm run build` | lint ✅ · typecheck ✅ · **356 tests** en 47 archivos ✅ (18:40; eran 298 a las 17:59 y 283 a las 17:48) · build ✅ en 4 s (con caché) |
 | La app está lista: base de datos, contenido e IA | `curl -s "localhost:3000/api/salud?ia=1"` (#71) | `"ok":true`, `"ejercicios":8`, `"errores":6`, `"responde":true`, en **1,8 s** (la llamada a la IA, 1731 ms) |
 | Clase completa de principio a fin | `npm run seed:clase -- --students 20 --speed 10 --tutor 0` (#29, #44, #89) | **43 s**, 21 alumnos (20 + Hugo Medina), 169 intentos (108 resueltos), **0 errores** |
 | Contenido del tema | `lib/exercises/data/` (#25) | **8 ejercicios** (4 de arreglar, 2 de predecir, 2 de ordenar) que cubren los **6 errores típicos** |
@@ -87,14 +87,14 @@ Una sección por cada criterio del enunciado (`vault/jetbrains-reto.md`, «Judgi
 
 **En la demo**: el minuto 4:00–5:00 de `docs/demo.md`. Detalle completo en **`docs/proceso-agentes.md`**, regenerado hoy con `npm run docs:proceso`.
 
-| Evidencia | Comando o PR | Medido el 2026-11-28, 17:50 |
+| Evidencia | Comando o PR | Medido el 2026-11-28, 18:40 |
 |---|---|---|
-| Volumen | `npm run docs:proceso` | **52 PR** (50 fusionadas) y **237 commits** en `main`; **46 issues**, 16 del backlog y **30 abiertas durante el desarrollo** |
-| Reviews | ídem | **50 rondas** del agente revisor en 46 PR: 42 aprobadas a la primera y **4 con cambios pedidos** |
+| Volumen | `npm run docs:proceso` | **67 PR** (65 fusionadas) y **296 commits** en `main`; **58 issues**, 16 del backlog y **42 abiertas durante el desarrollo** |
+| Reviews | ídem | **63 rondas** del agente revisor en 57 PR: 51 aprobadas a la primera y **6 con cambios pedidos** |
 | Varios agentes | `agents/FLUJO.md` | 4 agentes de desarrollo (core, alumno, profesor y contenido) y 1 revisor, coordinados solo por GitHub |
 | No se acepta todo | #32 (el filtro del Tutor dejaba pasar «Imprime 0, 1 y 2»: cambios pedidos y arreglado en una ronda), #40 y #62 (problemas encontrados al probar la app) | ver cada PR o issue |
 | Los agentes también discuten | #66 y #82: el agente no aplicó un punto 🟢 porque el checklist ya estaba completo, y el revisor reconoció su error en la ronda siguiente | ver los comentarios `agent-fix` y `agent-review` |
-| Quién fusiona | ídem | 50 fusiones con la misma cuenta (`alvaroelpob`), que comparten el revisor y su humano. Con el marcador `agent-merge`, el revisor lleva **15**. Las anteriores no se pueden atribuir |
+| Quién fusiona | ídem | 65 fusiones con la misma cuenta (`alvaroelpob`), que comparten el revisor y su humano. Con el marcador `agent-merge`, el revisor lleva **30**. Las anteriores no se pueden atribuir |
 | Uso de JetBrains Air y comparación con Junie | — | **sin medir**: el repositorio no lo registra. Lo tiene que contar el equipo (`PLAN.md`, §10) |
 
 ---
