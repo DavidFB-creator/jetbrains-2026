@@ -9,7 +9,7 @@
   "expectedOutput": "10\n9\n8\n7\n6\n5\n4\n3\n2\n1\n¡Despegue!\n",
   "hints": [
     "Ejecútalo y mira el último número antes de «¡Despegue!». ¿Es el que esperabas?",
-    "Cuando range cuenta hacia atrás, el límite tampoco se incluye. Revisa el valor en el que se para.",
+    "Mira el segundo número que le pasas a range y el último número que sale antes de «¡Despegue!»: ¿qué relación tienen?",
     "Ejemplo parecido: range(5, 2, -1) da 5, 4 y 3. Se para justo antes de llegar al 2."
   ]
 }
