@@ -13,6 +13,7 @@ import type OpenAI from "openai";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { getAiClient } from "@/lib/ai/client";
 import { pushTestSchema } from "@/lib/db/testing";
+import { FAMILIA_COOKIE, familyToken } from "@/lib/familia/acceso";
 import { attemptLimiter, PROFESOR_COOKIE, PROFESOR_HEADER, sessionToken } from "@/lib/profesor/acceso";
 import { getStudentId } from "@/lib/session";
 import { GET as getEjercicios } from "./app/api/ejercicios/route";
@@ -44,9 +45,17 @@ const OPEN = new Set([
   "/profesor/entrar",
   "/api/profesor/entrar",
   "/api/profesor/salir",
+  // Families and office hours (#198): the families' door, the public timetable, and the messages,
+  // which the route itself gives only to a student (studentId cookie) or a family (familia cookie).
+  // "/familia/entrar" goes here too when its page exists (proxy.ts already leaves it open).
+  "/api/familia/entrar",
+  "/api/tutorias/horario",
+  "/api/tutorias/mensajes",
 ]);
 /** The teacher's: the panel and its API. */
 const isTeacher = (route: string) => route === "/profesor" || route.startsWith("/profesor/") || route.startsWith("/api/clase/");
+/** The families' (#198): their pages and API ask for the `familia` cookie. */
+const isFamily = (route: string) => route === "/familia" || route.startsWith("/familia/") || route.startsWith("/api/familia/");
 
 const APP = path.join(process.cwd(), "app");
 const SAMPLE_ID = "00000000-0000-4000-8000-000000000000";
@@ -78,23 +87,29 @@ const { getMiddlewareMatchers } = pageStaticInfo as unknown as {
 // proxy.ts's matcher, compiled the way Next compiles it at build time and matched the way it matches it.
 const matches = getMiddlewareRouteMatcher(getMiddlewareMatchers(config.matcher, {}));
 
-const request = (pathname: string, auth: "none" | "cookie" | "header") =>
+type Auth = "none" | "cookie" | "header" | "familia";
+/** A well-formed family cookie: the proxy only asks for one; its signature is checked by each route. */
+const familyCookie = () => familyToken({ id: 1, studentId: SAMPLE_ID, codeHash: "hash" }, Date.now());
+
+const request = (pathname: string, auth: Auth) =>
   new NextRequest(`http://localhost:3000${pathname}`, {
     headers:
       auth === "header"
         ? { [PROFESOR_HEADER]: "424242" }
         : auth === "cookie"
           ? { cookie: `${PROFESOR_COOKIE}=${sessionToken("424242", Date.now())}` }
-          : {},
+          : auth === "familia"
+            ? { cookie: `${FAMILIA_COOKIE}=${familyCookie()}` }
+            : {},
   });
 
 /** What a request meets: «sin proxy» if the matcher lets it by, or what the proxy answers. */
-function reach(pathname: string, auth: "none" | "cookie" | "header"): string {
+function reach(pathname: string, auth: Auth): string {
   const req = request(pathname, auth);
   if (!matches(pathname, req as never, {})) return "sin proxy";
   const res = proxy(req);
   if (res.headers.get("x-middleware-next") === "1") return "pasa";
-  if (res.status === 307 && new URL(res.headers.get("location")!).pathname === "/profesor/entrar") return "a /profesor/entrar";
+  if (res.status === 307) return `a ${new URL(res.headers.get("location")!).pathname}`;
   return String(res.status);
 }
 
@@ -115,11 +130,28 @@ describe("red de seguridad: toda ruta del profesor pide el código (#178)", () =
   });
 
   it("toda ruta está clasificada: si aparece una nueva, alguien tiene que decidir si es del profesor o del alumno", () => {
-    const unclassified = routes.filter((r) => !OPEN.has(r) && !isTeacher(r));
+    const unclassified = routes.filter((r) => !OPEN.has(r) && !isTeacher(r) && !isFamily(r));
     expect(
       unclassified,
-      `Rutas sin clasificar: ${unclassified.join(", ")}. Si son del profesor, muévelas a /api/clase o /profesor; si son del alumno, añádelas a OPEN en seguridad.test.ts.`,
+      `Rutas sin clasificar: ${unclassified.join(", ")}. Si son del profesor, muévelas a /api/clase o /profesor; si son de las familias, a /api/familia o /familia; si son del alumno, añádelas a OPEN en seguridad.test.ts.`,
     ).toEqual([]);
+  });
+
+  it("las de las familias (#198), sin su cookie o con la del profesor: la API da 401 y las páginas llevan a /familia/entrar; con ella, pasan", () => {
+    const family = routes.filter((r) => !OPEN.has(r) && isFamily(r));
+    expect(family).toEqual(expect.arrayContaining(["/api/familia/resumen", "/api/familia/salir"]));
+    const blocked = (r: string) => (r.startsWith("/api/") ? "401" : "a /familia/entrar");
+    for (const auth of ["none", "cookie", "header"] as const) {
+      const got = Object.fromEntries(family.map((r) => [r, reach(samplePath(r), auth)]));
+      expect(got, `con «${auth}»`).toEqual(Object.fromEntries(family.map((r) => [r, blocked(r)])));
+    }
+    for (const r of family) expect(reach(samplePath(r), "familia"), `${r} con la cookie de la familia`).toBe("pasa");
+  });
+
+  it("la cookie de una familia no abre nada del profesor", () => {
+    for (const r of routes.filter((x) => !OPEN.has(x) && isTeacher(x))) {
+      expect(reach(samplePath(r), "familia"), r).toBe(r.startsWith("/api/") ? "401" : "a /profesor/entrar");
+    }
   });
 
   it("las del profesor, sin código: la API da 401 y las páginas llevan a /profesor/entrar", () => {
