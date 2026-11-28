@@ -1,6 +1,19 @@
 import { describe, expect, it } from "vitest";
 import type { Salud } from "../app/api/salud/estado";
-import { groupsSummary, isBuildInput, needsBuild, parseDemoArgs, saludSummary, seedSummary, stopCommand } from "./demo-report";
+import {
+  formatPidFile,
+  groupsSummary,
+  isBuildInput,
+  listenersFromLsof,
+  listenersFromNetstat,
+  listenersFromSs,
+  needsBuild,
+  parseDemoArgs,
+  parsePidFile,
+  planStop,
+  saludSummary,
+  seedSummary,
+} from "./demo-report";
 
 const salud = (ia: Partial<Salud["ia"]> = {}, rest: Partial<Salud> = {}): Salud => ({
   ok: true,
@@ -117,9 +130,79 @@ describe("seedSummary", () => {
   });
 });
 
-describe("stopCommand", () => {
-  it("PowerShell en Windows y kill en el resto", () => {
-    expect(stopCommand(4242, "win32")).toBe("Stop-Process -Id 4242   (PowerShell)");
-    expect(stopCommand(4242, "linux")).toBe("kill 4242");
+describe("data/demo-server.pid", () => {
+  it("la primera línea sigue siendo el PID solo, y después va el puerto", () => {
+    const text = formatPidFile(4242, 3000);
+    expect(text.split("\n")[0]).toBe("4242");
+    expect(parsePidFile(text)).toEqual({ pid: 4242, port: 3000 });
+  });
+
+  it("un .pid de antes de demo:parar (solo el PID, quizá con CRLF) se lee sin puerto", () => {
+    expect(parsePidFile("4242\r\n")).toEqual({ pid: 4242, port: null });
+    expect(parsePidFile("4242\nport=99999\n")).toEqual({ pid: 4242, port: null });
+  });
+
+  it("sin un PID válido en la primera línea, null", () => {
+    for (const bad of ["", "\n", "abc\nport=3000", "-5", "0", "12.5"]) expect(parsePidFile(bad), JSON.stringify(bad)).toBeNull();
+  });
+});
+
+describe("quién escucha en el puerto", () => {
+  it("netstat de Windows: solo los sockets que escuchan en ese puerto, también con el estado traducido y en IPv6", () => {
+    const netstat = [
+      "Conexiones activas",
+      "  Proto  Dirección local          Dirección remota        Estado           PID",
+      "  TCP    0.0.0.0:3000           0.0.0.0:0              ESCUCHANDO       4242",
+      "  TCP    [::]:3000              [::]:0                 LISTENING        4242",
+      "  TCP    127.0.0.1:3000         127.0.0.1:52144        ESTABLISHED      4242",
+      "  TCP    127.0.0.1:52144        127.0.0.1:3000         ESTABLISHED      9999",
+      "  TCP    0.0.0.0:30000          0.0.0.0:0              LISTENING        7777",
+      "  UDP    0.0.0.0:3000           *:*                                     5555",
+    ].join("\r\n");
+    expect(listenersFromNetstat(netstat, 3000)).toEqual([4242]);
+    expect(listenersFromNetstat(netstat, 3001)).toEqual([]);
+  });
+
+  it("lsof -t y ss -ltnp", () => {
+    expect(listenersFromLsof("4242\n4243\n")).toEqual([4242, 4243]);
+    expect(listenersFromLsof("")).toEqual([]);
+    expect(listenersFromSs('LISTEN 0 511 *:3000 *:* users:(("next-server",pid=4242,fd=21),("node",pid=4242,fd=22))')).toEqual([4242]);
+  });
+});
+
+describe("planStop", () => {
+  const checked = (alive: boolean, listeners: number[] | null, port: number | null = 3000) =>
+    planStop({ kind: "checked", pidFile: { pid: 4242, port }, alive, listeners });
+
+  it("sin .pid: «No hay ninguna demo en marcha», exit 0 y sin matar nada", () => {
+    expect(planStop({ kind: "no-file" })).toMatchObject({ kill: false, removePidFile: false, exitCode: 0, message: expect.stringContaining("No hay ninguna demo en marcha") });
+  });
+
+  it("solo para el proceso si está vivo y es el que escucha en el puerto guardado", () => {
+    expect(checked(true, [4242])).toMatchObject({ kill: true, removePidFile: true, exitCode: 0 });
+  });
+
+  it("proceso muerto: no mata nada, lo dice y borra el .pid viejo", () => {
+    const plan = checked(false, []);
+    expect(plan).toMatchObject({ kill: false, removePidFile: true, exitCode: 0 });
+    expect(plan.message).toContain("No hay ninguna demo en marcha: el proceso 4242 ya no existe");
+  });
+
+  it("PID reutilizado por otro programa: no lo mata, ni al que escucha en el puerto", () => {
+    const nobody = checked(true, []);
+    expect(nobody).toMatchObject({ kill: false, removePidFile: true, exitCode: 0 });
+    expect(nobody.message).toContain("no es la demo: no escucha en el puerto 3000 (no escucha nadie)");
+    const other = checked(true, [7777]);
+    expect(other.kill).toBe(false);
+    expect(other.message).toContain("ahí escucha el proceso 7777, que tampoco toco");
+  });
+
+  it("si no puede comprobarlo (.pid antiguo sin puerto, o sin netstat/lsof/ss), no mata nada y sale con 1", () => {
+    expect(checked(true, [], null)).toMatchObject({ kill: false, removePidFile: false, exitCode: 1, message: expect.stringContaining("versión anterior") });
+    expect(checked(true, null)).toMatchObject({ kill: false, removePidFile: false, exitCode: 1, message: expect.stringContaining("no encuentro netstat, lsof ni ss") });
+  });
+
+  it("un .pid sin PID válido: no mata nada y lo borra", () => {
+    expect(planStop({ kind: "invalid-file" })).toMatchObject({ kill: false, removePidFile: true, exitCode: 0 });
   });
 });

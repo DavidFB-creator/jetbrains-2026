@@ -75,7 +75,108 @@ export function seedSummary(output: string): string[] {
   return [...(done ? [done] : []), ...problems];
 }
 
-/** How to stop the server that stays running in the background. */
-export function stopCommand(pid: number, platform: NodeJS.Platform): string {
-  return platform === "win32" ? `Stop-Process -Id ${pid}   (PowerShell)` : `kill ${pid}`;
+// ── npm run demo:parar (scripts/demo-parar.ts) ─────────────────────────────────────────────
+
+export type PidFile = { pid: number; port: number | null };
+
+/** data/demo-server.pid: the first line is the PID alone (as docs/demo.md says), then `port=N`. */
+export function formatPidFile(pid: number, port: number): string {
+  return `${pid}\nport=${port}\n`;
+}
+
+/** `null` if the first line isn't a PID. `port` is `null` in files written before #109 (PID only). */
+export function parsePidFile(text: string): PidFile | null {
+  const [first = "", ...rest] = text.split(/\r?\n/).map((l) => l.trim());
+  const pid = Number(first);
+  if (!/^\d+$/.test(first) || pid <= 0) return null;
+  const port = Number(rest.find((l) => l.startsWith("port="))?.slice("port=".length));
+  return { pid, port: Number.isInteger(port) && port >= 1 && port <= 65535 ? port : null };
+}
+
+/**
+ * PIDs listening on `port`, from `netstat -ano` (Windows). It doesn't look at the state column,
+ * which is translated («LISTENING», «ESCUCHANDO»…): a listening socket has a remote address ending in `:0`.
+ */
+export function listenersFromNetstat(output: string, port: number): number[] {
+  const pids = new Set<number>();
+  for (const line of output.split(/\r?\n/)) {
+    const cols = line.trim().split(/\s+/);
+    if (cols.length < 5 || cols[0].toUpperCase() !== "TCP") continue;
+    const pid = Number(cols[cols.length - 1]);
+    if (cols[1].endsWith(`:${port}`) && /:0$/.test(cols[2]) && Number.isInteger(pid) && pid > 0) pids.add(pid);
+  }
+  return [...pids];
+}
+
+/** PIDs from `lsof -t` (macOS, Linux): one per line. */
+export function listenersFromLsof(output: string): number[] {
+  return [...new Set(output.split(/\s+/).filter((l) => /^\d+$/.test(l)).map(Number))];
+}
+
+/** PIDs from `ss -ltnp` (Linux without lsof): `users:(("node",pid=1234,fd=20))`. */
+export function listenersFromSs(output: string): number[] {
+  return [...new Set([...output.matchAll(/pid=(\d+)/g)].map((m) => Number(m[1])))];
+}
+
+export type StopCheck =
+  | { kind: "no-file" }
+  | { kind: "invalid-file" }
+  /** `listeners` = PIDs listening on the saved port; `null` if they couldn't be found out. */
+  | { kind: "checked"; pidFile: PidFile; alive: boolean; listeners: number[] | null };
+
+export type StopPlan = { kill: boolean; removePidFile: boolean; exitCode: 0 | 1; message: string };
+
+/** Only kills the saved PID if it's alive and it is the one listening on the saved port. */
+export function planStop(check: StopCheck): StopPlan {
+  if (check.kind === "no-file") {
+    return { kill: false, removePidFile: false, exitCode: 0, message: "No hay ninguna demo en marcha (no existe data/demo-server.pid)." };
+  }
+  if (check.kind === "invalid-file") {
+    return {
+      kill: false,
+      removePidFile: true,
+      exitCode: 0,
+      message: "data/demo-server.pid no tiene un PID válido: no paro nada y lo borro.",
+    };
+  }
+  const { pidFile, alive, listeners } = check;
+  const { pid, port } = pidFile;
+  if (!alive) {
+    return {
+      kill: false,
+      removePidFile: true,
+      exitCode: 0,
+      message: `No hay ninguna demo en marcha: el proceso ${pid} ya no existe. Borro el .pid viejo.`,
+    };
+  }
+  if (port === null) {
+    return {
+      kill: false,
+      removePidFile: false,
+      exitCode: 1,
+      message:
+        `El .pid no dice en qué puerto escucha la demo (lo escribió una versión anterior de demo:preparar), ` +
+        `así que no puedo comprobar que el proceso ${pid} sea la demo y no lo paro. Si lo es, ciérralo a mano.`,
+    };
+  }
+  if (listeners === null) {
+    return {
+      kill: false,
+      removePidFile: false,
+      exitCode: 1,
+      message: `No he podido ver qué proceso escucha en el puerto ${port} (no encuentro netstat, lsof ni ss), así que no paro el proceso ${pid}.`,
+    };
+  }
+  if (!listeners.includes(pid)) {
+    const others = listeners.length > 0 ? `ahí escucha el proceso ${listeners.join(", ")}, que tampoco toco` : "no escucha nadie";
+    return {
+      kill: false,
+      removePidFile: true,
+      exitCode: 0,
+      message:
+        `El proceso ${pid} existe, pero no es la demo: no escucha en el puerto ${port} (${others}). ` +
+        "La demo ya se paró y otro programa ha reutilizado su PID. No mato nada y borro el .pid viejo.",
+    };
+  }
+  return { kill: true, removePidFile: true, exitCode: 0, message: `Paro la demo: proceso ${pid}, en el puerto ${port}.` };
 }
