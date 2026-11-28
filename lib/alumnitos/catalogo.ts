@@ -30,12 +30,55 @@ export type Objeto = { id: string; nombre: string; archivo: string; ranura: Ranu
 export const RANURAS = ["sombrero", "cuello", "zapatos", "mano"] as const;
 export type Ranura = (typeof RANURAS)[number];
 
-/** The items of each slot: empty until the costumes issue (#215). `nombre` reads after «con». */
+const objeto = (ranura: Ranura, id: string, nombre: string): Objeto => ({
+  id,
+  nombre,
+  archivo: `/alumnitos/disfraces/${ranura}/${id}.webp`,
+  ranura,
+});
+
+/**
+ * The items of each slot (#215): generated with AI (Codex) from our template, cut out and fitted
+ * to their anchor (public/alumnitos/disfraces/<ranura>/<id>.webp, lossless WebP). Each slot takes
+ * none or one. All free to choose: none is earned or rarer than another. `nombre` reads after «con».
+ */
 export const OBJETOS: Record<Ranura, readonly Objeto[]> = {
-  sombrero: [],
-  cuello: [],
-  zapatos: [],
-  mano: [],
+  sombrero: [
+    objeto("sombrero", "gorra-beisbol", "gorra de béisbol"),
+    objeto("sombrero", "gorro-lana", "gorro de lana con pompón"),
+    objeto("sombrero", "sombrero-copa", "sombrero de copa"),
+    objeto("sombrero", "casco-astronauta", "casco de astronauta"),
+    objeto("sombrero", "gorro-chef", "gorro de chef"),
+    objeto("sombrero", "corona-carton", "corona de cartón"),
+    objeto("sombrero", "birrete", "birrete de graduación"),
+    objeto("sombrero", "salacot", "gorro de explorador"),
+  ],
+  cuello: [
+    objeto("cuello", "pajarita", "pajarita"),
+    objeto("cuello", "corbata", "corbata"),
+    objeto("cuello", "bufanda", "bufanda de rayas"),
+    objeto("cuello", "panuelo", "pañuelo al cuello"),
+    objeto("cuello", "collar-cuentas", "collar de cuentas"),
+    objeto("cuello", "auriculares", "auriculares al cuello"),
+    objeto("cuello", "silbato", "silbato"),
+    objeto("cuello", "lazo", "lazo"),
+  ],
+  zapatos: [
+    objeto("zapatos", "zapatillas-deportivas", "zapatillas deportivas"),
+    objeto("zapatos", "botas-agua", "botas de agua amarillas"),
+    objeto("zapatos", "botas-montana", "botas de montaña"),
+    objeto("zapatos", "patines", "patines de ruedas"),
+    objeto("zapatos", "zapatos-claque", "zapatos de claqué"),
+    objeto("zapatos", "zapatillas-luces", "zapatillas con luces"),
+  ],
+  mano: [
+    objeto("mano", "globo", "un globo"),
+    objeto("mano", "banderin", "un banderín"),
+    objeto("mano", "lapiz", "un lápiz"),
+    objeto("mano", "varita", "una varita de estrella"),
+    objeto("mano", "molinillo", "un molinillo de viento"),
+    objeto("mano", "pincel", "un pincel"),
+  ],
 };
 
 type Rect = { x0: number; x1: number; y0: number; y1: number; nota: string };
