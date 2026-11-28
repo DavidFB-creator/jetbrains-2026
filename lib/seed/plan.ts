@@ -1,0 +1,162 @@
+/**
+ * Plan of a simulated class (pure, no I/O): who each student is, which typical
+ * error they carry and which actions they take, in order, with delays.
+ * `clase.ts` turns the plan into calls to the API.
+ */
+
+export type SeedAttempt = {
+  exerciseId: string;
+  answer: string;
+  studentMessage: string;
+  expectedCategory: string;
+};
+
+export type SeedExercise = {
+  id: string;
+  type: "fix" | "predict" | "parsons";
+  code: string;
+  solution?: string;
+  expectedOutput: string;
+};
+
+export type Action =
+  | { kind: "attempt"; exerciseId: string; answer: string; passed: boolean; delayMs: number }
+  | { kind: "tutor"; exerciseId: string; message: string; delayMs: number };
+
+export type StudentPlan = {
+  name: string;
+  /** `null`: a student who is ahead and solves everything at the first try. */
+  misconception: string | null;
+  /**
+   * Stuck: in every exercise where their error shows up, fails 3 times, gives up and moves on.
+   * With 2 such exercises the teacher's panel lists them under «necesita apoyo».
+   */
+  stuck: boolean;
+  actions: Action[];
+};
+
+/** Order in which students go through the exercises (from easiest to hardest). */
+export const EXERCISE_ORDER = [
+  "contar-hasta-5",
+  "predecir-range-3",
+  "cuenta-atras",
+  "predecir-sangria",
+  "suma-del-1-al-10",
+  "ordenar-suma",
+  "doblar-4-veces",
+  "ordenar-pares",
+];
+
+/**
+ * Profiles for a class of 20, chosen so the teacher's panel shows clear groups:
+ * one big group (range includes the end), two medium ones and a few loose students.
+ * Bigger or smaller classes repeat or cut this list.
+ */
+const PROFILES: { misconception: string | null; stuck?: boolean }[] = [
+  { misconception: "range_includes_end" },
+  { misconception: "accumulator_reset" },
+  { misconception: null },
+  { misconception: "range_includes_end", stuck: true },
+  { misconception: "indentation_scope" },
+  { misconception: "range_includes_end" },
+  { misconception: "accumulator_reset" },
+  { misconception: "off_by_one" },
+  { misconception: "range_includes_end" },
+  { misconception: "indentation_scope", stuck: true },
+  { misconception: null },
+  { misconception: "range_includes_end" },
+  { misconception: "accumulator_reset", stuck: true },
+  { misconception: "range_starts_at_one" },
+  { misconception: "indentation_scope" },
+  { misconception: "range_includes_end" },
+  { misconception: "assign_vs_compare" },
+  { misconception: "off_by_one" },
+  { misconception: null },
+  { misconception: "accumulator_reset" },
+];
+
+export const NAMES = [
+  "Lucía Martín", "Hugo García", "Martina López", "Pablo Sánchez", "Sofía Romero",
+  "Álvaro Navarro", "Julia Torres", "Mateo Ruiz", "Paula Gil", "Daniel Moreno",
+  "Valeria Díaz", "Adrián Castro", "Carla Ortega", "Marc Puig", "Noa Fernández",
+  "Iker Etxeberria", "Lara Vidal", "Nil Ferrer", "Irene Molina", "Sergio Ramos",
+  "Aitana Prieto", "Leo Delgado", "Alba Serrano", "Bruno Cano", "Claudia Iglesias",
+];
+
+/** mulberry32: a small seeded random generator, so the same seed gives the same class. */
+export function seededRandom(seed: number): () => number {
+  let h = seed >>> 0;
+  return () => {
+    h = (h + 0x6d2b79f5) | 0;
+    let t = Math.imul(h ^ (h >>> 15), 1 | h);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** The correct answer of an exercise, to send when a student finally solves it. */
+export function correctAnswer(exercise: SeedExercise): string {
+  if (exercise.type === "fix") return exercise.solution ?? exercise.code;
+  if (exercise.type === "predict") return exercise.expectedOutput;
+  return exercise.code;
+}
+
+type Options = { students: number; speed: number; seed: number };
+
+/** Builds the plan of the whole class. Delays are already divided by `speed`. */
+export function planClass(exercises: SeedExercise[], attempts: SeedAttempt[], options: Options): StudentPlan[] {
+  const random = seededRandom(options.seed);
+  const between = (min: number, max: number) => min + random() * (max - min);
+  // A student thinks for 6–20 s before each try, and 4–10 s before writing to the Tutor.
+  const think = () => Math.round((between(6_000, 20_000) / options.speed));
+  const write = () => Math.round((between(4_000, 10_000) / options.speed));
+
+  const byId = new Map(exercises.map((e) => [e.id, e]));
+  const order = EXERCISE_ORDER.filter((id) => byId.has(id));
+
+  return Array.from({ length: options.students }, (_, i) => {
+    const profile = PROFILES[i % PROFILES.length];
+    const round = Math.floor(i / NAMES.length);
+    const name = NAMES[i % NAMES.length] + (round > 0 ? ` ${round + 1}` : "");
+    const ahead = profile.misconception === null;
+    // Those ahead finish everything; the rest are somewhere in the middle of the list.
+    // Everyone else reaches at least the first exercise where their error shows up (stuck
+    // students, the second one, so they get stuck twice).
+    const withError = order
+      .map((id, index) => ({ id, index }))
+      .filter(({ id }) => attempts.some((a) => a.exerciseId === id && a.expectedCategory === profile.misconception))
+      .map(({ index }) => index);
+    const mustReach = (profile.stuck ? withError[1] : withError[0]) ?? 0;
+    const reach = ahead ? order.length : Math.max(3, mustReach + 1, Math.floor(between(4, order.length + 1)));
+
+    // The first action is joining the class a little late, so the map fills up gradually.
+    const actions: Action[] = [];
+    let firstDelay = Math.round(between(0, 8_000) / options.speed);
+    const delay = (next: () => number) => {
+      const d = firstDelay + next();
+      firstDelay = 0;
+      return d;
+    };
+
+    for (const exerciseId of order.slice(0, reach)) {
+      const exercise = byId.get(exerciseId)!;
+      const wrong = ahead
+        ? []
+        : attempts.filter((a) => a.exerciseId === exerciseId && a.expectedCategory === profile.misconception);
+      // One or two different wrong tries (stuck students: 3, repeating if needed), then maybe ask the Tutor.
+      const shuffled = wrong.slice().sort(() => random() - 0.5);
+      const count = wrong.length === 0 ? 0 : profile.stuck ? 3 : random() < 0.5 ? 1 : 2;
+      const length = profile.stuck ? count : Math.min(count, shuffled.length);
+      const tries = Array.from({ length }, (_, k) => shuffled[k % shuffled.length]);
+      for (const attempt of tries) {
+        actions.push({ kind: "attempt", exerciseId, answer: attempt.answer, passed: false, delayMs: delay(think) });
+        if (attempt.studentMessage) {
+          actions.push({ kind: "tutor", exerciseId, message: attempt.studentMessage, delayMs: delay(write) });
+        }
+      }
+      if (tries.length > 0 && profile.stuck) continue; // stuck: gives up on this one
+      actions.push({ kind: "attempt", exerciseId, answer: correctAnswer(exercise), passed: true, delayMs: delay(think) });
+    }
+    return { name, misconception: profile.misconception, stuck: profile.stuck ?? false, actions };
+  });
+}
