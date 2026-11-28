@@ -1,9 +1,15 @@
-import { EntradaForm } from "@/components/alumno/entrada-form";
+import { cookies } from "next/headers";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { findStudent } from "@/app/alumno/datos";
+import { ElegirEntrada, SIN_SESION, type Sesiones } from "@/components/alumno/portada";
 import { BARRA, CABECERA_ISLA, FOCO, FONDO, ISLA, TITULO_ISLA } from "@/components/ui/estilos";
 import { fuenteTexto } from "@/components/ui/fuentes";
 import { IconoTutor, LogoRadar } from "@/components/ui/iconos";
-import { Kodee } from "@/components/ui/kodee";
 import { RadarIlustracion } from "@/components/ui/radar";
+import { getFamily } from "@/lib/familia/servidor";
+import { PROFESOR_COOKIE, profesorCode, validSession } from "@/lib/profesor/acceso";
+import { getStudentId } from "@/lib/session";
 import { BotonTema } from "@/components/ui/tema";
 import { ScriptTema } from "@/components/ui/tema-script";
 import { TIPOS } from "@/components/alumno/tipos";
@@ -13,6 +19,30 @@ const QUE_HACES = [
   { tipo: TIPOS.predict, texto: "Lee el programa sin ejecutarlo y di qué imprimirá." },
   { tipo: TIPOS.parsons, texto: "Pon las líneas en orden y con la sangría correcta." },
 ];
+
+/** The three choices, with «Seguir como …» for the sessions this browser already has. */
+async function EntradaConSesion() {
+  await connection();
+  return <ElegirEntrada sesiones={await sesiones()} />;
+}
+
+/**
+ * Student (studentId cookie and the student still exists), teacher (a signed cookie that has
+ * not expired; without one, the code is not even looked up) and family (a cookie whose code is
+ * still active, see lib/familia/servidor.ts).
+ */
+async function sesiones(): Promise<Sesiones> {
+  const now = Date.now();
+  const [store, studentId, family] = await Promise.all([cookies(), getStudentId(), getFamily(now)]);
+  const alumno = studentId ? await findStudent(studentId) : null;
+  const hijo = family ? (family.studentId === alumno?.id ? alumno : await findStudent(family.studentId)) : null;
+  const token = store.get(PROFESOR_COOKIE)?.value;
+  return {
+    alumno: alumno?.name ?? null,
+    profe: token ? validSession(token, profesorCode(), now) : false,
+    familia: hijo?.name ?? null,
+  };
+}
 
 export default function Home() {
   return (
@@ -90,18 +120,17 @@ export default function Home() {
           </ul>
         </div>
 
-        <section aria-labelledby="entrar" className={`w-full max-w-sm shrink-0 ${ISLA}`}>
+        <section aria-labelledby="entrar" className={`w-full max-w-md shrink-0 ${ISLA}`}>
           <div className={CABECERA_ISLA}>
             <h2 id="entrar" className={TITULO_ISLA}>
-              Entrar
+              ¿Quién eres?
             </h2>
           </div>
-          <div className="p-5 sm:p-6">
-            {/* Kodee welcomes whoever comes in (#197). */}
-            <div className="mb-3 flex justify-center">
-              <Kodee pose="saludo" size="md" />
-            </div>
-            <EntradaForm />
+          <div className="p-3 sm:p-5">
+            {/* The page stays static; who already has a session is read per visit (#220). */}
+            <Suspense fallback={<ElegirEntrada sesiones={SIN_SESION} />}>
+              <EntradaConSesion />
+            </Suspense>
           </div>
         </section>
       </div>
