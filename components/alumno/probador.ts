@@ -7,8 +7,6 @@ export type Probador = { guardada: Apariencia; borrador: Apariencia };
 
 export type AccionProbador =
   | { type: "color"; valor: Apariencia["color"] }
-  | { type: "ojos"; valor: Apariencia["ojos"] }
-  | { type: "antena"; valor: Apariencia["antena"] }
   /** `id: null` is «Ninguno»: takes the item off. */
   | { type: "objeto"; ranura: Ranura; id: string | null }
   | { type: "cancelar" }
@@ -20,9 +18,7 @@ export const probadorInicial = (apariencia: Apariencia): Probador => ({ guardada
 export function probador(p: Probador, accion: AccionProbador): Probador {
   switch (accion.type) {
     case "color":
-    case "ojos":
-    case "antena":
-      return { ...p, borrador: { ...p.borrador, [accion.type]: accion.valor } };
+      return { ...p, borrador: { ...p.borrador, color: accion.valor } };
     case "objeto":
       return { ...p, borrador: { ...p.borrador, [accion.ranura]: accion.id } };
     case "cancelar":
@@ -32,7 +28,7 @@ export function probador(p: Probador, accion: AccionProbador): Probador {
   }
 }
 
-const RASGOS = ["color", "ojos", "antena", ...RANURAS] as const;
+const RASGOS = ["color", ...RANURAS] as const;
 
 /** Something to save. */
 export const hayCambios = (p: Probador) => RASGOS.some((k) => p.borrador[k] !== p.guardada[k]);

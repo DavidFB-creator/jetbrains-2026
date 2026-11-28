@@ -4,7 +4,7 @@ import { createContext, useContext, useId, useReducer, useRef, useState, type Re
 import { Alumnito } from "@/components/ui/alumnito";
 import { BOTON_PRIMARIO, BOTON_SECUNDARIO, FOCO, FOCO_SOBRE_BARRA } from "@/components/ui/estilos";
 import { describirApariencia, type Apariencia } from "@/lib/alumnitos/apariencia";
-import { ANTENAS, COLORES, OBJETOS, OJOS, RANURAS, type Ranura } from "@/lib/alumnitos/catalogo";
+import { COLORES, OBJETOS, RANURAS, type Ranura } from "@/lib/alumnitos/catalogo";
 import { hayCambios, probador, probadorInicial, type AccionProbador } from "./probador";
 
 type Contexto = {
@@ -26,8 +26,9 @@ const useMiAlumnito = () => {
 const mayuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const NOMBRE_RANURA: Record<Ranura, { titulo: string; vacia: string }> = {
   sombrero: { titulo: "Sombrero", vacia: "Todavía no hay sombreros para elegir." },
-  traje: { titulo: "Traje", vacia: "Todavía no hay trajes para elegir." },
+  cuello: { titulo: "Cuello", vacia: "Todavía no hay nada para el cuello." },
   zapatos: { titulo: "Zapatos", vacia: "Todavía no hay zapatos para elegir." },
+  mano: { titulo: "En la mano", vacia: "Todavía no hay nada para la mano." },
 };
 
 async function guardar(apariencia: Apariencia): Promise<Apariencia> {
@@ -138,38 +139,13 @@ export function MiAlumnito({ inicial, elegido: elegidoAlEntrar, children }: { in
                     onClick={() => dispatch({ type: "color", valor: c.id })}
                     redonda
                   >
+                    {/* Kodee has no outline: a thin ring keeps each swatch visible on both themes. */}
                     <span
                       aria-hidden
-                      className="size-7 rounded-full"
-                      style={{ background: c.cuerpo, boxShadow: `inset 0 0 0 3px ${c.borde}` }}
+                      className="size-7 rounded-full ring-1 ring-black/15 dark:ring-white/25"
+                      style={{ background: c.cuerpo }}
                     />
                   </Opcion>
-                ))}
-              </Grupo>
-
-              <Grupo legend="Ojos">
-                {OJOS.map((o) => (
-                  <Muestra
-                    key={o.id}
-                    nombre={mayuscula(o.nombre)}
-                    pulsada={estado.borrador.ojos === o.id}
-                    apariencia={{ ...estado.borrador, ojos: o.id }}
-                    accion={{ type: "ojos", valor: o.id }}
-                    dispatch={dispatch}
-                  />
-                ))}
-              </Grupo>
-
-              <Grupo legend="Antena">
-                {ANTENAS.map((a) => (
-                  <Muestra
-                    key={a.id}
-                    nombre={mayuscula(a.nombre)}
-                    pulsada={estado.borrador.antena === a.id}
-                    apariencia={{ ...estado.borrador, antena: a.id }}
-                    accion={{ type: "antena", valor: a.id }}
-                    dispatch={dispatch}
-                  />
                 ))}
               </Grupo>
 

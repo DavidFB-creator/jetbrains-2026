@@ -2,16 +2,15 @@ import { describe, expect, it } from "vitest";
 import type { Apariencia } from "@/lib/alumnitos/apariencia";
 import { hayCambios, probador, probadorInicial } from "./probador";
 
-const BASE: Apariencia = { color: "verde", ojos: "redondos", antena: "radar", sombrero: null, traje: null, zapatos: null };
+const BASE: Apariencia = { color: "verde", sombrero: null, cuello: null, zapatos: null, mano: null };
 
 describe("probador de «Mi alumnito» (#221)", () => {
   it("probarse algo cambia el borrador, no lo guardado", () => {
     let p = probadorInicial(BASE);
     p = probador(p, { type: "color", valor: "morado" });
-    p = probador(p, { type: "ojos", valor: "gafas" });
-    p = probador(p, { type: "antena", valor: "rayo" });
     p = probador(p, { type: "objeto", ranura: "sombrero", id: "gorra" });
-    expect(p.borrador).toEqual({ ...BASE, color: "morado", ojos: "gafas", antena: "rayo", sombrero: "gorra" });
+    p = probador(p, { type: "objeto", ranura: "mano", id: "lapiz" });
+    expect(p.borrador).toEqual({ ...BASE, color: "morado", sombrero: "gorra", mano: "lapiz" });
     expect(p.guardada).toEqual(BASE);
     expect(hayCambios(p)).toBe(true);
   });
@@ -19,7 +18,7 @@ describe("probador de «Mi alumnito» (#221)", () => {
   it("Cancelar no guarda: vuelve a lo guardado", () => {
     let p = probadorInicial(BASE);
     p = probador(p, { type: "color", valor: "rojo" });
-    p = probador(p, { type: "objeto", ranura: "traje", id: "capa" });
+    p = probador(p, { type: "objeto", ranura: "cuello", id: "bufanda" });
     p = probador(p, { type: "cancelar" });
     expect(p.borrador).toEqual(BASE);
     expect(p.guardada).toEqual(BASE);
