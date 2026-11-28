@@ -40,7 +40,7 @@ Contenido diapositiva a diapositiva, listo para pasar a slides. Cada diapositiva
 ## 4. El alumno: aprender sin que le den la respuesta
 
 - Tres tipos de ejercicio sobre bucles y `range`: **arreglar el bug**, **predecir la salida** y **ordenar líneas** (Parsons). En total son 8 y cubren los 6 errores típicos. [`lib/exercises/data/`]
-- El código se ejecuta **de verdad en el navegador** (Pyodide) y se compara con la salida esperada. [`PLAN.md`, §5]
+- El código se ejecuta **de verdad en el navegador** (Pyodide) y se compara con la salida esperada. [`PLAN.md`, §5] En **predecir**, si falla, el alumno ve la salida real, pero no puede copiarla y volver a comprobar: antes tiene que explicarle al Tutor la diferencia («Yo esperaba… y sale…, ¿por qué?»). El bloqueo se mantiene al recargar y el mensaje queda en su ficha. [PR #81]
 - El **Tutor** da pistas en tres escalones (una pregunta, dónde mirar y un ejemplo parecido) y solo sube de escalón si el alumno vuelve a fallar. [`agents/FLUJO.md`, «Contratos»; PR #32]
 - Un **filtro en el código** revisa cada respuesta del modelo. Si da la solución o la salida esperada, el alumno recibe la pista de reserva. El revisor lo atacó con respuestas trampa: en la ronda 1 se colaba «Imprime 0, 1 y 2»; tras el arreglo, **16 de 16** casos salen como se esperaba (se bloquean las trampas y pasan las preguntas legítimas). [PR #32, reviews de las rondas 1 y 2]
 
@@ -53,9 +53,9 @@ Contenido diapositiva a diapositiva, listo para pasar a slides. Cada diapositiva
 - **Mapa en directo**: quién va bien, quién trabaja y quién se ha atascado en cada ejercicio, con «Necesitan apoyo» y «Van sobrados». [`PLAN.md`, §5]
 - **Errores agrupados**: «6 alumnos creen que `range(n)` incluye `n`», con el código real de cada alumno y la frase del Diagnosticador que lo justifica. [`docs/demo.md`: grupos 6 · 4 · 3 · 3 con la clase simulada]
 - **Explicaciones**: para cada grupo, la IA propone una analogía, un dibujo y un ejemplo; el profesor **elige o edita**. **«Para mañana»**: un calentamiento para la próxima clase según lo que más ha fallado; el profesor lo **aprueba o lo descarta**. [`PLAN.md`, §5]
-- *(Si llega a tiempo la #69)* **Ficha del alumno**: cómo ha evolucionado su diagnóstico turno a turno.
+- **Ficha del alumno**: al pulsar un nombre se ve, por ejercicio, la lista de sus diagnósticos en orden, cada uno con su evidencia y diciendo si salió de un intento o de un mensaje al Tutor. Es la memoria por alumno, a la vista del profesor. [#69, PR #74; ensayo en `docs/demo.md`]
 
-**Imagen:** captura de `/profesor` con un grupo desplegado y las tres explicaciones. Si se puede, un GIF del grupo bajando de 6 a 5 con `--resolver 1`.
+**Imagen:** captura de `/profesor` con un grupo desplegado y las tres explicaciones, y otra con la ficha de Laura abierta. Si se puede, un GIF del grupo bajando de tamaño con `--resolver 1`.
 
 ---
 
@@ -83,7 +83,7 @@ Contenido diapositiva a diapositiva, listo para pasar a slides. Cada diapositiva
 ## 8. Cómo lo hicimos: agentes dirigidos por humanos
 
 - **Cuatro agentes de desarrollo** (core, alumno, profesor y contenido) y **un agente revisor**, coordinados solo por GitHub: una issue, una rama y una PR; una review por ronda y un commit por punto. [`agents/FLUJO.md`]
-- **Cifras** (a 2026-11-28, actualizar antes de presentar): 30 PR y 162 commits en `main`; 26 issues, 10 de ellas abiertas durante el desarrollo; 29 rondas de review. [`docs/proceso-agentes.md`, «En cifras»]
+- **Cifras** (regeneradas el 2026-11-28; actualizad antes de presentar): 42 PR y 203 commits en `main`; 39 issues, 23 de ellas abiertas durante el desarrollo; 42 rondas de review en 40 PR, 38 aprobadas a la primera y 2 con cambios pedidos. [`docs/proceso-agentes.md`, «En cifras»]
 - **Se prueba, no solo se lee**:
   - #32: el revisor atacó el filtro del Tutor con respuestas trampa.
   - #36 → #40: un arreglo correcto en los grupos dejó la demo con grupos de 1 · 1 · 1; al probarlo se abrió la #40 para volver a 6 · 4 · 3.
@@ -99,7 +99,6 @@ Contenido diapositiva a diapositiva, listo para pasar a slides. Cada diapositiva
 ## 9. Límites y siguiente paso
 
 - **Exceso de confianza en lo ambiguo**: en los casos ambiguos el Diagnosticador acierta, pero con una confianza media de 0,99, así que no avisa de que el caso es dudoso. Siguiente paso: pedirle en el prompt que baje la confianza cuando dos errores encajan. [`docs/eval-diagnosticador.md`]
-- **Predecir vale sobre todo al primer intento**: cuando falla, el alumno ve la salida real, y el segundo intento ya no mide lo que pensaba. [#62 y #65]
 - **No está probado con alumnos reales**: los 20 alumnos de la demo son simulados y los casos de la evaluación los escribió el equipo. Siguiente paso: una clase de verdad.
 - **Un solo tema**: bucles y `range` en Python. Los ejercicios y los errores son datos (JSON), así que añadir un tema es añadir contenido, pero no lo hemos probado. [`PLAN.md`, §7; `lib/exercises/data/`]
 
@@ -125,7 +124,10 @@ En que la unidad es la clase. El profesor ve en directo los errores agrupados de
 Con tres capas: el prompt del Tutor lo prohíbe, un filtro en el código revisa cada respuesta antes de enviarla y, si algo se cuela, el alumno recibe la pista de reserva escrita por nosotros. El revisor lo probó con respuestas trampa (16 de 16 en la #32). La solución tampoco llega nunca al navegador.
 
 **¿Y si el Diagnosticador se equivoca?**
-Un alumno solo entra en un grupo con confianza ≥ 0,6. El profesor ve, junto a cada grupo, el código del alumno y la frase que justifica el diagnóstico, así que puede no creérselo. Además, el diagnóstico se rehace con cada intento y cada mensaje. Lo hemos medido: 33/34 en casos claros, 5/5 en ambiguos y 7/7 en `other`, con su límite (casos escritos por el equipo). [`docs/eval-diagnosticador.md`]
+Un alumno solo entra en un grupo con confianza ≥ 0,6. El profesor ve, junto a cada grupo, el código del alumno y la frase que justifica el diagnóstico, así que puede no creérselo. En la **ficha del alumno** ve además toda la lista de diagnósticos en orden, con su evidencia y de dónde salió cada uno (#74). Además, el diagnóstico se rehace con cada intento y cada mensaje. Lo hemos medido: 33/34 en casos claros, 5/5 en ambiguos y 7/7 en `other`, con su límite (casos escritos por el equipo). [`docs/eval-diagnosticador.md`]
+
+**En predecir, ¿no puede el alumno copiar la salida real y aprobar?**
+No a la primera. Tras una predicción fallida, «Comprobar» se bloquea hasta que el alumno le explica al Tutor por qué cree que sale lo que sale (la pregunta viene preparada y la puede editar). Ese mensaje lo lee el Diagnosticador y el profesor lo ve en la ficha. El bloqueo sigue aunque recargue la página. [PR #81]
 
 **¿Por qué una lista cerrada de errores y no texto libre?**
 Para que los grupos sean fiables y comparables entre alumnos: con texto libre, «se pasa uno» y «no llega al final» saldrían como dos grupos. El Diagnosticador devuelve JSON validado con uno de los 6 ids o `other`. [`CLAUDE.md`, regla 4]

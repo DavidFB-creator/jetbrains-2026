@@ -10,20 +10,20 @@ Cuatro agentes de Claude de desarrollo (uno por persona y rol) y un agente revis
 
 ## En cifras
 
-- **36 PR** (35 fusionadas) y **183 commits** en `main`.
-- **34 issues**: 16 del backlog inicial y **18 abiertas durante el desarrollo**.
-- **36 rondas de review** del agente revisor en 35 PR: 33 aprobadas a la primera y **2 con cambios pedidos**.
+- **42 PR** (41 fusionadas) y **203 commits** en `main`.
+- **39 issues**: 16 del backlog inicial y **23 abiertas durante el desarrollo**.
+- **42 rondas de review** del agente revisor en 40 PR: 38 aprobadas a la primera y **2 con cambios pedidos**.
 - **3 comentarios humanos** en las PR (además de las reviews y las respuestas de los agentes).
-- **Fusiones**: 35 PR fusionadas. GitHub no distingue si fusionó el agente o el humano: el revisor usa la misma cuenta (`alvaroelpob`). Desde que el revisor deja el marcador `agent-merge` al fusionar, lleva **0**; las anteriores no se pueden atribuir.
+- **Fusiones**: 41 PR fusionadas. GitHub no distingue si fusionó el agente o el humano: el revisor usa la misma cuenta (`alvaroelpob`). Desde que el revisor deja el marcador `agent-merge` al fusionar, lleva **6**; las anteriores no se pueden atribuir.
 
 ## Roles
 
 | Rol | Qué lleva | PR | Issues |
 |---|---|---|---|
-| `core` | Base de datos, API de ejercicios e intentos y Diagnosticador | 8 | 5 |
-| `alumno` | Pantalla del alumno, Pyodide y Tutor | 9 | 10 |
-| `profesor` | Panel del profesor, grupos, explicaciones y «Para mañana» | 9 | 10 |
-| `contenido` | Ejercicios, errores típicos, alumnos simulados y evaluación | 9 | 9 |
+| `core` | Base de datos, API de ejercicios e intentos y Diagnosticador | 10 | 7 |
+| `alumno` | Pantalla del alumno, Pyodide y Tutor | 11 | 11 |
+| `profesor` | Panel del profesor, grupos, explicaciones y «Para mañana» | 10 | 11 |
+| `contenido` | Ejercicios, errores típicos, alumnos simulados y evaluación | 10 | 10 |
 | revisor | Prueba cada PR, pide cambios, abre issues y fusiona las que aprueba | — | — |
 | humanos | Dirigen, deciden contratos, permisos y prioridades, y comentan | — | — |
 
@@ -31,7 +31,7 @@ Cuatro agentes de Claude de desarrollo (uno por persona y rol) y un agente revis
 
 - **#32** feat(alumno): add tutor chat with graduated hints · 2 rondas · aprobada
   - 🔴 R1-1 `lib/ai/tutor-filtro.ts:73` (`revealsOutput`): en `predict`, la salida esperada solo se bloquea si va en líneas separadas o pegada con espacios. Si va en una frase con comas o con «y», pasa. Resultados con los ejer…
-- **#66** docs(content): describe reviewer merges in process report · 1 ronda
+- **#66** docs(content): describe reviewer merges in process report · 2 rondas · aprobada
 
 ## Issues abiertas durante el desarrollo
 
@@ -49,12 +49,17 @@ No estaban en el backlog inicial: salieron de las reviews, de probar la app y de
 - **#54** [EVAL] Medir la prudencia del Diagnosticador con casos difíciles · role:contenido · cerrada · abierta por `alvaroelpob`
 - **#59** [FIX] Pista de configuración en los errores de IA del Tutor · role:alumno · cerrada · abierta por `alvaroelpob`
 - **#60** [FIX] Pista de configuración en los errores de IA del Analista · role:profesor · cerrada · abierta por `alvaroelpob`
-- **#61** [DOCS] El informe del proceso debe contar que el revisor también fusiona · role:contenido · abierta · abierta por `alvaroelpob`
+- **#61** [DOCS] El informe del proceso debe contar que el revisor también fusiona · role:contenido · cerrada · abierta por `alvaroelpob`
 - **#62** [FIX] Predecir la salida no funciona sin Pyodide (plan B de la demo) · role:alumno · cerrada · abierta por `JanIluminati`
-- **#67** [FEAT] GET /api/salud para comprobar en 2 s que la demo está lista · role:core · abierta · abierta por `alvaroelpob`
-- **#68** [UX] Tutor «escribiendo…» y lista de ejercicios plegable en el móvil · role:alumno · abierta · abierta por `alvaroelpob`
-- **#69** [FEAT] Ficha del alumno con la evolución de sus diagnósticos · role:profesor · abierta · abierta por `alvaroelpob`
-- **#70** [DOCS] Contenido de la presentación diapositiva a diapositiva · role:contenido · abierta · abierta por `alvaroelpob`
+- **#67** [FEAT] GET /api/salud para comprobar en 2 s que la demo está lista · role:core · cerrada · abierta por `alvaroelpob`
+- **#68** [UX] Tutor «escribiendo…» y lista de ejercicios plegable en el móvil · role:alumno · cerrada · abierta por `alvaroelpob`
+- **#69** [FEAT] Ficha del alumno con la evolución de sus diagnósticos · role:profesor · cerrada · abierta por `alvaroelpob`
+- **#70** [DOCS] Contenido de la presentación diapositiva a diapositiva · role:contenido · cerrada · abierta por `alvaroelpob`
+- **#75** [TEST] Test de integración del recorrido completo de la demo · role:core · cerrada · abierta por `alvaroelpob`
+- **#76** [DOCS] Guion y presentación al día: /api/salud, ficha del alumno y ensayo cronometrado · role:contenido · abierta · abierta por `alvaroelpob`
+- **#77** [PEDAGOGÍA] Predecir: tras fallar, explicar la diferencia antes de volver a comprobar · role:alumno · abierta · abierta por `alvaroelpob`
+- **#79** [UX] Modo proyector: ocultar los nombres de los alumnos en el panel · role:profesor · abierta · abierta por `alvaroelpob`
+- **#80** [CI] GitHub Actions: lint, typecheck, test y build en cada PR · role:core · abierta · abierta por `alvaroelpob`
 
 ## Todas las PR
 
@@ -95,4 +100,10 @@ No estaban en el backlog inicial: salieron de las reviews, de probar la app y de
 | #63 | fix(api): log config hint when the class analyst fails | profesor | 1 | fusionada |
 | #64 | fix(ai): log the configuration hint when the tutor model fails | alumno | 1 | fusionada |
 | #65 | fix(alumno): check predictions without waiting for Pyodide | alumno | 1 | fusionada |
-| #66 | docs(content): describe reviewer merges in process report | contenido | 1 | abierta |
+| #66 | docs(content): describe reviewer merges in process report | contenido | 2 | fusionada |
+| #71 | feat(api): add GET /api/salud to check the demo is ready | core | 1 | fusionada |
+| #72 | docs(content): add presentation content slide by slide | contenido | 1 | fusionada |
+| #73 | feat(alumno): fold the exercise list on phones and polish the tutor wait | alumno | 1 | fusionada |
+| #74 | feat(profesor): student file with diagnosis evolution | profesor | 1 | fusionada |
+| #78 | test(api): add end-to-end demo flow across roles | core | 1 | fusionada |
+| #81 | feat(alumno): ask why before checking a prediction again | alumno | — | abierta |
