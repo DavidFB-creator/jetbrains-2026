@@ -119,10 +119,11 @@ Cada fase termina con algo que funciona y se puede enseñar.
 
 ## 10. Reparto entre agentes en Air
 
-- **Claude Code (terminal):** backend, agentes de IA, base de datos y alumnos simulados.
-- **Junie (chat, con Review Code):** pantalla del alumno y panel del profesor.
-- **Comparación:** pedir al menos una pieza (por ejemplo las instrucciones del Tutor) a los dos agentes y comparar los resultados.
-- **Pruebas para la presentación:** capturas de revisiones, comentarios y cambios rechazados, más commits pequeños y frecuentes.
+- **4 agentes de Claude de desarrollo**, uno por persona, cada uno con un rol: `core` (base de datos, API de intentos y Diagnosticador), `alumno` (pantalla del alumno, Pyodide y Tutor), `profesor` (panel, grupos, explicaciones y «Para mañana») y `contenido` (ejercicios, errores típicos, evaluación y alumnos simulados).
+- **1 agente revisor** que prueba cada PR y comenta qué falta o está mal. Los agentes de desarrollo lo leen y lo arreglan solos. Las PR las fusionamos los humanos.
+- Se coordinan por GitHub (issues, PR, labels y comentarios). Cómo ponerlo en marcha: `agents/README.md`.
+- **Comparación:** pedir al menos una pieza (por ejemplo las instrucciones del Tutor) también a Junie y comparar los resultados.
+- **Pruebas para la presentación:** capturas de los agentes trabajando, reviews, comentarios y cambios rechazados, la sección «Decisiones y descartes» de cada PR, y commits pequeños y frecuentes.
 
 ## 11. Guion de la demo (5 minutos)
 

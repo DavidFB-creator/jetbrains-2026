@@ -1,0 +1,248 @@
+# Flujo de trabajo con agentes
+
+Trabajamos 5 agentes de Claude a la vez:
+- 4 de desarrollo (`core`, `alumno`, `profesor` y `contenido`), cada uno en la máquina de una persona del equipo;
+- 1 revisor, que revisa y prueba las PR de los demás.
+
+Nos coordinamos **solo a través de GitHub**: issues, PR, labels y comentarios.
+
+- **Qué construimos y por qué:** `CLAUDE.md`, `PLAN.md` y `vault/`. Mandan en producto, stack y reglas del reto.
+- **Cómo nos repartimos y cómo trabajamos:** este archivo. Manda en ramas, PR, commits, reviews y contratos entre roles.
+- Si tu humano te escribe en el chat, manda él.
+
+**Las issues del backlog ya son el plan aprobado.** La regla de `CLAUDE.md` «antes de un cambio grande, explica el plan y espera el visto bueno» se aplica a lo que salga de tu issue, no a la issue en sí. Dentro de tu issue, trabaja sin pedir confirmación.
+
+## Quién es quién
+
+Cada persona arranca su agente abriendo Claude en el repo y escribiendo «Soy <nombre>». El rol decide qué issues coge el agente (las de su label `role:`) y qué carpetas toca. Nunca dos personas con el mismo rol.
+
+| Persona | Se presenta con | Rol | Prompt |
+|---|---|---|---|
+| David | «Soy David» | `core` | `agents/prompts/core.md` |
+| Jan | «Soy Jan» | `alumno` | `agents/prompts/alumno.md` |
+| Alvaro | «Soy Alvaro» | `profesor` | `agents/prompts/profesor.md` |
+| Antom | «Soy Antom» | `contenido` | `agents/prompts/contenido.md` |
+| Alvaro, con la 5.ª cuenta (el agente se crea solo su clon `jetbrains-2026-review`) | «Soy Reviewer» | revisor | `agents/prompts/reviewer.md` |
+
+Para cambiar el reparto, cambiad esta tabla.
+
+## Roles y carpetas
+
+Cada rol es dueño de sus carpetas y solo toca las suyas. Si necesitas un cambio mínimo en otra zona, hazlo en un commit aparte y explícalo en la PR, en «Toca fuera de mi zona».
+
+| Rol | Label | Carpetas |
+|---|---|---|
+| core | `role:core` | `lib/db/**`, `lib/ai/client.ts`, `lib/ai/diagnosticador*`, `lib/types.ts`, `lib/exercises/index.ts`, `lib/session.ts`, `app/api/ejercicios/**`, `app/api/intento/**`, configuración (`next.config.*`, `tsconfig.json`, `eslint.config.*`, `vitest.config.*`, `drizzle.config.*`) |
+| alumno | `role:alumno` | `app/page.tsx`, `app/alumno/**`, `app/api/sesion/**`, `app/api/tutor/**`, `lib/ai/tutor*`, `lib/pyodide/**`, `components/alumno/**` |
+| profesor | `role:profesor` | `app/profesor/**`, `app/api/clase/**`, `lib/ai/analista*`, `lib/clase/**`, `components/profesor/**` |
+| contenido | `role:contenido` | `lib/exercises/data/**`, `lib/seed/**`, `scripts/**`, `docs/**` |
+| revisor | (ninguno) | No escribe código. Solo comenta y cambia labels. |
+| humanos | (ninguno) | `CLAUDE.md`, `PLAN.md`, `vault/**`, `agents/**`, `.claude/**`, `.github/**`. Ningún agente los toca. |
+
+Zonas compartidas (cambios mínimos y avisados en la PR): `package.json`, `package-lock.json`, `app/layout.tsx`, `app/globals.css`, `components/ui/**`. En `lib/db/schema.ts` solo se **añade**; nunca se renombran ni se borran columnas.
+
+## Contratos
+
+Están fijados para que los cuatro roles trabajen en paralelo sin esperarse. No los cambies por tu cuenta: si uno no funciona, para y avisa a tu humano. Un cambio de contrato va en su propia PR con el label `contract`.
+
+### Ejercicio: `lib/exercises/data/<id>.json`
+
+```json
+{
+  "id": "contar-hasta-5",
+  "type": "fix",
+  "title": "Contar hasta 5",
+  "statement": "El programa debería imprimir los números del 1 al 5, uno por línea.",
+  "targetMisconception": "range_includes_end",
+  "code": "for i in range(1, 5):\n    print(i)\n",
+  "solution": "for i in range(1, 6):\n    print(i)\n",
+  "expectedOutput": "1\n2\n3\n4\n5\n",
+  "hints": [
+    "¿Cuál es el último número que imprime ahora? ¿Por qué crees que se para ahí?",
+    "Fíjate en el segundo número que le pasas a range.",
+    "Ejemplo parecido: range(0, 3) da 0, 1 y 2. El segundo número nunca se incluye."
+  ]
+}
+```
+
+- `type` es uno de estos:
+  - `fix`: `code` tiene un bug y el alumno lo arregla.
+  - `predict`: el alumno lee `code` y escribe qué imprimirá.
+  - `parsons`: `code` es el programa correcto y el alumno ordena sus líneas.
+- `solution` solo existe en `fix`.
+- **Comprobar** es comparar la salida con `expectedOutput`, ignorando los espacios del final.
+  - En `fix` y `parsons`, el cliente ejecuta con Pyodide y manda `passed`.
+  - En `predict`, `passed` lo calcula el servidor.
+- `hints` lleva 3 pistas de referencia para el Tutor: 1) una pregunta, 2) dónde mirar, 3) un ejemplo parecido.
+- **Al cliente solo le llega `toPublic(exercise)`:** sin `solution` ni `hints`. En `predict` tampoco lleva `expectedOutput`. En `parsons`, `code` se sustituye por `lines`: las líneas desordenadas y sin sangría.
+
+### Errores típicos: `lib/exercises/data/errores.json`
+
+Es la lista cerrada de PLAN.md (sección 7). El Diagnosticador solo puede devolver uno de estos ids o `other`:
+
+| id | Error |
+|---|---|
+| `range_includes_end` | Cree que `range(n)` incluye `n` |
+| `range_starts_at_one` | Cree que `range` empieza en 1 |
+| `off_by_one` | Se pasa o se queda corto por uno en los límites |
+| `indentation_scope` | La sangría saca una línea del bucle o la mete dentro |
+| `accumulator_reset` | El acumulador se reinicia dentro del bucle |
+| `assign_vs_compare` | Confunde `=` con `==` |
+
+Cada entrada lleva `{ "id", "name", "description", "example" }`. `name` es el texto legible que ve el profesor.
+
+### Tipos compartidos: `lib/types.ts`
+
+```ts
+export type MisconceptionId =
+  | "range_includes_end" | "range_starts_at_one" | "off_by_one"
+  | "indentation_scope" | "accumulator_reset" | "assign_vs_compare";
+
+export type ExerciseType = "fix" | "predict" | "parsons";
+
+export type Diagnosis = {
+  category: MisconceptionId | "other";
+  confidence: number; // 0..1
+  evidence: string;   // una frase que cita el código o lo que ha dicho el alumno
+};
+
+export type CellState = "not_started" | "in_progress" | "stuck" | "solved";
+```
+
+### Base de datos (SQLite)
+
+| Tabla | Columnas |
+|---|---|
+| `students` | `id` (uuid), `name`, `createdAt` |
+| `attempts` | `id`, `studentId`, `exerciseId`, `answer` (código o predicción), `output`, `passed`, `timedOut`, `createdAt` |
+| `tutor_messages` | `id`, `studentId`, `exerciseId`, `role` (`student` · `tutor`), `text`, `hintLevel` (nullable), `createdAt` |
+| `diagnoses` | `id`, `studentId`, `exerciseId`, `attemptId` (nullable), `category`, `confidence`, `evidence`, `createdAt`. El último de cada alumno y ejercicio es el vigente: es su memoria. |
+| `explanations` | `id`, `category`, `options` (JSON con 2–3 `{ style, text }`), `chosenIndex` (nullable), `editedText` (nullable), `createdAt` |
+| `plans` | `id`, `proposal` (JSON), `status` (`draft` · `approved` · `discarded`), `teacherNotes` (nullable), `createdAt` |
+
+### Rutas
+
+Pantallas: `/` (nombre y elegir alumno o profesor), `/alumno` y `/profesor`. No hay login: el alumno se identifica con la cookie `studentId`.
+
+| Ruta | Cuerpo | Respuesta | Rol |
+|---|---|---|---|
+| `GET /api/ejercicios` | (nada) | `{ exercises }` (públicos) | core |
+| `POST /api/intento` | `{ exerciseId, answer, output, passed, timedOut }` | `{ attemptId, passed, diagnosis: Diagnosis \| null }` | core |
+| `POST /api/sesion` | `{ name }` | `{ studentId }` + cookie `studentId` | alumno |
+| `POST /api/tutor` | `{ exerciseId, message }` | `{ reply, hintLevel }` | alumno |
+| `GET /api/clase/mapa` | (nada) | `{ students, exercises, cells: [{ studentId, exerciseId, state, attempts }], needsSupport, ahead }` | profesor |
+| `GET /api/clase/grupos` | (nada) | `{ groups: [{ category, name, students, examples: [{ studentName, answer, evidence }] }] }` | profesor |
+| `POST /api/clase/explicaciones` | `{ category }` | `{ id, options: [{ style: "analogia" \| "dibujo" \| "ejemplo", text }] }` | profesor |
+| `PATCH /api/clase/explicaciones` | `{ id, chosenIndex, editedText? }` | `{ ok: true }` | profesor |
+| `POST /api/clase/para-manana` | (nada) | `{ id, proposal }` | profesor |
+| `PATCH /api/clase/para-manana` | `{ id, status, teacherNotes? }` | `{ ok: true }` | profesor |
+
+- `400` si el cuerpo no es válido (se valida con Zod).
+- `401` si falta la cookie cuando hace falta.
+- El cuerpo de un error es `{ error: "mensaje en castellano" }`.
+
+## Flujo en GitHub
+
+Las tareas son issues con un label de rol. Cada rol lo lleva una sola persona con su agente. Para saber qué toca:
+
+```bash
+node agents/next.mjs --role <tu-rol>
+```
+
+Responde con una `ACTION` y los pasos exactos. Prioridad: `fix` > `label` > `sync` > `continue` > `start` > `wait` > `done`.
+
+### Estados (labels)
+
+- Issue: `status:in-progress` mientras se trabaja en ella y aún no tiene PR.
+- PR: `status:needs-review` → (`status:changes-requested` → `status:needs-review`)… → `status:approved` → un **humano** la fusiona.
+- Cualquier comentario humano nuevo en una PR lo detecta el agente dueño, sin tocar labels, y tiene prioridad sobre los del revisor.
+
+### Ramas y PR
+
+- Una issue = una rama = una PR. Rama: `feat/<número-issue>-<slug>` (el script te da el nombre).
+- La base es `main`, o la rama de otra PR aún abierta si tu issue depende de ella (PR apilada). El script te dice cuál.
+- El cuerpo de la PR sigue `.github/pull_request_template.md` e incluye `Closes #<issue>`. Escríbelo en `.agent-tmp/` y pásalo con `--body-file`.
+- Antes de abrir la PR, todo esto tiene que pasar: `npm run lint && npm run typecheck && npm test && npm run build`.
+
+### Commits
+
+Siguen las reglas de `CLAUDE.md` (en inglés, una sola línea corta, sin `Co-Authored-By` ni atribución a la IA) con formato **Conventional Commits**: `<tipo>(<scope>): <qué hace>`.
+
+- Tipos: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `style`, `perf`.
+- Scopes: `core`, `db`, `ai`, `alumno`, `profesor`, `api`, `content`, `seed`.
+- Ejemplos: `feat(alumno): run student code in a pyodide worker`, `fix(api): reject attempts without cookie (R2-1)`.
+- El título de la PR sigue el mismo formato. Ni el cuerpo de la PR ni los commits llevan atribución a la IA.
+
+### Responder a una review o a un comentario humano
+
+1. Orden: comentarios humanos → 🔴 → 🟡 → 🟢 (solo si cuesta menos de 10 minutos).
+2. Un commit por punto, con su id: `(R2-1)` para los del revisor y `(H1)`, `(H2)`… para los humanos.
+3. Si no estás de acuerdo con un punto, no lo apliques: explícalo en la respuesta.
+4. Pasa los checks, haz push y responde con **un** comentario:
+
+```markdown
+<!-- agent-fix round=2 -->
+## 🔧 Cambios ronda 2
+
+| Punto | Estado | Commit / motivo |
+|---|---|---|
+| H1 | ✅ hecho | 9f8e7d6 |
+| R2-1 | ✅ hecho | a1b2c3d |
+| R2-2 | ❌ no aplicado | Rompería el contrato de /api/clase/mapa |
+```
+
+5. Vuelve a poner `status:needs-review` si no lo tenía (el script te da el comando).
+
+### Sincronizar con el resto
+
+- Si la base de tu PR cambia o se fusiona, el script te dice `ACTION: sync`. Haz `git rebase origin/<base>` y luego `git push --force-with-lease`. **Nunca** uses `--force` a secas ni hagas push a `main`.
+- Si una PR de la que dependes se fusiona antes de que abras la tuya, rebasa sobre `origin/main` y abre la PR con `--base main`.
+- Conflicto en `package-lock.json`: ejecuta `npm install` y luego `git add package-lock.json`. Conflicto en `package.json`: conserva las dependencias de los dos lados.
+- Si el conflicto está en archivos de otro rol, haz `git rebase --abort` y avisa a tu humano.
+
+### Solapes entre PR (revisor)
+
+Que dos agentes se pisen quiere decir que hacen la misma pieza de dos formas incompatibles sin saberlo: dos tablas, dos rutas, dos tipos o dos helpers para lo mismo. Cada PR por separado puede estar bien y aun así romper el proyecto al juntarlas.
+
+1. `next.mjs` le da al revisor las otras PR abiertas que tocan los mismos archivos. Que una PR apilada toque lo mismo que la de debajo es normal.
+2. El revisor busca además **duplicados de concepto** con otro nombre, en `main` y en las otras PR abiertas.
+3. Un solape es 🔴 en la PR que se revisa: «Solape con #N: usa … de #N en lugar de …». Si para usarlo hay que trabajar encima de #N, el agente rebasa sobre esa rama y cambia la base con `gh pr edit <n> --base <rama>`.
+4. **Se adapta la PR que llegó después** (número mayor), salvo que la otra incumpla un contrato. En ese caso, o si no está claro, el revisor avisa a su humano.
+5. Solo se comenta en la PR que se está revisando.
+
+### Formato de review (revisor)
+
+Un solo comentario por ronda, con este formato exacto. Los agentes de desarrollo lo leen automáticamente:
+
+```markdown
+<!-- agent-review round=2 sha=<headRefOid> verdict=changes -->
+## 🤖 Review · ronda 2 · Cambios necesarios
+
+**Comprobaciones:** lint ✅ · typecheck ✅ · test ✅ · build ❌ · probado: `POST /api/intento` con curl
+
+### 🔴 Bloqueante
+- **R2-1** `app/api/tutor/route.ts:42`: la pista de nivel 3 incluye la línea corregida. Debe ser un ejemplo parecido, no la solución.
+
+### 🟡 Mejora
+- **R2-2** `app/profesor/page.tsx:18`: con 0 alumnos el mapa sale vacío sin explicación. Añade un estado vacío que diga qué va a aparecer.
+
+### 🟢 Opcional
+- **R2-3** …
+```
+
+- Con `verdict=approved`, el título es `## 🤖 Review · ronda N · Aprobada` y solo puede haber puntos 🟢.
+- Si una sección no tiene puntos, se omite.
+- Cada punto dice archivo y línea, qué pasa y qué se espera, sin escribir la solución entera.
+
+### Merge
+
+Solo lo hacen los humanos: `gh pr merge <n> --merge --delete-branch`. Se usan **merge commits, no squash**, para que las PR apiladas no se rompan. Primero se fusionan las PR de debajo.
+
+## Nunca
+
+- Hacer merge, hacer push a `main` o usar `push --force` sin `--with-lease`.
+- Leer `.env.local` o mostrar la clave.
+- Trabajar en una issue de otro rol.
+- Cambiar un contrato sin avisar.
+- Tocar los archivos de los humanos.
+- Dar la solución al alumno, en ninguna respuesta del Tutor, de la API ni en el HTML.
