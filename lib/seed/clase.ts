@@ -18,6 +18,8 @@
  *   --resolver N   N students of the group (by default the biggest one) solve their pending
  *                  exercises one by one, every 6–12 s (÷ speed): the teacher sees the group shrink.
  *   --grupo ID     typical error of the group to shrink
+ *   --codigo X     teacher code, to read the groups (/api/clase/*, #159). By default,
+ *                  PROFESOR_CODIGO from the environment or .env.local.
  *
  * The output of each wrong try is computed with the local python3 (as Pyodide would do in
  * the browser). Without python3 the output is sent empty.
@@ -27,6 +29,7 @@ import path from "node:path";
 import { correctAnswer, planClass, type Action, type SeedAttempt, type SeedExercise } from "./plan";
 import { runPython } from "./python";
 import { runScript, UserError } from "../../scripts/errores";
+import { MISSING_CODE_HELP, profesorHeaders, scriptProfesorCode } from "../../scripts/profesor";
 import { pickToResolve, type ApiCell, type ApiGroup } from "./resolver";
 
 // `npm run seed:clase` always runs from the repository root.
@@ -145,8 +148,10 @@ async function main() {
 
 /** --resolver: some students of a group solve what they had pending, little by little. */
 async function resolve(args: ReturnType<typeof readArgs>, byId: Map<string, SeedExercise>) {
+  const headers = profesorHeaders(scriptProfesorCode(process.argv.slice(2)));
   const getJson = async <T>(route: string): Promise<T> => {
-    const res = await fetch(`${args.url}${route}`);
+    const res = await fetch(`${args.url}${route}`, { headers });
+    if (res.status === 401) throw new UserError(`${route}: ${MISSING_CODE_HELP}`);
     if (!res.ok) throw new UserError(`${route} respondió ${res.status}`);
     return (await res.json()) as T;
   };
