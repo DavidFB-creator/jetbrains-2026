@@ -105,7 +105,8 @@ Una sección por cada criterio del enunciado (`vault/jetbrains-reto.md`, «Judgi
 
 | Evidencia | Dónde | Estado el 2026-11-28 |
 |---|---|---|
-| Guion de 5 minutos, con comandos probados y plan B | `docs/demo.md` (#57, #82, #89) | Al día con esta medición |
+| Guion de 5 minutos, con comandos probados y plan B | `docs/demo.md` (#57, #82, #89, #105) | Al día con esta medición |
+| La demo se prepara con un comando | `npm run demo:preparar` (#102) | **50 s** con la build rehecha y **48 s** sin ella (macOS, 2026-11-28 18:10): ✅ en base de datos, 8 ejercicios, 6 errores e IA (1307 ms); seed sin errores; grupos 5 · 4 · 3 · 2 · 2 · 1 y luego 6 · 4 · 3 · 2 · 1 · 1. Parado con el PID de `data/demo-server.pid` |
 | Esperas del ensayo, por bloque | `docs/demo.md`, «Ensayo cronometrado» (#82) | Medido por la API (bloque del profesor: unos 22 s de esperas en serie) |
 | Diapositivas, cada cifra con su fuente | `docs/presentacion.md` (#72, #82) | Cifras revisadas contra esta hoja en la misma PR |
 | Ensayo completo con voz | — | **sin medir**: lo tiene que cronometrar el equipo, en el navegador y hablando |

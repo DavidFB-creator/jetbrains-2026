@@ -2,56 +2,52 @@
 
 Basado en `PLAN.md`, sección 11. Hacen falta dos personas: una habla y otra lleva el teclado. Hay dos pestañas del navegador, **Alumno** (`/alumno`) y **Profesor** (`/profesor`), y dos terminales.
 
-Todos los comandos se han probado con `npm run build && npm run start`. La última prueba, del 2026-11-28, fue sobre `main` con la ficha del alumno (#74) y el «pensando…» del Tutor (#73). Los tiempos medidos están al final, en «Ensayo cronometrado».
+Todos los comandos se han probado con `npm run demo:preparar` o con `npm run build && npm run start`. La última prueba, del 2026-11-28, fue sobre `main` con la ficha del alumno (#74) y el «pensando…» del Tutor (#73). Los tiempos medidos están al final, en «Ensayo cronometrado».
 
 ## Antes de empezar (15 minutos antes)
 
-1. **Base de datos limpia, solo para la demo.** No toca `data/app.db` de cada uno.
+1. **Un solo comando lo deja todo listo.** Necesita `OPENAI_API_KEY` y `OPENAI_MODEL` en `.env.local`.
 
    ```bash
-   DATABASE_URL=file:data/demo.db npm run db:push -- --force
+   npm run demo:preparar
    ```
 
-2. **App en modo producción** (terminal 1). Necesita `OPENAI_API_KEY` y `OPENAI_MODEL` en `.env.local`.
+   Hace, en orden:
+   - crea `data/demo.db` limpia (no toca `data/app.db` de cada uno);
+   - rehace la build si hace falta;
+   - arranca `next start` en segundo plano, en el puerto 3000 (otro con `-- --port 3001`; si el puerto está ocupado, para y lo dice sin matar nada);
+   - comprueba `/api/salud?ia=1`;
+   - lanza la clase simulada (`seed:clase -- --students 20 --speed 10 --tutor 0`) y enseña los grupos.
 
-   ```bash
-   npm run build
-   DATABASE_URL=file:data/demo.db npm run start
+   **Tarda unos 50 s**: 50 s con la build rehecha y 48 s sin ella (medido el 2026-11-28 en macOS; el revisor midió 73 s en Linux y David, 60 s en Windows). Termina así (salida de la prueba, hecha con `--port 3132`; aquí, con el puerto por defecto):
+
+   ```text
+   ▸ Salud (/api/salud?ia=1)
+     ✅ Base de datos
+     ✅ Ejercicios: 8
+     ✅ Errores típicos: 6
+     ✅ IA: gpt-5.6-luna responde en 1307 ms (esfuerzo low)
+   ▸ Clase simulada: seed:clase -- --students 20 --speed 10 --tutor 0 (unos 45 s)
+     Hecho en 45 s: 21 alumnos, 169 intentos (108 resueltos), 1 mensaje al Tutor, 0 errores.
+   ▸ Grupos (/api/clase/grupos)
+     ✅ 6 grupos: 5 · 4 · 3 · 2 · 2 · 1
+   ✔ Demo lista en 50 s. El servidor sigue corriendo.
+     Profesor: http://localhost:3000/profesor
+     Alumno:   http://localhost:3000/alumno
+     Para pararlo: kill <PID>
    ```
 
-3. **Comprueba que todo está listo** (terminal 2). Tarda unos 2 s y hace una llamada mínima a la IA.
+   - **Todo ✅**: sigue con el paso 2. Los 21 alumnos son 20 simulados y siempre **Hugo Medina**, el alumno guion de la ficha (ver el minuto del profesor). Hugo es el único que escribe al Tutor aunque se use `--tutor 0`: una sola llamada.
+   - **Los grupos**: en las pruebas salieron 6 · 4 · 3 · 3, 5 · 4 · 3 · 3, 5 · 4 · 3 · 2 · 2 · 1 y 6 · 4 · 3 · 2 · 1 · 1. El grupo grande tiene 5 o 6: di el número que veas.
+   - **Algún ❌ en la IA**: el script avisa del plan B y sigue. Mira la pista que imprime, corrígela, para el servidor y vuelve a lanzarlo. Si no hay forma, la demo sigue con el plan B.
+   - **Si el script falla del todo**, usa la «Preparación a mano» del plan B.
+   - **Para parar el servidor** al acabar: el PID está en `data/demo-server.pid`. En macOS y Linux, `kill <PID>`; en Windows, `Stop-Process -Id <PID>`. Si `kill` da un error raro como «command not found: pidof» (pasó en un Mac con zsh, donde `kill` estaba redefinido), usa `/bin/kill <PID>`.
 
-   ```bash
-   curl -s "localhost:3000/api/salud?ia=1"
-   ```
+2. **Pyodide en caché.** Abre `http://localhost:3000`, entra con un nombre de prueba y abre un ejercicio de «Arregla el bug». Pulsa «Comprobar» una vez: así Pyodide, que se descarga de jsDelivr, queda en la caché del navegador. Después cierra la pestaña.
 
-   Tiene que salir `"ok":true`, `"db":"ok"`, `"ejercicios":8`, `"errores":6` y, dentro de `"ia"`, `"configurada":true` y `"responde":true`. En la prueba salió:
+3. **Reserva por si cae la IA o la wifi.** En `/profesor`, en el grupo «Cree que range(n) incluye n», pulsa «Proponer explicaciones» y elige una. Pulsa también «Proponer calentamiento» en «Para mañana». Las dos cosas se guardan y siguen en pantalla aunque luego falle la IA. En la demo pedirás otras propuestas.
 
-   ```json
-   {"ok":true,"db":"ok","ejercicios":8,"errores":6,"ia":{"configurada":true,"modelo":"gpt-5.6-luna","esfuerzo":"low","responde":true,"ms":1124}}
-   ```
-
-   Si algo sale `false` o distinto:
-   - `"configurada":false`: falta `OPENAI_API_KEY` u `OPENAI_MODEL` en `.env.local`. Corrígelo y reinicia `npm run start`.
-   - `"responde":false`: el campo `"pista"` dice qué cambiar. Corrígelo y repite el `curl`. Si la IA no responde, sigue igualmente: el plan B lo cubre.
-   - `"db"` con un mensaje de error: repite el paso 1.
-   - Menos de 8 ejercicios o 6 errores: algún JSON de `lib/exercises/data/` está mal, y el mensaje de la respuesta dice cuál.
-
-4. **Clase simulada** (terminal 2). Tarda unos 45 s, porque la IA diagnostica cada intento: lánzala antes, no durante la demo.
-
-   ```bash
-   npm run seed:clase -- --students 20 --speed 10 --tutor 0
-   ```
-
-   Crea 20 alumnos simulados y, además, siempre a **Hugo Medina**, el alumno guion de la ficha (ver el minuto del profesor). Es el único que escribe al Tutor aunque se use `--tutor 0`: una sola llamada.
-
-   Al terminar, en `/profesor` tienen que verse los grupos (en las pruebas: 6 · 4 · 3 · 3, 5 · 4 · 3 · 3 y, el 2026-11-28 a las 17:50, 5 · 4 · 3 · 2 · 2 · 1), 3 alumnos en «Necesitan apoyo» y 3 en «Van sobrados». Si un grupo sale con uno menos, es normal: el Diagnosticador real a veces etiqueta a un alumno con un error vecino. En el guion, «6» es el tamaño del grupo grande: di el número que veas.
-
-5. **Pyodide en caché.** Abre `http://localhost:3000`, entra con un nombre de prueba y abre un ejercicio de «Arregla el bug». Pulsa «Comprobar» una vez: así Pyodide, que se descarga de jsDelivr, queda en la caché del navegador. Después cierra la pestaña.
-
-6. **Reserva por si cae la IA o la wifi.** En `/profesor`, en el grupo «Cree que range(n) incluye n», pulsa «Proponer explicaciones» y elige una. Pulsa también «Proponer calentamiento» en «Para mañana». Las dos cosas se guardan y siguen en pantalla aunque luego falle la IA. En la demo pedirás otras propuestas.
-
-7. **Deja abiertas** dos pestañas, `http://localhost:3000` (para el alumno) y `http://localhost:3000/profesor`, con zoom al 125 % para el proyector.
+4. **Deja abiertas** dos pestañas, `http://localhost:3000` (para el alumno) y `http://localhost:3000/profesor`, con zoom al 125 % para el proyector.
 
 ## Durante la demo
 
@@ -100,12 +96,57 @@ Todos los comandos se han probado con `npm run build && npm run start`. La últi
 
 | Si falla… | Qué pasa | Qué hacer |
 |---|---|---|
-| **La IA** (clave, cuota, API caída) | `/api/salud?ia=1` da `"responde":false`. El Tutor sigue contestando con las pistas de reserva de cada ejercicio (pregunta → dónde mirar → ejemplo parecido). El mapa, la ficha y los grupos ya diagnosticados en el seed siguen funcionando. «Proponer…» da un error en castellano. | Enseña las explicaciones y el calentamiento que guardaste en el paso 6 de la preparación. No pulses «Pedir otras propuestas». |
-| **La wifi** | La app es local y no necesita red, salvo la IA y la primera carga de Pyodide. | Usa los datos del móvil. Si no hay red: Pyodide ya está en caché (paso 5) y la IA cae al plan de arriba. |
+| **La IA** (clave, cuota, API caída) | `/api/salud?ia=1` da `"responde":false`. El Tutor sigue contestando con las pistas de reserva de cada ejercicio (pregunta → dónde mirar → ejemplo parecido). El mapa, la ficha y los grupos ya diagnosticados en el seed siguen funcionando. «Proponer…» da un error en castellano. | Enseña las explicaciones y el calentamiento que guardaste en el paso 3 de la preparación. No pulses «Pedir otras propuestas». |
+| **La wifi** | La app es local y no necesita red, salvo la IA y la primera carga de Pyodide. | Usa los datos del móvil. Si no hay red: Pyodide ya está en caché (paso 2) y la IA cae al plan de arriba. |
 | **Pyodide no carga** | «Comprobar» no puede ejecutar el código en los ejercicios de arreglar y ordenar. | Usa un ejercicio de **predecir la salida** («¿Desde dónde cuenta range?»): el servidor da el veredicto sin Pyodide (#65). Si la predicción falla, «Comprobar» se bloquea hasta que el alumno le escribe al Tutor por qué cree que sale eso: la pregunta ya viene escrita en el chat, solo hay que enviarla (#81). Aprovéchalo: es otra forma de enseñar que no se puede copiar la respuesta. |
 | **El seed tarda o falla** | Los grupos salen vacíos o pequeños. | Vuelve a lanzarlo sin `--speed` (tarda más, pero carga menos la IA). Si no hay IA, el mapa se llena igual, pero sin grupos. |
 | **El resolutor no encuentra grupo** | `✘ El panel no tiene grupos…` | Comprueba que el seed terminó con «0 errores» y que `/api/salud?ia=1` da `"responde":true`. |
 | **El resolutor falla durante «Lo he explicado»** (por ejemplo, no conecta) | La tarjeta se queda en «0 de N». | Pulsa **«Deshacer»** (probado por la API: borra la marca al momento): la tarjeta vuelve a estar como antes, con el botón «Lo he explicado», y no queda ninguna marca. Cuéntalo de palabra («desde aquí, el profesor verá cuántos lo resuelven después») y sigue con «Para mañana». |
+
+### Preparación a mano (si `npm run demo:preparar` falla)
+
+Son los mismos pasos que hace el script, uno a uno.
+
+1. **Base de datos limpia, solo para la demo.** No toca `data/app.db` de cada uno.
+
+   ```bash
+   DATABASE_URL=file:data/demo.db npm run db:push -- --force
+   ```
+
+2. **App en modo producción** (terminal 1). Necesita `OPENAI_API_KEY` y `OPENAI_MODEL` en `.env.local`.
+
+   ```bash
+   npm run build
+   DATABASE_URL=file:data/demo.db npm run start
+   ```
+
+3. **Comprueba que todo está listo** (terminal 2). Tarda unos 2 s y hace una llamada mínima a la IA.
+
+   ```bash
+   curl -s "localhost:3000/api/salud?ia=1"
+   ```
+
+   Tiene que salir `"ok":true`, `"db":"ok"`, `"ejercicios":8`, `"errores":6` y, dentro de `"ia"`, `"configurada":true` y `"responde":true`. En la prueba salió:
+
+   ```json
+   {"ok":true,"db":"ok","ejercicios":8,"errores":6,"ia":{"configurada":true,"modelo":"gpt-5.6-luna","esfuerzo":"low","responde":true,"ms":1124}}
+   ```
+
+   Si algo sale `false` o distinto:
+   - `"configurada":false`: falta `OPENAI_API_KEY` u `OPENAI_MODEL` en `.env.local`. Corrígelo y reinicia `npm run start`.
+   - `"responde":false`: el campo `"pista"` dice qué cambiar. Corrígelo y repite el `curl`. Si la IA no responde, sigue igualmente: el plan B lo cubre.
+   - `"db"` con un mensaje de error: repite el paso 1.
+   - Menos de 8 ejercicios o 6 errores: algún JSON de `lib/exercises/data/` está mal, y el mensaje de la respuesta dice cuál.
+
+4. **Clase simulada** (terminal 2). Tarda unos 45 s, porque la IA diagnostica cada intento: lánzala antes, no durante la demo.
+
+   ```bash
+   npm run seed:clase -- --students 20 --speed 10 --tutor 0
+   ```
+
+   Crea 20 alumnos simulados y, además, siempre a **Hugo Medina**, el alumno guion de la ficha (ver el minuto del profesor). Es el único que escribe al Tutor aunque se use `--tutor 0`: una sola llamada.
+
+   Al terminar, en `/profesor` tienen que verse los grupos (en las pruebas: 6 · 4 · 3 · 3, 5 · 4 · 3 · 3 y, el 2026-11-28 a las 17:50, 5 · 4 · 3 · 2 · 2 · 1), 3 alumnos en «Necesitan apoyo» y 3 en «Van sobrados». Si un grupo sale con uno menos, es normal: el Diagnosticador real a veces etiqueta a un alumno con un error vecino. En el guion, «6» es el tamaño del grupo grande: di el número que veas.
 
 ## Ensayo cronometrado
 
@@ -113,6 +154,7 @@ Hecho el 2026-11-28, con la clave real (`gpt-5.6-luna`, esfuerzo `low`), sobre `
 
 | Paso | Espera medida |
 |---|---|
+| `npm run demo:preparar` (todo: base de datos, build, servidor, salud y seed), 2026-11-28 18:10 | **50 s** con la build rehecha y **48 s** sin ella (macOS). El revisor: 73 s en Linux; David: 60 s en Windows |
 | `npm run build` (con caché) | 7 s |
 | `npm run start` hasta responder | 0,4 s |
 | `curl -s "localhost:3000/api/salud?ia=1"` | 1,2 s |
