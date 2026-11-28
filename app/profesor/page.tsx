@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { BotonSalir } from "@/components/profesor/BotonSalir";
 import { ComoEntran } from "@/components/profesor/ComoEntran";
+import { EnlaceTutorias } from "@/components/profesor/EnlaceTutorias";
 import { GruposClase } from "@/components/profesor/GruposClase";
 import { GruposServidor } from "@/components/profesor/GruposServidor";
 import { InterruptorProyector } from "@/components/profesor/InterruptorProyector";
@@ -67,6 +68,7 @@ export default function ProfesorPage() {
             <IconoPizarra className="size-4" />
             Pizarra
           </Link>
+          <EnlaceTutorias />
           <BotonTema />
         </div>
         <div aria-hidden className="h-0.5 bg-linear-to-r from-sky-700 via-sky-400 to-cyan-300" />
