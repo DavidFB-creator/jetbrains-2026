@@ -45,7 +45,7 @@ Todos los comandos se han probado con `npm run build && npm run start`. La últi
 
    Crea 20 alumnos simulados y, además, siempre a **Hugo Medina**, el alumno guion de la ficha (ver el minuto del profesor). Es el único que escribe al Tutor aunque se use `--tutor 0`: una sola llamada.
 
-   Al terminar, en `/profesor` tienen que verse los grupos (en las pruebas: 6 · 4 · 3 · 3 y 5 · 4 · 3 · 3), 3 alumnos en «Necesitan apoyo» y 3 en «Van sobrados». Si un grupo sale con uno menos, es normal: el Diagnosticador real a veces etiqueta a un alumno con un error vecino. En el guion, «6» es el tamaño del grupo grande: di el número que veas.
+   Al terminar, en `/profesor` tienen que verse los grupos (en las pruebas: 6 · 4 · 3 · 3, 5 · 4 · 3 · 3 y, el 2026-11-28 a las 17:50, 5 · 4 · 3 · 2 · 2 · 1), 3 alumnos en «Necesitan apoyo» y 3 en «Van sobrados». Si un grupo sale con uno menos, es normal: el Diagnosticador real a veces etiqueta a un alumno con un error vecino. En el guion, «6» es el tamaño del grupo grande: di el número que veas.
 
 5. **Pyodide en caché.** Abre `http://localhost:3000`, entra con un nombre de prueba y abre un ejercicio de «Arregla el bug». Pulsa «Comprobar» una vez: así Pyodide, que se descarga de jsDelivr, queda en la caché del navegador. Después cierra la pestaña.
 
@@ -76,7 +76,7 @@ Todos los comandos se han probado con `npm run build && npm run start`. La últi
 
    Di: «con el código solo, parecía un despiste de uno; al hablar con el Tutor, el Diagnosticador entiende el error de fondo y lo cambia. No es un diagnóstico de un solo disparo». Cierra la ficha.
 
-   En las 4 pruebas con la clave real (#86) cambió siempre de `off_by_one` a `range_includes_end`, pero con confianza 0,99–1,00 en los dos: **no digas que «gana confianza»**, porque ya la tenía alta. Si un día no cambia, la ficha de Laura sirve igual: enseña la lista de diagnósticos de cada intento y cada mensaje.
+   En las 5 pruebas con la clave real (#86 y `docs/evidencias.md`) cambió siempre de `off_by_one` a `range_includes_end`, pero con confianza 0,99–1,00 en los dos: **no digas que «gana confianza»**, porque ya la tenía alta. Si un día no cambia, la ficha de Laura sirve igual: enseña la lista de diagnósticos de cada intento y cada mensaje.
 3. **Errores agrupados**: «6 alumnos creen que `range(n)` incluye `n`». Abre los ejemplos: el código real de cada alumno y la frase del Diagnosticador que lo justifica.
 4. Lanza en la terminal 2, **antes** de pedir explicaciones, para que las dos esperas coincidan:
 
