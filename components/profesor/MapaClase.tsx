@@ -8,6 +8,7 @@ import { Anuncio, useAnuncio } from "./Anuncio";
 import { connectionChange, countChange } from "./anuncios";
 import { FichaAlumno } from "./FichaAlumno";
 import { ControlesMapa, useMapRows } from "./OrdenMapa";
+import { VistaEjercicio } from "./VistaEjercicio";
 import { useStudentName } from "./modo-proyector";
 import { REFRESH_MS, usePolling } from "./use-polling";
 
@@ -27,6 +28,8 @@ export function MapaClase() {
   const status = usePolling<ClassMap>("/api/clase/mapa");
   // The student whose file is open (from the map or from either list), or null.
   const [selected, setSelected] = useState<MapStudent | null>(null);
+  // The exercise whose answers are open (a click on a column header, #154), or null.
+  const [exercise, setExercise] = useState<{ id: string; title: string } | null>(null);
   const nameOf = useStudentName(status.kind === "ready" ? status.data.students.map((s) => s.id) : []);
   // For screen readers (#134): the refresh line is not a live region (it changes every
   // 3 s); only a change in «Necesitan apoyo» or in the connection is announced.
@@ -75,7 +78,7 @@ export function MapaClase() {
             </h2>
             <ControlesMapa state={mapRows} />
             <Legend />
-            <Grid map={map} rows={mapRows.rows} onOpen={setSelected} nameOf={nameOf} />
+            <Grid map={map} rows={mapRows.rows} onOpen={setSelected} onOpenExercise={setExercise} nameOf={nameOf} />
           </section>
           <aside className="grid gap-6 sm:grid-cols-2 xl:w-80 xl:grid-cols-1">
             <AtascadosSinAyuda onOpen={setSelected} nameOf={nameOf} />
@@ -100,6 +103,15 @@ export function MapaClase() {
           </aside>
         </div>
       )}
+      {exercise && (
+        <VistaEjercicio
+          key={exercise.id}
+          exercise={exercise}
+          nameOf={nameOf}
+          onOpenStudent={setSelected}
+          onClose={() => setExercise(null)}
+        />
+      )}
       {selected && <FichaAlumno key={selected.id} student={selected} onClose={() => setSelected(null)} />}
     </div>
   );
@@ -120,7 +132,7 @@ function Legend() {
         </li>
       ))}
       <li className="text-zinc-700">
-        El número es cuántas veces ha pulsado «Comprobar». Pulsa un nombre para ver su ficha.
+        El número es cuántas veces ha pulsado «Comprobar». Pulsa un nombre para ver su ficha, o un ejercicio para ver qué ha respondido la clase.
       </li>
     </ul>
   );
@@ -130,12 +142,15 @@ function Grid({
   map,
   rows,
   onOpen,
+  onOpenExercise,
   nameOf,
 }: {
   map: ClassMap;
   /** The students to draw, in order (#140). */
   rows: MapStudent[];
   onOpen: OpenFile;
+  /** A click on a column header: what the class answered in that exercise (#154). */
+  onOpenExercise: (exercise: { id: string; title: string }) => void;
   nameOf: NameOf;
 }) {
   const cells = new Map<string, MapCell>(map.cells.map((c) => [`${c.studentId}/${c.exerciseId}`, c]));
@@ -154,11 +169,18 @@ function Grid({
               <th
                 key={exercise.id}
                 scope="col"
-                title={exercise.title}
-                className="min-w-24 px-2 py-2 text-center align-bottom font-semibold text-zinc-950"
+                className="min-w-24 px-1 py-1 text-center align-bottom font-semibold text-zinc-950"
               >
-                <span className="block text-base text-zinc-600">Ej. {i + 1}</span>
-                <span className="line-clamp-2 text-base leading-tight">{exercise.title}</span>
+                {/* A button: what the class answered in this exercise (#154). */}
+                <button
+                  type="button"
+                  onClick={() => onOpenExercise({ id: exercise.id, title: exercise.title })}
+                  title={`Ver qué ha respondido la clase en «${exercise.title}»`}
+                  className="w-full rounded-md px-1 py-1 underline decoration-zinc-400 decoration-2 underline-offset-4 hover:bg-violet-50 hover:decoration-violet-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700"
+                >
+                  <span className="block text-base text-zinc-600">Ej. {i + 1}</span>
+                  <span className="line-clamp-2 text-base leading-tight">{exercise.title}</span>
+                </button>
               </th>
             ))}
           </tr>
