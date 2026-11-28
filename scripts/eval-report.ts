@@ -533,7 +533,7 @@ export function renderCalibrationReport(
     groupRuns.length === 0
       ? "No se han medido (`--sin-grupos`)."
       : [
-          `Cada fila es un \`demo:preparar\` completo (la misma clase simulada de 20 alumnos más Hugo), con el servidor usando ese prompt. Un alumno entra en un grupo si su diagnóstico tiene ${GROUP_MIN_CONFIDENCE.toFixed(1)} de confianza o más.`,
+          `Cada fila es un \`demo:preparar\` completo (siempre la misma clase simulada, la de \`seed:clase -- --students 20 --speed 10 --tutor 0\`), con el servidor usando ese prompt. Un alumno entra en un grupo si su diagnóstico tiene ${GROUP_MIN_CONFIDENCE.toFixed(1)} de confianza o más.`,
           "",
           "| Prompt · pasada | Grupos | Tamaños | Alumnos en algún grupo |",
           "|---|---|---|---|",
@@ -570,7 +570,7 @@ export function renderCalibrationReport(
     `- ${meta.passes} ${meta.passes === 1 ? "pasada" : "pasadas"} por prompt sobre los mismos casos, alternando los prompts, con ${meta.concurrency} llamadas a la vez. En esta evaluación el límite sube a ${seconds(meta.timeoutMs)} para no perder casos por tiempo.`,
     "- Cada caso se diagnostica sin diagnósticos anteriores, igual que en `npm run eval:diagnosticador`.",
     "- Los grupos salen de `GET /api/clase/grupos` después de un `npm run demo:preparar` completo, con el servidor arrancado con `DIAGNOSTICADOR_PROMPT=<prompt>`.",
-    "- Son pocos casos (5 ambiguos): las medias de dos pasadas sirven para ver si el efecto es claro, no para afinar decimales.",
+    `- Son pocos casos (${actual.ambiguousTotal} ambiguos): las medias de ${meta.passes} pasadas sirven para ver si el efecto es claro, no para afinar decimales.`,
     "",
   ];
   return lines.filter((l) => l !== null).join("\n");
