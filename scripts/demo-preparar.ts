@@ -4,7 +4,8 @@
  *   npm run demo:preparar [-- --port 3001]
  *
  * 1. Wipes and creates data/demo.db (never touches data/app.db).
- * 2. Runs `npm run build` if there is no build or the code is newer.
+ * 2. Leaves the app's own copy of Pyodide in public/ (scripts/pyodide.ts, #157) and says which one
+ *    «Arregla el bug» will use; then runs `npm run build` if there is no build or the code is newer.
  * 3. Starts `next start` on that database, in the background (port 3000 by default).
  *    If the port is busy it stops and says so, without killing anything.
  * 4. Checks /api/salud?ia=1. If the AI doesn't answer it warns about plan B and carries on.
@@ -32,12 +33,14 @@ import {
   needsBuild,
   parseDemoArgs,
   planDatabase,
+  pyodideLine,
   saludSummary,
   seedSummary,
   type DbPlan,
 } from "./demo-report";
 import { portBusy } from "./demo-puerto";
 import { runScript, UserError } from "./errores";
+import { ensureLocalPyodide } from "./pyodide";
 
 // `npm run demo:preparar` always runs from the repository root.
 const ROOT = process.cwd();
@@ -252,6 +255,10 @@ async function main() {
       console.log(args.nueva ? "  ✅ Borrada y creada de nuevo (--nueva)." : "  ✅ Creada desde cero: es la primera vez.");
     }
   }
+
+  // Before the server starts: it serves public/ as it is (#157).
+  step("Pyodide (para «Arregla el bug»)");
+  console.log(`  ${pyodideLine(ensureLocalPyodide(ROOT))}`);
 
   step("Build de producción");
   buildIfStale(plan.databaseUrl);
