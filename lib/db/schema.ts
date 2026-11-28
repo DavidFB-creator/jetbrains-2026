@@ -2,6 +2,7 @@
 // Only ADD columns or tables here; never rename or delete them.
 import { index, integer, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import { MISCONCEPTION_IDS, type ExplanationOption } from "../types"; // relative: drizzle-kit loads this file too
+import { MOOD_IDS } from "../clase/animo"; // relative too: that file imports nothing
 
 const createdAt = () =>
   integer("created_at", { mode: "timestamp_ms" })
@@ -163,3 +164,22 @@ export const whiteboards = sqliteTable("whiteboards", {
     .notNull()
     .$defaultFn(() => new Date()),
 });
+
+/**
+ * «¿Cómo os ha ido?» (#218): how a student felt, one of the 6 options with Kodee, and an
+ * optional sentence (at most 140 characters). At most 1 per student every 30 minutes: a second
+ * answer within that time replaces the first one (lib/clase/animo-servidor.ts).
+ */
+export const moodCheckins = sqliteTable(
+  "mood_checkins",
+  {
+    id: id(),
+    studentId: text("student_id")
+      .notNull()
+      .references(() => students.id),
+    mood: text("mood", { enum: MOOD_IDS }).notNull(),
+    note: text("note"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("mood_checkins_student_idx").on(t.studentId, t.createdAt)],
+);

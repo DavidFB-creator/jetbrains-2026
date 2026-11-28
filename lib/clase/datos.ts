@@ -3,6 +3,7 @@ import { asc, eq } from "drizzle-orm";
 import { connection } from "next/server";
 import { db, schema } from "@/lib/db";
 import { getExercises, getMisconceptions } from "@/lib/exercises";
+import { studentMoods } from "./animo-servidor";
 import { buildStudentFile, type StudentFile } from "./ficha";
 import { buildClassGroups, type ClassGroup, type GroupDiagnosis, type PassedAttempt } from "./grupos";
 import { buildClassMap, type ClassMap } from "./mapa";
@@ -21,7 +22,7 @@ export async function getStudentFile(studentId: string): Promise<StudentFile | n
   if (!student) return null;
 
   const t = schema.teachingMarks;
-  const [exercises, misconceptions, marks, attemptRows, diagnosisRows, messageRows] = await Promise.all([
+  const [exercises, misconceptions, marks, attemptRows, diagnosisRows, messageRows, moods] = await Promise.all([
     getExercises(),
     getMisconceptions(),
     db.select({ id: t.id, category: t.category, members: t.members, createdAt: t.createdAt }).from(t).orderBy(t.id),
@@ -52,8 +53,9 @@ export async function getStudentFile(studentId: string): Promise<StudentFile | n
       .select({ id: tutorMessages.id, exerciseId: tutorMessages.exerciseId, role: tutorMessages.role, text: tutorMessages.text })
       .from(tutorMessages)
       .where(eq(tutorMessages.studentId, studentId)),
+    studentMoods(studentId),
   ]);
-  return buildStudentFile({
+  const file = buildStudentFile({
     student,
     exercises: exercises.map(({ id, title }) => ({ id, title })),
     attempts: attemptRows,
@@ -63,6 +65,7 @@ export async function getStudentFile(studentId: string): Promise<StudentFile | n
     marks,
     now: new Date(), // read after connection(): only at request time
   });
+  return { ...file, moods };
 }
 
 /**

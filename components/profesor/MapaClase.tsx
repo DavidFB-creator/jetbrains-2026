@@ -7,6 +7,7 @@ import { ISLA } from "@/components/ui/estilos";
 import { IconoAviso, IconoFlecha } from "@/components/ui/iconos";
 import { NEEDS_SUPPORT_MIN_STUCK, type ClassMap, type MapCell, type MapStudent } from "@/lib/clase/mapa";
 import type { CellState } from "@/lib/types";
+import { AnimoClase } from "./AnimoClase";
 import { AtascadosSinAyuda } from "./AtascadosSinAyuda";
 import { Anuncio, useAnuncio } from "./Anuncio";
 import { connectionChange, countChange } from "./anuncios";
@@ -117,6 +118,10 @@ export function MapaClase() {
               onOpen={setSelected}
               nameOf={nameOf}
             />
+            {/* «¿Cómo os ha ido?» (#218), under the alerts: whom to go to. */}
+            <div className="md:col-span-2 xl:col-span-1">
+              <AnimoClase onOpen={setSelected} nameOf={nameOf} />
+            </div>
           </aside>
           <section aria-labelledby="mapa-titulo" className="min-w-0 flex-1">
             <h2 id="mapa-titulo" className="sr-only">
