@@ -25,6 +25,8 @@ export type EvalMeta = {
   limited: boolean;
   /** Only with --esfuerzo; without it the report stays as before. */
   effort?: string;
+  /** Only with --prompt (#131); without it the report stays as before. */
+  prompt?: string;
 };
 
 const pct = (num: number, den: number) => (den === 0 ? "—" : `${Math.round((100 * num) / den)} %`);
@@ -83,6 +85,7 @@ export function renderReport(rows: EvalRow[], categories: readonly string[], met
     `- Fecha: ${meta.date}`,
     `- Modelo: \`${meta.model}\``,
     meta.effort ? `- Esfuerzo de razonamiento: \`${meta.effort}\` (con \`--esfuerzo\`)` : null,
+    meta.prompt ? `- Prompt: \`${meta.prompt}\` (con \`--prompt\`)` : null,
     `- Casos claros: ${s.answered} de ${meta.totalClear} en \`lib/seed/attempts.json\`` +
       (meta.limited ? " (con `--limit`: muestra parcial)" : ""),
     `- Casos difíciles: ${hardRows.length} de ${meta.totalHard} en \`lib/seed/attempts-dificiles.json\``,
@@ -355,6 +358,219 @@ export function renderEffortReport(runs: EffortRun[], categories: readonly strin
     `- La latencia es la de cada llamada vista desde aquí, con la red incluida. Para medir la real, el límite sube a ${seconds(meta.timeoutMs)} en la evaluación. En la app, lo que pasa de 8 s se pierde: el intento se guarda sin diagnóstico.`,
     "- Los tokens salen de `usage` de la API de Responses.",
     "- Son pocos casos y una sola pasada: entre dos pasadas iguales pueden cambiar 1 o 2 casos. Por eso el criterio pide al menos 2 aciertos más.",
+    "",
+  ];
+  return lines.filter((l) => l !== null).join("\n");
+}
+
+// ── Prompt calibration: npm run eval:calibracion → docs/eval-calibracion.md (#131) ────────
+
+/** Students in the demo's groups (GET /api/clase/grupos), as the teacher sees them. */
+export function groupStats(groups: { students: { id: string }[] }[]) {
+  const sizes = groups.map((g) => g.students.length).sort((a, b) => b - a);
+  const inGroups = new Set(groups.flatMap((g) => g.students.map((s) => s.id))).size;
+  return { groups: groups.length, sizes, inGroups };
+}
+export type GroupStats = ReturnType<typeof groupStats>;
+
+/** One pass of every case with one prompt. `rows` follow the same order in every run. */
+export type CalibrationRun = { variant: string; pass: number; rows: EvalRow[]; wallMs: number };
+/** One `demo:preparar` with one prompt: its groups and how many students the class has. */
+export type GroupRun = { variant: string; pass: number; stats: GroupStats; students: number };
+
+const meanConfidenceOf = (rows: EvalRow[]) => mean(rows.filter((r) => r.predicted !== null).map((r) => r.confidence ?? 0));
+
+export function summarizeCalibration(run: CalibrationRun, categories: readonly string[]) {
+  const s = summarizeEffort({ effort: `${run.variant} · ${run.pass}`, rows: run.rows, wallMs: run.wallMs }, categories);
+  return { ...s, variant: run.variant, pass: run.pass, clearConfidence: meanConfidenceOf(run.rows.filter((r) => r.set === "claro")) };
+}
+export type CalibrationSummary = ReturnType<typeof summarizeCalibration>;
+
+/** Mean of the passes of one prompt, and of its runs of the demo. */
+export function averageVariant(summaries: CalibrationSummary[], groups: GroupRun[], variant: string) {
+  const own = summaries.filter((s) => s.variant === variant);
+  const avg = (pick: (s: CalibrationSummary) => number | null) => mean(own.map(pick).filter((v): v is number => v !== null));
+  const ownGroups = groups.filter((g) => g.variant === variant);
+  return {
+    variant,
+    passes: own.length,
+    clearHits: avg((s) => s.clear.hits),
+    clearTotal: own[0]?.clear.total ?? 0,
+    clearConfidence: avg((s) => s.clearConfidence),
+    ambiguousHits: avg((s) => s.ambiguous.hits),
+    ambiguousTotal: own[0]?.ambiguous.total ?? 0,
+    ambiguousConfidence: avg((s) => s.ambiguous.meanConfidence),
+    otherHits: avg((s) => s.other.hits),
+    otherTotal: own[0]?.other.total ?? 0,
+    inGroups: ownGroups.length ? mean(ownGroups.map((g) => g.stats.inGroups)) : null,
+    students: ownGroups[0]?.students ?? null,
+  };
+}
+export type VariantAverage = ReturnType<typeof averageVariant>;
+
+// Criterion, fixed before the complete run (#131). What we want, and what it may cost:
+/** The ambiguous cases' mean confidence must drop at least this much. */
+const MIN_AMBIGUOUS_DROP = 0.15;
+/** …while the clear cases' mean confidence drops at most this much. */
+const MAX_CLEAR_DROP = 0.05;
+/** Hits lost at most in each kind of case (clear, ambiguous, `other`), mean of the passes. */
+const MAX_HITS_LOSS = 1;
+/** Students in some group of the demo: at most this share fewer. */
+const MAX_GROUP_LOSS = 0.2;
+
+const num = (n: number | null) => (n === null ? "—" : Number.isInteger(n) ? String(n) : n.toFixed(1));
+const signed = (n: number) => `${n >= 0 ? "+" : "−"}${Math.abs(n).toFixed(2)}`;
+
+/** Change to `calibrado` only if it fixes the overconfidence and costs nothing that matters. */
+export function recommendPrompt(actual: VariantAverage, calibrated: VariantAverage): { change: boolean; reasons: string[] } {
+  const checks: { ok: boolean; text: string }[] = [];
+  const conf = (a: number | null, b: number | null) => (a === null || b === null ? null : b - a);
+
+  const ambiguousDrop = conf(actual.ambiguousConfidence, calibrated.ambiguousConfidence);
+  checks.push({
+    ok: ambiguousDrop !== null && -ambiguousDrop >= MIN_AMBIGUOUS_DROP - 1e-9,
+    text: `Confianza media en los ambiguos: ${fmt(actual.ambiguousConfidence)} → ${fmt(calibrated.ambiguousConfidence)}` +
+      (ambiguousDrop === null ? "" : ` (${signed(ambiguousDrop)})`) + `. Tiene que bajar al menos ${MIN_AMBIGUOUS_DROP.toFixed(2)}.`,
+  });
+  const clearDrop = conf(actual.clearConfidence, calibrated.clearConfidence);
+  checks.push({
+    ok: clearDrop !== null && -clearDrop <= MAX_CLEAR_DROP + 1e-9,
+    text: `Confianza media en los claros: ${fmt(actual.clearConfidence)} → ${fmt(calibrated.clearConfidence)}` +
+      (clearDrop === null ? "" : ` (${signed(clearDrop)})`) + `. Puede bajar como mucho ${MAX_CLEAR_DROP.toFixed(2)}.`,
+  });
+  for (const [label, a, b, total] of [
+    ["claros", actual.clearHits, calibrated.clearHits, actual.clearTotal],
+    ["ambiguos", actual.ambiguousHits, calibrated.ambiguousHits, actual.ambiguousTotal],
+    ["`other`", actual.otherHits, calibrated.otherHits, actual.otherTotal],
+  ] as const) {
+    checks.push({
+      ok: a !== null && b !== null && a - b <= MAX_HITS_LOSS + 1e-9,
+      text: `Aciertos en los ${label}: ${num(a)} → ${num(b)} de ${total}. Se puede perder como mucho ${MAX_HITS_LOSS}.`,
+    });
+  }
+  if (actual.inGroups === null || calibrated.inGroups === null) {
+    checks.push({ ok: false, text: "Alumnos en los grupos de la demo: sin medir (`--sin-grupos`), así que no se puede recomendar el cambio." });
+  } else {
+    const loss = actual.inGroups === 0 ? 0 : (actual.inGroups - calibrated.inGroups) / actual.inGroups;
+    checks.push({
+      ok: loss <= MAX_GROUP_LOSS + 1e-9,
+      text: `Alumnos en algún grupo de la demo: ${num(actual.inGroups)} → ${num(calibrated.inGroups)} de ${actual.students ?? "?"}` +
+        ` (${loss <= 0 ? "+" : "−"}${Math.round(Math.abs(loss) * 100)} %). Pueden ser como mucho un ${Math.round(MAX_GROUP_LOSS * 100)} % menos.`,
+    });
+  }
+  return { change: checks.every((c) => c.ok), reasons: checks.map((c) => `${c.ok ? "✅" : "❌"} ${c.text}`) };
+}
+
+export type CalibrationMeta = {
+  model: string;
+  date: string;
+  effort: string;
+  passes: number;
+  concurrency: number;
+  timeoutMs: number;
+  limited: boolean;
+};
+
+export function renderCalibrationReport(
+  runs: CalibrationRun[],
+  groupRuns: GroupRun[],
+  categories: readonly string[],
+  meta: CalibrationMeta,
+): string {
+  const s = runs.map((run) => summarizeCalibration(run, categories));
+  const variants = [...new Set(runs.map((r) => r.variant))];
+  const averages = variants.map((v) => averageVariant(s, groupRuns, v));
+  const actual = averages.find((a) => a.variant === "actual") ?? averages[0];
+  const calibrated = averages.find((a) => a.variant === "calibrado") ?? averages[1] ?? averages[0];
+  const rec = recommendPrompt(actual, calibrated);
+  const cols = (cell: (x: CalibrationSummary) => string) => `| ${s.map(cell).join(" | ")} |`;
+  const hits = (h: number, t: number) => `${h}/${t}`;
+  const ambiguousRows = (runs[0]?.rows ?? [])
+    .map((row, i) => ({ row, byRun: runs.map((r) => r.rows[i]) }))
+    .filter(({ row }) => row.set === "dificil" && !row.accepted.includes("other"));
+  const diff = (a: number | null, b: number | null, digits: number) =>
+    a === null || b === null ? "—" : `${b - a >= 0 ? "+" : "−"}${Math.abs(b - a).toFixed(digits)}`;
+
+  const lines: (string | null)[] = [
+    "# ¿Se puede calibrar la confianza del Diagnosticador con el prompt?",
+    "",
+    `- Fecha: ${meta.date}`,
+    `- Modelo: \`${meta.model}\` · esfuerzo \`${meta.effort}\``,
+    `- Casos: ${s[0]?.cases ?? 0} por pasada · ${meta.passes} ${meta.passes === 1 ? "pasada" : "pasadas"} por prompt` +
+      (meta.limited ? " · con `--limit`: muestra parcial" : ""),
+    "- **La app sigue usando el prompt `actual`.** `calibrado` solo lo usan esta evaluación y, para medir los grupos, un `demo:preparar` con `DIAGNOSTICADOR_PROMPT=calibrado`.",
+    "",
+    "Generado con `npm run eval:calibracion`. Los dos prompts solo se diferencian en la regla 2, la de la confianza (`DIAGNOSE_PROMPTS` en `lib/ai/diagnosticador.ts`). El calibrado pide entre 0.5 y 0.65 cuando la respuesta encaja con dos errores, no hay mensaje del alumno que lo aclare o la salida no los distingue.",
+    "",
+    "## Resultados por pasada",
+    "",
+    `| | ${s.map((x) => `\`${x.variant}\` · ${x.pass}`).join(" | ")} |`,
+    `|---|${s.map(() => "---").join("|")}|`,
+    `| Casos claros: acierto ${cols((x) => hits(x.clear.hits, x.clear.total))}`,
+    `| Casos claros: confianza media ${cols((x) => fmt(x.clearConfidence))}`,
+    `| Ambiguos: acierto ${cols((x) => hits(x.ambiguous.hits, x.ambiguous.total))}`,
+    `| **Ambiguos: confianza media** ${cols((x) => `**${fmt(x.ambiguous.meanConfidence)}**`)}`,
+    `| Ambiguos fuera de los grupos (\`other\` o < ${GROUP_MIN_CONFIDENCE.toFixed(1)}) ${cols((x) => hits(x.ambiguous.staysOut, x.ambiguous.total))}`,
+    `| \`other\`: acierto ${cols((x) => hits(x.other.hits, x.other.total))}`,
+    `| Aciertos en total ${cols((x) => hits(x.hits, x.cases))}`,
+    `| Latencia p50 ${cols((x) => ms(x.latency.p50))}`,
+    `| Tokens de salida (media) ${cols((x) => (x.outputTokens === null ? "—" : String(Math.round(x.outputTokens))))}`,
+    s.some((x) => x.failed > 0) ? `| Llamadas fallidas ${cols((x) => String(x.failed))}` : null,
+    "",
+    "## Media de las pasadas",
+    "",
+    "| | `actual` | `calibrado` | Diferencia |",
+    "|---|---|---|---|",
+    `| Casos claros: acierto | ${num(actual.clearHits)}/${actual.clearTotal} | ${num(calibrated.clearHits)}/${calibrated.clearTotal} | ${diff(actual.clearHits, calibrated.clearHits, 1)} |`,
+    `| Casos claros: confianza media | ${fmt(actual.clearConfidence)} | ${fmt(calibrated.clearConfidence)} | ${diff(actual.clearConfidence, calibrated.clearConfidence, 2)} |`,
+    `| Ambiguos: acierto | ${num(actual.ambiguousHits)}/${actual.ambiguousTotal} | ${num(calibrated.ambiguousHits)}/${calibrated.ambiguousTotal} | ${diff(actual.ambiguousHits, calibrated.ambiguousHits, 1)} |`,
+    `| **Ambiguos: confianza media** | **${fmt(actual.ambiguousConfidence)}** | **${fmt(calibrated.ambiguousConfidence)}** | **${diff(actual.ambiguousConfidence, calibrated.ambiguousConfidence, 2)}** |`,
+    `| \`other\`: acierto | ${num(actual.otherHits)}/${actual.otherTotal} | ${num(calibrated.otherHits)}/${calibrated.otherTotal} | ${diff(actual.otherHits, calibrated.otherHits, 1)} |`,
+    `| Alumnos en algún grupo de la demo | ${num(actual.inGroups)} | ${num(calibrated.inGroups)} | ${diff(actual.inGroups, calibrated.inGroups, 1)} |`,
+    "",
+    "## Grupos de la demo",
+    "",
+    groupRuns.length === 0
+      ? "No se han medido (`--sin-grupos`)."
+      : [
+          `Cada fila es un \`demo:preparar\` completo (siempre la misma clase simulada, la de \`seed:clase -- --students 20 --speed 10 --tutor 0\`), con el servidor usando ese prompt. Un alumno entra en un grupo si su diagnóstico tiene ${GROUP_MIN_CONFIDENCE.toFixed(1)} de confianza o más.`,
+          "",
+          "| Prompt · pasada | Grupos | Tamaños | Alumnos en algún grupo |",
+          "|---|---|---|---|",
+          ...groupRuns.map(
+            (g) => `| \`${g.variant}\` · ${g.pass} | ${g.stats.groups} | ${g.stats.sizes.join(" · ") || "—"} | ${g.stats.inGroups} de ${g.students} |`,
+          ),
+        ].join("\n"),
+    "",
+    "## Casos ambiguos, uno a uno",
+    "",
+    `| Ejercicio | Se acepta | ${runs.map((r) => `\`${r.variant}\` · ${r.pass}`).join(" | ")} |`,
+    `|---|---|${runs.map(() => "---").join("|")}|`,
+    ...ambiguousRows.map(
+      ({ row, byRun }) =>
+        `| \`${row.exerciseId}\` | ${row.accepted.map((c) => `\`${c}\``).join(" o ")} | ` +
+        byRun.map((r) => (r.predicted === null ? "(falló)" : `${isHit(r) ? "✔" : "✘"} ${fmt(r.confidence)}`)).join(" | ") +
+        " |",
+    ),
+    "",
+    "## Recomendación",
+    "",
+    rec.change
+      ? "**Proponemos el prompt calibrado.** Lo deciden los humanos: esta evaluación no cambia lo que usa la app."
+      : "**Nos quedamos con el prompt actual.** El calibrado no cumple todo el criterio.",
+    "",
+    ...rec.reasons.map((r) => `- ${r}`),
+    "",
+    `Criterio, fijado antes de la pasada completa, con la media de las pasadas: el calibrado tiene que bajar la confianza en los ambiguos al menos ${MIN_AMBIGUOUS_DROP.toFixed(2)}, ` +
+      `sin bajar más de ${MAX_CLEAR_DROP.toFixed(2)} la de los claros, sin perder más de ${MAX_HITS_LOSS} acierto en ningún tipo de caso ` +
+      `y sin dejar fuera de los grupos de la demo a más de un ${Math.round(MAX_GROUP_LOSS * 100)} % de los alumnos que entraban.`,
+    "",
+    "## Cómo se midió",
+    "",
+    `- ${meta.passes} ${meta.passes === 1 ? "pasada" : "pasadas"} por prompt sobre los mismos casos, alternando los prompts, con ${meta.concurrency} llamadas a la vez. En esta evaluación el límite sube a ${seconds(meta.timeoutMs)} para no perder casos por tiempo.`,
+    "- Cada caso se diagnostica sin diagnósticos anteriores, igual que en `npm run eval:diagnosticador`.",
+    "- Los grupos salen de `GET /api/clase/grupos` después de un `npm run demo:preparar` completo, con el servidor arrancado con `DIAGNOSTICADOR_PROMPT=<prompt>`.",
+    `- Son pocos casos (${actual.ambiguousTotal} ambiguos): las medias de ${meta.passes} pasadas sirven para ver si el efecto es claro, no para afinar decimales.`,
     "",
   ];
   return lines.filter((l) => l !== null).join("\n");

@@ -7,6 +7,12 @@
  *   npm run eval:diagnosticador -- --esfuerzo medium  # the same with another reasoning effort
  *   npm run eval:comparar                             # low, medium and minimal → docs/eval-esfuerzo.md
  *   npm run eval:diagnosticador -- --comparar low,medium
+ *   npm run eval:diagnosticador -- --prompt calibrado # the same with the prompt variant of #131
+ *   npm run eval:calibracion                          # actual vs calibrado, 2 passes + demo groups
+ *                                                     # → docs/eval-calibracion.md (~8 min)
+ *   npm run eval:calibracion -- --pasadas 1 --sin-grupos   # quicker, without demo:preparar
+ *
+ * eval:calibracion runs `demo:preparar` on port 3077 (data/demo.db): don't run it while a demo is on.
  *
  * Clear cases: lib/seed/attempts.json (one typical error each). Hard cases:
  * lib/seed/attempts-dificiles.json (ambiguous, or none of the typical errors).
@@ -14,20 +20,36 @@
  * Needs OPENAI_API_KEY and OPENAI_MODEL in .env.local. Runs with the `react-server`
  * condition (see package.json) so the server-only modules can be imported.
  */
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type OpenAI from "openai";
 import type { Response } from "openai/resources/responses/responses";
-import { diagnose } from "@/lib/ai/diagnosticador";
+import { DIAGNOSE_PROMPTS, diagnose, isDiagnosePrompt, type DiagnosePrompt } from "@/lib/ai/diagnosticador";
 import { aiErrorHint, EFFORTS, getAiClient, type AiClient } from "@/lib/ai/client";
 import { getExercises, getMisconceptions } from "@/lib/exercises";
+import type { ApiGroup } from "@/lib/seed/resolver";
 import { runPython } from "@/lib/seed/python";
 import { MISCONCEPTION_IDS, type Exercise, type Misconception } from "@/lib/types";
+import { parsePidFile } from "./demo-report";
 import { runScript, UserError } from "./errores";
-import { latencyStats, renderEffortReport, renderReport, type EffortRun, type EvalRow } from "./eval-report";
+import {
+  groupStats,
+  latencyStats,
+  renderCalibrationReport,
+  renderEffortReport,
+  renderReport,
+  type CalibrationRun,
+  type EffortRun,
+  type EvalRow,
+  type GroupRun,
+} from "./eval-report";
 
 const OUT = path.join("docs", "eval-diagnosticador.md");
 const OUT_COMPARE = path.join("docs", "eval-esfuerzo.md");
+const OUT_CALIBRATION = path.join("docs", "eval-calibracion.md");
+/** eval:calibracion measures the demo's groups here, away from a demo on the usual 3000. */
+const DEMO_PORT = 3077;
 const CONCURRENCY = 4;
 /** When comparing efforts, the limit goes up from the app's 8 s so the real latency can be measured. */
 const COMPARE_TIMEOUT_MS = 30_000;
@@ -66,6 +88,32 @@ function readCompare(argv: string[]): Effort[] | null {
   const efforts = [...new Set((argv[i + 1] ?? "").split(",").map((e) => e.trim()).filter(Boolean))];
   if (efforts.length < 2) throw new UserError("--comparar necesita al menos dos esfuerzos, por ejemplo --comparar low,medium");
   return efforts.map((e) => toEffort(e, "--comparar"));
+}
+
+/** --prompt X: one run with that prompt of the Diagnosticador instead of the app's (#131). */
+function readPrompt(argv: string[]): DiagnosePrompt | null {
+  const i = argv.indexOf("--prompt");
+  if (i < 0) return null;
+  const value = argv[i + 1] ?? "";
+  if (!isDiagnosePrompt(value)) {
+    throw new UserError(`--prompt: «${value}» no es un prompt. Usa uno de estos: ${Object.keys(DIAGNOSE_PROMPTS).join(", ")}.`);
+  }
+  return value;
+}
+
+/** --calibracion [--pasadas N] [--sin-grupos]: actual vs calibrado and docs/eval-calibracion.md. */
+function readCalibration(argv: string[]): { passes: number; groups: boolean } | null {
+  if (!argv.includes("--calibracion")) {
+    if (argv.includes("--pasadas") || argv.includes("--sin-grupos")) throw new UserError("--pasadas y --sin-grupos solo valen con --calibracion.");
+    return null;
+  }
+  let passes = 2;
+  const i = argv.indexOf("--pasadas");
+  if (i >= 0) {
+    passes = Number(argv[i + 1]);
+    if (!Number.isInteger(passes) || passes < 1) throw new UserError("--pasadas tiene que ser un número entero ≥ 1");
+  }
+  return { passes, groups: !argv.includes("--sin-grupos") };
 }
 
 /** With --limit, takes one attempt of each typical error in turn, so the sample covers all of them. */
@@ -107,7 +155,13 @@ function measured(ai: AiClient, row: EvalRow, timeoutMs?: number): AiClient {
 type Context = { exercises: Map<string, Exercise>; misconceptions: Misconception[] };
 
 /** Diagnoses every case (CONCURRENCY at a time) and measures each call. Rows keep the order of `cases`. */
-async function runCases(cases: Case[], ai: AiClient, ctx: Context, timeoutMs?: number): Promise<EvalRow[]> {
+async function runCases(
+  cases: Case[],
+  ai: AiClient,
+  ctx: Context,
+  timeoutMs?: number,
+  prompt?: DiagnosePrompt,
+): Promise<EvalRow[]> {
   const rows: EvalRow[] = new Array(cases.length);
   let next = 0;
   async function worker() {
@@ -135,7 +189,8 @@ async function runCases(cases: Case[], ai: AiClient, ctx: Context, timeoutMs?: n
       };
       const start = performance.now();
       try {
-        const diagnosis = await diagnose(input, measured(ai, row, timeoutMs));
+        // Without --prompt, `undefined`: diagnose() picks the app's prompt, as before.
+        const diagnosis = await diagnose(input, measured(ai, row, timeoutMs), prompt);
         row.predicted = diagnosis.category;
         row.confidence = diagnosis.confidence;
       } catch (error) {
@@ -178,6 +233,56 @@ async function unsupported(ai: AiClient, effort: Effort): Promise<string | null>
   }
 }
 
+const lastLines = (text: string, n = 12) => text.trim().split(/\r?\n/).slice(-n).join("\n");
+
+/** GET with a few retries: one connection hiccup must not throw away minutes of evaluation. */
+async function getJsonWithRetries<T>(url: string, tries = 5): Promise<T> {
+  let last: unknown;
+  for (let i = 0; i < tries; i++) {
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(15_000) });
+      if (res.ok) return (await res.json()) as T;
+      last = new Error(`respondió ${res.status}`);
+    } catch (error) {
+      last = error;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 2_000));
+  }
+  const e = last as Error & { cause?: { code?: string } };
+  throw new UserError(`No he podido leer ${url} después de ${tries} intentos: ${e.message}${e.cause?.code ? ` (${e.cause.code})` : ""}.`);
+}
+
+/**
+ * One complete `demo:preparar` (port 3077) with the server on `variant`, and the groups the
+ * teacher would see. Stops that server afterwards, and only that one.
+ */
+async function measureGroups(variant: DiagnosePrompt, pass: number): Promise<GroupRun> {
+  console.log(`\nGrupos de la demo · prompt ${variant} · pasada ${pass}: npm run demo:preparar -- --port ${DEMO_PORT} (≈1 min)…`);
+  const prep = spawnSync(`npm run demo:preparar -- --port ${DEMO_PORT}`, {
+    shell: true,
+    encoding: "utf8",
+    env: { ...process.env, DIAGNOSTICADOR_PROMPT: variant },
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  try {
+    if (prep.status !== 0) {
+      throw new UserError(`Falló demo:preparar con el prompt ${variant}. Sus últimas líneas:\n${lastLines(`${prep.stdout}${prep.stderr}`)}`);
+    }
+    const base = `http://localhost:${DEMO_PORT}`;
+    const { groups } = await getJsonWithRetries<{ groups: ApiGroup[] }>(`${base}/api/clase/grupos`);
+    const { students } = await getJsonWithRetries<{ students: unknown[] }>(`${base}/api/clase/mapa`);
+    const stats = groupStats(groups);
+    console.log(`  ${stats.groups} grupos: ${stats.sizes.join(" · ") || "—"} · ${stats.inGroups} de ${students.length} alumnos en algún grupo`);
+    return { variant, pass, stats, students: students.length };
+  } finally {
+    // Only if the .pid is of our port: never stop a demo someone has on 3000.
+    const pidFile = path.join("data", "demo-server.pid");
+    if (existsSync(pidFile) && parsePidFile(readFileSync(pidFile, "utf8"))?.port === DEMO_PORT) {
+      spawnSync("npm run demo:parar", { shell: true, stdio: "ignore" });
+    }
+  }
+}
+
 async function main() {
   try {
     process.loadEnvFile(".env.local");
@@ -191,6 +296,11 @@ async function main() {
   const limit = readLimit(argv);
   const effort = readEffort(argv);
   const compare = readCompare(argv);
+  const prompt = readPrompt(argv);
+  const calibration = readCalibration(argv);
+  if (calibration && (compare || prompt)) {
+    throw new UserError("--calibracion ya compara los dos prompts: no va con --comparar ni con --prompt.");
+  }
   const read = <T>(file: string) => JSON.parse(readFileSync(path.join("lib", "seed", file), "utf8")) as T;
   const all = read<SeedAttempt[]>("attempts.json");
   const allHard = read<HardAttempt[]>("attempts-dificiles.json");
@@ -205,6 +315,40 @@ async function main() {
   };
   const limited = limit !== null && (limit < all.length || limit < allHard.length);
   const date = new Date().toISOString().slice(0, 10);
+
+  if (calibration) {
+    const ai = effort ? withEffort(base, effort) : base;
+    const variants: DiagnosePrompt[] = ["actual", "calibrado"];
+    const runs: CalibrationRun[] = [];
+    // Alternating the prompts, so a slow moment of the API doesn't fall on only one of them.
+    for (let pass = 1; pass <= calibration.passes; pass++) {
+      for (const variant of variants) {
+        console.log(`\nPasada ${pass} · prompt ${variant}: ${attempts.length} intentos con ${ai.model}…`);
+        const start = performance.now();
+        const rows = await runCases(attempts, ai, ctx, COMPARE_TIMEOUT_MS, variant);
+        runs.push({ variant, pass, rows, wallMs: Math.round(performance.now() - start) });
+      }
+    }
+    const groupRuns: GroupRun[] = [];
+    if (calibration.groups) {
+      for (let pass = 1; pass <= calibration.passes; pass++) {
+        for (const variant of variants) groupRuns.push(await measureGroups(variant, pass));
+      }
+    }
+    const report = renderCalibrationReport(runs, groupRuns, MISCONCEPTION_IDS, {
+      model: ai.model,
+      date,
+      effort: ai.reasoningEffort ?? "default",
+      passes: calibration.passes,
+      concurrency: CONCURRENCY,
+      timeoutMs: COMPARE_TIMEOUT_MS,
+      limited,
+    });
+    mkdirSync(path.dirname(OUT_CALIBRATION), { recursive: true });
+    writeFileSync(OUT_CALIBRATION, report);
+    console.log(`\nInforme guardado en ${OUT_CALIBRATION}`);
+    return;
+  }
 
   if (compare) {
     const runs: EffortRun[] = [];
@@ -242,7 +386,7 @@ async function main() {
   const ai = effort ? withEffort(base, effort) : base;
   console.log(`Evaluando ${attempts.length} intentos con ${ai.model}…`);
   // Same limit as the app: a call over 8 s fails, as it would in «Comprobar».
-  const rows = await runCases(attempts, ai, ctx);
+  const rows = await runCases(attempts, ai, ctx, undefined, prompt ?? undefined);
   printLatency(rows);
 
   const report = renderReport(rows, MISCONCEPTION_IDS, {
@@ -252,6 +396,7 @@ async function main() {
     totalHard: allHard.length,
     limited,
     effort: effort ?? undefined,
+    prompt: prompt ?? undefined,
   });
   mkdirSync(path.dirname(OUT), { recursive: true });
   writeFileSync(OUT, report);

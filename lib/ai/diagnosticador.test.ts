@@ -1,11 +1,19 @@
 import OpenAI from "openai";
 import { eq } from "drizzle-orm";
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { getAiClient } from "@/lib/ai/client";
 import { pushTestSchema } from "@/lib/db/testing";
 import { parseExercise } from "@/lib/exercises";
 import { fixRaw, predictRaw } from "@/lib/exercises/test-fixtures";
-import { diagnose, diagnoseStudent, normalizeDiagnosis, type DiagnoseInput } from "./diagnosticador";
+import {
+  DIAGNOSE_PROMPTS,
+  diagnose,
+  diagnoseStudent,
+  isDiagnosePrompt,
+  normalizeDiagnosis,
+  promptFromEnv,
+  type DiagnoseInput,
+} from "./diagnosticador";
 
 vi.mock("@/lib/ai/client", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/ai/client")>()),
@@ -114,6 +122,50 @@ describe("diagnose (cliente de OpenAI simulado)", () => {
     vi.mocked(getAiClient).mockReturnValue(null);
     await expect(diagnose(input())).rejects.toThrow(/OPENAI_API_KEY/);
     expect(create).not.toHaveBeenCalled();
+  });
+
+  describe("elección de prompt (#131)", () => {
+    const sentInstructions = () => create.mock.calls.at(-1)?.[0].instructions;
+    const answer = () => reply({ category: "off_by_one", confidence: 0.6, evidence: "Usa range(1, 5)." });
+
+    afterEach(() => {
+      vi.unstubAllEnvs();
+    });
+
+    it("la app usa el prompt actual por defecto", async () => {
+      answer();
+      await diagnose(input());
+      expect(sentInstructions()).toBe(DIAGNOSE_PROMPTS.actual);
+      expect(sentInstructions()).not.toContain("calibrada");
+    });
+
+    it("la evaluación puede pedir el calibrado", async () => {
+      answer();
+      await diagnose(input(), getAiClient(), "calibrado");
+      expect(sentInstructions()).toBe(DIAGNOSE_PROMPTS.calibrado);
+    });
+
+    it("DIAGNOSTICADOR_PROMPT=calibrado lo elige en el servidor; cualquier otro valor deja el actual", async () => {
+      vi.stubEnv("DIAGNOSTICADOR_PROMPT", "calibrado");
+      expect(promptFromEnv()).toBe("calibrado");
+      answer();
+      await diagnose(input());
+      expect(sentInstructions()).toBe(DIAGNOSE_PROMPTS.calibrado);
+      for (const other of ["", "Calibrado", "toString", "nuevo"]) {
+        vi.stubEnv("DIAGNOSTICADOR_PROMPT", other);
+        expect(promptFromEnv(), other).toBe("actual");
+      }
+    });
+
+    it("las dos variantes solo cambian la regla de la confianza", () => {
+      const lines = (p: string) => p.split("\n");
+      const differing = lines(DIAGNOSE_PROMPTS.actual).filter((l) => !lines(DIAGNOSE_PROMPTS.calibrado).includes(l));
+      expect(differing).toHaveLength(1);
+      expect(differing[0]).toMatch(/^2\. confidence:/);
+      expect(DIAGNOSE_PROMPTS.calibrado).toMatch(/Entre 0\.5 y 0\.65 si el caso es ambiguo/);
+      expect(isDiagnosePrompt("calibrado")).toBe(true);
+      expect(isDiagnosePrompt("constructor")).toBe(false);
+    });
   });
 });
 

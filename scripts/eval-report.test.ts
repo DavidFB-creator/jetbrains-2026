@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
+  averageVariant,
+  groupStats,
   latencyStats,
+  recommendPrompt,
+  renderCalibrationReport,
+  summarizeCalibration,
+  type CalibrationRun,
+  type GroupRun,
   percentile,
   recommendEffort,
   renderEffortReport,
@@ -207,5 +214,96 @@ describe("comparar esfuerzos", () => {
     // Ambiguous confidence 0.95 in both: more effort doesn't fix overconfidence.
     expect(md).toContain("subir el esfuerzo no corrige la sobreconfianza");
     expect(md).not.toContain("Llamadas fallidas");
+  });
+});
+
+describe("calibración del prompt (#131)", () => {
+  const cats = ["range_includes_end", "off_by_one", "accumulator_reset", "indentation_scope"] as const;
+  // 2 clear + 2 ambiguous + 1 «other». `amb` = confidence in the ambiguous ones; `clearConf` in the clear ones.
+  function run(variant: string, pass: number, opts: { amb: number; clearConf?: number; miss?: number }): CalibrationRun {
+    const cases: EvalRow[] = [
+      clear("range_includes_end", opts.miss ? "off_by_one" : "range_includes_end", opts.clearConf ?? 0.95),
+      clear("off_by_one", "off_by_one", opts.clearConf ?? 0.95),
+      { exerciseId: "suma", set: "dificil", accepted: ["range_includes_end", "off_by_one"], predicted: "off_by_one", confidence: opts.amb },
+      { exerciseId: "orden", set: "dificil", accepted: ["accumulator_reset", "indentation_scope"], predicted: "accumulator_reset", confidence: opts.amb },
+      { exerciseId: "vacio", set: "dificil", accepted: ["other"], predicted: "other", confidence: 0.3 },
+    ];
+    return { variant, pass, rows: cases.map((r) => ({ ...r, ms: 1_000, outputTokens: 80 })), wallMs: 5_000 };
+  }
+  const group = (variant: string, pass: number, sizes: number[]): GroupRun => {
+    let id = 0;
+    const groups = sizes.map((n) => ({ students: Array.from({ length: n }, () => ({ id: String(id++) })) }));
+    return { variant, pass, stats: groupStats(groups), students: 21 };
+  };
+  const averages = (runs: CalibrationRun[], groups: GroupRun[]) => {
+    const s = runs.map((r) => summarizeCalibration(r, cats));
+    return [averageVariant(s, groups, "actual"), averageVariant(s, groups, "calibrado")] as const;
+  };
+
+  it("groupStats: tamaños de mayor a menor y alumnos distintos en algún grupo", () => {
+    const stats = groupStats([
+      { students: [{ id: "a" }, { id: "b" }] },
+      { students: [{ id: "b" }, { id: "c" }, { id: "d" }] },
+    ]);
+    expect(stats).toEqual({ groups: 2, sizes: [3, 2], inGroups: 4 });
+    expect(groupStats([])).toEqual({ groups: 0, sizes: [], inGroups: 0 });
+  });
+
+  it("averageVariant hace la media de las pasadas y de los grupos", () => {
+    const [actual] = averages(
+      [run("actual", 1, { amb: 0.9 }), run("actual", 2, { amb: 1, miss: 1 })],
+      [group("actual", 1, [6, 4]), group("actual", 2, [5, 4])],
+    );
+    expect(actual).toMatchObject({ passes: 2, clearHits: 1.5, clearTotal: 2, ambiguousHits: 2, otherHits: 1, inGroups: 9.5, students: 21 });
+    expect(actual.ambiguousConfidence).toBeCloseTo(0.95);
+  });
+
+  it("propone el calibrado si baja la sobreconfianza sin costar aciertos, confianza en los claros ni grupos", () => {
+    const [actual, calibrated] = averages(
+      [run("actual", 1, { amb: 0.95 }), run("calibrado", 1, { amb: 0.6, clearConf: 0.92 })],
+      [group("actual", 1, [6, 4, 3]), group("calibrado", 1, [6, 4, 2])],
+    );
+    const rec = recommendPrompt(actual, calibrated);
+    expect(rec.change).toBe(true);
+    expect(rec.reasons.every((r) => r.startsWith("✅"))).toBe(true);
+    expect(rec.reasons[0]).toContain("0.95 → 0.60 (−0.35)");
+  });
+
+  it("no lo propone si baja poco en los ambiguos, si baja también en los claros o si encoge los grupos más de un 20 %", () => {
+    const go = (cal: { amb: number; clearConf?: number }, calGroups: number[]) => {
+      const [a, c] = averages(
+        [run("actual", 1, { amb: 0.95 }), run("calibrado", 1, cal)],
+        [group("actual", 1, [6, 4]), group("calibrado", 1, calGroups)],
+      );
+      return recommendPrompt(a, c);
+    };
+    expect(go({ amb: 0.85 }, [6, 4]).change).toBe(false); // only −0.10
+    expect(go({ amb: 0.6, clearConf: 0.8 }, [6, 4]).reasons.find((r) => r.includes("claros:") && r.startsWith("❌"))).toBeDefined();
+    const shrunk = go({ amb: 0.6 }, [4, 3]); // 10 → 7: −30 %
+    expect(shrunk.change).toBe(false);
+    expect(shrunk.reasons.at(-1)).toMatch(/^❌ Alumnos en algún grupo de la demo: 10 → 7 de 21 \(−30 %\)/);
+  });
+
+  it("sin medir los grupos (--sin-grupos) no puede proponer el cambio", () => {
+    const [a, c] = averages([run("actual", 1, { amb: 0.95 }), run("calibrado", 1, { amb: 0.6 })], []);
+    const rec = recommendPrompt(a, c);
+    expect(rec.change).toBe(false);
+    expect(rec.reasons.at(-1)).toContain("sin medir");
+  });
+
+  it("renderCalibrationReport: pasadas, medias, grupos, ambiguos uno a uno y recomendación", () => {
+    const md = renderCalibrationReport(
+      [run("actual", 1, { amb: 0.95 }), run("calibrado", 1, { amb: 0.6 }), run("actual", 2, { amb: 0.97 }), run("calibrado", 2, { amb: 0.5 })],
+      [group("actual", 1, [6, 4]), group("calibrado", 1, [6, 3]), group("actual", 2, [5, 4]), group("calibrado", 2, [5, 4])],
+      cats,
+      { model: "gpt-5.6-luna", date: "2026-11-28", effort: "low", passes: 2, concurrency: 4, timeoutMs: 30_000, limited: false },
+    );
+    expect(md).toContain("| | `actual` · 1 | `calibrado` · 1 | `actual` · 2 | `calibrado` · 2 |");
+    expect(md).toContain("| **Ambiguos: confianza media** | **0.95** | **0.60** | **0.97** | **0.50** |");
+    expect(md).toContain("| **Ambiguos: confianza media** | **0.96** | **0.55** | **−0.41** |");
+    expect(md).toContain("| `calibrado` · 1 | 2 | 6 · 3 | 9 de 21 |");
+    expect(md).toContain("| `suma` | `range_includes_end` o `off_by_one` | ✔ 0.95 | ✔ 0.60 | ✔ 0.97 | ✔ 0.50 |");
+    expect(md).toContain("**Proponemos el prompt calibrado.**");
+    expect(md).toContain("La app sigue usando el prompt `actual`");
   });
 });
