@@ -72,7 +72,10 @@ Todos los comandos se han probado con `npm run demo:preparar` o con `npm run bui
 
 ### 2:00–4:00 · El profesor
 
-1. Pestaña del profesor: **mapa de la clase**, con los 20 alumnos simulados, Hugo Medina, Elena Rubio, Óscar Vega, Marta Soler y Laura. Señala «Necesitan apoyo» y «Van sobrados». Después, **«Atascados sin pedir ayuda»** (unos 10 s): «Han fallado 3 veces el mismo ejercicio y no han escrito al Tutor en él». Salen **5**: Elena Rubio, Óscar Vega, Pablo Sánchez, Daniel Moreno y Carla Ortega. Los tres últimos también están en «Necesitan apoyo»; **Elena** y **Óscar** no, porque solo están atascados en un ejercicio. Di: «Estos dos no han preguntado: son a los que conviene acercarse». Marta Soler también está atascada, pero no sale porque sí le escribió al Tutor.
+1. Pestaña del profesor. **Al 125 % (1280×720) salen primero los avisos y debajo el mapa** (en una pantalla ancha, los avisos van a la derecha del mapa; #172). Síguelos en ese orden:
+   - **«Atascados sin pedir ayuda»** (unos 10 s): «Han fallado 3 veces el mismo ejercicio y no han escrito al Tutor en él». Salen **5**: Elena Rubio, Óscar Vega, Pablo Sánchez, Daniel Moreno y Carla Ortega. Di: «Estos dos —Elena y Óscar— no han preguntado: son a los que conviene acercarse». Marta Soler también está atascada, pero no sale porque sí le escribió al Tutor.
+   - **«Necesitan apoyo»** y **«Van sobrados»**: los otros tres del aviso (Pablo, Daniel y Carla) también están en «Necesitan apoyo»; Elena y Óscar no, porque solo están atascados en un ejercicio.
+   - Después, el **mapa de la clase**, con los 20 alumnos simulados, Hugo Medina, Elena Rubio, Óscar Vega, Marta Soler y Laura. Di: «y aquí, la clase de un vistazo».
 
    Desde la #130, el aviso **no se llena con el tiempo**: medido el 2026-11-28, la misma lista de 5 justo después de `demo:preparar` y con los intentos atrasados 20 minutos. El mapa sí sigue marcando «Atascado» a los 5 minutos: ahí salen más celdas, pero el aviso no cambia.
 2. **Ficha del alumno: Hugo Medina.** Pulsa su nombre en el mapa y se abre su ficha, sin salir de la página. En «Cuenta atrás» (resuelto en 2 intentos) se ve **cómo cambia el diagnóstico al hablar con el Tutor**:
@@ -92,7 +95,7 @@ Todos los comandos se han probado con `npm run demo:preparar` o con `npm run bui
    ```
 
    Con `PROFESOR_CODIGO` en `.env.local` (paso 0) no hace falta nada más; si no, añade `--codigo <código>`. En unos 2 s, dos alumnos del grupo lo resuelven. Como mucho 3 s después, sin recargar, la tarjeta dice «**2 de N** lo han resuelto», donde N es el tamaño del grupo (5 o 6), y el grupo baja en 2. Di: «el profesor no solo ve el error: ve si su explicación ha servido». Si quieres rematarlo, abre la ficha de uno de los dos: pone «Lo resolvió después de que explicaras a la clase "Cree que range(n) incluye n" a las …».
-7. **«Para mañana»**: pulsa «Pedir otra propuesta». En unos 3 s la IA propone un calentamiento para el error más repetido y explica por qué. Pulsa «Aprobar».
+7. **«Para mañana»**: pulsa **«Proponer calentamiento»** (o «Pedir otra propuesta» si hiciste la reserva del paso 2 de la preparación: `demo:preparar` no deja ninguna guardada). Mientras la IA trabaja (unos 2,5 s), di: «mira el error más repetido y prepara un calentamiento para empezar mañana». Sale un ejercicio para ese error, con el porqué; pulsa **«Aprobar»**. Sin IA sale «La IA no ha podido proponer el calentamiento. Puedes volver a intentarlo.»: cuéntalo de palabra, o enseña la reserva si la hiciste.
 
 ### 4:00–5:00 · Cómo lo hicimos
 
@@ -183,6 +186,7 @@ Hecho el 2026-11-28, con la clave real (`gpt-5.6-luna`, esfuerzo `low`), sobre `
 | Profesor: `--resolver 1` hasta que lo resuelve | 12 s (+ hasta 3 s hasta que se refresca el panel). Ya no está en el guion: lo sustituye «Lo he explicado» |
 | Entrar en el panel con el código (`POST /api/profesor/entrar`), 2026-11-28 | 0,01–0,02 s |
 | **Recorrido entero de la chuleta, con la entrada**, 2026-11-28 (por la API, con la #176) | **13,4 s de esperas** en total, más 51 s de `demo:preparar`: comprobar 1,6 s, Tutor 1,7 s y 1,9 s, explicaciones 3,3 s, resolutor 1,9 s y «Para mañana» 3,0 s; el resto, < 0,1 s |
+| «Para mañana» tras `demo:preparar`, 2026-11-28 (sobre `main` con la #172) | 0 propuestas guardadas. «Proponer calentamiento»: **2,4–2,5 s** con IA → borrador para aprobar. Sin IA (clave falsa): 0,4 s, «La IA no ha podido proponer el calentamiento. Puedes volver a intentarlo.» |
 | Profesor: «Lo he explicado» (`POST /api/clase/explicado`), 2026-11-28 17:58 | < 0,1 s → «0 de 5» |
 | Profesor: `--resolver 2 --grupo range_includes_end --speed 10 --tutor 0`, 2026-11-28 17:58 | 2,2 s y 1,7 s en dos pruebas (+ hasta 3 s de refresco) → «2 de 5» y «2 de 3»; el grupo bajó de 5 a 3 y de 3 a 1 |
 | Profesor: «Deshacer» (`DELETE /api/clase/explicado`) | < 0,1 s → la marca desaparece |
@@ -190,10 +194,10 @@ Hecho el 2026-11-28, con la clave real (`gpt-5.6-luna`, esfuerzo `low`), sobre `
 
 **Por bloques:**
 - **Alumno (1:30):** unos 6 s de espera en total, más unos 10 s para enseñar «Cómo entran los alumnos» (el diálogo sale al momento: el tiempo es lo que se habla). Cabe: este bloque tenía margen.
-- **Profesor (2:00):** con «Lo he explicado», unos **12 s** de espera en serie: 4 s de explicaciones, unos 2 s del resolutor más hasta 3 s de refresco, y 3 s de «Para mañana». Antes eran unos 22 s, porque `--resolver 1` sin `--speed` tardaba 12 s. Es el bloque con más pasos (mapa, «Atascados sin pedir ayuda», ficha, grupos, explicaciones, «Lo he explicado» y «Para mañana»), así que sigue siendo el que más riesgo tiene de pasarse. Para hacer sitio a los unos 10 s de «Atascados sin pedir ayuda», el recorte 3 de abajo pasa a ser el plan por defecto: en «Para mañana», enseñad la propuesta guardada en la preparación.
+- **Profesor (2:00):** con «Lo he explicado», unos **12 s** de espera en serie: 4 s de explicaciones, unos 2 s del resolutor más hasta 3 s de refresco, y 3 s de «Para mañana». Antes eran unos 22 s, porque `--resolver 1` sin `--speed` tardaba 12 s. Es el bloque con más pasos (mapa, «Atascados sin pedir ayuda», ficha, grupos, explicaciones, «Lo he explicado» y «Para mañana»), así que sigue siendo el que más riesgo tiene de pasarse. «Para mañana» se pide en directo (unos 2,5 s), porque `demo:preparar` no deja ninguna propuesta guardada; si hace falta tiempo, usad el recorte 3 de abajo.
 
 **Si el bloque del profesor se pasa de tiempo**, recortad en este orden:
 1. Usad siempre `--speed 10` en el resolutor (paso 6): con `--speed 1`, resolver a 2 alumnos tardó 24,5 s en la prueba.
 2. No editéis la explicación: elegid una y guardadla.
-3. En «Para mañana», enseñad la propuesta que guardasteis en la preparación en vez de pedir otra. Se ahorran 3 s y un clic.
+3. En «Para mañana», si hicisteis la reserva del paso 2 de la preparación, enseñadla en vez de pedir otra. Se ahorran unos 2,5 s y un clic.
 4. Si aun así no da, quitad el mapa como paso aparte: «Necesitan apoyo» y «Van sobrados» se ven mientras se abre la ficha.
