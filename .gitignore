@@ -36,3 +36,6 @@ yarn-error.log*
 
 # Local SQLite database (npm run db:push)
 /data/
+
+# Pyodide served by the app itself (npm run pyodide:local, #157): generated from node_modules
+/public/pyodide/

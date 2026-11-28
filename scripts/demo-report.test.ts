@@ -14,6 +14,7 @@ import {
   parsePidFile,
   planDatabase,
   planStop,
+  pyodideLine,
   saludSummary,
   seedSummary,
 } from "./demo-report";
@@ -255,5 +256,20 @@ describe("planStop", () => {
 
   it("un .pid sin PID válido: no mata nada y lo borra", () => {
     expect(planStop({ kind: "invalid-file" })).toMatchObject({ kill: false, removePidFile: true, exitCode: 0 });
+  });
+});
+
+describe("pyodideLine (#157)", () => {
+  it("con la copia local: ✅, dónde, cuánto pesa y si ha copiado algo", () => {
+    expect(pyodideLine({ ok: true, dir: "public/pyodide/v0.29.5/full", bytes: 12_304_000, copied: 6 })).toBe(
+      "✅ Pyodide en local: public/pyodide/v0.29.5/full (12,3 MB, 6 archivos copiados). «Arregla el bug» funciona sin internet.",
+    );
+    expect(pyodideLine({ ok: true, dir: "d", bytes: 1_000_000, copied: 0 })).toContain("(1,0 MB, ya estaba)");
+  });
+
+  it("sin copia: ⚠, que irá al CDN y por qué", () => {
+    expect(pyodideLine({ ok: false, reason: "falta node_modules/pyodide (ejecuta npm install)" })).toBe(
+      "⚠ Pyodide se cargará de internet (jsDelivr): falta node_modules/pyodide (ejecuta npm install). Sin red, «Arregla el bug» no funcionará.",
+    );
   });
 });

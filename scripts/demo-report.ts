@@ -225,3 +225,16 @@ export function planStop(check: StopCheck): StopPlan {
   }
   return { kill: true, removePidFile: true, exitCode: 0, message: `Paro la demo: proceso ${pid}, en el puerto ${port}.` };
 }
+
+// ── Pyodide in local (#157) ─────────────────────────────────────────────────────────────
+
+/** What scripts/pyodide.ts left: the app's own copy, or why the CDN will be used. */
+export type LocalPyodide = { ok: true; dir: string; bytes: number; copied: number } | { ok: false; reason: string };
+
+/** One line for demo:preparar and pyodide:local: which Pyodide «Arregla el bug» will use. */
+export function pyodideLine(status: LocalPyodide): string {
+  if (!status.ok) return `⚠ Pyodide se cargará de internet (jsDelivr): ${status.reason}. Sin red, «Arregla el bug» no funcionará.`;
+  const mb = (status.bytes / 1_000_000).toFixed(1).replace(".", ",");
+  const copied = status.copied === 0 ? "ya estaba" : `${status.copied} ${status.copied === 1 ? "archivo copiado" : "archivos copiados"}`;
+  return `✅ Pyodide en local: ${status.dir} (${mb} MB, ${copied}). «Arregla el bug» funciona sin internet.`;
+}
