@@ -1,3 +1,5 @@
+![JetBrains](img/reto/jetbrains-logo.png)
+
 # No code / Low code — JetBrains
 
 > Transcripción de `HackEPS_ No code - Low code-1.pdf` (enunciado oficial del reto, HackEPS 2026).

@@ -1,37 +1,63 @@
 # No code / Low code — Presentación de JetBrains
 
-> Transcripción de `HackEPS_ No Code - Low code.pdf` (diapositivas de la presentación del reto, HackEPS 2026). Las diapositivas solo con imágenes se indican entre corchetes.
-
-**Ponente:** Jelena Duric, Developer Advocate
+> Transcripción de `HackEPS_ No Code - Low code.pdf` (diapositivas de la presentación del reto, HackEPS 2026). Cada sección lleva la imagen de su diapositiva y debajo el texto transcrito.
 
 ---
 
-## JetBrains Air Ecosystem
+## 1. Portada
 
-**JetBrains Air + Agent Client Protocol**
+![Diapositiva 1](img/presentacion/slide-01.jpg)
+
+**No code / Low code**
+
+Jelena Duric — Developer Advocate
+
+---
+
+## 2. JetBrains Air Ecosystem
+
+![Diapositiva 2](img/presentacion/slide-02.jpg)
+
+**JetBrains Air Ecosystem** — JetBrains IDEs + Agent Client Protocol (ACP).
+
+---
+
+## 3. JetBrains Air
+
+![Diapositiva 3](img/presentacion/slide-03.jpg)
 
 Build your project using JetBrains Air in your JetBrains IDE. Run AI coding agents side by side, track and review their work in one place, and steer them with the IDE's own intelligence behind them.
 
-| | |
-|---|---|
-| **Bring the Agent You Already Use** — Codex, Gemini, GitHub Copilot, Claude, and Junie work out of the box, and others connect seamlessly via ACP. *Supported Out-of-the-Box & Custom ACP Protocols* | **No Agent or Subscription?** — Try Junie Lite for free to start experimenting with AI-assisted development right away inside your workspace. *Free Instant Access* |
-| **Powered by IDE Intelligence** — Agents work directly with the IDE's deterministic tools, so they take fewer wrong turns and consume significantly fewer tokens. *Higher Accuracy & Lower Token Costs* | **Getting Started** — Install the Air plugin in your JetBrains IDE and read the Air documentation to configure your agents. *Available in JetBrains Marketplace* |
+- **Bring the Agent You Already Use:** Codex, Gemini, GitHub Copilot, Claude, and Junie work out of the box, and others connect seamlessly via ACP. *Supported Out-of-the-Box & Custom ACP Protocols.*
+- **No Agent or Subscription?** Try Junie Lite for free to start experimenting with AI-assisted development right away inside your workspace. *Free Instant Access.*
+- **Powered by IDE Intelligence:** Agents work directly with the IDE's deterministic tools, so they take fewer wrong turns and consume significantly fewer tokens. *Higher Accuracy & Lower Token Costs.*
+- **Getting Started:** Install the Air plugin in your JetBrains IDE and read the Air documentation to configure your agents. *Available in JetBrains Marketplace.*
 
 ---
 
-## How to try?
+## 4. How to try?
+
+![Diapositiva 4](img/presentacion/slide-04.jpg)
 
 **Free Educational Licenses — for Students and Teachers!**
 
 - Must only be used for non-commercial educational purposes.
 - May be renewed free of charge as long as you are a student or a teacher.
-- Requires an official school email address, or a GitHub Student Developer Pack account.
+- Official school email address, or GitHub Student Developer Pack account.
 
-Link: [jb.gg/cnv7yj](https://jb.gg/cnv7yj)
+Enlace: [jb.gg/cnv7yj](https://jb.gg/cnv7yj)
 
 ---
 
-## Hackathon case — Case Description: No code / Low code
+## 5. Hackathon case
+
+![Diapositiva 5](img/presentacion/slide-05.jpg)
+
+---
+
+## 6. Case Description — No code / Low code
+
+![Diapositiva 6](img/presentacion/slide-06.jpg)
 
 ### Context & Core Philosophy
 
@@ -45,29 +71,29 @@ Link: [jb.gg/cnv7yj](https://jb.gg/cnv7yj)
 - **Multi-Turn Reasoning & AI:** Use LLMs/RAG beyond single-shot lookups (e.g., error pattern diagnosis, agent memory via Koog).
 - **Target Form Factors:** Build an ACP agent (via JetBrains Air), IDE plugin, web app, desktop/mobile app, or full solution.
 
-### Key Challenge Guidance: Build with JetBrains Air
-
-Run coding agents side by side in your IDE (Codex, Claude, Copilot, Junie Lite, or via ACP) — Keep teacher in the loop!
+**Key Challenge Guidance: Build with JetBrains Air** — Run coding agents side by side in your IDE (Codex, Claude, Copilot, Junie Lite, or via ACP). Keep teacher in the loop!
 
 ---
 
-## Inspiration and Examples: Scratch
+## 7. Inspiration and Examples: Scratch
 
-*No-Code/Low-Code*
+![Diapositiva 7](img/presentacion/slide-07.jpg)
 
-[Diapositiva con capturas de Scratch]
-
----
-
-## Inspiration and Examples: Hackathon
-
-*No-Code/Low-Code*
-
-[Diapositiva con capturas de proyectos de ejemplo]
+*No-Code/Low-Code.* Captura del editor de Scratch: programación con bloques de colores que se encajan.
 
 ---
 
-## OpenAI Access
+## 8. Inspiration and Examples: Hackathon
+
+![Diapositiva 8](img/presentacion/slide-08.jpg)
+
+*No-Code/Low-Code.* Captura de un editor visual de nodos conectados (ejemplo de proyecto de hackathon).
+
+---
+
+## 9. OpenAI Access
+
+![Diapositiva 9](img/presentacion/slide-09.jpg)
 
 **Help the Developer — Open AI API**
 
@@ -75,7 +101,9 @@ We can provide access to the OpenAI API for your task upon request, but please d
 
 ---
 
-## Judging Criteria
+## 10. Judging Criteria
+
+![Diapositiva 10](img/presentacion/slide-10.jpg)
 
 Your submission will be evaluated based on the following criteria (in order of priority):
 
@@ -88,15 +116,29 @@ Your submission will be evaluated based on the following criteria (in order of p
 
 ---
 
-## The Prizes!
+## 11. The Prizes!
 
-1. 250
-2. 200
-3. 150
+![Diapositiva 11](img/presentacion/slide-11.jpg)
+
+1. 250 €
+2. 200 €
+3. 150 €
+
+Tremendous.com gift card. Choose from a wide range of region-specific retailers and services, including Amazon, Apple, and more. Kindly visit the JetBrains booth to provide your email address for voucher delivery.
+
+*(La foto de la derecha muestra merchandising de JetBrains: pegatinas, chapas, una botella, un peluche y códigos QR del JetBrains Student Club y de JetBrains Internships in Europe.)*
 
 ---
 
-## Useful resources — How to start
+## 12. Useful resources
+
+![Diapositiva 12](img/presentacion/slide-12.jpg)
+
+---
+
+## 13. How to start: useful resources
+
+![Diapositiva 13](img/presentacion/slide-13.jpg)
 
 **Air, ACP agents, and IntelliJ plugins**
 
@@ -120,4 +162,6 @@ Your submission will be evaluated based on the following criteria (in order of p
 
 ---
 
-**Thank you!**
+## 14. Thank you!
+
+![Diapositiva 14](img/presentacion/slide-14.jpg)
