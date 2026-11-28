@@ -38,7 +38,7 @@ Las herramientas de IA educativa suelen ser un chatbot 1:1 con el alumno, como s
    - **Arreglar el bug:** código casi correcto; el alumno cambia lo mínimo.
    - **Predecir la salida:** el alumno escribe qué imprimirá el código.
    - **Ordenar líneas (Parsons):** líneas desordenadas que hay que colocar.
-3. Pulsa **Comprobar**. El código se ejecuta de verdad en el navegador (Pyodide).
+3. Pulsa **Comprobar**. El servidor ejecuta el código de verdad (Python, con límite de tiempo) y compara la salida con la esperada.
 4. Si falla, el **Tutor** (IA) no da la solución: pregunta («¿Qué valores toma `i`?») y da pistas cada vez más concretas.
 5. Por debajo, el **Diagnosticador** (IA) etiqueta el error de fondo del alumno y lo guarda en su memoria.
 
@@ -73,20 +73,27 @@ Las herramientas de IA educativa suelen ser un chatbot 1:1 con el alumno, como s
 
 ## 8. Stack
 
+Todo en **Kotlin**, con herramientas de JetBrains.
+
 | Pieza | Herramienta |
 |---|---|
-| Frontend | React + Vite + TypeScript + Tailwind |
-| Backend | Node + Express + TypeScript |
-| Base de datos | SQLite |
-| IA del producto | SDK oficial de OpenAI para Node (clave que da JetBrains) |
-| Ejecutar el código del alumno | Pyodide, en el navegador |
+| Interfaz | **Compose Multiplatform para escritorio** (una app con dos modos: alumno y profesor) |
+| Backend | **Ktor** |
+| IA del producto | **Koog** con OpenAI (clave que da JetBrains): Tutor, Diagnosticador y Analista de clase |
+| Base de datos | SQLite (Exposed o JDBC) |
+| Modelos compartidos | Módulo `shared` con `kotlinx.serialization` |
+| Ejecutar el código del alumno | El servidor lanza Python como proceso aparte, con límite de tiempo |
+| Build | Gradle (Kotlin DSL), un proyecto con varios módulos |
 
 Estructura del repositorio:
 
 ```
-client/   → React (pantalla del alumno y panel del profesor)
-server/   → Express (API, agentes de IA, SQLite, alumnos simulados)
+shared/   → modelos y DTO comunes (ejercicios, diagnósticos, eventos)
+server/   → Ktor: API, agentes Koog, SQLite, ejecución de Python, alumnos simulados
+app/      → Compose Desktop: pantalla del alumno y panel del profesor
 ```
+
+Por qué escritorio y no web: Compose para escritorio es estable y los agentes lo dominan mejor; Compose para web (Wasm) es más reciente y arriesga el criterio de interfaz. En la demo se abren dos ventanas: una de alumno y otra de profesor.
 
 ## 9. Fases
 
@@ -94,8 +101,8 @@ Cada fase termina con algo que funciona y se puede enseñar.
 
 | Fase | Resultado |
 |---|---|
-| **0. Preparación** | Clave de OpenAI pedida, Air configurado, PLAN.md y CLAUDE.md en el repositorio |
-| **1. Lo mínimo para el alumno** | Ver un ejercicio, modificarlo y comprobarlo con Pyodide |
+| **0. Preparación** | Clave de OpenAI pedida, Air configurado, proyecto Gradle con los módulos `shared`, `server` y `app` que compila y arranca |
+| **1. Lo mínimo para el alumno** | Ver un ejercicio, modificarlo y comprobarlo (el servidor ejecuta el Python) |
 | **2. Tutor** | La IA guía con pistas sin dar la solución |
 | **3. Diagnóstico y memoria** | Se etiqueta el error de cada alumno y se guarda |
 | **4. Panel del profesor** | Mapa de la clase y errores agrupados con los alumnos simulados |

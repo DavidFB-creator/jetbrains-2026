@@ -1,3 +1,7 @@
+.gradle/
+.kotlin/
+out/
+local.properties
 node_modules/
 dist/
 build/

@@ -4,16 +4,21 @@ Proyecto para el reto JetBrains «No code / Low code» de la HackEPS 2026. El pl
 
 ## Qué es
 
-Web con dos pantallas para una clase de programación:
+App de escritorio con dos modos para una clase de programación:
 - **Alumno:** arregla, predice u ordena código (nunca escribe desde cero) y recibe pistas de un tutor de IA.
 - **Profesor:** ve los errores de toda la clase agrupados y elige entre las opciones que le propone la IA.
 
 ## Stack
 
-- `client/`: React + Vite + TypeScript + Tailwind.
-- `server/`: Node + Express + TypeScript, SQLite y el SDK oficial de OpenAI.
-- El código Python del alumno se ejecuta en el navegador con Pyodide.
-- Todo en TypeScript con `strict` activado. Nada de JavaScript suelto.
+Todo en **Kotlin**. Proyecto Gradle (Kotlin DSL) con tres módulos:
+- `shared/`: modelos y DTO comunes con `kotlinx.serialization`.
+- `server/`: Ktor, agentes de IA con Koog sobre OpenAI, SQLite y alumnos simulados.
+- `app/`: Compose Multiplatform para escritorio, con modo alumno y modo profesor.
+
+Notas:
+- El código Python del alumno lo ejecuta `server/` como proceso aparte, con límite de tiempo y sin acceso a red ni ficheros del proyecto.
+- Usa coroutines para todo lo asíncrono; nada de bloquear el hilo de la interfaz.
+- La app habla con el servidor solo por HTTP/WebSocket; nunca llama a OpenAI directamente.
 
 ## Reglas pedagógicas (obligatorias en todo el código y en todos los prompts)
 
@@ -24,9 +29,9 @@ Web con dos pantallas para una clase de programación:
 
 ## Reglas técnicas
 
-- La clave de OpenAI va en `server/.env` (`OPENAI_API_KEY`), nunca en el repositorio ni en el cliente. Crea `.env.example` sin la clave y asegúrate de que `.env` está en `.gitignore`.
+- La clave de OpenAI se lee de la variable de entorno `OPENAI_API_KEY` (o de `server/.env`), nunca va en el repositorio ni en `app/`. Crea `.env.example` sin la clave.
 - La clave de OpenAI es **solo para la IA del producto**. No la uses para generar código.
-- Todas las llamadas a OpenAI se hacen desde `server/`, nunca desde el navegador.
+- Todas las llamadas a OpenAI se hacen desde `server/`, nunca desde `app/`.
 - Respuestas de la IA que alimentan la interfaz o la base de datos: JSON con esquema, validado antes de usarlo.
 - Los textos de la interfaz, en castellano.
 
