@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Kodee } from "@/components/ui/kodee";
 import type { SavedExplanation } from "@/lib/clase/explicaciones";
@@ -165,6 +166,13 @@ export function Explicaciones({ category, initial }: { category: MisconceptionId
                       <span className="text-base text-zinc-700 dark:text-zinc-300" role="status">
                         {dirty ? "Cambios sin guardar" : saved ? "Guardado" : ""}
                       </span>
+                      {/* Explaining it to the class: draw it on the whiteboard (#201). */}
+                      <Link
+                        href="/profesor/pizarra"
+                        className="ml-auto rounded text-base font-semibold text-violet-800 underline underline-offset-4 hover:text-violet-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 dark:text-violet-300 dark:hover:text-violet-100 dark:focus-visible:outline-violet-400"
+                      >
+                        Explicarla en la pizarra
+                      </Link>
                     </div>
                   </form>
                 ) : (
