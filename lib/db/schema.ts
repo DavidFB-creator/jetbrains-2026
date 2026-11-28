@@ -149,3 +149,17 @@ export const messages = sqliteTable(
   },
   (t) => [index("messages_student_from_idx").on(t.studentId, t.from)],
 );
+
+/**
+ * The teacher's whiteboard (#201): one row (id 1), the current one. `strokes` is the JSON of
+ * the strokes as /api/clase/pizarra validated them (components/pizarra/trazos.ts): kept as
+ * text so GET /api/pizarra can send it as it is. `shared`: the students can see it.
+ */
+export const whiteboards = sqliteTable("whiteboards", {
+  id: integer("id").primaryKey(),
+  strokes: text("strokes").notNull().default("[]"),
+  shared: integer("shared", { mode: "boolean" }).notNull().default(false),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date()),
+});
