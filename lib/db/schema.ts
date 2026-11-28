@@ -103,3 +103,49 @@ export const teachingMarks = sqliteTable("teaching_marks", {
   members: text("members", { mode: "json" }).$type<TeachingMarkMember[]>().notNull(),
   createdAt: createdAt(),
 });
+
+/**
+ * Families (#198): the code a family uses to see its child, read-only. Only its hash is kept,
+ * never the code. One active code per student: a new one revokes the previous one, and
+ * revoking a code also ends the family cookie issued with it.
+ */
+export const familyAccess = sqliteTable(
+  "family_access",
+  {
+    id: id(),
+    studentId: text("student_id")
+      .notNull()
+      .references(() => students.id),
+    codeHash: text("code_hash").notNull().unique(),
+    createdAt: createdAt(),
+    revokedAt: integer("revoked_at", { mode: "timestamp_ms" }),
+  },
+  (t) => [index("family_access_student_idx").on(t.studentId)],
+);
+
+/** Office hours (#198): when students and families may write to the teacher. Server time zone. */
+export const officeHours = sqliteTable("office_hours", {
+  id: id(),
+  weekday: integer("weekday").notNull(), // 1–7, Monday = 1
+  start: text("start").notNull(), // "HH:MM", 24 h, start < end
+  end: text("end").notNull(),
+  createdAt: createdAt(),
+});
+
+/** Messages to the teacher (#198) from a student or their family, and the teacher's reply. Plain text. */
+export const messages = sqliteTable(
+  "messages",
+  {
+    id: id(),
+    studentId: text("student_id")
+      .notNull()
+      .references(() => students.id),
+    from: text("sender", { enum: ["alumno", "familia"] }).notNull(), // «from» is an SQL keyword
+    body: text("body").notNull(), // 1–500 characters
+    createdAt: createdAt(),
+    readAt: integer("read_at", { mode: "timestamp_ms" }),
+    reply: text("reply"), // 1–1000 characters
+    repliedAt: integer("replied_at", { mode: "timestamp_ms" }),
+  },
+  (t) => [index("messages_student_from_idx").on(t.studentId, t.from)],
+);
