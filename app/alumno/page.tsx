@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { AvisoPizarra } from "@/components/alumno/aviso-pizarra";
 import { EjercicioActual } from "@/components/alumno/ejercicio-actual";
 import { EscribeAlProfe } from "@/components/alumno/escribe-al-profe";
+import { BotonAlumnito, InvitacionAlumnito, MiAlumnito } from "@/components/alumno/mi-alumnito";
 import { EsqueletoAlumno } from "@/components/alumno/esqueleto";
 import { BARRA, FOCO_SOBRE_BARRA, FONDO, ISLA } from "@/components/ui/estilos";
 import { fuenteCodigo, fuenteTexto } from "@/components/ui/fuentes";
@@ -20,7 +21,7 @@ import { getExercises, toPublic } from "@/lib/exercises";
 import { getFamily } from "@/lib/familia/servidor";
 import { getStudentId } from "@/lib/session";
 import type { Exercise } from "@/lib/types";
-import { findStudent, getSolvedExerciseIds, hasFailedAttempt, pendingExplanation } from "./datos";
+import { findStudent, getSolvedExerciseIds, hasFailedAttempt, miAlumnito, pendingExplanation } from "./datos";
 import { nextUnsolvedExercise, pickCurrentExercise } from "./progreso";
 
 // Each screen has its own title: it is the first thing a screen reader says.
@@ -48,11 +49,12 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
   const student = await findStudent(studentId);
   if (!student) redirect("/");
 
-  const [exercises, solvedIds, params, escribe] = await Promise.all([
+  const [exercises, solvedIds, params, escribe, alumnito] = await Promise.all([
     getExercises(),
     getSolvedExerciseIds(studentId),
     searchParams,
     quienEscribe(student),
+    miAlumnito(studentId),
   ]);
   const requestedId = typeof params.ejercicio === "string" ? params.ejercicio : undefined;
   const current = pickCurrentExercise(exercises, solvedIds, requestedId);
@@ -68,14 +70,18 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
   const position = current ? exercises.findIndex((exercise) => exercise.id === current.id) + 1 : 0;
 
   return (
-    <>
+    // «Mi alumnito» (#221) wraps the bar and the invitation: both open the same panel.
+    <MiAlumnito inicial={alumnito.apariencia} elegido={alumnito.elegido}>
       <header className={BARRA}>
         {/* One row on every screen. On phones the progress is in the folded exercise list instead. */}
         <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-2 px-4 py-2.5 sm:px-6 md:gap-8 md:py-3">
           <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
-            <LogoRadar className="size-7 shrink-0" />
-            <p className="hidden text-sm font-semibold whitespace-nowrap text-zinc-300 lg:block">Radar de clase</p>
-            <span aria-hidden className="hidden h-4 w-px bg-white/15 lg:block" />
+            {/* On phones the alumnito takes the logo's place, so the greeting still fits. */}
+            <LogoRadar className="size-7 shrink-0 max-sm:hidden" />
+            {/* The name of the app only on very wide screens: the logo says it, and «Hola, …» needs the room (#221). */}
+            <p className="hidden text-sm font-semibold whitespace-nowrap text-zinc-300 2xl:block">Radar de clase</p>
+            <span aria-hidden className="hidden h-4 w-px bg-white/15 2xl:block" />
+            <BotonAlumnito />
             <h1 className="min-w-0 truncate text-sm font-semibold">Hola, {student.name}</h1>
             {/* On phones the link goes next to the name; from md, at the end of the bar. */}
             <NoSoy name={student.name} className="md:hidden" corto />
@@ -93,6 +99,7 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
         {/* Brand signature: a thin line in Air's blues. */}
         <div aria-hidden className="h-0.5 bg-linear-to-r from-sky-700 via-sky-400 to-cyan-300" />
       </header>
+      <InvitacionAlumnito />
       <AvisoPizarra />
 
       <div className="mx-auto w-full max-w-7xl flex-1 px-4 py-4 sm:px-6 sm:py-6">
@@ -154,7 +161,7 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
           </div>
         )}
       </div>
-    </>
+    </MiAlumnito>
   );
 }
 
