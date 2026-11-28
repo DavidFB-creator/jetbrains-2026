@@ -139,6 +139,7 @@ Pantallas: `/` (nombre y elegir alumno o profesor), `/alumno` y `/profesor`. No 
 | `GET /api/clase/resumen` | (nada) | `{ students, exercises, solved, needsSupport, ahead, errors: [{ category, name, had, still, mark: { explainedAt, total, solved } \| null }], perStudent: [{ id, name, solved, hardest: { title, attempts, solved } \| null, error }], plan: { title, type, statement, code, teacherNotes } \| null }` | profesor |
 | `GET /api/clase/atascados` | (nada) | `{ students: [{ student: { id, name }, exercises: [{ exerciseId, title, stuckSince, diagnosis }] }] }`: 3 fallos o más en el mismo ejercicio, sin resolver y sin escribir al Tutor en él; `stuckSince` es la hora del 3.er fallo (#122) | profesor |
 | `GET /api/clase/acceso` | (nada) | `{ urls: [{ url, name, likely }] }`: IPv4 de la red local con el protocolo y el puerto de la petición, la más probable primero; `[]` sin red | profesor |
+| `GET /api/clase/ejercicio/[id]` | (nada) | `{ exercise: { id, title, type }, counts: { solved, in_progress, stuck, not_started }, meanAttemptsToSolve, groups: [{ key, kind, output, label, correct, students, example, diagnosis }] }`; `400` con un id que no es `[a-z0-9-]`, `404` si no existe | profesor |
 | `POST /api/clase/explicaciones` | `{ category }` | `{ id, options: [{ style: "analogia" \| "dibujo" \| "ejemplo", text }] }` | profesor |
 | `PATCH /api/clase/explicaciones` | `{ id, chosenIndex, editedText? }` | `{ ok: true }` | profesor |
 | `POST /api/clase/para-manana` | (nada) | `{ id, proposal }` | profesor |
