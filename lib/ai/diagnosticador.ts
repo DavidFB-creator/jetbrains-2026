@@ -2,7 +2,7 @@ import "server-only";
 import { and, desc, eq } from "drizzle-orm";
 import { zodTextFormat } from "openai/helpers/zod";
 import { z } from "zod";
-import { aiErrorHint, AiUnavailableError, getAiClient, reasoningParams } from "@/lib/ai/client";
+import { aiErrorHint, AiUnavailableError, getAiClient, reasoningParams, type AiClient } from "@/lib/ai/client";
 import { db, schema } from "@/lib/db";
 import { getExercise, getMisconceptions } from "@/lib/exercises";
 import { MISCONCEPTION_IDS, type Diagnosis, type Exercise, type Misconception, type MisconceptionId } from "@/lib/types";
@@ -52,9 +52,11 @@ Reglas:
 3. evidence: una sola frase en castellano, en tercera persona («El alumno…»), que cite su código o algo que haya dicho y describa lo que hace o cree. No digas cuál es el resultado o el comportamiento correcto (nada de «en vez de…» ni valores esperados), ni la solución, ni cómo arreglarlo: esta frase puede llegar al alumno.
 4. El error típico que trabaja el ejercicio es una pista, no una respuesta: decide por lo que ha hecho el alumno.`;
 
-/** Diagnoses one attempt with the model. Throws if the AI is not configured or the call fails. */
-export async function diagnose(input: DiagnoseInput): Promise<Diagnosis> {
-  const ai = getAiClient();
+/**
+ * Diagnoses one attempt with the model. Throws if the AI is not configured or the call fails.
+ * `ai` is only for the evaluation (scripts/eval-diagnosticador.ts), to try other efforts.
+ */
+export async function diagnose(input: DiagnoseInput, ai: AiClient | null = getAiClient()): Promise<Diagnosis> {
   if (!ai) throw new AiUnavailableError();
 
   const response = await ai.client.responses.create({
