@@ -100,6 +100,11 @@ export class AttemptLimiter {
   reset(key: string): void {
     this.failures.delete(key);
   }
+
+  /** Only for tests: the limiter is one per process. */
+  resetAll(): void {
+    this.failures.clear();
+  }
 }
 
 const limiterStore = globalThis as unknown as { radarProfesorLimiter?: AttemptLimiter };
@@ -110,10 +115,32 @@ export function clientKey(headers: Headers): string {
   return headers.get("x-forwarded-for")?.split(",")[0]?.trim() || headers.get("x-real-ip") || "desconocida";
 }
 
-/** Is this request the teacher's: the signed cookie, or the code in the scripts' header? */
-export function isProfesor(request: { headers: Headers; cookies: { get(name: string): { value: string } | undefined } }, now: number): boolean {
+type TeacherRequest = { headers: Headers; cookies: { get(name: string): { value: string } | undefined } };
+
+/**
+ * Who is asking: the teacher with the signed cookie, a script with the right code in the
+ * header, or nobody. A wrong code in the header counts as a failed attempt, in the same limit
+ * as the form (R1-1 of #171): otherwise the header would let anyone try codes without end.
+ * While the limit is on, even the right code gets "blocked", so it never tells which one was good.
+ */
+export function checkAccess(
+  request: TeacherRequest,
+  now: number,
+  limiter: AttemptLimiter = attemptLimiter,
+): "cookie" | "header" | "blocked" | "wrong-header" | "none" {
   const code = profesorCode();
+  if (validSession(request.cookies.get(PROFESOR_COOKIE)?.value, code, now)) return "cookie";
   const header = request.headers.get(PROFESOR_HEADER);
-  if (header && sameSecret(header.trim(), code)) return true;
-  return validSession(request.cookies.get(PROFESOR_COOKIE)?.value, code, now);
+  if (header === null) return "none";
+  const key = clientKey(request.headers);
+  if (limiter.retryAfter(key, now) > 0) return "blocked";
+  if (sameSecret(header.trim(), code)) return "header";
+  limiter.fail(key, now);
+  return "wrong-header";
+}
+
+/** Is this request the teacher's: the signed cookie, or the code in the scripts' header? */
+export function isProfesor(request: TeacherRequest, now: number, limiter: AttemptLimiter = attemptLimiter): boolean {
+  const access = checkAccess(request, now, limiter);
+  return access === "cookie" || access === "header";
 }

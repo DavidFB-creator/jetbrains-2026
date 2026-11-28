@@ -1,10 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { PROFESOR_COOKIE, validSession } from "@/lib/profesor/acceso";
+import { attemptLimiter, PROFESOR_COOKIE, validSession } from "@/lib/profesor/acceso";
 import { POST as entrar } from "./entrar/route";
 import { POST as salir } from "./salir/route";
 
 beforeEach(() => {
   vi.stubEnv("PROFESOR_CODIGO", "424242");
+  attemptLimiter.resetAll();
 });
 afterEach(() => {
   vi.unstubAllEnvs();
