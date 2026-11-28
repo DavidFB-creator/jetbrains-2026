@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import type { FileExercise, StudentFile } from "@/lib/clase/ficha";
 import type { CellState } from "@/lib/types";
 import { hideName } from "./alias";
+import { formatClock } from "./LoHeExplicado";
 import { useStudentName } from "./modo-proyector";
 import { usePolling } from "./use-polling";
 
@@ -108,6 +109,13 @@ function ExerciseCard({ exercise, clean }: { exercise: FileExercise; clean: Clea
           {exercise.attempts} {exercise.attempts === 1 ? "intento" : "intentos"}
         </span>
       </header>
+
+      {exercise.solvedAfterExplanation && (
+        <p className="rounded-lg bg-emerald-50 p-3 text-lg text-emerald-950 ring-1 ring-emerald-200">
+          Lo resolvió después de que explicaras a la clase «{exercise.solvedAfterExplanation.name}» a las{" "}
+          {formatClock(exercise.solvedAfterExplanation.explainedAt)}.
+        </p>
+      )}
 
       {exercise.diagnoses.length > 0 && (
         <section>
