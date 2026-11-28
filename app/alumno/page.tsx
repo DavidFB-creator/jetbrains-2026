@@ -110,6 +110,7 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
                     exercise={toPublic(current)}
                     position={position}
                     total={exercises.length}
+                    solved={solvedIds.has(current.id)}
                     nextExerciseId={nextUnsolvedExercise(exercises, solvedIds, current.id)?.id ?? null}
                     pendingPrediction={pendingPrediction}
                   />

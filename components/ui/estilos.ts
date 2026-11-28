@@ -49,7 +49,10 @@ export const HUECO = "rounded-lg border border-zinc-200 bg-zinc-50 dark:border-w
 export const CAMPO =
   "rounded-lg border border-zinc-300 bg-white px-3 py-2 text-zinc-900 outline-none transition-shadow placeholder:text-zinc-500 focus:border-sky-600 focus:ring-3 focus:ring-sky-500/20 dark:border-white/10 dark:bg-[#131417] dark:text-zinc-100 dark:placeholder:text-zinc-400 dark:focus:border-sky-400";
 
-const BOTON = "inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-colors";
+// Pressed: it sinks 1px, so a click feels like a click. Not when it is unavailable,
+// and nothing moves with prefers-reduced-motion.
+const BOTON =
+  "inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-[color,background-color,border-color,translate] duration-150 active:translate-y-px aria-disabled:active:translate-y-0 disabled:active:translate-y-0 motion-reduce:transition-colors motion-reduce:active:translate-y-0";
 
 /**
  * Main action, the same blue in light and dark mode. Not available:
