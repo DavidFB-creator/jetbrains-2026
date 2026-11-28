@@ -10,7 +10,7 @@ En clase de programación, vuestro hijo o hija aprende a hacer programas que rep
 
 Si pone «Ese código no vale», puede que esté mal copiado o que el profe haya hecho uno nuevo: pedídselo. Si os equivocáis muchas veces seguidas, hay que esperar un minuto antes de volver a probar.
 
-Para salir, pulsad **«Salir»**, arriba a la derecha. Si el móvil es de varias personas, salid al acabar.
+Para salir, pulsad **«Salir»**, arriba a la derecha. **Si entráis desde el ordenador o el móvil de vuestro hijo o hija, pulsad siempre «Salir» al acabar.** Si no, desde ese aparato podrá leer vuestros mensajes y las respuestas del profe, y lo que escriba saldrá a vuestro nombre. Lo mismo si el móvil es de varias personas.
 
 ## Qué veréis
 
