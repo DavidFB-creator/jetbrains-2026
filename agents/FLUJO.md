@@ -137,7 +137,7 @@ Pantallas: `/` (nombre y elegir alumno o profesor), `/alumno` y `/profesor`. No 
 | `GET /api/clase/explicado` | (nada) | `{ marks: [{ category, name, explainedAt, explanation, total, solved }] }` | profesor |
 | `POST` / `DELETE /api/clase/explicado` | `{ category }` | `{ ok: true }`; `400` si la categoría no es de la lista, `409` (POST) si el grupo está vacío y `404` (DELETE) si no estaba marcado | profesor |
 | `GET /api/clase/resumen` | (nada) | `{ students, exercises, solved, needsSupport, ahead, errors: [{ category, name, had, still, mark: { explainedAt, total, solved } \| null }], perStudent: [{ id, name, solved, hardest: { title, attempts, solved } \| null, error }], plan: { title, type, statement, code, teacherNotes } \| null }` | profesor |
-| `GET /api/clase/atascados` | (nada) | `{ students: [{ student: { id, name }, exercises: [{ exerciseId, title, stuckSince, diagnosis }] }] }` | profesor |
+| `GET /api/clase/atascados` | (nada) | `{ students: [{ student: { id, name }, exercises: [{ exerciseId, title, stuckSince, diagnosis }] }] }`: 3 fallos o más en el mismo ejercicio, sin resolver y sin escribir al Tutor en él; `stuckSince` es la hora del 3.er fallo (#122) | profesor |
 | `GET /api/clase/acceso` | (nada) | `{ urls: [{ url, name, likely }] }`: IPv4 de la red local con el protocolo y el puerto de la petición, la más probable primero; `[]` sin red | profesor |
 | `POST /api/clase/explicaciones` | `{ category }` | `{ id, options: [{ style: "analogia" \| "dibujo" \| "ejemplo", text }] }` | profesor |
 | `PATCH /api/clase/explicaciones` | `{ id, chosenIndex, editedText? }` | `{ ok: true }` | profesor |
