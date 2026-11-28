@@ -122,45 +122,48 @@ function Errores({ summary }: { summary: ClassSummaryWithPlan }) {
       {summary.errors.length === 0 ? (
         <p className="text-lg text-zinc-700">El Diagnosticador no ha detectado errores repetidos hoy.</p>
       ) : (
-        <table className="w-full border-collapse text-left text-lg">
-          <thead>
-            <tr className="border-b-2 border-zinc-400">
-              <th scope="col" className="py-2 pr-4 font-semibold">
-                Error
-              </th>
-              <th scope="col" className="py-2 pr-4 text-right font-semibold">
-                Lo tuvieron
-              </th>
-              <th scope="col" className="py-2 pr-4 text-right font-semibold">
-                Siguen con él
-              </th>
-              <th scope="col" className="py-2 font-semibold">
-                «Lo he explicado»
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {summary.errors.map((e) => (
-              <tr key={e.category} className="border-b border-zinc-200 align-top">
-                <th scope="row" className="py-3 pr-4 font-semibold">
-                  {e.name}
+        // On a phone the four columns do not fit: the table scrolls inside its box, not the page.
+        <div className="overflow-x-auto">
+          <table className="w-full border-collapse text-left text-lg">
+            <thead>
+              <tr className="border-b-2 border-zinc-400">
+                <th scope="col" className="py-2 pr-4 font-semibold">
+                  Error
                 </th>
-                <td className="py-3 pr-4 text-right tabular-nums">{e.had}</td>
-                <td className="py-3 pr-4 text-right tabular-nums">{e.still}</td>
-                <td className="py-3 text-base">
-                  {e.mark ? (
-                    <>
-                      A las {formatClock(e.mark.explainedAt)} · {e.mark.solved} de {e.mark.total} lo{" "}
-                      {e.mark.solved === 1 ? "resolvió" : "resolvieron"} después
-                    </>
-                  ) : (
-                    <span className="text-zinc-600">Sin marcar</span>
-                  )}
-                </td>
+                <th scope="col" className="py-2 pr-4 text-right font-semibold">
+                  Lo tuvieron
+                </th>
+                <th scope="col" className="py-2 pr-4 text-right font-semibold">
+                  Siguen con él
+                </th>
+                <th scope="col" className="py-2 font-semibold">
+                  «Lo he explicado»
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {summary.errors.map((e) => (
+                <tr key={e.category} className="border-b border-zinc-200 align-top">
+                  <th scope="row" className="py-3 pr-4 font-semibold">
+                    {e.name}
+                  </th>
+                  <td className="py-3 pr-4 text-right tabular-nums">{e.had}</td>
+                  <td className="py-3 pr-4 text-right tabular-nums">{e.still}</td>
+                  <td className="py-3 text-base">
+                    {e.mark ? (
+                      <>
+                        A las {formatClock(e.mark.explainedAt)} · {e.mark.solved} de {e.mark.total} lo{" "}
+                        {e.mark.solved === 1 ? "resolvió" : "resolvieron"} después
+                      </>
+                    ) : (
+                      <span className="text-zinc-600">Sin marcar</span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </Section>
   );
