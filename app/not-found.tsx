@@ -12,6 +12,7 @@ export default function NoEncontrada() {
       codigo="404"
       titulo="Esta página no está en el radar"
       texto="Puede que el enlace esté mal escrito o que la página ya no exista."
+      kodee="caminando"
     >
       <Link href="/" className={`${BOTON_PRIMARIO} px-5 py-2.5`}>
         Volver al inicio

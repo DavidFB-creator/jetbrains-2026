@@ -2,6 +2,7 @@ import { EntradaForm } from "@/components/alumno/entrada-form";
 import { BARRA, CABECERA_ISLA, FONDO, ISLA, TITULO_ISLA } from "@/components/ui/estilos";
 import { fuenteTexto } from "@/components/ui/fuentes";
 import { IconoTutor, LogoRadar } from "@/components/ui/iconos";
+import { Kodee } from "@/components/ui/kodee";
 import { RadarIlustracion } from "@/components/ui/radar";
 import { BotonTema } from "@/components/ui/tema";
 import { ScriptTema } from "@/components/ui/tema-script";
@@ -96,6 +97,10 @@ export default function Home() {
             </h2>
           </div>
           <div className="p-5 sm:p-6">
+            {/* Kodee welcomes whoever comes in (#197). */}
+            <div className="mb-3 flex justify-center">
+              <Kodee pose="saludo" size="md" />
+            </div>
             <EntradaForm />
           </div>
         </section>
