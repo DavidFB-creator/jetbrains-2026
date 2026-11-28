@@ -9,10 +9,12 @@ type Props = {
 
 /** List to move between exercises, marking the solved ones and the current one. */
 export function ListaEjercicios({ exercises, solvedIds, currentId }: Props) {
+  // Count only exercises that still exist: attempts may refer to removed ones.
+  const solvedCount = exercises.filter((exercise) => solvedIds.has(exercise.id)).length;
   return (
     <nav aria-label="Ejercicios" className="flex flex-col gap-2">
       <h2 className="text-sm font-medium text-zinc-500 dark:text-zinc-400">
-        Ejercicios · {solvedIds.size} de {exercises.length} resueltos
+        Ejercicios · {solvedCount} de {exercises.length} resueltos
       </h2>
       <ol className="flex flex-col gap-1">
         {exercises.map((exercise, index) => {
