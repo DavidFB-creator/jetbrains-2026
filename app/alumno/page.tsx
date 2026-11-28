@@ -1,0 +1,73 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { Suspense } from "react";
+import { EjercicioActual } from "@/components/alumno/ejercicio-actual";
+import { ListaEjercicios } from "@/components/alumno/lista-ejercicios";
+import { getExercises, toPublic } from "@/lib/exercises";
+import { getStudentId } from "@/lib/session";
+import { findStudent, getSolvedExerciseIds } from "./datos";
+import { pickCurrentExercise } from "./progreso";
+
+export default function AlumnoPage({ searchParams }: PageProps<"/alumno">) {
+  return (
+    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 px-6 py-10">
+      <Suspense fallback={<p className="text-zinc-500">Cargando tus ejercicios…</p>}>
+        <AreaAlumno searchParams={searchParams} />
+      </Suspense>
+    </main>
+  );
+}
+
+async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchParams">) {
+  const studentId = await getStudentId();
+  if (!studentId) redirect("/");
+  const student = await findStudent(studentId);
+  if (!student) redirect("/");
+
+  const [exercises, solvedIds, params] = await Promise.all([
+    getExercises(),
+    getSolvedExerciseIds(studentId),
+    searchParams,
+  ]);
+  const requestedId = typeof params.ejercicio === "string" ? params.ejercicio : undefined;
+  const current = pickCurrentExercise(exercises, solvedIds, requestedId);
+  const publicExercises = exercises.map(toPublic);
+
+  return (
+    <>
+      <header className="flex flex-wrap items-baseline justify-between gap-2">
+        <h1 className="text-2xl font-semibold tracking-tight">Hola, {student.name}</h1>
+        <Link href="/" className="text-sm text-zinc-500 underline-offset-4 hover:underline dark:text-zinc-400">
+          No soy {student.name}
+        </Link>
+      </header>
+
+      {exercises.length === 0 ? (
+        <section className="rounded-lg border border-dashed border-zinc-300 p-8 text-center dark:border-zinc-700">
+          <h2 className="text-lg font-medium">Todavía no hay ejercicios</h2>
+          <p className="mt-2 text-zinc-600 dark:text-zinc-400">
+            Cuando el profesor los prepare, aparecerán aquí. Puedes recargar la página dentro de un rato.
+          </p>
+        </section>
+      ) : (
+        <div className="flex flex-col gap-8 md:flex-row">
+          <aside className="md:w-64 md:shrink-0">
+            <ListaEjercicios exercises={publicExercises} solvedIds={solvedIds} currentId={current?.id ?? null} />
+          </aside>
+          <section className="min-w-0 flex-1">
+            {current ? (
+              <EjercicioActual exercise={toPublic(current)} />
+            ) : (
+              <div className="rounded-lg bg-emerald-50 p-8 text-center dark:bg-emerald-950">
+                <h2 className="text-lg font-medium">¡Has resuelto todos los ejercicios!</h2>
+                <p className="mt-2 text-zinc-600 dark:text-zinc-400">
+                  Puedes volver a cualquiera desde la lista para repasarlo.
+                </p>
+              </div>
+            )}
+          </section>
+        </div>
+      )}
+    </>
+  );
+}
