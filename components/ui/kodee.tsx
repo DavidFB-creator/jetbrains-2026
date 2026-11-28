@@ -1,30 +1,31 @@
 // Kodee, the Kotlin mascot (#197), from the official files of JetBrains (kotlin_mascot_2.zip,
 // https://kotlinlang.org/docs/kotlin-brand-assets.html#kotlin-mascot), copied to public/kodee/
-// unchanged: no redrawing, no recoloring, no cropping. It only keeps someone company: no points,
+// unchanged: no redrawing, no recoloring, no cropping (the PNGs as lossless WebP, with the same
+// pixels). It only keeps someone company: no points,
 // badges or comparisons. Decorative: the text next to it already says what is going on.
 
 /** Each pose and its official file. `quieto`: a still image for «reduce motion» (the animated GIFs). */
 const POSES = {
   saludo: { src: "/kodee/saludo.svg" }, // Greeting
-  caminando: { src: "/kodee/caminando.gif", quieto: "/kodee/perdido.png" }, // Walking (still: Lost)
-  asustado: { src: "/kodee/asustado.png" }, // Shocked
-  "triste-1": { src: "/kodee/triste-1.png" }, // Sad
-  "triste-2": { src: "/kodee/triste-2.png" }, // Sad (broken-hearted)
+  caminando: { src: "/kodee/caminando.gif", quieto: "/kodee/perdido.webp" }, // Walking (still: Lost)
+  asustado: { src: "/kodee/asustado.webp" }, // Shocked
+  "triste-1": { src: "/kodee/triste-1.webp" }, // Sad
+  "triste-2": { src: "/kodee/triste-2.webp" }, // Sad (broken-hearted)
   patinando: { src: "/kodee/patinando.svg" }, // Ice skates (winter)
-  enfadado: { src: "/kodee/enfadado.png" }, // Angry
-  contento: { src: "/kodee/contento.png" }, // Happy (pleased)
-  alegre: { src: "/kodee/alegre.png" }, // Joyful (excited)
+  enfadado: { src: "/kodee/enfadado.webp" }, // Angry
+  contento: { src: "/kodee/contento.webp" }, // Happy (pleased)
+  alegre: { src: "/kodee/alegre.webp" }, // Joyful (excited)
   "saltando-1": { src: "/kodee/saltando-1.svg" }, // Jumping
   "saltando-2": { src: "/kodee/saltando-2.svg" }, // the zip has one jumping: waving
-  bailando: { src: "/kodee/bailando.gif", quieto: "/kodee/contento.png" }, // Dancing (happy GIF)
+  bailando: { src: "/kodee/bailando.gif", quieto: "/kodee/contento.webp" }, // Dancing (happy GIF)
   sentado: { src: "/kodee/sentado.svg" }, // Sitting
   "corriendo-1": { src: "/kodee/corriendo-1.gif", quieto: "/kodee/sentado.svg" }, // Running (loading GIF)
   "corriendo-2": { src: "/kodee/corriendo-2.gif", quieto: "/kodee/sentado.svg" }, // Running (floating GIF)
-  sosteniendo: { src: "/kodee/sosteniendo.png" }, // Holding (welcoming)
+  sosteniendo: { src: "/kodee/sosteniendo.webp" }, // Holding (welcoming)
   relajado: { src: "/kodee/relajado.svg" }, // Relaxing
   mono: { src: "/kodee/mono.svg" }, // Cute (naughty)
   "enamorado-1": { src: "/kodee/enamorado-1.svg" }, // In love
-  "enamorado-2": { src: "/kodee/enamorado-2.png" }, // In love (loving)
+  "enamorado-2": { src: "/kodee/enamorado-2.webp" }, // In love (loving)
   corazon: { src: "/kodee/corazon.svg" }, // Heart (sharing)
 } as const satisfies Record<string, { src: string; quieto?: string }>;
 
