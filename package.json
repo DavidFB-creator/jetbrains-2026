@@ -11,6 +11,7 @@
     "test": "vitest run --passWithNoTests",
     "db:push": "drizzle-kit push",
     "seed:clase": "tsx lib/seed/clase.ts",
+    "demo:preparar": "tsx scripts/demo-preparar.ts",
     "eval:diagnosticador": "tsx --conditions=react-server scripts/eval-diagnosticador.ts",
     "docs:proceso": "tsx scripts/proceso-agentes.ts"
   },
