@@ -1,0 +1,63 @@
+// Kodee, the Kotlin mascot (#197), from the official files of JetBrains (kotlin_mascot_2.zip,
+// https://kotlinlang.org/docs/kotlin-brand-assets.html#kotlin-mascot), copied to public/kodee/
+// unchanged: no redrawing, no recoloring, no cropping. It only keeps someone company: no points,
+// badges or comparisons. Decorative: the text next to it already says what is going on.
+
+/** Each pose and its official file. `quieto`: a still image for «reduce motion» (the animated GIFs). */
+const POSES = {
+  saludo: { src: "/kodee/saludo.svg" }, // Greeting
+  caminando: { src: "/kodee/caminando.gif", quieto: "/kodee/perdido.png" }, // Walking (still: Lost)
+  asustado: { src: "/kodee/asustado.png" }, // Shocked
+  "triste-1": { src: "/kodee/triste-1.png" }, // Sad
+  "triste-2": { src: "/kodee/triste-2.png" }, // Sad (broken-hearted)
+  patinando: { src: "/kodee/patinando.svg" }, // Ice skates (winter)
+  enfadado: { src: "/kodee/enfadado.png" }, // Angry
+  contento: { src: "/kodee/contento.png" }, // Happy (pleased)
+  alegre: { src: "/kodee/alegre.png" }, // Joyful (excited)
+  "saltando-1": { src: "/kodee/saltando-1.svg" }, // Jumping
+  "saltando-2": { src: "/kodee/saltando-2.svg" }, // the zip has one jumping: waving
+  bailando: { src: "/kodee/bailando.gif", quieto: "/kodee/contento.png" }, // Dancing (happy GIF)
+  sentado: { src: "/kodee/sentado.svg" }, // Sitting
+  "corriendo-1": { src: "/kodee/corriendo-1.gif", quieto: "/kodee/sentado.svg" }, // Running (loading GIF)
+  "corriendo-2": { src: "/kodee/corriendo-2.gif", quieto: "/kodee/sentado.svg" }, // Running (floating GIF)
+  sosteniendo: { src: "/kodee/sosteniendo.png" }, // Holding (welcoming)
+  relajado: { src: "/kodee/relajado.svg" }, // Relaxing
+  mono: { src: "/kodee/mono.svg" }, // Cute (naughty)
+  "enamorado-1": { src: "/kodee/enamorado-1.svg" }, // In love
+  "enamorado-2": { src: "/kodee/enamorado-2.png" }, // In love (loving)
+  corazon: { src: "/kodee/corazon.svg" }, // Heart (sharing)
+} as const satisfies Record<string, { src: string; quieto?: string }>;
+
+export type KodeePose = keyof typeof POSES;
+export const KODEE_POSES = Object.keys(POSES) as KodeePose[];
+
+/** sm for the teacher's panel (it must not cover the projected content), lg for whole pages. */
+const SIZES = { sm: 64, md: 96, lg: 160 } as const;
+/** The official GIFs are 128 px: never shown bigger, so they don't blur. */
+const GIF_MAX = 128;
+
+export function kodeeImage(pose: KodeePose): { src: string; quieto?: string } {
+  return POSES[pose];
+}
+
+export function Kodee({ pose, size = "md", className = "" }: { pose: KodeePose; size?: keyof typeof SIZES; className?: string }) {
+  const { src, quieto } = kodeeImage(pose);
+  const px = src.endsWith(".gif") ? Math.min(SIZES[size], GIF_MAX) : SIZES[size];
+  // A plain <img>: <picture> needs it for the «reduce motion» source, and the files are tiny and static.
+  // eslint-disable-next-line @next/next/no-img-element
+  const img = <img src={src} alt="" width={px} height={px} decoding="async" className="block" />;
+  return (
+    // On dark backgrounds, a light backdrop: Kodee's face is black and the guidelines ask not to
+    // place it where it is hard to see. The image itself is never changed.
+    <span aria-hidden="true" data-kodee={pose} className={`inline-flex shrink-0 rounded-2xl dark:bg-zinc-100 dark:p-1 ${className}`}>
+      {quieto ? (
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcSet={quieto} />
+          {img}
+        </picture>
+      ) : (
+        img
+      )}
+    </span>
+  );
+}
