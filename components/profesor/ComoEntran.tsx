@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Kodee } from "@/components/ui/kodee";
-import { renderSVG } from "uqr";
 import type { AccessUrl } from "@/lib/clase/acceso";
+import { Qr } from "./Qr";
 import { usePolling } from "./use-polling";
 
 /** The network rarely changes during a class: asking every 30 s is enough. */
@@ -99,19 +99,6 @@ function AccessDialog({ onClose }: { onClose: () => void }) {
         )}
       </div>
     </dialog>
-  );
-}
-
-/** The QR, drawn in the browser as an SVG (only squares: no text from outside). */
-function Qr({ url }: { url: string }) {
-  const svg = renderSVG(url, { border: 2, pixelSize: 8, whiteColor: "#ffffff", blackColor: "#000000" });
-  return (
-    <div
-      role="img"
-      aria-label={`Código QR de ${url}`}
-      className="w-64 shrink-0 rounded-lg ring-1 ring-zinc-300 [&>svg]:h-auto [&>svg]:w-full dark:ring-white/10"
-      dangerouslySetInnerHTML={{ __html: svg }}
-    />
   );
 }
 
