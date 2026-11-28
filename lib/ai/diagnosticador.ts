@@ -2,7 +2,7 @@ import "server-only";
 import { and, desc, eq } from "drizzle-orm";
 import { zodTextFormat } from "openai/helpers/zod";
 import { z } from "zod";
-import { AiUnavailableError, getAiClient } from "@/lib/ai/client";
+import { AiUnavailableError, getAiClient, reasoningParams } from "@/lib/ai/client";
 import { db, schema } from "@/lib/db";
 import { getExercise, getMisconceptions } from "@/lib/exercises";
 import { MISCONCEPTION_IDS, type Diagnosis, type Exercise, type Misconception, type MisconceptionId } from "@/lib/types";
@@ -46,7 +46,7 @@ Tu tarea: identificar la idea equivocada de fondo que explica el error del alumn
 Reglas:
 1. category: uno de los ids de la lista de errores típicos. Si ninguno encaja con claridad, usa "other".
 2. confidence: de 0 a 1. Con poca evidencia, sé prudente. Si los diagnósticos anteriores del alumno apuntan al mismo error, puedes subirla. Si la nueva evidencia los contradice, cambia de categoría y bájala.
-3. evidence: una sola frase en castellano que cite el código del alumno o algo que haya dicho. Nunca escribas la solución, la línea corregida ni cómo arreglarlo: esta frase puede llegar al alumno.
+3. evidence: una sola frase en castellano, en tercera persona («El alumno…»), que cite su código o algo que haya dicho y describa lo que hace o cree. No digas cuál es el resultado o el comportamiento correcto (nada de «en vez de…» ni valores esperados), ni la solución, ni cómo arreglarlo: esta frase puede llegar al alumno.
 4. El error típico que trabaja el ejercicio es una pista, no una respuesta: decide por lo que ha hecho el alumno.`;
 
 /** Diagnoses one attempt with the model. Throws if the AI is not configured or the call fails. */
@@ -56,6 +56,7 @@ export async function diagnose(input: DiagnoseInput): Promise<Diagnosis> {
 
   const response = await ai.client.responses.create({
     model: ai.model,
+    ...reasoningParams(ai),
     instructions: INSTRUCTIONS,
     input: buildPrompt(input),
     text: { format: zodTextFormat(modelSchema, "diagnosis") },

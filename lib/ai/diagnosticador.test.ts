@@ -42,7 +42,7 @@ beforeAll(async () => {
 
 beforeEach(() => {
   create.mockReset();
-  vi.mocked(getAiClient).mockReturnValue({ client: fakeClient, model: "modelo-de-prueba" });
+  vi.mocked(getAiClient).mockReturnValue({ client: fakeClient, model: "modelo-de-prueba", reasoningEffort: "low" });
 });
 
 describe("normalizeDiagnosis", () => {
@@ -86,7 +86,15 @@ describe("diagnose (cliente de OpenAI simulado)", () => {
     expect(d).toEqual({ category: "range_includes_end", confidence: 0.7, evidence: "Usa range(1, 5) y espera llegar al 5." });
     const body = create.mock.calls[0][0];
     expect(body.model).toBe("modelo-de-prueba");
+    expect(body.reasoning).toEqual({ effort: "low" });
     expect(body.text.format).toMatchObject({ type: "json_schema", name: "diagnosis", strict: true });
+  });
+
+  it("sin esfuerzo de razonamiento configurado no envía reasoning (modelos sin razonamiento)", async () => {
+    vi.mocked(getAiClient).mockReturnValue({ client: fakeClient, model: "gpt-4.1-mini" });
+    reply({ category: "off_by_one", confidence: 0.5, evidence: "Usa range(1, 5)." });
+    await diagnose(input());
+    expect(create.mock.calls[0][0]).not.toHaveProperty("reasoning");
   });
 
   it("una categoría que el modelo se inventa se convierte en other", async () => {
