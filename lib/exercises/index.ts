@@ -40,6 +40,9 @@ export const misconceptionSchema = z.object({
   name: text,
   description: text,
   example: text,
+  // Optional, for the families' summary (#198); filled in by `contenido`.
+  temaFamilia: text.optional(),
+  consejoFamilia: text.optional(),
 });
 
 /** Validates one exercise. Throws an Error that names `source` and the invalid fields. */
