@@ -4,6 +4,12 @@ Una herramienta para una clase de programación (bucles y `range` en Python). **
 
 Reto **JetBrains «No code / Low code»**, HackEPS 2026.
 
+Además:
+- **Pizarra** (`/profesor/pizarra`): el profesor dibuja mientras explica y, si la comparte, la clase la ve en directo, solo para mirar (#201).
+- **Familias** (`/familia`): con un código o un QR del profesor, la familia ve lo que su hijo o hija ya ha entendido y en qué trabaja, con una idea para casa. Nunca ve a otros alumnos, notas ni diagnósticos (#198, #200; [guía para las familias](docs/guia-familias.md)).
+- **Tutorías**: alumnos y familias escriben al profesor dentro de su horario de tutorías, y él contesta desde su bandeja (#198, #199, #200).
+- **Kodee**, la mascota de Kotlin, acompaña en algunos momentos (al entrar, mientras la IA prepara algo, al enviar un mensaje o al recibir una respuesta), sin puntos ni premios (#197, #203).
+
 <!-- Imagen: poned aquí una captura del panel del profesor (/profesor con la clase simulada). En el repositorio no hay ninguna todavía. -->
 
 ## Probarlo
@@ -16,9 +22,10 @@ cp .env.example .env.local     # y rellena OPENAI_API_KEY y OPENAI_MODEL
 npm run demo:preparar          # base de datos, build, servidor, comprobación y una clase simulada
 ```
 
-Al acabar enseña las dos direcciones:
+Al acabar enseña las direcciones:
 - **Profesor:** http://localhost:3000/profesor. Pide un **código de profesor** de 6 cifras: lo imprime `demo:preparar` en esa misma línea («código de profesor: …»). Si quieres que sea siempre el mismo, añade `PROFESOR_CODIGO=<6 cifras>` a `.env.local` antes de preparar.
 - **Alumno:** http://localhost:3000/alumno (sin sesión, te lleva a la portada para poner un nombre)
+- **Familia:** la línea «Familia:», con un código de familia para Hugo Medina, el alumno del guion. La demo deja también un horario de tutorías abierto a esa hora y dos mensajes en la bandeja del profesor (#202).
 
 Para pararlo: `npm run demo:parar`. Para una clase de verdad, sin alumnos inventados: `npm run demo:preparar -- --clase` (ver la [guía del profesor](docs/guia-profesor.md)).
 
@@ -42,6 +49,10 @@ Cuatro agentes de desarrollo (`core`, `alumno`, `profesor` y `contenido`) y un a
 ### Desarrollo en JetBrains Air
 
 <!-- completar por los humanos -->
+
+## Créditos
+
+**Kodee**, la mascota de Kotlin, es de JetBrains. Usamos sus archivos oficiales tal cual, sin redibujarlos, recolorearlos ni recortarlos, sacados de los [recursos de marca de Kotlin](https://kotlinlang.org/docs/kotlin-brand-assets.html#kotlin-mascot) (`kotlin_mascot_2.zip`, #197).
 
 ## Límites conocidos
 
