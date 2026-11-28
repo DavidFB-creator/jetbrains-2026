@@ -1,14 +1,14 @@
 import { z } from "zod";
-import { attemptLimiter, clientKey, profesorCode, sameSecret, sessionCookie, sessionToken } from "@/lib/profesor/acceso";
+import { attemptLimiter, LIMIT_KEY, profesorCode, sameSecret, sessionCookie, sessionToken } from "@/lib/profesor/acceso";
 
 const bodySchema = z.object({ codigo: z.string().trim().min(1).max(32) });
 
 /**
  * POST /api/profesor/entrar { codigo } → { ok: true } + the teacher's cookie (12 h).
- * 401 with a wrong code; 429 after 5 wrong codes in a minute from the same address.
+ * 401 with a wrong code; 429 after 5 wrong codes in a minute among all clients (R1-2 of #171).
  */
 export async function POST(request: Request) {
-  const key = clientKey(request.headers);
+  const key = LIMIT_KEY;
   const now = Date.now();
   const wait = attemptLimiter.retryAfter(key, now);
   if (wait > 0) {

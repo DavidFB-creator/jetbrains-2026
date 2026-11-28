@@ -110,10 +110,15 @@ export class AttemptLimiter {
 const limiterStore = globalThis as unknown as { radarProfesorLimiter?: AttemptLimiter };
 export const attemptLimiter = (limiterStore.radarProfesorLimiter ??= new AttemptLimiter());
 
-/** The client's address as Next passes it on; all clients without one share a key. */
-export function clientKey(headers: Headers): string {
-  return headers.get("x-forwarded-for")?.split(",")[0]?.trim() || headers.get("x-real-ip") || "desconocida";
-}
+/**
+ * One limit for everybody (R1-2 of #171). x-forwarded-for and x-real-ip are set by the client
+ * itself (Next only fills x-forwarded-for when it is missing), so a per-address limit is skipped
+ * by changing the header on each try; and neither the proxy nor the routes get the socket's
+ * address. 5 failures a minute among all is plenty for a class: the teacher only mistypes now
+ * and then. Someone who tries codes can lock new logins for a minute at a time, but not find
+ * the code (10⁶ values at 5 a minute: months), and a teacher already inside keeps the cookie.
+ */
+export const LIMIT_KEY = "todos";
 
 type TeacherRequest = { headers: Headers; cookies: { get(name: string): { value: string } | undefined } };
 
@@ -132,7 +137,7 @@ export function checkAccess(
   if (validSession(request.cookies.get(PROFESOR_COOKIE)?.value, code, now)) return "cookie";
   const header = request.headers.get(PROFESOR_HEADER);
   if (header === null) return "none";
-  const key = clientKey(request.headers);
+  const key = LIMIT_KEY;
   if (limiter.retryAfter(key, now) > 0) return "blocked";
   if (sameSecret(header.trim(), code)) return "header";
   limiter.fail(key, now);

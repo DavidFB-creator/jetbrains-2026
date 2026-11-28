@@ -2,7 +2,7 @@
 // the scripts, the code in the x-profesor-codigo header). The student's pages and routes, and
 // /api/salud, are not matched and stay open.
 import { NextResponse, type NextRequest } from "next/server";
-import { attemptLimiter, checkAccess, clientKey } from "@/lib/profesor/acceso";
+import { attemptLimiter, checkAccess, LIMIT_KEY } from "@/lib/profesor/acceso";
 
 export const LOGIN_PATH = "/profesor/entrar";
 
@@ -15,7 +15,7 @@ export function proxy(request: NextRequest) {
   if (access === "cookie" || access === "header") return NextResponse.next();
 
   if (access === "blocked") {
-    const wait = attemptLimiter.retryAfter(clientKey(request.headers), now);
+    const wait = attemptLimiter.retryAfter(LIMIT_KEY, now);
     return NextResponse.json(
       { error: `Demasiados intentos con un código incorrecto. Espera ${wait} s y vuelve a probar.` },
       { status: 429, headers: { "retry-after": String(wait) } },

@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   AttemptLimiter,
-  clientKey,
   generateCode,
   isProfesor,
   PROFESOR_COOKIE,
@@ -101,9 +100,4 @@ describe("límite de intentos", () => {
     expect(limiter.retryAfter("ip", 3)).toBe(0);
   });
 
-  it("clientKey: la primera dirección de x-forwarded-for", () => {
-    expect(clientKey(new Headers({ "x-forwarded-for": "192.168.1.20, 10.0.0.1" }))).toBe("192.168.1.20");
-    expect(clientKey(new Headers({ "x-real-ip": "10.0.0.7" }))).toBe("10.0.0.7");
-    expect(clientKey(new Headers())).toBe("desconocida");
-  });
 });
