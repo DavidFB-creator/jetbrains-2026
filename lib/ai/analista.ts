@@ -1,7 +1,7 @@
 import "server-only";
 import { zodTextFormat } from "openai/helpers/zod";
 import { z } from "zod";
-import { AiUnavailableError, getAiClient } from "@/lib/ai/client";
+import { AiUnavailableError, getAiClient, reasoningParams } from "@/lib/ai/client";
 import type { GroupExample } from "@/lib/clase/grupos";
 import type { ExplanationOption, ExplanationStyle, Misconception } from "@/lib/types";
 
@@ -49,6 +49,7 @@ export async function proposeExplanations(input: ExplanationsInput): Promise<Exp
 
   const response = await ai.client.responses.create({
     model: ai.model,
+    ...reasoningParams(ai),
     instructions: INSTRUCTIONS,
     input: buildPrompt(input),
     text: { format: zodTextFormat(modelSchema, "explanations") },

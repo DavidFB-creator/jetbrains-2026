@@ -1,7 +1,7 @@
 import "server-only";
 import { zodTextFormat } from "openai/helpers/zod";
 import { z } from "zod";
-import { AiUnavailableError, getAiClient } from "@/lib/ai/client";
+import { AiUnavailableError, getAiClient, reasoningParams } from "@/lib/ai/client";
 import type { ClassGroup } from "@/lib/clase/grupos";
 import type { Misconception, MisconceptionId } from "@/lib/types";
 
@@ -77,6 +77,7 @@ export async function proposeWarmUp(input: WarmUpInput): Promise<WarmUp> {
 
   const response = await ai.client.responses.create({
     model: ai.model,
+    ...reasoningParams(ai),
     instructions: INSTRUCTIONS,
     input: buildPrompt(input),
     text: { format: zodTextFormat(modelSchema, "warm_up") },
