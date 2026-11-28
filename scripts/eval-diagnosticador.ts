@@ -19,10 +19,11 @@ import path from "node:path";
 import type OpenAI from "openai";
 import type { Response } from "openai/resources/responses/responses";
 import { diagnose } from "@/lib/ai/diagnosticador";
-import { EFFORTS, getAiClient, type AiClient } from "@/lib/ai/client";
+import { aiErrorHint, EFFORTS, getAiClient, type AiClient } from "@/lib/ai/client";
 import { getExercises, getMisconceptions } from "@/lib/exercises";
 import { runPython } from "@/lib/seed/python";
 import { MISCONCEPTION_IDS, type Exercise, type Misconception } from "@/lib/types";
+import { runScript, UserError } from "./errores";
 import { latencyStats, renderEffortReport, renderReport, type EffortRun, type EvalRow } from "./eval-report";
 
 const OUT = path.join("docs", "eval-diagnosticador.md");
@@ -42,13 +43,13 @@ function readLimit(argv: string[]): number | null {
   const i = argv.indexOf("--limit");
   if (i < 0) return null;
   const n = Number(argv[i + 1]);
-  if (!Number.isInteger(n) || n < 1) throw new Error("--limit tiene que ser un número entero ≥ 1");
+  if (!Number.isInteger(n) || n < 1) throw new UserError("--limit tiene que ser un número entero ≥ 1");
   return n;
 }
 
 function toEffort(value: string, flag: string): Effort {
   const valid: readonly string[] = [...EFFORTS, "default"];
-  if (!valid.includes(value)) throw new Error(`${flag}: «${value}» no es un esfuerzo. Usa uno de estos: ${valid.join(", ")}.`);
+  if (!valid.includes(value)) throw new UserError(`${flag}: «${value}» no es un esfuerzo. Usa uno de estos: ${valid.join(", ")}.`);
   return value as Effort;
 }
 
@@ -63,7 +64,7 @@ function readCompare(argv: string[]): Effort[] | null {
   const i = argv.indexOf("--comparar");
   if (i < 0) return null;
   const efforts = [...new Set((argv[i + 1] ?? "").split(",").map((e) => e.trim()).filter(Boolean))];
-  if (efforts.length < 2) throw new Error("--comparar necesita al menos dos esfuerzos, por ejemplo --comparar low,medium");
+  if (efforts.length < 2) throw new UserError("--comparar necesita al menos dos esfuerzos, por ejemplo --comparar low,medium");
   return efforts.map((e) => toEffort(e, "--comparar"));
 }
 
@@ -114,7 +115,7 @@ async function runCases(cases: Case[], ai: AiClient, ctx: Context, timeoutMs?: n
       const i = next++;
       const attempt = cases[i];
       const exercise = ctx.exercises.get(attempt.exerciseId);
-      if (!exercise) throw new Error(`El ejercicio ${attempt.exerciseId} no existe`);
+      if (!exercise) throw new UserError(`El ejercicio ${attempt.exerciseId} no existe: revisa lib/seed/attempts*.json.`);
       const row: EvalRow = {
         exerciseId: attempt.exerciseId,
         set: attempt.set,
@@ -170,6 +171,9 @@ async function unsupported(ai: AiClient, effort: Effort): Promise<string | null>
   } catch (error) {
     const e = error as { status?: number; param?: string | null };
     if (e.status === 400 && e.param?.startsWith("reasoning")) return `porque el modelo no lo admite (la API rechaza \`reasoning.effort: ${effort}\`).`;
+    // A bad key or a model without access: say what to change in .env.local, without the stack.
+    const hint = aiErrorHint(error);
+    if (hint) throw new UserError(hint);
     throw error;
   }
 }
@@ -181,7 +185,7 @@ async function main() {
     // Without .env.local, getAiClient() below explains what is missing.
   }
   const base = getAiClient();
-  if (!base) throw new Error("Faltan OPENAI_API_KEY u OPENAI_MODEL en .env.local.");
+  if (!base) throw new UserError("Faltan OPENAI_API_KEY u OPENAI_MODEL en .env.local.");
 
   const argv = process.argv.slice(2);
   const limit = readLimit(argv);
@@ -219,7 +223,7 @@ async function main() {
       runs.push({ effort: e, rows, wallMs: Math.round(performance.now() - start) });
       printLatency(rows);
     }
-    if (runs.length === 0) throw new Error("El modelo no admite ninguno de esos esfuerzos.");
+    if (runs.length === 0) throw new UserError("El modelo no admite ninguno de esos esfuerzos.");
     const report = renderEffortReport(runs, MISCONCEPTION_IDS, {
       model: base.model,
       date,
@@ -254,7 +258,4 @@ async function main() {
   console.log(`\nInforme guardado en ${OUT}`);
 }
 
-main().catch((error) => {
-  console.error(`✘ ${(error as Error).message}`);
-  process.exit(1);
-});
+runScript(main);

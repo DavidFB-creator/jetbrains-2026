@@ -17,6 +17,7 @@ import {
   saludSummary,
   seedSummary,
 } from "./demo-report";
+import { UserError } from "./errores";
 
 const salud = (ia: Partial<Salud["ia"]> = {}, rest: Partial<Salud> = {}): Salud => ({
   ok: true,
@@ -46,6 +47,9 @@ describe("parseDemoArgs", () => {
 
   it("--nueva sin --clase, o --si sin --nueva, es un error: nunca se borra nada por una opción mal puesta", () => {
     expect(() => parseDemoArgs(["--nueva"])).toThrow(/--nueva solo vale con --clase/);
+    // Expected errors: the scripts show only the message, without the stack (#127).
+    expect(() => parseDemoArgs(["--nueva"])).toThrow(UserError);
+    expect(() => parseDemoArgs(["--port", "x"])).toThrow(UserError);
     expect(() => parseDemoArgs(["--clase", "--si"])).toThrow(/--si solo vale con --clase --nueva/);
     expect(() => parseDemoArgs(["--si"])).toThrow(/--si solo vale/);
   });

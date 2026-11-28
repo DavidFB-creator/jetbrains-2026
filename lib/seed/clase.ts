@@ -26,6 +26,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { correctAnswer, planClass, type Action, type SeedAttempt, type SeedExercise } from "./plan";
 import { runPython } from "./python";
+import { runScript, UserError } from "../../scripts/errores";
 import { pickToResolve, type ApiCell, type ApiGroup } from "./resolver";
 
 // `npm run seed:clase` always runs from the repository root.
@@ -39,7 +40,7 @@ function readArgs(argv: string[]) {
   };
   const num = (flag: string, fallback: number, min: number) => {
     const value = Number(get(flag, String(fallback)));
-    if (!Number.isFinite(value) || value < min) throw new Error(`${flag} tiene que ser un número ≥ ${min}`);
+    if (!Number.isFinite(value) || value < min) throw new UserError(`${flag} tiene que ser un número ≥ ${min}`);
     return value;
   };
   return {
@@ -78,7 +79,7 @@ async function main() {
 
   // Fail once and clearly if the app is not running, instead of once per student.
   const ping = await fetch(`${args.url}/api/ejercicios`);
-  if (!ping.ok) throw new Error(`${args.url}/api/ejercicios respondió ${ping.status}`);
+  if (!ping.ok) throw new UserError(`${args.url}/api/ejercicios respondió ${ping.status}`);
 
   if (args.resolver !== null) return resolve(args, byId);
 
@@ -146,14 +147,14 @@ async function main() {
 async function resolve(args: ReturnType<typeof readArgs>, byId: Map<string, SeedExercise>) {
   const getJson = async <T>(route: string): Promise<T> => {
     const res = await fetch(`${args.url}${route}`);
-    if (!res.ok) throw new Error(`${route} respondió ${res.status}`);
+    if (!res.ok) throw new UserError(`${route} respondió ${res.status}`);
     return (await res.json()) as T;
   };
   const { groups } = await getJson<{ groups: ApiGroup[] }>("/api/clase/grupos");
   const { cells } = await getJson<{ cells: ApiCell[] }>("/api/clase/mapa");
   const plan = pickToResolve(groups, cells, args.resolver ?? 0, args.grupo);
   if (!plan) {
-    throw new Error(
+    throw new UserError(
       args.grupo
         ? `No hay ningún grupo ${args.grupo} en el panel.`
         : "El panel no tiene grupos: lanza antes npm run seed:clase (y comprueba que hay clave de OpenAI para los diagnósticos).",
@@ -170,18 +171,20 @@ async function resolve(args: ReturnType<typeof readArgs>, byId: Map<string, Seed
         { exerciseId, answer: correctAnswer(exercise), output: exercise.expectedOutput, passed: true, timedOut: false },
         `studentId=${student.id}`,
       );
-      if (!res.ok) throw new Error(`/api/intento respondió ${res.status}: ${await res.text()}`);
+      if (!res.ok) throw new UserError(`/api/intento respondió ${res.status}: ${await res.text()}`);
       console.log(`  ✅ ${student.name} resuelve ${exerciseId}`);
     }
   }
   console.log("Hecho.");
 }
 
-main().catch((error) => {
-  if ((error as { cause?: { code?: string } }).cause?.code === "ECONNREFUSED") {
-    console.error("✘ No hay servidor en esa URL. Arranca la app con `npm run dev` y vuelve a probar.");
-  } else {
-    console.error(`✘ ${(error as Error).message}`);
+runScript(async () => {
+  try {
+    await main();
+  } catch (error) {
+    if ((error as { cause?: { code?: string } }).cause?.code === "ECONNREFUSED") {
+      throw new UserError("No hay servidor en esa URL. Arranca la app con `npm run dev` y vuelve a probar.");
+    }
+    throw error;
   }
-  process.exit(1);
 });
