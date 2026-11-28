@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { Alumnito } from "@/components/ui/alumnito";
 import { Kodee } from "@/components/ui/kodee";
 import { CabeceraPanel } from "@/components/ui/cabecera-panel";
 import { ISLA } from "@/components/ui/estilos";
 import { IconoAviso, IconoFlecha } from "@/components/ui/iconos";
 import { NEEDS_SUPPORT_MIN_STUCK, type ClassMap, type MapCell, type MapStudent } from "@/lib/clase/mapa";
+import type { Apariencia } from "@/lib/alumnitos/apariencia";
 import type { CellState } from "@/lib/types";
 import { AtascadosSinAyuda } from "./AtascadosSinAyuda";
 import { Anuncio, useAnuncio } from "./Anuncio";
@@ -13,9 +15,12 @@ import { connectionChange, countChange } from "./anuncios";
 import { FichaAlumno } from "./FichaAlumno";
 import { ControlesMapa, useMapRows } from "./OrdenMapa";
 import { VistaEjercicio } from "./VistaEjercicio";
-import { useStudentName } from "./modo-proyector";
+import { useProjectorMode, useStudentName } from "./modo-proyector";
 import { useSessionExpired } from "./sesion";
 import { REFRESH_MS, usePolling } from "./use-polling";
+
+/** GET /api/clase/mapa also brings each student's alumnito (#214). */
+type MapStudentLook = MapStudent & { appearance?: Apariencia };
 
 type OpenFile = (student: MapStudent) => void;
 /** Name or, in projector mode, stable alias. */
@@ -178,6 +183,7 @@ function Grid({
   onOpenExercise: (exercise: { id: string; title: string }) => void;
   nameOf: NameOf;
 }) {
+  const projector = useProjectorMode();
   const cells = new Map<string, MapCell>(map.cells.map((c) => [`${c.studentId}/${c.exerciseId}`, c]));
   return (
     // relative: the screen-reader texts of the cells (absolute, sr-only) stay inside this
@@ -219,7 +225,12 @@ function Grid({
                 scope="row"
                 className="sticky left-0 max-w-48 bg-white px-1 text-left text-lg font-semibold text-zinc-950 dark:bg-[#1b1c20] dark:text-zinc-50"
               >
-                <StudentButton student={student} onOpen={onOpen} nameOf={nameOf} />
+                <span className="flex items-center gap-1.5">
+                  {/* The alumnito (#214) only when not projecting: each student chose theirs, so on
+                      the big screen it would say who is stuck even with the names hidden (#217). */}
+                  <MapAlumnito student={student} hidden={projector} />
+                  <StudentButton student={student} onOpen={onOpen} nameOf={nameOf} />
+                </span>
               </th>
               {map.exercises.map((exercise) => {
                 const cell = cells.get(`${student.id}/${exercise.id}`);
@@ -290,6 +301,11 @@ function StudentList(props: {
       )}
     </section>
   );
+}
+
+/** The student's alumnito next to the name, unless projecting. */
+function MapAlumnito({ student, hidden }: { student: MapStudentLook; hidden: boolean }) {
+  return !hidden && student.appearance ? <Alumnito apariencia={student.appearance} size="sm" /> : null;
 }
 
 /** A student's name that opens their file. */
