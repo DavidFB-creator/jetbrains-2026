@@ -9,6 +9,7 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { runScript, UserError } from "./errores";
 import { renderProceso, type GhIssue, type GhPr } from "./proceso-report";
 
 const OUT = path.join("docs", "proceso-agentes.md");
@@ -29,8 +30,8 @@ function gh<T>(args: string[]): T {
   try {
     return JSON.parse(execFileSync("gh", args, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 })) as T;
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") throw new Error("No encuentro `gh`. Instálalo e inicia sesión con `gh auth login`.");
-    throw new Error(`Falló \`gh ${args.slice(0, 2).join(" ")}\`: comprueba la conexión y \`gh auth status\`.`);
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") throw new UserError("No encuentro `gh`. Instálalo e inicia sesión con `gh auth login`.");
+    throw new UserError(`Falló \`gh ${args.slice(0, 2).join(" ")}\`: comprueba la conexión y \`gh auth status\`.`);
   }
 }
 
@@ -58,7 +59,11 @@ function main() {
     roles: roles(i.labels),
   }));
 
-  execFileSync("git", ["fetch", "--quiet", "origin", "main"]);
+  try {
+    execFileSync("git", ["fetch", "--quiet", "origin", "main"], { stdio: ["ignore", "ignore", "pipe"] });
+  } catch {
+    throw new UserError("Falló `git fetch origin main`: comprueba la conexión y vuelve a probar.");
+  }
   const commits = Number(execFileSync("git", ["rev-list", "--count", "origin/main"], { encoding: "utf8" }).trim());
 
   const report = renderProceso(prs, issues, { date: new Date().toISOString().slice(0, 10), commits });
@@ -67,9 +72,4 @@ function main() {
   console.log(`✔ ${OUT}: ${prs.length} PR y ${issues.length} issues`);
 }
 
-try {
-  main();
-} catch (error) {
-  console.error(`✘ ${(error as Error).message}`);
-  process.exit(1);
-}
+runScript(main);
