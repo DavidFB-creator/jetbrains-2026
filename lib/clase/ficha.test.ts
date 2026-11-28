@@ -103,3 +103,28 @@ describe("buildStudentFile", () => {
     expect(file.exercises.every((e) => e.attempts === 0 && e.diagnoses.length === 0)).toBe(true);
   });
 });
+
+describe("buildStudentFile: after the teacher explained it (#90)", () => {
+  const explainedAt = new Date(now.getTime() - 45_000);
+  const mark = {
+    id: 1,
+    category: "range_includes_end" as const,
+    members: [{ studentId: "s1", exerciseIds: ["e1"] }],
+    createdAt: explainedAt,
+  };
+
+  it("says which explanation came before solving, with its readable name and time", () => {
+    const solved = { ...attempt("e1", true), createdAt: new Date(now.getTime() - 10_000) };
+    const file = build({ attempts: [attempt("e1", false), solved], marks: [mark] });
+    expect(file.exercises[0].solvedAfterExplanation).toEqual({
+      name: "Cree que range(n) incluye n",
+      explainedAt: explainedAt.toISOString(),
+    });
+  });
+
+  it("is null if they solved it before the explanation or have not solved it", () => {
+    const before = { ...attempt("e1", true), createdAt: new Date(now.getTime() - 50_000) };
+    expect(build({ attempts: [before], marks: [mark] }).exercises[0].solvedAfterExplanation).toBeNull();
+    expect(build({ attempts: [attempt("e1", false)], marks: [mark] }).exercises[0].solvedAfterExplanation).toBeNull();
+  });
+});

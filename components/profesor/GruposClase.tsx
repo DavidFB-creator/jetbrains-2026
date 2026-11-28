@@ -2,9 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { SavedExplanation } from "@/lib/clase/explicaciones";
+import type { TeachingStatus } from "@/lib/clase/explicado-servidor";
 import { GROUP_MIN_CONFIDENCE, type ClassGroup } from "@/lib/clase/grupos";
 import { hideName } from "./alias";
 import { Explicaciones } from "./Explicaciones";
+import { BotonesExplicado, ResumenExplicado } from "./LoHeExplicado";
 import { useStudentName } from "./modo-proyector";
 import { sameOrder, stableOrder } from "./orden-estable";
 import { usePolling } from "./use-polling";
@@ -16,6 +18,10 @@ type SavedByCategory = Partial<Record<string, SavedExplanation>>;
 /** `initialExplanations`: the latest saved proposal of each category, read on the server. */
 export function GruposClase({ initialExplanations = {} }: { initialExplanations?: SavedByCategory }) {
   const status = usePolling<{ groups: ClassGroup[] }>("/api/clase/grupos");
+  // «Lo he explicado» marks and their progress (#90), refreshed like the groups.
+  const teaching = usePolling<{ marks: TeachingStatus[] }>("/api/clase/explicado");
+  const marks = teaching.kind === "ready" ? teaching.data.marks : [];
+  const markOf = (category: string) => marks.find((m) => m.category === category);
 
   // Stable order while the page is open: sorted by size the first time, then each
   // card keeps its place (a reload sorts again). Updating state during render is
@@ -24,6 +30,8 @@ export function GruposClase({ initialExplanations = {} }: { initialExplanations?
   const sorted = status.kind === "ready" ? stableOrder(order, status.data.groups, (g) => g.category) : null;
   const nameOf = useStudentName(sorted ? sorted.items.flatMap((g) => g.students.map((s) => s.id)) : []);
   if (sorted && !sameOrder(order, sorted.order)) setOrder(sorted.order);
+  // Explained groups that are now empty (everybody solved it): they keep a small card.
+  const emptied = sorted ? marks.filter((m) => !sorted.items.some((g) => g.category === m.category)) : [];
 
   return (
     <section aria-labelledby="grupos-titulo" className="flex flex-col gap-4">
@@ -42,7 +50,7 @@ export function GruposClase({ initialExplanations = {} }: { initialExplanations?
         <p className="text-xl text-zinc-700" role="status">
           {status.failed ? "No se puede conectar con el servidor. Reintentando…" : "Cargando los errores de la clase…"}
         </p>
-      ) : !sorted || sorted.items.length === 0 ? (
+      ) : !sorted || (sorted.items.length === 0 && emptied.length === 0) ? (
         <div className="rounded-xl border-2 border-dashed border-zinc-400 bg-white p-8 text-center">
           <p className="text-2xl font-bold text-zinc-950">Todavía no hay errores repetidos</p>
           <p className="mx-auto mt-2 max-w-2xl text-lg text-zinc-700">
@@ -54,7 +62,18 @@ export function GruposClase({ initialExplanations = {} }: { initialExplanations?
         <ul className="grid gap-4 lg:grid-cols-2">
           {sorted.items.map((group) => (
             <li key={group.category}>
-              <GroupCard group={group} saved={initialExplanations[group.category]} nameOf={nameOf} />
+              <GroupCard
+                group={group}
+                saved={initialExplanations[group.category]}
+                nameOf={nameOf}
+                mark={markOf(group.category)}
+                onTeachingChange={teaching.refresh}
+              />
+            </li>
+          ))}
+          {emptied.map((mark) => (
+            <li key={mark.category}>
+              <EmptiedCard mark={mark} onTeachingChange={teaching.refresh} />
             </li>
           ))}
         </ul>
@@ -66,11 +85,32 @@ export function GruposClase({ initialExplanations = {} }: { initialExplanations?
 /** How long the number of a card stays highlighted after it changes. */
 const FLASH_MS = 2000;
 
+/** An explained group nobody is in any more. */
+function EmptiedCard({ mark, onTeachingChange }: { mark: TeachingStatus; onTeachingChange: () => void }) {
+  return (
+    <div className="flex flex-col gap-2 rounded-xl border-l-8 border-emerald-700 bg-white p-5 ring-1 ring-zinc-300">
+      <span className="text-lg font-medium text-zinc-700">Ya no queda nadie en el grupo</span>
+      <span className="text-2xl font-bold leading-tight text-zinc-950">{mark.name}</span>
+      <ResumenExplicado mark={mark} />
+      <BotonesExplicado
+        category={mark.category as Exclude<TeachingStatus["category"], "other">}
+        mark={mark}
+        onChange={onTeachingChange}
+        canMarkAgain={false}
+      />
+    </div>
+  );
+}
+
 function GroupCard({
   group,
   saved,
   nameOf,
+  mark,
+  onTeachingChange,
 }: {
+  mark: TeachingStatus | undefined;
+  onTeachingChange: () => void;
   group: ClassGroup;
   saved?: SavedExplanation;
   nameOf: (student: { id: string; name: string }) => string;
@@ -112,6 +152,7 @@ function GroupCard({
         <span className="flex-1">
           <span className="block text-lg font-medium text-zinc-700">{count === 1 ? "alumno" : "alumnos"}</span>
           <span className="block text-2xl font-bold leading-tight text-zinc-950">{group.name}</span>
+          {mark && <ResumenExplicado mark={mark} />}
         </span>
         <span aria-hidden className="mt-1 text-2xl text-zinc-500 transition-transform group-open:rotate-90">
           ›
@@ -145,6 +186,7 @@ function GroupCard({
           </ul>
         </div>
         <Explicaciones category={group.category} initial={saved} />
+        <BotonesExplicado category={group.category} mark={mark} onChange={onTeachingChange} />
       </div>
     </details>
   );

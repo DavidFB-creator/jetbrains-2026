@@ -1,6 +1,7 @@
 // One student's file (#69): state of each exercise and how their diagnosis
 // evolved turn by turn. Pure calculation; GET /api/clase/alumno/[id] loads the data.
 import type { CellState, Diagnosis, Misconception } from "@/lib/types";
+import { explainedBeforeSolving, type TeachingMark } from "./explicado";
 import { cellState, type MapAttempt, type MapExercise } from "./mapa";
 
 /** Latest tutor messages shown per exercise. */
@@ -32,6 +33,8 @@ export type FileExercise = {
   lastAnswer: string | null; // the student's latest answer (code or prediction)
   diagnoses: FileDiagnosisStep[]; // oldest first: how the diagnosis evolved
   messages: { role: "student" | "tutor"; text: string }[]; // latest FILE_MAX_MESSAGES, oldest first
+  /** The teacher explained this error to the class and then the student solved it (#90). */
+  solvedAfterExplanation: { name: string; explainedAt: string } | null;
 };
 
 export type StudentFile = { student: { id: string; name: string }; exercises: FileExercise[] };
@@ -49,9 +52,17 @@ export function buildStudentFile(input: {
   diagnoses: readonly FileDiagnosis[];
   messages: readonly FileMessage[];
   misconceptions: readonly Misconception[];
+  marks?: readonly TeachingMark[]; // «Lo he explicado» marks of the class
   now: Date;
 }): StudentFile {
   const names = new Map<string, string>(input.misconceptions.map((m) => [m.id, m.name]));
+  const nameOf = (category: Diagnosis["category"]) =>
+    category === "other" ? OTHER_NAME : (names.get(category) ?? category);
+  const passed = input.attempts.filter((a) => a.passed);
+  const explained = (exerciseId: string) => {
+    const mark = explainedBeforeSolving(input.marks ?? [], input.student.id, exerciseId, passed);
+    return mark ? { name: nameOf(mark.category), explainedAt: mark.createdAt.toISOString() } : null;
+  };
   const of = <T extends { exerciseId: string }>(items: readonly T[], id: string) =>
     items.filter((item) => item.exerciseId === id);
 
@@ -67,13 +78,14 @@ export function buildStudentFile(input: {
       lastAnswer: attempts.at(-1)?.answer ?? null,
       diagnoses: diagnoses.map((d) => ({
         category: d.category,
-        name: d.category === "other" ? OTHER_NAME : (names.get(d.category) ?? d.category),
+        name: nameOf(d.category),
         confidence: d.confidence,
         evidence: d.evidence,
         source: d.attemptId === null ? "tutor" : "attempt",
         createdAt: d.createdAt.toISOString(),
       })),
       messages: messages.slice(-FILE_MAX_MESSAGES).map(({ role, text }) => ({ role, text })),
+      solvedAfterExplanation: explained(exercise.id),
     };
   });
 

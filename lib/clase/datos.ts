@@ -4,7 +4,7 @@ import { connection } from "next/server";
 import { db, schema } from "@/lib/db";
 import { getExercises, getMisconceptions } from "@/lib/exercises";
 import { buildStudentFile, type StudentFile } from "./ficha";
-import { buildClassGroups, type ClassGroup } from "./grupos";
+import { buildClassGroups, type ClassGroup, type GroupDiagnosis, type PassedAttempt } from "./grupos";
 import { buildClassMap, type ClassMap } from "./mapa";
 
 /**
@@ -20,9 +20,11 @@ export async function getStudentFile(studentId: string): Promise<StudentFile | n
     .where(eq(students.id, studentId));
   if (!student) return null;
 
-  const [exercises, misconceptions, attemptRows, diagnosisRows, messageRows] = await Promise.all([
+  const t = schema.teachingMarks;
+  const [exercises, misconceptions, marks, attemptRows, diagnosisRows, messageRows] = await Promise.all([
     getExercises(),
     getMisconceptions(),
+    db.select({ id: t.id, category: t.category, members: t.members, createdAt: t.createdAt }).from(t).orderBy(t.id),
     db
       .select({
         id: attempts.id,
@@ -58,6 +60,7 @@ export async function getStudentFile(studentId: string): Promise<StudentFile | n
     diagnoses: diagnosisRows,
     messages: messageRows,
     misconceptions,
+    marks,
     now: new Date(), // read after connection(): only at request time
   });
 }
@@ -68,9 +71,14 @@ export async function getStudentFile(studentId: string): Promise<StudentFile | n
  */
 export async function getClassGroups(): Promise<ClassGroup[]> {
   await connection();
+  const [misconceptions, { diagnoses, passedAttempts }] = await Promise.all([getMisconceptions(), loadGroupData()]);
+  return buildClassGroups({ diagnoses, misconceptions, passedAttempts });
+}
+
+/** Every diagnosis (with the student's name and answer) and every passing attempt: what the groups are made of. */
+export async function loadGroupData(): Promise<{ diagnoses: GroupDiagnosis[]; passedAttempts: PassedAttempt[] }> {
   const { diagnoses, students, attempts } = schema;
-  const [misconceptions, rows, passedAttempts] = await Promise.all([
-    getMisconceptions(),
+  const [rows, passedAttempts] = await Promise.all([
     db
       .select({
         id: diagnoses.id,
@@ -98,7 +106,7 @@ export async function getClassGroups(): Promise<ClassGroup[]> {
       .from(attempts)
       .where(eq(attempts.passed, true)),
   ]);
-  return buildClassGroups({ diagnoses: rows, misconceptions, passedAttempts });
+  return { diagnoses: rows, passedAttempts };
 }
 
 /** Current class map from the database. Always read at request time: it is live data. */

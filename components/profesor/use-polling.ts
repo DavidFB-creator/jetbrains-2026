@@ -1,26 +1,37 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 /** How often the teacher's panels ask the server for fresh data. */
 export const REFRESH_MS = 3000;
 
-export type Polled<T> =
+export type Polled<T> = (
   | { kind: "loading"; failed: boolean } // `failed`: the first request did not answer yet
-  | { kind: "ready"; data: T; updatedAt: Date; error: boolean }; // `error`: showing old data
+  | { kind: "ready"; data: T; updatedAt: Date; error: boolean } // `error`: showing old data
+) & {
+  /** Asks again right now (for example after the teacher changes something). */
+  refresh: () => void;
+};
+
+type State<T> =
+  | { kind: "loading"; failed: boolean }
+  | { kind: "ready"; data: T; updatedAt: Date; error: boolean };
 
 /**
  * GETs `url` now and again every `intervalMs` after each answer, so slow
  * requests never pile up. If a request fails, the last data stays.
  */
 export function usePolling<T>(url: string, intervalMs: number = REFRESH_MS): Polled<T> {
-  const [state, setState] = useState<Polled<T>>({ kind: "loading", failed: false });
+  const [state, setState] = useState<State<T>>({ kind: "loading", failed: false });
+  // Bumping it restarts the loop, which asks at once.
+  const [round, setRound] = useState(0);
+  const refresh = useCallback(() => setRound((n) => n + 1), []);
 
   useEffect(() => {
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
 
-    async function refresh() {
+    async function load() {
       try {
         const res = await fetch(url, { cache: "no-store" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -30,15 +41,15 @@ export function usePolling<T>(url: string, intervalMs: number = REFRESH_MS): Pol
         if (cancelled) return;
         setState((prev) => (prev.kind === "ready" ? { ...prev, error: true } : { kind: "loading", failed: true }));
       }
-      if (!cancelled) timer = setTimeout(refresh, intervalMs);
+      if (!cancelled) timer = setTimeout(load, intervalMs);
     }
 
-    void refresh();
+    void load();
     return () => {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [url, intervalMs]);
+  }, [url, intervalMs, round]);
 
-  return state;
+  return { ...state, refresh };
 }

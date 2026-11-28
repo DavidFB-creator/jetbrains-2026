@@ -1,0 +1,111 @@
+"use client";
+
+import { useState } from "react";
+import type { TeachingStatus } from "@/lib/clase/explicado-servidor";
+import type { ExplanationStyle, MisconceptionId } from "@/lib/types";
+
+const STYLE_LABEL: Record<ExplanationStyle, string> = { analogia: "la analogía", dibujo: "el dibujo", ejemplo: "el ejemplo" };
+
+export function formatClock(iso: string): string {
+  return new Date(iso).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+}
+
+/** «Explicado a las 10:42 · desde entonces, 3 de 6 lo han resuelto». Never names anyone. */
+export function ResumenExplicado({ mark }: { mark: TeachingStatus }) {
+  const all = mark.total > 0 && mark.solved === mark.total;
+  return (
+    <span
+      className={`mt-2 inline-flex flex-wrap items-center gap-x-2 rounded-md px-2.5 py-1 text-base font-semibold ${
+        all ? "bg-emerald-100 text-emerald-900" : "bg-sky-100 text-sky-950"
+      }`}
+    >
+      <span>
+        Explicado a las {formatClock(mark.explainedAt)}
+        {mark.explanation && <span className="font-normal"> con {STYLE_LABEL[mark.explanation.style]}</span>}
+      </span>
+      <span aria-hidden>·</span>
+      <span className="tabular-nums">
+        desde entonces, {mark.solved} de {mark.total} lo {mark.solved === 1 ? "ha" : "han"} resuelto
+      </span>
+    </span>
+  );
+}
+
+/** «Lo he explicado» / «Deshacer», inside a group card. */
+export function BotonesExplicado({
+  category,
+  mark,
+  onChange,
+  canMarkAgain = true,
+}: {
+  category: MisconceptionId;
+  mark: TeachingStatus | undefined;
+  onChange: () => void;
+  /** False when the group is empty now: there is nobody to explain it to again. */
+  canMarkAgain?: boolean;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function send(method: "POST" | "DELETE") {
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/clase/explicado", {
+        method,
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ category }),
+      });
+      if (!res.ok) {
+        const data: unknown = await res.json().catch(() => null);
+        const message = (data as { error?: unknown } | null)?.error;
+        throw new Error(typeof message === "string" ? message : "No se ha podido conectar con el servidor.");
+      }
+      onChange();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-2 border-t border-zinc-200 pt-4">
+      <h3 className="text-lg font-semibold text-zinc-950">¿Ha funcionado la explicación?</h3>
+      <p className="text-base text-zinc-700">
+        {mark
+          ? "Cuenta, de los alumnos que estaban en el grupo cuando lo explicaste, cuántos lo han resuelto después."
+          : "Si lo explicas a la clase, márcalo: desde ese momento verás cuántos de este grupo lo resuelven."}
+      </p>
+      <div className="flex flex-wrap items-center gap-3">
+        {canMarkAgain && <button
+          type="button"
+          disabled={busy}
+          onClick={() => send("POST")}
+          className={
+            mark
+              ? "rounded-md bg-white px-3 py-1.5 text-base font-semibold text-sky-900 ring-1 ring-sky-700 hover:bg-sky-50 disabled:opacity-50"
+              : "rounded-md bg-sky-700 px-4 py-2 text-lg font-semibold text-white hover:bg-sky-800 disabled:opacity-50"
+          }
+        >
+          {mark ? "Lo he vuelto a explicar" : "Lo he explicado"}
+        </button>}
+        {mark && (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => send("DELETE")}
+            className="text-base font-medium text-zinc-800 underline disabled:opacity-50"
+          >
+            Deshacer
+          </button>
+        )}
+      </div>
+      {error && (
+        <p className="rounded-md bg-red-50 p-3 text-base text-red-800 ring-1 ring-red-200" role="alert">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}

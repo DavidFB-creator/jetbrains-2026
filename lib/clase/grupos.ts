@@ -42,32 +42,11 @@ export function buildClassGroups(input: {
   misconceptions: readonly Misconception[];
   passedAttempts?: readonly PassedAttempt[];
 }): ClassGroup[] {
-  const key = (studentId: string, exerciseId: string) => `${studentId}\u0000${exerciseId}`;
-  const current = new Map<string, GroupDiagnosis>();
-  for (const d of input.diagnoses) {
-    const k = key(d.studentId, d.exerciseId);
-    const previous = current.get(k);
-    if (!previous || d.id > previous.id) current.set(k, d);
-  }
-
-  const passedByCell = new Map<string, PassedAttempt[]>();
-  for (const p of input.passedAttempts ?? []) {
-    const k = key(p.studentId, p.exerciseId);
-    passedByCell.set(k, [...(passedByCell.get(k) ?? []), p]);
-  }
-  // Attempt ids grow with time, so compare them when the diagnosis knows its attempt
-  // (timestamps can tie in the same millisecond); otherwise compare times.
-  const solvedAfter = (d: GroupDiagnosis) =>
-    (passedByCell.get(key(d.studentId, d.exerciseId)) ?? []).some((p) =>
-      d.attemptId !== null ? p.id > d.attemptId : p.createdAt.getTime() > d.createdAt.getTime(),
-    );
-  const active = [...current.values()].filter((d) => !solvedAfter(d));
+  const active = activeDiagnoses(input.diagnoses, input.passedAttempts ?? []);
 
   const groups: ClassGroup[] = [];
   for (const misconception of input.misconceptions) {
-    const matching = active
-      .filter((d) => d.category === misconception.id && d.confidence >= GROUP_MIN_CONFIDENCE)
-      .sort((a, b) => b.id - a.id); // most recent first
+    const matching = inGroup(active, misconception.id).sort((a, b) => b.id - a.id); // most recent first
     if (matching.length === 0) continue;
 
     const students = new Map<string, GroupStudent>();
@@ -90,4 +69,52 @@ export function buildClassGroups(input: {
 
   // Array.prototype.sort is stable: equal sizes keep the closed-list order.
   return groups.sort((a, b) => b.students.length - a.students.length);
+}
+
+const cellKey = (studentId: string, exerciseId: string) => `${studentId}\u0000${exerciseId}`;
+
+/**
+ * The current diagnoses (the latest of each student and exercise) whose exercise
+ * the student has not solved after the diagnosis. Any category and confidence.
+ */
+export function activeDiagnoses(
+  diagnoses: readonly GroupDiagnosis[],
+  passedAttempts: readonly PassedAttempt[],
+): GroupDiagnosis[] {
+  const current = new Map<string, GroupDiagnosis>();
+  for (const d of diagnoses) {
+    const k = cellKey(d.studentId, d.exerciseId);
+    const previous = current.get(k);
+    if (!previous || d.id > previous.id) current.set(k, d);
+  }
+
+  const passedByCell = new Map<string, PassedAttempt[]>();
+  for (const p of passedAttempts) {
+    const k = cellKey(p.studentId, p.exerciseId);
+    passedByCell.set(k, [...(passedByCell.get(k) ?? []), p]);
+  }
+  // Attempt ids grow with time, so compare them when the diagnosis knows its attempt
+  // (timestamps can tie in the same millisecond); otherwise compare times.
+  const solvedAfter = (d: GroupDiagnosis) =>
+    (passedByCell.get(cellKey(d.studentId, d.exerciseId)) ?? []).some((p) =>
+      d.attemptId !== null ? p.id > d.attemptId : p.createdAt.getTime() > d.createdAt.getTime(),
+    );
+  return [...current.values()].filter((d) => !solvedAfter(d));
+}
+
+/** The active diagnoses that put a student in the group of `category`. */
+function inGroup(active: readonly GroupDiagnosis[], category: MisconceptionId): GroupDiagnosis[] {
+  return active.filter((d) => d.category === category && d.confidence >= GROUP_MIN_CONFIDENCE);
+}
+
+/** Who is in the group of `category` now, and in which exercises they have that error. */
+export function groupMembers(
+  active: readonly GroupDiagnosis[],
+  category: MisconceptionId,
+): { studentId: string; exerciseIds: string[] }[] {
+  const byStudent = new Map<string, string[]>();
+  for (const d of inGroup(active, category)) {
+    byStudent.set(d.studentId, [...(byStudent.get(d.studentId) ?? []), d.exerciseId]);
+  }
+  return [...byStudent].map(([studentId, exerciseIds]) => ({ studentId, exerciseIds: exerciseIds.sort() }));
 }
