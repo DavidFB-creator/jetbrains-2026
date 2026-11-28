@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { PlanStatus, SavedPlan } from "@/lib/clase/para-manana";
 import type { ExerciseType } from "@/lib/types";
+import { Boton } from "./Boton";
 
 const TYPE_LABEL: Record<ExerciseType, string> = {
   fix: "Arreglar el bug",
@@ -132,30 +133,30 @@ export function ParaManana({ initial }: { initial: SavedPlan | null }) {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <button
+            <Boton
               type="button"
-              disabled={busy || (plan.status === "approved" && !dirty)}
+              inactive={busy || (plan.status === "approved" && !dirty)}
               onClick={() => decide("approved")}
-              className="rounded-md bg-emerald-700 px-4 py-2 text-lg font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
+              className="rounded-md bg-emerald-700 px-4 py-2 text-lg font-semibold text-white hover:bg-emerald-800 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
             >
               {plan.status === "approved" && dirty ? "Guardar y mantener aprobado" : "Aprobar"}
-            </button>
-            <button
+            </Boton>
+            <Boton
               type="button"
-              disabled={busy || (plan.status === "draft" && !dirty)}
+              inactive={busy || (plan.status === "draft" && !dirty)}
               onClick={() => decide("draft")}
-              className="rounded-md bg-white px-4 py-2 text-lg font-semibold text-zinc-900 ring-1 ring-zinc-400 hover:bg-zinc-50 disabled:opacity-50"
+              className="rounded-md bg-white px-4 py-2 text-lg font-semibold text-zinc-900 ring-1 ring-zinc-400 hover:bg-zinc-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
             >
               {plan.status === "draft" ? "Guardar borrador" : "Volver a borrador"}
-            </button>
-            <button
+            </Boton>
+            <Boton
               type="button"
-              disabled={busy || (plan.status === "discarded" && !dirty)}
+              inactive={busy || (plan.status === "discarded" && !dirty)}
               onClick={() => decide("discarded")}
-              className="rounded-md bg-white px-4 py-2 text-lg font-semibold text-red-800 ring-1 ring-red-700 hover:bg-red-50 disabled:opacity-50"
+              className="rounded-md bg-white px-4 py-2 text-lg font-semibold text-red-800 ring-1 ring-red-700 hover:bg-red-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
             >
               Descartar
-            </button>
+            </Boton>
             <span className="text-base text-zinc-700" role="status">
               {dirty ? "Cambios sin guardar" : feedback.kind === "saved" ? `Guardado como ${STATUS_STYLE[feedback.status].label.toLowerCase()}` : ""}
             </span>
@@ -164,18 +165,18 @@ export function ParaManana({ initial }: { initial: SavedPlan | null }) {
       )}
 
       <div className="flex flex-wrap items-center gap-3">
-        <button
+        <Boton
           type="button"
-          disabled={busy}
+          inactive={busy}
           onClick={propose}
           className={
             plan === null
-              ? "rounded-md bg-violet-700 px-4 py-2 text-lg font-semibold text-white hover:bg-violet-800 disabled:opacity-50"
-              : "rounded-md bg-white px-3 py-1.5 text-base font-semibold text-violet-800 ring-1 ring-violet-700 hover:bg-violet-50 disabled:opacity-50"
+              ? "rounded-md bg-violet-700 px-4 py-2 text-lg font-semibold text-white hover:bg-violet-800 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+              : "rounded-md bg-white px-3 py-1.5 text-base font-semibold text-violet-800 ring-1 ring-violet-700 hover:bg-violet-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
           }
         >
           {plan === null ? "Proponer calentamiento" : "Pedir otra propuesta"}
-        </button>
+        </Boton>
         {feedback.kind === "busy" && feedback.what === "propose" && (
           <span className="text-base text-zinc-700" role="status">
             El Analista está preparando la propuesta…

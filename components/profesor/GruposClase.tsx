@@ -6,7 +6,7 @@ import type { TeachingStatus } from "@/lib/clase/explicado-servidor";
 import { GROUP_MIN_CONFIDENCE, type ClassGroup } from "@/lib/clase/grupos";
 import { hideName } from "./alias";
 import { Explicaciones } from "./Explicaciones";
-import { BotonesExplicado, ResumenExplicado } from "./LoHeExplicado";
+import { BotonesExplicado, GROUPS_HEADING_ID, ResumenExplicado } from "./LoHeExplicado";
 import { useStudentName } from "./modo-proyector";
 import { sameOrder, stableOrder } from "./orden-estable";
 import { usePolling } from "./use-polling";
@@ -34,9 +34,9 @@ export function GruposClase({ initialExplanations = {} }: { initialExplanations?
   const emptied = sorted ? marks.filter((m) => !sorted.items.some((g) => g.category === m.category)) : [];
 
   return (
-    <section aria-labelledby="grupos-titulo" className="flex flex-col gap-4">
+    <section aria-labelledby={GROUPS_HEADING_ID} className="flex flex-col gap-4">
       <header>
-        <h2 id="grupos-titulo" className="text-3xl font-bold tracking-tight text-zinc-950">
+        <h2 id={GROUPS_HEADING_ID} tabIndex={-1} className="text-3xl font-bold tracking-tight text-zinc-950">
           Errores repetidos
         </h2>
         <p className="mt-1 text-lg text-zinc-700">
