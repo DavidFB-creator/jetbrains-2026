@@ -1,6 +1,5 @@
 import { z } from "zod";
-
-export const NAME_MAX_LENGTH = 40;
+import { NAME_MAX_LENGTH } from "./limites";
 
 /** Body of POST /api/sesion. The name is trimmed and inner spaces are collapsed. */
 export const sesionBodySchema = z.object({
