@@ -12,7 +12,7 @@ import { nextUnsolvedExercise, pickCurrentExercise } from "./progreso";
 
 export default function AlumnoPage({ searchParams }: PageProps<"/alumno">) {
   return (
-    <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-8 px-6 py-10">
+    <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 md:gap-8 md:py-10">
       <Suspense fallback={<p className="text-zinc-500">Cargando tus ejercicios…</p>}>
         <AreaAlumno searchParams={searchParams} />
       </Suspense>
@@ -55,7 +55,7 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
           </p>
         </section>
       ) : (
-        <div className="flex flex-col gap-8 md:flex-row">
+        <div className="flex flex-col gap-4 md:flex-row md:gap-8">
           <aside className="md:w-56 md:shrink-0">
             <ListaEjercicios exercises={publicExercises} solvedIds={solvedIds} currentId={current?.id ?? null} />
           </aside>
