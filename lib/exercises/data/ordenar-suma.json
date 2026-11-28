@@ -10,5 +10,6 @@
     "¿Qué tiene que pasar antes de empezar a sumar, qué se repite y qué va al final?",
     "Piensa qué líneas necesitan sangría para estar dentro del for. El total solo se imprime una vez.",
     "Ejemplo parecido: primero coges una cesta vacía, luego metes las manzanas una a una y al final cuentas lo que hay."
-  ]
+  ],
+  "entendidoFamilia": "Sabe ordenar los pasos de un programa y decidir cuáles se repiten y cuál va una sola vez al final."
 }

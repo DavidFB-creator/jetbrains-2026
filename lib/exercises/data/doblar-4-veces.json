@@ -11,5 +11,6 @@
     "Imprime 1. ¿Cambia el valor de x en alguna vuelta del bucle?",
     "Mira el operador de la línea que está dentro del bucle: ¿guarda un valor nuevo en x o solo pregunta algo?",
     "Ejemplo parecido: edad == 18 pregunta si edad vale 18 y da True o False, pero edad sigue valiendo lo mismo."
-  ]
+  ],
+  "entendidoFamilia": "Distingue entre guardar un valor nuevo y comprobar si dos valores son iguales."
 }

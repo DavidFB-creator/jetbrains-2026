@@ -11,5 +11,6 @@
     "Ejecútalo y mira el último número antes de «¡Despegue!». ¿Es el que esperabas?",
     "Mira el segundo número que le pasas a range y el último número que sale antes de «¡Despegue!»: ¿qué relación tienen?",
     "Ejemplo parecido: range(5, 2, -1) da 5, 4 y 3. Se para justo antes de llegar al 2."
-  ]
+  ],
+  "entendidoFamilia": "Sabe preparar una cuenta atrás que llega exactamente hasta donde tiene que llegar."
 }

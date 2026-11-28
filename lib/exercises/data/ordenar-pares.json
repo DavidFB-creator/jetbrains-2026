@@ -10,5 +10,6 @@
     "¿Dónde tiene que empezar a cero el contador para no perder la cuenta?",
     "Si la línea que pone el contador a cero se repite en cada vuelta, ¿qué pasa con lo que llevabas contado?",
     "Ejemplo parecido: si pones el marcador a cero antes de cada gol, al final del partido solo verás un 1."
-  ]
+  ],
+  "entendidoFamilia": "Sabe llevar la cuenta de cuántas veces pasa algo mientras un programa se repite."
 }
