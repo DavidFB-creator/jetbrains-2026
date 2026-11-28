@@ -63,7 +63,24 @@ export function withStuck(ids: readonly string[], stats: Map<string, RowStats>):
   return ids.filter((id) => (stats.get(id)?.stuck ?? 0) > 0);
 }
 
-/** How many of the rows on screen would move if the order were applied again now. */
+/**
+ * The rows on screen after a refresh, without jumps: the ones that were there keep
+ * their place (even if, with the filter on, they are not stuck any more), students
+ * who are gone leave, and new ones (a new student, someone newly stuck with the
+ * filter on) go at the end in the chosen order. `previous` null: the fresh order.
+ */
+export function stableRows(
+  previous: readonly string[] | null,
+  fresh: readonly string[],
+  existing: ReadonlySet<string>,
+): string[] {
+  if (previous === null) return [...fresh];
+  const kept = previous.filter((id) => existing.has(id));
+  const keptSet = new Set(kept);
+  return [...kept, ...fresh.filter((id) => !keptSet.has(id))];
+}
+
+/** How many of the rows on screen would move (or leave) if the order were applied again now. */
 export function rowsThatWouldMove(current: readonly string[], fresh: readonly string[]): number {
   return current.filter((id, i) => fresh[i] !== id).length;
 }

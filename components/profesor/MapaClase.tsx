@@ -7,6 +7,7 @@ import { AtascadosSinAyuda } from "./AtascadosSinAyuda";
 import { Anuncio, useAnuncio } from "./Anuncio";
 import { connectionChange, countChange } from "./anuncios";
 import { FichaAlumno } from "./FichaAlumno";
+import { ControlesMapa, useMapRows } from "./OrdenMapa";
 import { useStudentName } from "./modo-proyector";
 import { REFRESH_MS, usePolling } from "./use-polling";
 
@@ -33,6 +34,8 @@ export function MapaClase() {
     countChange("Necesitan apoyo", a.needsSupport.length, b.needsSupport.length),
   );
   const connectionNews = useAnuncio(status.kind === "ready" ? status.error : null, connectionChange);
+  // Order and filter of the rows, chosen by the teacher and stable across refreshes (#140).
+  const mapRows = useMapRows(status.kind === "ready" ? status.data : null, nameOf);
 
   if (status.kind === "loading") {
     return (
@@ -47,6 +50,7 @@ export function MapaClase() {
     <div className="flex flex-col gap-8">
       <Anuncio text={supportNews} />
       <Anuncio text={connectionNews} />
+      <Anuncio text={mapRows.news} />
       <p className="text-lg text-zinc-700">
         {error
           ? `Sin conexión: mostrando los datos de las ${formatTime(updatedAt)}. Reintentando…`
@@ -69,8 +73,9 @@ export function MapaClase() {
             <h2 id="mapa-titulo" className="sr-only">
               Mapa de alumnos por ejercicio
             </h2>
+            <ControlesMapa state={mapRows} />
             <Legend />
-            <Grid map={map} onOpen={setSelected} nameOf={nameOf} />
+            <Grid map={map} rows={mapRows.rows} onOpen={setSelected} nameOf={nameOf} />
           </section>
           <aside className="grid gap-6 sm:grid-cols-2 xl:w-80 xl:grid-cols-1">
             <AtascadosSinAyuda onOpen={setSelected} nameOf={nameOf} />
@@ -121,7 +126,18 @@ function Legend() {
   );
 }
 
-function Grid({ map, onOpen, nameOf }: { map: ClassMap; onOpen: OpenFile; nameOf: NameOf }) {
+function Grid({
+  map,
+  rows,
+  onOpen,
+  nameOf,
+}: {
+  map: ClassMap;
+  /** The students to draw, in order (#140). */
+  rows: MapStudent[];
+  onOpen: OpenFile;
+  nameOf: NameOf;
+}) {
   const cells = new Map<string, MapCell>(map.cells.map((c) => [`${c.studentId}/${c.exerciseId}`, c]));
   return (
     <div className="overflow-x-auto rounded-xl ring-1 ring-zinc-300">
@@ -148,7 +164,7 @@ function Grid({ map, onOpen, nameOf }: { map: ClassMap; onOpen: OpenFile; nameOf
           </tr>
         </thead>
         <tbody>
-          {map.students.map((student) => (
+          {rows.map((student) => (
             <tr key={student.id}>
               <th
                 scope="row"

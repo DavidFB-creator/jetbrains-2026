@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildClassMap, type MapAttempt } from "@/lib/clase/mapa";
-import { parseMapView, rowStats, rowsThatWouldMove, sortStudents, withStuck } from "./orden-mapa";
+import { parseMapView, rowStats, rowsThatWouldMove, sortStudents, stableRows, withStuck } from "./orden-mapa";
 
 const now = new Date(Date.UTC(2026, 10, 28, 12));
 const students = [
@@ -72,6 +72,15 @@ describe("sortStudents", () => {
 describe("filtro y Reordenar", () => {
   it("«Solo con algún atascado» quita a quien no tiene ninguno, sin cambiar el orden", () => {
     expect(withStuck(["ana", "dani", "bea", "carlos"], stats)).toEqual(["dani", "bea", "carlos"]);
+  });
+
+  it("con el refresco, ninguna fila salta: las que estaban se quedan, las nuevas al final", () => {
+    const existing = new Set(["a", "b", "c", "d", "e"]);
+    expect(stableRows(null, ["c", "a"], existing)).toEqual(["c", "a"]);
+    // «b» is now first in the fresh order and «a» is no longer stuck: nothing moves until «Reordenar».
+    expect(stableRows(["c", "a"], ["b", "c"], existing)).toEqual(["c", "a", "b"]);
+    // A student who is gone (not in the class any more) does leave.
+    expect(stableRows(["c", "a", "x"], ["c"], existing)).toEqual(["c", "a"]);
   });
 
   it("cuenta las filas que cambiarían de sitio", () => {
