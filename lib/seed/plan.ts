@@ -21,7 +21,8 @@ export type SeedExercise = {
 
 export type Action =
   | { kind: "attempt"; exerciseId: string; answer: string; passed: boolean; delayMs: number }
-  | { kind: "tutor"; exerciseId: string; message: string; delayMs: number };
+  /** `always`: sent even with --tutor 0 (the scripted student's message, the one the demo shows). */
+  | { kind: "tutor"; exerciseId: string; message: string; delayMs: number; always?: boolean };
 
 export type StudentPlan = {
   name: string;
@@ -32,6 +33,8 @@ export type StudentPlan = {
    * With 2 such exercises the teacher's panel lists them under «necesita apoyo».
    */
   stuck: boolean;
+  /** The scripted student of the demo (`GUION`), always the same. */
+  scripted?: boolean;
   /**
    * The rest leave the first exercise where their error shows up unsolved (1 or 2 wrong
    * tries, not enough to be stuck), so the class ends half-way and the teacher's panel keeps
@@ -81,7 +84,7 @@ const PROFILES: { misconception: string | null; stuck?: boolean }[] = [
 ];
 
 export const NAMES = [
-  "Lucía Martín", "Hugo García", "Martina López", "Pablo Sánchez", "Sofía Romero",
+  "Lucía Martín", "Gael García", "Martina López", "Pablo Sánchez", "Sofía Romero",
   "Álvaro Navarro", "Julia Torres", "Mateo Ruiz", "Paula Gil", "Daniel Moreno",
   "Valeria Díaz", "Adrián Castro", "Carla Ortega", "Marc Puig", "Noa Fernández",
   "Iker Etxeberria", "Lara Vidal", "Nil Ferrer", "Irene Molina", "Sergio Ramos",
@@ -119,7 +122,7 @@ export function planClass(exercises: SeedExercise[], attempts: SeedAttempt[], op
   const byId = new Map(exercises.map((e) => [e.id, e]));
   const order = EXERCISE_ORDER.filter((id) => byId.has(id));
 
-  return Array.from({ length: options.students }, (_, i) => {
+  const plans = Array.from({ length: options.students }, (_, i): StudentPlan => {
     const profile = PROFILES[i % PROFILES.length];
     const round = Math.floor(i / NAMES.length);
     const name = NAMES[i % NAMES.length] + (round > 0 ? ` ${round + 1}` : "");
@@ -169,4 +172,44 @@ export function planClass(exercises: SeedExercise[], attempts: SeedAttempt[], op
     }
     return { name, misconception: profile.misconception, stuck: profile.stuck ?? false, actions };
   });
+  return [...plans, planGuion(byId, options.speed)];
+}
+
+/**
+ * The scripted student of the demo: their file shows the diagnosis changing when they talk to
+ * the Tutor. First try, ambiguous: «Cuenta atrás» unchanged (it stops at 2). With the code alone
+ * the Diagnosticador said `off_by_one`; after the message, `range_includes_end` (3 of 3 runs, #86).
+ * Then they solve it, so the demo groups do not change.
+ */
+export const GUION = {
+  name: "Hugo Medina",
+  exerciseId: "cuenta-atras",
+  answer: 'for i in range(10, 1, -1):\n    print(i)\nprint("¡Despegue!")\n',
+  message: "creía que range(10, 1, -1) llegaba hasta el 1, que el último número también entraba",
+  /** Solved first, so Hugo looks like any other student in the map. */
+  warmUp: ["contar-hasta-5", "predecir-range-3"],
+} as const;
+
+function planGuion(byId: Map<string, SeedExercise>, speed: number): StudentPlan {
+  // Fixed delays: the same every run. Hugo waits a little before writing, like a real student.
+  const wait = (ms: number) => Math.round(ms / speed);
+  const solve = (exerciseId: string, delayMs: number): Action => ({
+    kind: "attempt",
+    exerciseId,
+    answer: correctAnswer(byId.get(exerciseId)!),
+    passed: true,
+    delayMs,
+  });
+  return {
+    name: GUION.name,
+    misconception: "range_includes_end",
+    stuck: false,
+    scripted: true,
+    actions: [
+      ...GUION.warmUp.filter((id) => byId.has(id)).map((id, i) => solve(id, wait(i === 0 ? 4_000 : 10_000))),
+      { kind: "attempt", exerciseId: GUION.exerciseId, answer: GUION.answer, passed: false, delayMs: wait(12_000) },
+      { kind: "tutor", exerciseId: GUION.exerciseId, message: GUION.message, delayMs: wait(8_000), always: true },
+      solve(GUION.exerciseId, wait(15_000)),
+    ],
+  };
 }
