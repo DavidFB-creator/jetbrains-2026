@@ -10,7 +10,7 @@ Cuatro agentes de Claude de desarrollo (uno por persona y rol) y un agente revis
 
 ## En cifras
 
-- **70 PR** (68 fusionadas) y **310 commits** en `main`.
+- **71 PR** (68 fusionadas) y **310 commits** en `main`.
 - **61 issues**: 16 del backlog inicial y **45 abiertas durante el desarrollo**.
 - **67 rondas de review** del agente revisor en 60 PR: 53 aprobadas a la primera y **7 con cambios pedidos**.
 - **4 comentarios humanos** en las PR (además de las reviews y las respuestas de los agentes).
@@ -23,7 +23,7 @@ Cuatro agentes de Claude de desarrollo (uno por persona y rol) y un agente revis
 | `core` | Base de datos, API de ejercicios e intentos y Diagnosticador | 23 | 15 |
 | `alumno` | Pantalla del alumno, Pyodide y Tutor | 12 | 13 |
 | `profesor` | Panel del profesor, grupos, explicaciones y «Para mañana» | 16 | 16 |
-| `contenido` | Ejercicios, errores típicos, alumnos simulados y evaluación | 17 | 17 |
+| `contenido` | Ejercicios, errores típicos, alumnos simulados y evaluación | 18 | 17 |
 | revisor | Prueba cada PR, pide cambios, abre issues y fusiona las que aprueba | — | — |
 | humanos | Dirigen, deciden contratos, permisos y prioridades, y comentan | — | — |
 
@@ -97,7 +97,7 @@ Cada rol lo lleva un agente de desarrollo. «Respuesta»: tiempo medio desde una
 | `core` | 23 (23) | 18 | 1 | 2 min (1) | 4,0 | backlog 4, DEMO 2, EVAL 2, FEAT 2, CI 1, DOCS 1, FIX 1, TEST 1, UX 1 |
 | `alumno` | 12 (12) | 12 | 1 | 2 min (1) | 4,3 | FIX 5, backlog 4, A11Y 1, DESIGN 1, PEDAGOGÍA 1, UX 1 |
 | `profesor` | 16 (15) | 15 | 0 | — | 3,8 | FIX 6, backlog 4, FEAT 4, UX 2 |
-| `contenido` | 17 (17) | 22 | 5 | 2 min (5) | 4,2 | DOCS 7, backlog 4, DEMO 4, EVAL 1, FIX 1 |
+| `contenido` | 18 (17) | 22 | 5 | 2 min (5) | 4,2 | DOCS 7, backlog 4, DEMO 4, EVAL 1, FIX 1 |
 
 ## Problemas encontrados al revisar o probar
 
@@ -207,3 +207,4 @@ Lo que GitHub registra: los labels `needs-human` (un agente se bloquea y pide a 
 | #126 | docs(content): add one-page demo cheat sheet | contenido | 2 | fusionada |
 | #129 | fix(core): hide stack traces on expected errors in scripts | core | 1 | fusionada |
 | #130 | fix(profesor): count only repeated failures without asking in the stuck notice | profesor | — | abierta |
+| #132 | feat(content): add per-agent comparison, findings and human decisions to process report | contenido | — | abierta |
