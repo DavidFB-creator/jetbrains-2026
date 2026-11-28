@@ -145,15 +145,18 @@ export const IconoArchivo = ({ className }: Props) => (
   </Icono>
 );
 
-/**
- * The app's logo (#208): Kodee's head exactly as it comes in JetBrains' official zip (the version
- * for 24–56 px, public/kodee/cabeza.svg). Nothing added around it: no tile, no background, no
- * recolouring. Also app/icon.svg, the same file. Kodee by JetBrains s.r.o. is licensed under CC BY 4.0.
- */
+/** The app's mark: a radar (circles and a sweep), drawn for dark backgrounds. */
 export function LogoRadar({ className = "size-8" }: Props) {
-  // A plain <img>: the official file as it is, the same in every title bar.
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img src="/kodee/cabeza.svg" alt="" aria-hidden className={`shrink-0 object-contain ${className}`} />;
+  return (
+    <svg aria-hidden viewBox="0 0 32 32" className={className}>
+      <rect width="32" height="32" rx="7" fill="#0a1f3d" />
+      <circle cx="16" cy="16" r="10.5" fill="none" stroke="#ffffff" strokeOpacity="0.3" strokeWidth="1.6" />
+      <circle cx="16" cy="16" r="6" fill="none" stroke="#ffffff" strokeOpacity="0.5" strokeWidth="1.6" />
+      <path d="M16 16 L16 5.5 A10.5 10.5 0 0 1 26 12.8 Z" fill="#38bdf8" fillOpacity="0.85" />
+      <circle cx="16" cy="16" r="2.2" fill="#ffffff" />
+      <circle cx="21.5" cy="10.5" r="1.5" fill="#a5f3fc" />
+    </svg>
+  );
 }
 
 export const IconoSol = ({ className }: Props) => (
