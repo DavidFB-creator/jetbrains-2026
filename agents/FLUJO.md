@@ -119,6 +119,9 @@ export type CellState = "not_started" | "in_progress" | "stuck" | "solved";
 | `diagnoses` | `id`, `studentId`, `exerciseId`, `attemptId` (nullable), `category`, `confidence`, `evidence`, `createdAt`. El último de cada alumno y ejercicio es el vigente: es su memoria. |
 | `explanations` | `id`, `category`, `options` (JSON con 2–3 `{ style, text }`), `chosenIndex` (nullable), `editedText` (nullable), `createdAt` |
 | `plans` | `id`, `proposal` (JSON), `status` (`draft` · `approved` · `discarded`), `teacherNotes` (nullable), `createdAt` |
+| `family_access` | `id`, `studentId`, `codeHash` (sha-256; el código nunca se guarda), `createdAt`, `revokedAt` (nullable). Como mucho uno activo por alumno (#198) |
+| `office_hours` | `id`, `weekday` (1–7, lunes = 1), `start` y `end` (`"HH:MM"`, `start < end`), `createdAt` (#198) |
+| `messages` | `id`, `studentId`, `from` (columna `sender`: `alumno` · `familia`), `body` (1–500), `createdAt`, `readAt`, `reply` (1–1000) y `repliedAt` (nullable) (#198) |
 
 ### Rutas
 
@@ -146,9 +149,23 @@ Pantallas: `/` (nombre y elegir alumno o profesor), `/alumno` y `/profesor`. No 
 | `PATCH /api/clase/explicaciones` | `{ id, chosenIndex, editedText? }` | `{ ok: true }` | profesor |
 | `POST /api/clase/para-manana` | (nada) | `{ id, proposal }` | profesor |
 | `PATCH /api/clase/para-manana` | `{ id, status, teacherNotes? }` | `{ ok: true }` | profesor |
+| `POST /api/clase/familias/[studentId]` | (nada) | `{ code, url }`: genera el código de familia y revoca el anterior. **Es la única vez que se ve el código** | core (#198) |
+| `DELETE /api/clase/familias/[studentId]` | (nada) | `{ ok: true }`: revoca | core (#198) |
+| `GET /api/clase/familias` | (nada) | `{ students: [{ id, name, hasActiveCode, createdAt }] }` | core (#198) |
+| `POST /api/familia/entrar` | `{ codigo }` | `{ ok: true }` + cookie `familia` (HttpOnly, 30 días); `401` si el código no vale, `429` tras 10 fallos por minuto (contador aparte del del profesor) | core (#198) |
+| `POST /api/familia/salir` | (nada) | `{ ok: true }` y borra la cookie | core (#198) |
+| `GET /api/familia/resumen` | (nada) | `{ student: { name }, solved: [{ exerciseId, title, understood }], working: [{ exerciseId, title, topic, homeTip }], lastActivity, officeHours }`. **Nunca** el diagnóstico, la solución, las pistas, el código ni otros alumnos | core (#198) |
+| `GET /api/tutorias/horario` | (nada) | `{ slots: [{ weekday, start, end }], openNow, nextOpen, timeZone }`. Con `openNow`, `nextOpen` apunta a la apertura siguiente: no lo enseñes | core (#198) |
+| `PUT /api/clase/tutorias/horario` | `{ slots }` | Igual que el `GET`; `400` si hay tramos solapados o `start >= end` | core (#198) |
+| `POST /api/tutorias/mensajes` | `{ body }` | `{ id }`; alumno (cookie `studentId`) o familia (cookie `familia`; **si hay las dos, escribe la familia**). `409` fuera de horario, `429` con más de 5 por hora | core (#198) |
+| `GET /api/tutorias/mensajes` | (nada) | `{ messages: [{ id, body, createdAt, readAt, reply, repliedAt }] }`: solo los suyos y del mismo remitente | core (#198) |
+| `GET /api/clase/tutorias/mensajes` | (nada) | `{ messages: [{ id, studentId, studentName, from, body, createdAt, readAt, reply, repliedAt }] }` | core (#198) |
+| `POST /api/clase/tutorias/mensajes/[id]/respuesta` | `{ reply }` | `{ ok: true }`; también lo marca como leído; `404` si no existe | core (#198) |
+| `POST /api/clase/tutorias/mensajes/[id]/leido` | (nada) | `{ ok: true }` | core (#198) |
 
 - **El diagnóstico nunca va al navegador del alumno**, porque nombrar su error es media solución. `POST /api/intento` lo calcula y lo guarda en `diagnoses` cuando el intento falla, y lo leen el profesor (`/api/clase/grupos`) y el Tutor, en el servidor.
 - **Código de profesor (#159):** `/profesor/**` y `/api/clase/**` piden la cookie `profesor` o la cabecera `x-profesor-codigo` (la usan los scripts). Sin ella, las páginas redirigen a `/profesor/entrar?siguiente=…` y la API responde `401`. El código sale de `PROFESOR_CODIGO` en `.env.local` o lo genera el servidor; `demo:preparar` lo imprime. Las rutas del alumno y `/api/salud` no lo piden.
+- **Familias (#198):** `/familia/**` y `/api/familia/**` piden la cookie `familia` (firmada, y se comprueba contra la base de datos en cada ruta: revocar el código la invalida), salvo `/familia/entrar` y `POST /api/familia/entrar`. Los mensajes y las respuestas se guardan en bruto: muéstralos siempre como texto plano.
 - `GET /api/salud` es un informe para preparar la demo: responde siempre `200`, y `ok: false` dice qué pieza falla. Nunca incluye la clave; `ia.responde`, `ia.ms` e `ia.pista` solo salen con `?ia=1`.
 - `400` si el cuerpo no es válido (se valida con Zod).
 - `401` si falta la cookie cuando hace falta.
