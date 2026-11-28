@@ -2,7 +2,7 @@ import "server-only";
 import { and, desc, eq } from "drizzle-orm";
 import { zodTextFormat } from "openai/helpers/zod";
 import { z } from "zod";
-import { AiUnavailableError, getAiClient, reasoningParams } from "@/lib/ai/client";
+import { aiErrorHint, AiUnavailableError, getAiClient, reasoningParams } from "@/lib/ai/client";
 import { db, schema } from "@/lib/db";
 import { getExercise, getMisconceptions } from "@/lib/exercises";
 import { MISCONCEPTION_IDS, type Diagnosis, type Exercise, type Misconception, type MisconceptionId } from "@/lib/types";
@@ -82,8 +82,13 @@ export async function diagnoseStudent(
     await db.insert(schema.diagnoses).values({ studentId, exerciseId, attemptId: attemptId ?? null, ...diagnosis });
     return diagnosis;
   } catch (error) {
-    if (error instanceof AiUnavailableError) warnOnce(error.message);
-    else console.error("Diagnosticador:", error);
+    if (error instanceof AiUnavailableError) {
+      warnOnce(error.message);
+    } else {
+      console.error("Diagnosticador:", error);
+      const hint = aiErrorHint(error);
+      if (hint) console.warn(`Diagnosticador: ${hint}`);
+    }
     return null;
   }
 }
