@@ -2,6 +2,10 @@
 .kotlin/
 out/
 local.properties
+.next/
+next-env.d.ts
+*.tsbuildinfo
+.vercel/
 node_modules/
 dist/
 build/

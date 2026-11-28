@@ -38,7 +38,7 @@ Las herramientas de IA educativa suelen ser un chatbot 1:1 con el alumno, como s
    - **Arreglar el bug:** código casi correcto; el alumno cambia lo mínimo.
    - **Predecir la salida:** el alumno escribe qué imprimirá el código.
    - **Ordenar líneas (Parsons):** líneas desordenadas que hay que colocar.
-3. Pulsa **Comprobar**. El servidor ejecuta el código de verdad (Python, con límite de tiempo) y compara la salida con la esperada.
+3. Pulsa **Comprobar**. El código se ejecuta de verdad en el navegador (Pyodide) y se compara la salida con la esperada.
 4. Si falla, el **Tutor** (IA) no da la solución: pregunta («¿Qué valores toma `i`?») y da pistas cada vez más concretas.
 5. Por debajo, el **Diagnosticador** (IA) etiqueta el error de fondo del alumno y lo guarda en su memoria.
 
@@ -73,27 +73,34 @@ Las herramientas de IA educativa suelen ser un chatbot 1:1 con el alumno, como s
 
 ## 8. Stack
 
-Todo en **Kotlin**, con herramientas de JetBrains.
+Web app con **Next.js** (TypeScript), desarrollada en **WebStorm** con JetBrains Air.
 
 | Pieza | Herramienta |
 |---|---|
-| Interfaz | **Compose Multiplatform para escritorio** (una app con dos modos: alumno y profesor) |
-| Backend | **Ktor** |
-| IA del producto | **Koog** con OpenAI (clave que da JetBrains): Tutor, Diagnosticador y Analista de clase |
-| Base de datos | SQLite (Exposed o JDBC) |
-| Modelos compartidos | Módulo `shared` con `kotlinx.serialization` |
-| Ejecutar el código del alumno | El servidor lanza Python como proceso aparte, con límite de tiempo |
-| Build | Gradle (Kotlin DSL), un proyecto con varios módulos |
+| Framework | **Next.js** (App Router) + TypeScript (`strict`) |
+| Interfaz | React + Tailwind CSS |
+| Backend | Route Handlers de Next.js (`app/api/...`), en el mismo proyecto |
+| IA del producto | SDK oficial de OpenAI para Node (clave que da JetBrains): Tutor, Diagnosticador y Analista de clase |
+| Base de datos | SQLite |
+| Validación | Zod para las respuestas JSON de la IA y de la API |
+| Ejecutar el código del alumno | **Pyodide** (Python en el navegador) |
 
 Estructura del repositorio:
 
 ```
-shared/   → modelos y DTO comunes (ejercicios, diagnósticos, eventos)
-server/   → Ktor: API, agentes Koog, SQLite, ejecución de Python, alumnos simulados
-app/      → Compose Desktop: pantalla del alumno y panel del profesor
+app/
+  alumno/        → pantalla del alumno
+  profesor/      → panel del profesor
+  api/           → endpoints: ejercicios, tutor, diagnóstico, clase
+lib/
+  ai/            → prompts y llamadas a OpenAI (Tutor, Diagnosticador, Analista)
+  db/            → SQLite y consultas
+  exercises/     → ejercicios y lista de errores típicos
+  seed/          → alumnos simulados para la demo
+components/      → componentes de interfaz compartidos
 ```
 
-Por qué escritorio y no web: Compose para escritorio es estable y los agentes lo dominan mejor; Compose para web (Wasm) es más reciente y arriesga el criterio de interfaz. En la demo se abren dos ventanas: una de alumno y otra de profesor.
+En la demo se abren dos pestañas del navegador: una de alumno (`/alumno`) y otra de profesor (`/profesor`).
 
 ## 9. Fases
 
@@ -101,8 +108,8 @@ Cada fase termina con algo que funciona y se puede enseñar.
 
 | Fase | Resultado |
 |---|---|
-| **0. Preparación** | Clave de OpenAI pedida, Air configurado, proyecto Gradle con los módulos `shared`, `server` y `app` que compila y arranca |
-| **1. Lo mínimo para el alumno** | Ver un ejercicio, modificarlo y comprobarlo (el servidor ejecuta el Python) |
+| **0. Preparación** | Clave de OpenAI en `.env.local`, Air configurado en WebStorm, proyecto Next.js que arranca con `npm run dev` |
+| **1. Lo mínimo para el alumno** | Ver un ejercicio, modificarlo y comprobarlo con Pyodide |
 | **2. Tutor** | La IA guía con pistas sin dar la solución |
 | **3. Diagnóstico y memoria** | Se etiqueta el error de cada alumno y se guarda |
 | **4. Panel del profesor** | Mapa de la clase y errores agrupados con los alumnos simulados |
