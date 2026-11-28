@@ -5,6 +5,7 @@
  */
 import type { Salud } from "../app/api/salud/estado";
 import type { ApiGroup } from "../lib/seed/resolver";
+import { UserError } from "./errores";
 
 export type DemoArgs = {
   port: number;
@@ -22,14 +23,14 @@ export function parseDemoArgs(argv: string[]): DemoArgs {
   if (i >= 0) {
     port = Number(argv[i + 1]);
     if (!Number.isInteger(port) || port < 1 || port > 65535) {
-      throw new Error("--port tiene que ser un número entre 1 y 65535 (por ejemplo, --port 3001).");
+      throw new UserError("--port tiene que ser un número entre 1 y 65535 (por ejemplo, --port 3001).");
     }
   }
   const clase = argv.includes("--clase");
   const nueva = argv.includes("--nueva");
   const si = argv.includes("--si");
-  if (nueva && !clase) throw new Error("--nueva solo vale con --clase: npm run demo:preparar -- --clase --nueva");
-  if (si && !nueva) throw new Error("--si solo vale con --clase --nueva: sirve para borrar la clase sin preguntar.");
+  if (nueva && !clase) throw new UserError("--nueva solo vale con --clase: npm run demo:preparar -- --clase --nueva");
+  if (si && !nueva) throw new UserError("--si solo vale con --clase --nueva: sirve para borrar la clase sin preguntar.");
   return { port, clase, nueva, si };
 }
 

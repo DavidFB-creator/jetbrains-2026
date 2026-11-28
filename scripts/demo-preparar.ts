@@ -37,6 +37,7 @@ import {
   type DbPlan,
 } from "./demo-report";
 import { portBusy } from "./demo-puerto";
+import { runScript, UserError } from "./errores";
 
 // `npm run demo:preparar` always runs from the repository root.
 const ROOT = process.cwd();
@@ -47,8 +48,6 @@ const SEED_ARGS = "--students 20 --speed 10 --tutor 0";
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const step = (text: string) => console.log(`\n▸ ${text}`);
-
-class DemoError extends Error {}
 
 /** npm scripts through the shell, so `npm` works the same on Windows. The arguments are fixed. */
 function npm(args: string, databaseUrl: string, opts: { quiet?: boolean } = {}): { ok: boolean; output: string } {
@@ -68,17 +67,17 @@ function resetDatabase(plan: DbPlan) {
     try {
       rmSync(path.join(ROOT, plan.file + suffix), { force: true });
     } catch {
-      throw new DemoError(`No puedo borrar ${plan.file}: otro proceso la tiene abierta. ¿Hay otra demo arrancada? Párala y vuelve a probar.`);
+      throw new UserError(`No puedo borrar ${plan.file}: otro proceso la tiene abierta. ¿Hay otra demo arrancada? Párala y vuelve a probar.`);
     }
   }
   const push = npm("run db:push -- --force", plan.databaseUrl, { quiet: true });
-  if (!push.ok) throw new DemoError(`Falló «npm run db:push»:\n${push.output.trim()}`);
+  if (!push.ok) throw new UserError(`Falló «npm run db:push»:\n${push.output.trim()}`);
 }
 
 /** Keeps the data: without --force, db:push only adds what is new (the schema only grows, see FLUJO). */
 function updateDatabase(plan: DbPlan) {
   const push = npm("run db:push", plan.databaseUrl, { quiet: true });
-  if (!push.ok) throw new DemoError(`Falló «npm run db:push» sobre ${plan.file}. No he borrado nada.\n${push.output.trim()}`);
+  if (!push.ok) throw new UserError(`Falló «npm run db:push» sobre ${plan.file}. No he borrado nada.\n${push.output.trim()}`);
 }
 
 /**
@@ -137,7 +136,7 @@ function buildIfStale(databaseUrl: string) {
     return;
   }
   console.log(buildMtime === null ? "  No hay build: npm run build" : "  El código ha cambiado desde la última build: npm run build");
-  if (!npm("run build", databaseUrl).ok) throw new DemoError("Falló «npm run build». Arregla el error de arriba y vuelve a probar.");
+  if (!npm("run build", databaseUrl).ok) throw new UserError("Falló «npm run build». Arregla el error de arriba y vuelve a probar.");
 }
 
 function startServer(port: number, databaseUrl: string): ChildProcess {
@@ -167,7 +166,7 @@ async function waitForServer(base: string, child: ChildProcess) {
   const deadline = Date.now() + 60_000;
   while (Date.now() < deadline) {
     if (state.exited !== null) {
-      throw new DemoError(`next start se ha parado (código ${state.exited}). Últimas líneas de data/demo-server.log:\n${logTail()}`);
+      throw new UserError(`next start se ha parado (código ${state.exited}). Últimas líneas de data/demo-server.log:\n${logTail()}`);
     }
     try {
       if ((await fetch(`${base}/api/salud`)).ok) return;
@@ -177,12 +176,12 @@ async function waitForServer(base: string, child: ChildProcess) {
     await sleep(500);
   }
   child.kill();
-  throw new DemoError(`El servidor no ha respondido en 60 s. Últimas líneas de data/demo-server.log:\n${logTail()}`);
+  throw new UserError(`El servidor no ha respondido en 60 s. Últimas líneas de data/demo-server.log:\n${logTail()}`);
 }
 
 async function getJson<T>(url: string): Promise<T> {
   const res = await fetch(url);
-  if (!res.ok) throw new DemoError(`${url} respondió ${res.status}`);
+  if (!res.ok) throw new UserError(`${url} respondió ${res.status}`);
   return (await res.json()) as T;
 }
 
@@ -219,7 +218,7 @@ async function main() {
 
   // First, before wiping or building anything: if the port is taken, nothing else makes sense.
   if (await portBusy(port)) {
-    throw new DemoError(
+    throw new UserError(
       `El puerto ${port} está ocupado: ya hay algo escuchando en ${base}. No he tocado nada.\n` +
         `  Si es una demo anterior, párala con npm run demo:parar. O usa otro puerto: npm run demo:preparar -- --port ${port + 1}`,
     );
@@ -231,7 +230,7 @@ async function main() {
     const what = students === null ? plan.file : `${plan.file} y sus ${students} ${students === 1 ? "alumno" : "alumnos"}`;
     const answer = await ask(`Vas a borrar ${what}, y no se puede deshacer. Escribe s para seguir: `);
     if (answer === null) {
-      throw new DemoError("No he recibido ninguna respuesta, así que no he tocado nada. Para borrarla sin preguntar: npm run demo:preparar -- --clase --nueva --si");
+      throw new UserError("No he recibido ninguna respuesta, así que no he tocado nada. Para borrarla sin preguntar: npm run demo:preparar -- --clase --nueva --si");
     }
     if (!isYes(answer)) {
       console.log(`No he tocado nada: ${plan.file} sigue igual.`);
@@ -258,7 +257,7 @@ async function main() {
   buildIfStale(plan.databaseUrl);
 
   step(`Servidor: next start en el puerto ${port}`);
-  if (await portBusy(port)) throw new DemoError(`El puerto ${port} se ha ocupado mientras se hacía la build. No he tocado nada.`);
+  if (await portBusy(port)) throw new UserError(`El puerto ${port} se ha ocupado mientras se hacía la build. No he tocado nada.`);
   const server = startServer(port, plan.databaseUrl);
   await waitForServer(base, server);
   console.log(`  ✅ Escuchando en ${base} (PID ${server.pid}, log en data/demo-server.log).`);
@@ -299,7 +298,4 @@ async function main() {
   if (!seedOk) process.exitCode = 1;
 }
 
-main().catch((error) => {
-  console.error(`\n✘ ${error instanceof DemoError ? error.message : (error as Error).stack}`);
-  process.exit(1);
-});
+runScript(main);

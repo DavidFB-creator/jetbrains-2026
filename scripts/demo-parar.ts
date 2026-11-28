@@ -12,6 +12,7 @@ import { existsSync, readFileSync, rmSync } from "node:fs";
 import path from "node:path";
 import { listenersFromLsof, listenersFromNetstat, listenersFromSs, parsePidFile, planStop, type StopCheck } from "./demo-report";
 import { portBusy } from "./demo-puerto";
+import { runScript } from "./errores";
 
 // `npm run demo:parar` always runs from the repository root.
 const PID_FILE = path.join(process.cwd(), "data", "demo-server.pid");
@@ -93,7 +94,4 @@ async function main() {
   process.exitCode = plan.exitCode;
 }
 
-main().catch((error) => {
-  console.error(`✘ ${(error as Error).message}`);
-  process.exit(1);
-});
+runScript(main);
