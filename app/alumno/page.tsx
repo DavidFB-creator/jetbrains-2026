@@ -89,9 +89,11 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
             <NoSoy name={student.name} className="md:hidden" corto />
           </div>
           <div className="flex shrink-0 items-center gap-2 md:gap-4">
-            {/* #222: raise the hand and «¿Cómo te ha ido?», compact (the text only on very wide screens). */}
-            <BotonMano />
-            <BotonAnimo />
+            {/* #222: raise the hand and «¿Cómo te ha ido?», compact (the text only on very wide screens). On phones, in a row of their own below. */}
+            <div className="flex items-center gap-2 max-sm:hidden md:gap-4">
+              <BotonMano />
+              <BotonAnimo />
+            </div>
             <EscribeAlProfe quien={escribe.quien} aviso={escribe.aviso} />
             <BuscarEjercicio
               exercises={exercises.map(({ id, title, type }) => ({ id, title, type, solved: solvedIds.has(id) }))}
@@ -100,6 +102,10 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
             <NoSoy name={student.name} className="hidden md:inline" />
             <BotonTema />
           </div>
+        </div>
+        <div className="flex items-center gap-2 px-4 pb-2.5 sm:hidden">
+          <BotonMano texto />
+          <BotonAnimo texto />
         </div>
         {/* Brand signature: a thin line in Air's blues. */}
         <div aria-hidden className="h-0.5 bg-linear-to-r from-sky-700 via-sky-400 to-cyan-300" />
@@ -188,7 +194,7 @@ function Progreso({
   const solved = exercises.filter((exercise) => solvedIds.has(exercise.id)).length;
   const total = exercises.length;
   return (
-    <div className="hidden items-center gap-3 md:flex md:w-52 lg:w-64 xl:w-[26rem]">
+    <div className="hidden items-center gap-3 md:flex md:w-52 lg:w-64 2xl:w-[26rem]">
       <div
         role="progressbar"
         aria-label="Ejercicios resueltos"
@@ -215,7 +221,7 @@ function Progreso({
         {solved}/{total}
         <span className="sr-only"> ejercicios resueltos</span>
       </span>
-      <span className="hidden shrink-0 text-sm text-zinc-400 xl:inline">
+      <span className="hidden shrink-0 text-sm text-zinc-400 2xl:inline">
         {solved === total ? "¡Clase completada!" : total - solved === 1 ? "Te queda 1" : `Te quedan ${total - solved}`}
       </span>
     </div>

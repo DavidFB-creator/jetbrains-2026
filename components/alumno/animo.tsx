@@ -40,17 +40,17 @@ function IconoCara({ className }: { className?: string }) {
 }
 
 /** In the student's bar: a discreet link to «¿Cómo te ha ido?». The text from very wide screens. */
-export function BotonAnimo() {
+export function BotonAnimo({ texto = false }: { texto?: boolean }) {
   return (
     <button
       type="button"
       aria-haspopup="dialog"
       onClick={() => window.dispatchEvent(new Event(ABRIR))}
       title="¿Cómo te ha ido?"
-      className={`inline-flex h-8 min-w-8 shrink-0 items-center justify-center gap-1.5 rounded-md px-1.5 text-sm text-zinc-300 hover:bg-white/10 hover:text-white 2xl:px-2 ${FOCO_SOBRE_BARRA}`}
+      className={`inline-flex min-w-8 shrink-0 items-center justify-center gap-1.5 rounded-md text-sm text-zinc-300 hover:bg-white/10 hover:text-white ${texto ? "h-10 border border-white/15 px-3" : "h-8 px-1.5 2xl:px-2"} ${FOCO_SOBRE_BARRA}`}
     >
       <IconoCara className="size-4" />
-      <span className="max-2xl:sr-only">¿Cómo te ha ido?</span>
+      <span className={texto ? "" : "max-2xl:sr-only"}>¿Cómo te ha ido?</span>
     </button>
   );
 }

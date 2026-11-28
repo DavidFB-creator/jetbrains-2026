@@ -65,7 +65,7 @@ const useMano = () => useSyncExternalStore(subscribe, () => estado, () => EN_EL_
  * In the student's bar: a toggle button with one name, «Levantar la mano», and aria-pressed
  * (pressed = the hand is up). The text shows from very wide screens; before, the ✋ and its tooltip.
  */
-export function BotonMano() {
+export function BotonMano({ texto = false }: { texto?: boolean }) {
   const { raised, cargando } = useMano();
   return (
     <button
@@ -74,12 +74,12 @@ export function BotonMano() {
       aria-disabled={cargando || undefined}
       onClick={() => !cargando && void cambiar(!raised)}
       title={raised ? "Tienes la mano levantada: pulsa para bajarla" : "Levantar la mano"}
-      className={`inline-flex h-8 min-w-8 shrink-0 items-center justify-center gap-1.5 rounded-md px-1.5 text-sm text-zinc-300 hover:bg-white/10 hover:text-white aria-pressed:bg-amber-400 aria-pressed:font-semibold aria-pressed:text-zinc-950 aria-pressed:hover:bg-amber-300 2xl:px-2 ${FOCO_SOBRE_BARRA}`}
+      className={`inline-flex min-w-8 shrink-0 items-center justify-center gap-1.5 rounded-md text-sm text-zinc-300 hover:bg-white/10 hover:text-white aria-pressed:bg-amber-400 aria-pressed:font-semibold aria-pressed:text-zinc-950 aria-pressed:hover:bg-amber-300 ${texto ? "h-10 border border-white/15 px-3" : "h-8 px-1.5 2xl:px-2"} ${FOCO_SOBRE_BARRA}`}
     >
       <span aria-hidden className="text-base leading-none">
         ✋
       </span>
-      <span className="max-2xl:sr-only">Levantar la mano</span>
+      <span className={texto ? "" : "max-2xl:sr-only"}>Levantar la mano</span>
     </button>
   );
 }
