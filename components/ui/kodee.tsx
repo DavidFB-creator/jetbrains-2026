@@ -27,6 +27,10 @@ const POSES = {
   "enamorado-1": { src: "/kodee/enamorado-1.svg" }, // In love
   "enamorado-2": { src: "/kodee/enamorado-2.webp" }, // In love (loving)
   corazon: { src: "/kodee/corazon.svg" }, // Heart (sharing)
+  // Drawing (#212): not in the zip. Adapted from the emotions sheet of JetBrains' post «The Kotlin
+  // Mascot Returns»: cropped and without the black background, colours untouched (see the README).
+  // 276 × 258 px, bigger than any size here, so it is never shown enlarged.
+  dibujando: { src: "/kodee/dibujando.webp" },
 } as const satisfies Record<string, { src: string; quieto?: string }>;
 
 export type KodeePose = keyof typeof POSES;
@@ -45,8 +49,9 @@ export function Kodee({ pose, size = "md", className = "" }: { pose: KodeePose; 
   const { src, quieto } = kodeeImage(pose);
   const px = src.endsWith(".gif") ? Math.min(SIZES[size], GIF_MAX) : SIZES[size];
   // A plain <img>: <picture> needs it for the «reduce motion» source, and the files are tiny and static.
+  // object-contain: «Drawing» is not square, and it keeps its proportions in the square box.
   // eslint-disable-next-line @next/next/no-img-element
-  const img = <img src={src} alt="" width={px} height={px} decoding="async" className="block" />;
+  const img = <img src={src} alt="" width={px} height={px} decoding="async" className="block object-contain" />;
   return (
     // On dark backgrounds, a light backdrop: Kodee's face is black and the guidelines ask not to
     // place it where it is hard to see. The image itself is never changed.
