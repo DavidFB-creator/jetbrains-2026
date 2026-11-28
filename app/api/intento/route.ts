@@ -1,0 +1,64 @@
+import { eq } from "drizzle-orm";
+import { z } from "zod";
+import { db, schema } from "@/lib/db";
+import { getExercise } from "@/lib/exercises";
+import { outputsMatch } from "@/lib/exercises/compare";
+import { getStudentId } from "@/lib/session";
+import type { Diagnosis } from "@/lib/types";
+
+const MAX_TEXT = 20_000;
+
+const bodySchema = z.object({
+  exerciseId: z.string().min(1).max(200),
+  answer: z.string().max(MAX_TEXT), // code (fix, parsons) or prediction (predict)
+  output: z.string().max(MAX_TEXT),
+  passed: z.boolean(),
+  timedOut: z.boolean(),
+});
+
+const error = (message: string, status: number) => Response.json({ error: message }, { status });
+
+/** POST /api/intento → { attemptId, passed, diagnosis }. Saves the attempt of the current student. */
+export async function POST(request: Request) {
+  const studentId = await getStudentId();
+  if (!studentId) return error("Falta la sesión del alumno. Vuelve a entrar con tu nombre.", 401);
+
+  const student = await db.query.students.findFirst({ where: eq(schema.students.id, studentId) });
+  if (!student) return error("La sesión del alumno no es válida. Vuelve a entrar con tu nombre.", 401);
+
+  let raw: unknown;
+  try {
+    raw = await request.json();
+  } catch {
+    return error("El cuerpo de la petición no es JSON válido.", 400);
+  }
+  const parsed = bodySchema.safeParse(raw);
+  if (!parsed.success) return error("Faltan datos del intento o no son válidos.", 400);
+  const body = parsed.data;
+
+  const exercise = await getExercise(body.exerciseId);
+  if (!exercise) return error("Ese ejercicio no existe.", 400);
+
+  // fix and parsons: the client runs the code with Pyodide and sends `passed`.
+  // predict: the server compares the prediction with the expected output.
+  const passed = exercise.type === "predict" ? outputsMatch(body.answer, exercise.expectedOutput) : body.passed;
+
+  const [attempt] = await db
+    .insert(schema.attempts)
+    .values({
+      studentId,
+      exerciseId: exercise.id,
+      answer: body.answer,
+      output: body.output,
+      passed,
+      timedOut: body.timedOut,
+    })
+    .returning({ id: schema.attempts.id });
+
+  // T07 plugs the Diagnosticador in here: on a failed attempt, diagnose it
+  // (code + tutor conversation + previous diagnosis), save it in `diagnoses`
+  // with this attemptId and return it.
+  const diagnosis: Diagnosis | null = null;
+
+  return Response.json({ attemptId: attempt.id, passed, diagnosis });
+}
