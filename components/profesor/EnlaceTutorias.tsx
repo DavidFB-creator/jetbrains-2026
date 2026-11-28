@@ -16,7 +16,8 @@ export function EnlaceTutoriasVista({ unread }: { unread: number | null }) {
   return (
     <Link
       href="/profesor/tutorias"
-      className={`inline-flex items-center gap-2 rounded-md px-2 py-1 text-sm font-semibold text-zinc-200 underline-offset-4 hover:text-white hover:underline ${FOCO_SOBRE_BARRA}`}
+      // Same look as «Pizarra», next to it in the title bar.
+      className={`inline-flex items-center gap-2 rounded-md px-2 py-1 text-sm font-semibold text-zinc-200 hover:bg-white/10 hover:text-white ${FOCO_SOBRE_BARRA}`}
     >
       Tutorías
       <span aria-live="polite" className="inline-flex">
