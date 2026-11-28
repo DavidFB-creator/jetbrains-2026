@@ -59,6 +59,8 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
           <aside className="md:w-56 md:shrink-0">
             <ListaEjercicios exercises={publicExercises} solvedIds={solvedIds} currentId={current?.id ?? null} />
           </aside>
+          {/* The Tutor is a third column only when it fits; below that it goes under the exercise. */}
+          <div className="flex min-w-0 flex-1 flex-col gap-8 xl:flex-row">
           <section className="min-w-0 flex-1">
             {current ? (
               <EjercicioActual
@@ -75,7 +77,7 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
             )}
           </section>
           {current && (
-            <aside className="md:w-80 md:shrink-0">
+            <aside className="xl:w-80 xl:shrink-0">
               {/* `key`: a new conversation for each exercise. */}
               <TutorChat
                 key={current.id}
@@ -85,6 +87,7 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
               />
             </aside>
           )}
+          </div>
         </div>
       )}
     </>
