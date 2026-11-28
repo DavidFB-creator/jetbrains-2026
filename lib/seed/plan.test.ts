@@ -187,3 +187,12 @@ describe("atascados en un solo ejercicio (#114)", () => {
     expect(plans.filter((p) => p.scripted).map((p) => p.name)).toEqual([GUION.name]);
   });
 });
+
+describe("mensaje de Hugo (#155)", () => {
+  it("dice lo que pensaba sin dar la solución (filtro del Tutor) y no escribe el range corregido", async () => {
+    const { revealsSolution } = await import("@/lib/ai/tutor-filtro");
+    const cuentaAtras = (await getExercises()).find((e) => e.id === GUION.exerciseId)!;
+    expect(revealsSolution(GUION.message, cuentaAtras)).toBe(false);
+    expect(GUION.message).not.toContain("range(10, 0");
+  });
+});
