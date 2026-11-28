@@ -46,8 +46,8 @@ type Rect = { x0: number; x1: number; y0: number; y1: number; nota: string };
  * with the eyes and the mouth) is never covered. public/alumnitos/plantilla-anclas.svg shows them.
  */
 export const ANCLAS = {
-  sombrero: { x0: 0, x1: 256, y0: 0, y1: 64, nota: "la cabeza, entre y sobre las orejas" },
-  cara: { x0: 53, x1: 189, y0: 64, y1: 142, nota: "el visor con los ojos y la boca: ningún objeto la tapa" },
+  sombrero: { x0: 0, x1: 256, y0: 0, y1: 70, nota: "la cabeza, entre y sobre las orejas, hasta el borde de arriba del visor" },
+  cara: { x0: 53, x1: 189, y0: 70, y1: 142, nota: "el visor con los ojos (desde y 76) y la boca: ningún objeto la tapa" },
   cuello: { x0: 30, x1: 210, y0: 142, y1: 204, nota: "debajo del visor, sobre el borde del cuerpo" },
   zapatos: { x0: 0, x1: 256, y0: 206, y1: 256, nota: "los pies (el izquierdo apunta a la izquierda y el derecho a la derecha)" },
   mano: { x0: 190, x1: 256, y0: 0, y1: 112, nota: "lo que sujeta con la mano levantada (su punta, hacia x 246, y 40)" },
