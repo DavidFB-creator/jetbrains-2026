@@ -131,7 +131,9 @@ function conversation(prNumber) {
 function decideDev(role, s) {
   const roleLabel = `role:${role}`;
   const prForIssue = (n) => s.openPRs.find((p) => issueOfBranch(p.headRefName) === n);
-  const mergedToMain = (n) => s.mergedPRs.some((p) => issueOfBranch(p.headRefName) === n && p.baseRefName === MAIN);
+  // Merged into main, or into the branch of a stacked PR (its «Closes» does not fire there):
+  // either way the work is done and must not be started again.
+  const mergedToMain = (n) => s.mergedPRs.some((p) => issueOfBranch(p.headRefName) === n);
   const isDone = (n) => {
     const issue = s.issues.find((i) => i.number === n);
     return (issue && issue.state === "CLOSED") || mergedToMain(n);
@@ -234,7 +236,7 @@ function decideDev(role, s) {
     "MOTIVO:",
     ...reasons.map((r) => `  - ${r}`),
     "",
-    `SIGUIENTE: node agents/next.mjs --role ${role} --wait (en segundo plano o con timeout de 10 min)`,
+    `SIGUIENTE (no pares): en PRIMER PLANO con timeout 600000 ms → node agents/next.mjs --role ${role} --wait --max-minutes 9`,
   ]);
 }
 
@@ -401,7 +403,7 @@ function decideReviewer(s) {
       `  - Con cambios pedidos: ${changes.join(", ") || "ninguna"}`,
       `  - Aprobadas, esperando merge humano: ${approved.join(", ") || "ninguna"}`,
       "",
-      "SIGUIENTE: node agents/next.mjs --role reviewer --wait (en segundo plano o con timeout de 10 min)",
+      "SIGUIENTE (no pares): en PRIMER PLANO con timeout 600000 ms → node agents/next.mjs --role reviewer --wait --max-minutes 9",
     ]);
   }
 

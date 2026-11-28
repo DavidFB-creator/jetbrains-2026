@@ -51,7 +51,12 @@
       "Bash(npx create-next-app@latest:*)",
       "Bash(python3:*)",
       "Bash(curl -s http://localhost:*)",
-      "Bash(mkdir -p .agent-tmp:*)"
+      "Bash(mkdir -p .agent-tmp:*)",
+      "Bash(bash agents/avisar.sh:*)",
+      "Bash(echo:*)",
+      "Bash(rm -f .agent-tmp/pausa:*)",
+      "Bash(gh issue create:*)",
+      "Bash(gh issue comment:*)"
     ],
     "deny": [
       "Bash(gh pr merge:*)",
@@ -62,6 +67,39 @@
       "Bash(git push -f:*)",
       "Read(./.env.local)",
       "Read(./.env)"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/agents/hooks/inicio.sh\""
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/agents/hooks/no-parar.sh\""
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/agents/avisar.sh\""
+          }
+        ]
+      }
     ]
   }
 }

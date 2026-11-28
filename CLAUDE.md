@@ -67,5 +67,6 @@ Si el primer mensaje de la sesión es una presentación («Soy Alvaro», «soy j
 1. Busca a esa persona en la tabla «Quién es quién» de `agents/FLUJO.md`, sin importar mayúsculas ni tildes.
 2. Lee el prompt de su rol (`agents/prompts/<rol>.md`) y síguelo como si te lo hubieran pegado: empieza el ciclo ya, sin preguntar nada.
 3. Antes de empezar, dile en una línea qué rol has cogido («Hola, Jan: soy el agente de `alumno`. Empiezo.»).
+4. Lo primero del prompt es escribir el rol en `.agent-tmp/rol`. Desde ese momento un hook (`agents/hooks/no-parar.sh`) no deja que la sesión termine su turno salvo que haya `.agent-tmp/pausa`. Si el humano dice «pausa» o «para», escribe el motivo en `.agent-tmp/pausa` y para. Una sesión normal (sin «Soy …») no se ve afectada.
 
 «Soy Reviewer» (o «Soy el revisor») arranca el agente revisor, aunque quien lo lleve también tenga un rol de desarrollo. Si el nombre no está en la tabla, pregunta qué rol tiene antes de hacer nada.

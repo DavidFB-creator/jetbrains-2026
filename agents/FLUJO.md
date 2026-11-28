@@ -237,7 +237,20 @@ Un solo comentario por ronda, con este formato exacto. Los agentes de desarrollo
 
 ### Merge
 
-Solo lo hacen los humanos: `gh pr merge <n> --merge --delete-branch`. Se usan **merge commits, no squash**, para que las PR apiladas no se rompan. Primero se fusionan las PR de debajo.
+Lo hace el **revisor** (con permiso de los humanos) en cuanto aprueba una PR, o un humano. Se usan **merge commits, no squash**, para que las PR apiladas no se rompan:
+1. Primero se fusionan las PR de debajo.
+2. **Antes de fusionar una PR que tiene otras apiladas encima**, cambia la base de esas a `main`: `gh pr edit <hijo> --base main`. Si no, al borrar la rama GitHub cierra la PR de encima, y las siguientes se fusionan en esa rama en vez de en `main` (pasó con #17–#21).
+3. `gh pr merge <n> --merge --delete-branch`.
+4. Si una PR acabó fusionada en una rama que no es `main`, su «Closes #n» no se activa: cierra la issue a mano. `next.mjs` ya la da por hecha, pero así el tablero no engaña.
+
+### Avisos y pausas de los agentes
+
+- `.agent-tmp/rol` dice qué rol tiene la sesión, y `.agent-tmp/pausa` que está parada a propósito, con el motivo. Los hooks de `.claude/settings.json` los usan para no dejar parar a un agente en silencio y para avisar al humano (`agents/avisar.sh`, notificación de escritorio).
+- Si un agente necesita a un humano, además de avisar, pone el label `needs-human` en la PR o issue afectada. Buscad ese label de vez en cuando: `gh issue list --label needs-human` y `gh pr list --label needs-human`.
+
+### Llamadas a la IA
+
+Toda llamada nueva a OpenAI usa `getAiClient()`, `...reasoningParams(ai)` y `aiErrorHint(error)` de `lib/ai/client.ts`, y se prueba con el cliente simulado. Con la clave real, se mide el tiempo y se pone en la PR.
 
 ## Nunca
 
