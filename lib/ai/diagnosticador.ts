@@ -11,6 +11,9 @@ const MAX_TEXT = 4_000; // per block sent to the model
 const MAX_MESSAGES = 20; // latest tutor messages of this exercise
 const MAX_PREVIOUS = 10; // latest diagnoses of this student (any exercise)
 const MAX_EVIDENCE = 300;
+// «Comprobar» waits for the diagnosis: one try of at most 8 s (measured ~2 s with
+// gpt-5.6-luna). If it times out the attempt is saved anyway with `diagnosis: null`.
+const DIAGNOSE_REQUEST = { timeout: 8_000, maxRetries: 0 };
 
 export type PreviousDiagnosis = Diagnosis & { exerciseId: string };
 
@@ -60,7 +63,7 @@ export async function diagnose(input: DiagnoseInput): Promise<Diagnosis> {
     instructions: INSTRUCTIONS,
     input: buildPrompt(input),
     text: { format: zodTextFormat(modelSchema, "diagnosis") },
-  });
+  }, DIAGNOSE_REQUEST);
 
   return protectSolution(normalizeDiagnosis(JSON.parse(response.output_text)), input);
 }

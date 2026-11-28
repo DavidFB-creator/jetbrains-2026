@@ -87,6 +87,7 @@ describe("diagnose (cliente de OpenAI simulado)", () => {
     const body = create.mock.calls[0][0];
     expect(body.model).toBe("modelo-de-prueba");
     expect(body.reasoning).toEqual({ effort: "low" });
+    expect(create.mock.calls[0][1]).toEqual({ timeout: 8_000, maxRetries: 0 }); // «Comprobar» waits at most 8 s
     expect(body.text.format).toMatchObject({ type: "json_schema", name: "diagnosis", strict: true });
   });
 

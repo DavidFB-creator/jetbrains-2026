@@ -54,6 +54,21 @@ describe("getExercises / getExercise / getMisconceptions", () => {
     expect((await getMisconceptions(dir))[0].id).toBe("range_includes_end");
   });
 
+  it("guarda lo leído en memoria y lo vuelve a leer cuando cambia un archivo", async () => {
+    dir = await mkdtemp(path.join(tmpdir(), "radar-"));
+    await write("contar-hasta-5.json", fix);
+
+    const first = await getExercises(dir);
+    const second = await getExercises(dir);
+    expect(second[0]).toBe(first[0]); // same object: not parsed again
+
+    await write("contar-hasta-5.json", { ...fix, title: "Contar hasta 5, versión nueva" });
+    expect((await getExercises(dir))[0].title).toBe("Contar hasta 5, versión nueva");
+
+    await write("que-imprime.json", predict); // a new file is picked up too
+    expect((await getExercises(dir)).map((e) => e.id)).toEqual(["contar-hasta-5", "que-imprime"]);
+  });
+
   it("falla si el id no coincide con el nombre del archivo", async () => {
     dir = await mkdtemp(path.join(tmpdir(), "radar-"));
     await write("otro-nombre.json", fix);
