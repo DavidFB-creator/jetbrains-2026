@@ -32,12 +32,12 @@ Cada rol es dueño de sus carpetas y solo toca las suyas. Si necesitas un cambio
 
 | Rol | Label | Carpetas |
 |---|---|---|
-| core | `role:core` | `lib/db/**`, `lib/ai/client.ts`, `lib/ai/diagnosticador*`, `lib/types.ts`, `lib/exercises/index.ts`, `lib/session.ts`, `app/api/ejercicios/**`, `app/api/intento/**`, configuración (`next.config.*`, `tsconfig.json`, `eslint.config.*`, `vitest.config.*`, `drizzle.config.*`) |
+| core | `role:core` | `lib/db/**`, `lib/ai/client.ts`, `lib/ai/diagnosticador*`, `lib/types.ts`, `lib/exercises/index.ts`, `lib/session.ts`, `app/api/ejercicios/**`, `app/api/intento/**`, `app/api/salud/**`, configuración (`next.config.*`, `tsconfig.json`, `eslint.config.*`, `vitest.config.*`, `drizzle.config.*`) |
 | alumno | `role:alumno` | `app/page.tsx`, `app/alumno/**`, `app/api/sesion/**`, `app/api/tutor/**`, `lib/ai/tutor*`, `lib/pyodide/**`, `components/alumno/**` |
 | profesor | `role:profesor` | `app/profesor/**`, `app/api/clase/**`, `lib/ai/analista*`, `lib/clase/**`, `components/profesor/**` |
 | contenido | `role:contenido` | `lib/exercises/data/**`, `lib/seed/**`, `scripts/**`, `docs/**` |
 | revisor | (ninguno) | No escribe código. Solo comenta y cambia labels. |
-| humanos | (ninguno) | `CLAUDE.md`, `PLAN.md`, `vault/**`, `agents/**`, `.claude/**`, `.github/**`. Ningún agente los toca. |
+| humanos | (ninguno) | `CLAUDE.md`, `PLAN.md`, `vault/**`, `agents/**`, `.claude/**`, `.github/**`. Ningún agente los toca. La CI (`.github/workflows/**`) también es suya: `core` solo la cambia cuando una issue se lo autoriza. |
 
 Zonas compartidas (cambios mínimos y avisados en la PR): `package.json`, `package-lock.json`, `app/layout.tsx`, `app/globals.css`, `components/ui/**`. En `lib/db/schema.ts` solo se **añade**; nunca se renombran ni se borran columnas.
 
@@ -128,16 +128,19 @@ Pantallas: `/` (nombre y elegir alumno o profesor), `/alumno` y `/profesor`. No 
 |---|---|---|---|
 | `GET /api/ejercicios` | (nada) | `{ exercises }` (públicos) | core |
 | `POST /api/intento` | `{ exerciseId, answer, output, passed, timedOut }` | `{ attemptId, passed }` | core |
+| `GET /api/salud` | (nada; con `?ia=1` hace también una llamada mínima al modelo) | `{ ok, db, ejercicios, errores, ia: { configurada, modelo, esfuerzo, responde?, ms?, pista? } }` (siempre `200`) | core |
 | `POST /api/sesion` | `{ name }` | `{ studentId }` + cookie `studentId` | alumno |
 | `POST /api/tutor` | `{ exerciseId, message }` | `{ reply, hintLevel }` | alumno |
 | `GET /api/clase/mapa` | (nada) | `{ students, exercises, cells: [{ studentId, exerciseId, state, attempts }], needsSupport, ahead }` | profesor |
 | `GET /api/clase/grupos` | (nada) | `{ groups: [{ category, name, students, examples: [{ studentName, answer, evidence }] }] }` | profesor |
+| `GET /api/clase/alumno/[id]` | (nada) | `{ student: { id, name }, exercises: [{ id, title, state, attempts, lastAnswer, diagnoses: [{ category, name, confidence, evidence, source, createdAt }], messages: [{ role, text }] }] }`; `400` si el id no es un uuid y `404` si el alumno no existe | profesor |
 | `POST /api/clase/explicaciones` | `{ category }` | `{ id, options: [{ style: "analogia" \| "dibujo" \| "ejemplo", text }] }` | profesor |
 | `PATCH /api/clase/explicaciones` | `{ id, chosenIndex, editedText? }` | `{ ok: true }` | profesor |
 | `POST /api/clase/para-manana` | (nada) | `{ id, proposal }` | profesor |
 | `PATCH /api/clase/para-manana` | `{ id, status, teacherNotes? }` | `{ ok: true }` | profesor |
 
 - **El diagnóstico nunca va al navegador del alumno**, porque nombrar su error es media solución. `POST /api/intento` lo calcula y lo guarda en `diagnoses` cuando el intento falla, y lo leen el profesor (`/api/clase/grupos`) y el Tutor, en el servidor.
+- `GET /api/salud` es un informe para preparar la demo: responde siempre `200`, y `ok: false` dice qué pieza falla. Nunca incluye la clave; `ia.responde`, `ia.ms` e `ia.pista` solo salen con `?ia=1`.
 - `400` si el cuerpo no es válido (se valida con Zod).
 - `401` si falta la cookie cuando hace falta.
 - El cuerpo de un error es `{ error: "mensaje en castellano" }`.
@@ -164,6 +167,7 @@ Responde con una `ACTION` y los pasos exactos. Prioridad: `fix` > `label` > `syn
 - La base es `main`, o la rama de otra PR aún abierta si tu issue depende de ella (PR apilada). El script te dice cuál.
 - El cuerpo de la PR sigue `.github/pull_request_template.md` e incluye `Closes #<issue>`. Escríbelo en `.agent-tmp/` y pásalo con `--body-file`.
 - Antes de abrir la PR, todo esto tiene que pasar: `npm run lint && npm run typecheck && npm test && npm run build`.
+- La CI (`.github/workflows/ci.yml`, #83) repite esos cuatro checks en GitHub Actions en cada PR y en cada push a `main`, sin secretos. El revisor no aprueba una PR con la CI en rojo.
 
 ### Commits
 

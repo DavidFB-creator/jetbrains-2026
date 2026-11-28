@@ -22,6 +22,7 @@ No se hablan entre sí: se coordinan a través de GitHub, con issues, PR, labels
 ```
 
 - `agents/next.mjs` mira GitHub y le dice a cada agente qué hacer (`fix`, `sync`, `start`, `wait`…), con los comandos exactos. Cuando no hay nada que hacer, espera consultando GitHub cada minuto.
+- **CI:** cada PR y cada push a `main` pasan lint, typecheck, test y build en GitHub Actions (`.github/workflows/ci.yml`). El revisor no aprueba una PR con la CI en rojo.
 - **Comentarios:** los del revisor y los vuestros los detecta solo. Basta con comentar en la PR; no hace falta tocar labels.
 - **PR apiladas:** si una tarea depende de una PR aún sin fusionar, el agente trabaja encima de ella. Cuando la de debajo cambia o se fusiona, rebasa solo.
 - **Solapes:** el revisor comprueba que nadie haya hecho lo mismo que otro con otro nombre.
