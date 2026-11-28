@@ -1,5 +1,6 @@
 import "server-only";
 import { and, desc, eq, gt } from "drizzle-orm";
+import { aparienciaSchema, resolverApariencia, type Apariencia } from "@/lib/alumnitos/apariencia";
 import { db, schema } from "@/lib/db";
 
 /** The student behind the cookie, or `null` if they no longer exist (e.g. the database was reset). */
@@ -63,4 +64,19 @@ export async function pendingExplanation(studentId: string, exerciseId: string):
     )
     .limit(1);
   return message ? null : last.answer;
+}
+
+/**
+ * The student's alumnito (#214, #221): the saved one or their stable default, and whether they
+ * ever chose one (if not, /alumno invites them to, once).
+ */
+export async function miAlumnito(studentId: string): Promise<{ apariencia: Apariencia; elegido: boolean }> {
+  const [row] = await db
+    .select({ appearance: schema.students.appearance })
+    .from(schema.students)
+    .where(eq(schema.students.id, studentId));
+  return {
+    apariencia: resolverApariencia(row?.appearance, studentId),
+    elegido: aparienciaSchema.safeParse(row?.appearance).success,
+  };
 }
