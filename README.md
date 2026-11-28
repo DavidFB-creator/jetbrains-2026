@@ -50,10 +50,6 @@ Cuatro agentes de desarrollo (`core`, `alumno`, `profesor` y `contenido`) y un a
 
 <!-- completar por los humanos -->
 
-## Créditos
-
-**Kodee**, la mascota de Kotlin, es de JetBrains. Usamos sus archivos oficiales tal cual, sin redibujarlos, recolorearlos ni recortarlos, sacados de los [recursos de marca de Kotlin](https://kotlinlang.org/docs/kotlin-brand-assets.html#kotlin-mascot) (`kotlin_mascot_2.zip`, #197).
-
 ## Límites conocidos
 
 Están contados, con sus cifras, en la [diapositiva de límites](docs/presentacion.md#9-límites-y-siguiente-paso) de la presentación.
@@ -75,6 +71,8 @@ El plan completo del producto está en [`PLAN.md`](PLAN.md).
 
 ## Créditos
 
-Kodee, la mascota de Kotlin, acompaña en la app (aciertos, fallos y estados vacíos), con los ficheros oficiales de JetBrains sin modificar ([recursos de marca de Kotlin](https://kotlinlang.org/docs/kotlin-brand-assets.html#kotlin-mascot)). Como piden las [normas de la Kotlin Foundation](https://kotlinfoundation.org/guidelines/):
+**Kodee**, la mascota de Kotlin, es de JetBrains. Usamos sus archivos oficiales tal cual, sin redibujarlos, recolorearlos ni recortarlos, sacados de los [recursos de marca de Kotlin](https://kotlinlang.org/docs/kotlin-brand-assets.html#kotlin-mascot) (`kotlin_mascot_2.zip`, #197). La única excepción es la pose «Drawing», que no está en el zip (ver abajo). Como piden las [normas de la Kotlin Foundation](https://kotlinfoundation.org/guidelines/):
 
 > Kodee by JetBrains s.r.o. is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+La pose «Drawing» está adaptada de la lámina de emociones del post [«The Kotlin Mascot Returns»](https://blog.jetbrains.com/kotlin/2023/04/the-kotlin-mascot-returns/) (recortada y sin el fondo negro, #212).
