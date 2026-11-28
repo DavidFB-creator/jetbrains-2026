@@ -74,7 +74,7 @@ Están fijados para que los cuatro roles trabajen en paralelo sin esperarse. No 
   - En `fix` y `parsons`, el cliente ejecuta con Pyodide y manda `passed`.
   - En `predict`, `passed` lo calcula el servidor.
 - `hints` lleva 3 pistas de referencia para el Tutor: 1) una pregunta, 2) dónde mirar, 3) un ejemplo parecido.
-- **Al cliente solo le llega `toPublic(exercise)`:** sin `solution` ni `hints`. En `predict` tampoco lleva `expectedOutput`. En `parsons`, `code` se sustituye por `lines`: las líneas desordenadas y sin sangría.
+- **Al cliente solo le llega `toPublic(exercise)`:** sin `solution`, `hints` ni `targetMisconception` (nombraría el bug). En `predict` tampoco lleva `expectedOutput`. En `parsons`, `code` se sustituye por `lines`: las líneas desordenadas y sin sangría. Si necesitas el error típico de un ejercicio, léelo en el servidor con `getExercise`.
 
 ### Errores típicos: `lib/exercises/data/errores.json`
 
@@ -127,7 +127,7 @@ Pantallas: `/` (nombre y elegir alumno o profesor), `/alumno` y `/profesor`. No 
 | Ruta | Cuerpo | Respuesta | Rol |
 |---|---|---|---|
 | `GET /api/ejercicios` | (nada) | `{ exercises }` (públicos) | core |
-| `POST /api/intento` | `{ exerciseId, answer, output, passed, timedOut }` | `{ attemptId, passed, diagnosis: Diagnosis \| null }` | core |
+| `POST /api/intento` | `{ exerciseId, answer, output, passed, timedOut }` | `{ attemptId, passed }` | core |
 | `POST /api/sesion` | `{ name }` | `{ studentId }` + cookie `studentId` | alumno |
 | `POST /api/tutor` | `{ exerciseId, message }` | `{ reply, hintLevel }` | alumno |
 | `GET /api/clase/mapa` | (nada) | `{ students, exercises, cells: [{ studentId, exerciseId, state, attempts }], needsSupport, ahead }` | profesor |
@@ -137,6 +137,7 @@ Pantallas: `/` (nombre y elegir alumno o profesor), `/alumno` y `/profesor`. No 
 | `POST /api/clase/para-manana` | (nada) | `{ id, proposal }` | profesor |
 | `PATCH /api/clase/para-manana` | `{ id, status, teacherNotes? }` | `{ ok: true }` | profesor |
 
+- **El diagnóstico nunca va al navegador del alumno**, porque nombrar su error es media solución. `POST /api/intento` lo calcula y lo guarda en `diagnoses` cuando el intento falla, y lo leen el profesor (`/api/clase/grupos`) y el Tutor, en el servidor.
 - `400` si el cuerpo no es válido (se valida con Zod).
 - `401` si falta la cookie cuando hace falta.
 - El cuerpo de un error es `{ error: "mensaje en castellano" }`.
