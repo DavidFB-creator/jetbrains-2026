@@ -158,7 +158,7 @@ async function resolve(args: ReturnType<typeof readArgs>, byId: Map<string, Seed
         : "El panel no tiene grupos: lanza antes npm run seed:clase (y comprueba que hay clave de OpenAI para los diagnósticos).",
     );
   }
-  console.log(`Resolviendo: ${plan.students.length} alumnos del grupo «${plan.name}»`);
+  console.log(`Resolviendo: ${plan.students.length} ${plan.students.length === 1 ? "alumno" : "alumnos"} del grupo «${plan.name}»`);
   for (const student of plan.students) {
     for (const exerciseId of student.exerciseIds) {
       const exercise = byId.get(exerciseId);
