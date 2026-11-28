@@ -6,7 +6,9 @@ Proyecto para el reto JetBrains «No code / Low code» de la HackEPS 2026. El pl
 
 La documentación oficial del reto está en `vault/`. Es la fuente de verdad: si algo de PLAN.md o de este fichero choca con ella, manda `vault/` y avísanos.
 - `vault/jetbrains-reto.md`: enunciado oficial, objetivos, criterios del jurado y recursos con enlaces.
-- `vault/jetbrains-presentacion.md`: diapositivas de la presentación del reto.
+- `vault/jetbrains-presentacion.md`: diapositivas de la presentación del reto, con la imagen de cada una.
+- `vault/img/`: imágenes de los documentos (`presentacion/slide-01.jpg` … `slide-14.jpg` y `reto/jetbrains-logo.png`). Míralas cuando el texto no baste; por ejemplo, las diapositivas 7 y 8 son ejemplos visuales de inspiración (Scratch y un editor de nodos).
+- Las imágenes de `vault/img/` son material de referencia: no las uses en la app salvo que lo pidamos.
 
 Consúltala antes de tomar decisiones de diseño o de alcance, y cuando dudes de si algo cumple el reto. Si añadimos documentos nuevos, irán también en `vault/`.
 
