@@ -1,5 +1,5 @@
 import "server-only";
-import { readdir, readFile } from "node:fs/promises";
+import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { z } from "zod";
 import {
@@ -69,18 +69,36 @@ async function listJsonFiles(dir: string): Promise<string[]> {
   }
 }
 
+// Parsed content stays in memory until a file changes (name, size or modification
+// time): /api/clase/mapa polls every few seconds, and a stat is much cheaper than
+// reading and validating every JSON again. Editing a file is picked up on the next call.
+const cache = new Map<string, { signature: string; value: unknown }>();
+
+async function cached<T>(key: string, dir: string, files: string[], load: () => Promise<T>): Promise<T> {
+  const stats = await Promise.all(files.map((f) => stat(path.join(dir, f))));
+  const signature = files.map((f, i) => `${f}:${stats[i].size}:${stats[i].mtimeMs}`).join("|");
+  const hit = cache.get(key);
+  if (hit?.signature === signature) return hit.value as T;
+  const value = await load(); // if it throws (invalid content), nothing is cached
+  cache.set(key, { signature, value });
+  return value;
+}
+
 /** All exercises, complete and validated (server only). Empty if there is no content yet. */
 export async function getExercises(dir: string = EXERCISES_DIR): Promise<Exercise[]> {
   const files = (await listJsonFiles(dir)).filter((f) => f !== MISCONCEPTIONS_FILE);
-  const exercises: Exercise[] = [];
-  for (const file of files) {
-    const exercise = parseExercise(await readJson(path.join(dir, file)), file);
-    if (`${exercise.id}.json` !== file) {
-      throw new Error(`${file}: el id "${exercise.id}" tiene que coincidir con el nombre del archivo`);
+  const exercises = await cached(`exercises:${dir}`, dir, files, async () => {
+    const parsed: Exercise[] = [];
+    for (const file of files) {
+      const exercise = parseExercise(await readJson(path.join(dir, file)), file);
+      if (`${exercise.id}.json` !== file) {
+        throw new Error(`${file}: el id "${exercise.id}" tiene que coincidir con el nombre del archivo`);
+      }
+      parsed.push(exercise);
     }
-    exercises.push(exercise);
-  }
-  return exercises;
+    return parsed;
+  });
+  return [...exercises];
 }
 
 /** One complete exercise (server only), or `undefined` if it does not exist. */
@@ -91,11 +109,14 @@ export async function getExercise(id: string, dir: string = EXERCISES_DIR): Prom
 /** The closed list of typical errors (errores.json). Empty if there is no content yet. */
 export async function getMisconceptions(dir: string = EXERCISES_DIR): Promise<Misconception[]> {
   if (!(await listJsonFiles(dir)).includes(MISCONCEPTIONS_FILE)) return [];
-  const result = z.array(misconceptionSchema).safeParse(await readJson(path.join(dir, MISCONCEPTIONS_FILE)));
-  if (!result.success) {
-    throw new Error(`${MISCONCEPTIONS_FILE} no es válido:\n${z.prettifyError(result.error)}`);
-  }
-  return result.data;
+  const list = await cached(`misconceptions:${dir}`, dir, [MISCONCEPTIONS_FILE], async () => {
+    const result = z.array(misconceptionSchema).safeParse(await readJson(path.join(dir, MISCONCEPTIONS_FILE)));
+    if (!result.success) {
+      throw new Error(`${MISCONCEPTIONS_FILE} no es válido:\n${z.prettifyError(result.error)}`);
+    }
+    return result.data;
+  });
+  return [...list];
 }
 
 /**
