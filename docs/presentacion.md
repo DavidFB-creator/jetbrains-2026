@@ -121,6 +121,9 @@ Con tres capas: el prompt del Tutor lo prohíbe, un filtro en el código revisa 
 **¿Y si el profesor quiere usarla mañana con su clase?**
 `npm run demo:preparar -- --clase` la arranca sin alumnos inventados, en `data/clase.db`. La primera vez la crea; las siguientes conserva a los alumnos y su trabajo; `--nueva` empieza de cero, pero pregunta antes de borrar. La guía para el profesor (`docs/guia-profesor.md`) explica cómo entran los alumnos, qué significa cada señal del panel y qué se envía a OpenAI. [#125, #113, #126]
 
+**¿Es como ClassDojo?**
+Un poco, solo en lo bueno: es como un ClassDojo del aprendizaje de programación, pero en vez de puntos por conducta, **el profesor ve qué ha entendido cada uno y decide**. ClassDojo no sabe qué ha entendido un alumno; Radar de clase sí: diagnostica el error de fondo, agrupa a la clase por la idea equivocada y, tras «Lo he explicado», le dice al profesor si su explicación funcionó. Sin puntos, insignias ni rankings. [`docs/demo.md`; #95]
+
 **¿Y si un alumno abre /profesor?**
 No puede entrar: el panel y su API piden un código de profesor de 6 cifras. Sin código, `/profesor` lleva a la pantalla de entrada y `/api/clase/*` responde 401, también con la sesión de un alumno; tras 5 códigos equivocados en un minuto, espera obligatoria (429). [#159, #161; medido en `docs/evidencias.md`]
 
