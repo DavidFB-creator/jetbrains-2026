@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { aiErrorHint, AiUnavailableError } from "./client";
 import type { HintLevel } from "./tutor-escalera";
 import { revealsSolution } from "./tutor-filtro";
 import { buildTutorMessages, type ChatMessage, type TutorContext } from "./tutor-prompt";
@@ -31,7 +32,17 @@ export async function generateTutorReply(context: TutorContext, model: TutorMode
     const parsed = replySchema.safeParse(await model(buildTutorMessages(context)));
     if (!parsed.success || revealsSolution(parsed.data.reply, context.exercise)) return reference;
     return { reply: parsed.data.reply, hintLevel: context.hintLevel, source: "model" };
-  } catch {
+  } catch (error) {
+    logModelError(error);
     return reference;
   }
+}
+
+/** Why the model failed, in the server log, with what to change in .env.local if it is a configuration error. */
+function logModelError(error: unknown): void {
+  // Without a key the Diagnosticador, which runs on every message too, already warns once.
+  if (error instanceof AiUnavailableError) return;
+  console.error("Tutor:", error);
+  const hint = aiErrorHint(error);
+  if (hint) console.warn(`Tutor: ${hint}`);
 }
