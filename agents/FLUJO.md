@@ -136,6 +136,7 @@ Pantallas: `/` (nombre y elegir alumno o profesor), `/alumno` y `/profesor`. No 
 | `GET /api/clase/alumno/[id]` | (nada) | `{ student: { id, name }, exercises: [{ id, title, state, attempts, lastAnswer, diagnoses: [{ category, name, confidence, evidence, source, createdAt }], messages: [{ role, text }], solvedAfterExplanation: { name, explainedAt } | null }] }`; `400` si el id no es un uuid y `404` si el alumno no existe | profesor |
 | `GET /api/clase/explicado` | (nada) | `{ marks: [{ category, name, explainedAt, explanation, total, solved }] }` | profesor |
 | `POST` / `DELETE /api/clase/explicado` | `{ category }` | `{ ok: true }`; `400` si la categoría no es de la lista, `409` (POST) si el grupo está vacío y `404` (DELETE) si no estaba marcado | profesor |
+| `GET /api/clase/resumen` | (nada) | `{ students, exercises, solved, needsSupport, ahead, errors: [{ category, name, had, still, mark: { explainedAt, total, solved } \| null }], perStudent: [{ id, name, solved, hardest: { title, attempts, solved } \| null, error }], plan: { title, type, statement, code, teacherNotes } \| null }` | profesor |
 | `POST /api/clase/explicaciones` | `{ category }` | `{ id, options: [{ style: "analogia" \| "dibujo" \| "ejemplo", text }] }` | profesor |
 | `PATCH /api/clase/explicaciones` | `{ id, chosenIndex, editedText? }` | `{ ok: true }` | profesor |
 | `POST /api/clase/para-manana` | (nada) | `{ id, proposal }` | profesor |
