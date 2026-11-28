@@ -12,8 +12,13 @@ export type GroupDiagnosis = Diagnosis & {
   studentId: string;
   studentName: string;
   exerciseId: string;
+  attemptId: number | null; // the diagnosed attempt, if known
+  createdAt: Date;
   answer: string | null; // the diagnosed attempt's answer, if known
 };
+
+/** An attempt that passed. One after a diagnosis of the same exercise means that error is fixed there. */
+export type PassedAttempt = { id: number; studentId: string; exerciseId: string; createdAt: Date };
 
 export type GroupStudent = { id: string; name: string };
 export type GroupExample = { studentName: string; answer: string; evidence: string };
@@ -28,23 +33,39 @@ export type ClassGroup = {
 /**
  * One group per typical error with at least one student. A student is in a
  * group when one of their current diagnoses (the latest of each exercise) has
- * that category with enough confidence. `other` never makes a group.
+ * that category with enough confidence, and they have not solved that exercise
+ * after the diagnosis. `other` never makes a group.
  * Sorted by number of students, then by the order of the closed list.
  */
 export function buildClassGroups(input: {
   diagnoses: readonly GroupDiagnosis[];
   misconceptions: readonly Misconception[];
+  passedAttempts?: readonly PassedAttempt[];
 }): ClassGroup[] {
+  const key = (studentId: string, exerciseId: string) => `${studentId}\u0000${exerciseId}`;
   const current = new Map<string, GroupDiagnosis>();
   for (const d of input.diagnoses) {
-    const key = `${d.studentId}\u0000${d.exerciseId}`;
-    const previous = current.get(key);
-    if (!previous || d.id > previous.id) current.set(key, d);
+    const k = key(d.studentId, d.exerciseId);
+    const previous = current.get(k);
+    if (!previous || d.id > previous.id) current.set(k, d);
   }
+
+  const passedByCell = new Map<string, PassedAttempt[]>();
+  for (const p of input.passedAttempts ?? []) {
+    const k = key(p.studentId, p.exerciseId);
+    passedByCell.set(k, [...(passedByCell.get(k) ?? []), p]);
+  }
+  // Attempt ids grow with time, so compare them when the diagnosis knows its attempt
+  // (timestamps can tie in the same millisecond); otherwise compare times.
+  const solvedAfter = (d: GroupDiagnosis) =>
+    (passedByCell.get(key(d.studentId, d.exerciseId)) ?? []).some((p) =>
+      d.attemptId !== null ? p.id > d.attemptId : p.createdAt.getTime() > d.createdAt.getTime(),
+    );
+  const active = [...current.values()].filter((d) => !solvedAfter(d));
 
   const groups: ClassGroup[] = [];
   for (const misconception of input.misconceptions) {
-    const matching = [...current.values()]
+    const matching = active
       .filter((d) => d.category === misconception.id && d.confidence >= GROUP_MIN_CONFIDENCE)
       .sort((a, b) => b.id - a.id); // most recent first
     if (matching.length === 0) continue;
