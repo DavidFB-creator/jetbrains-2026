@@ -5,6 +5,7 @@ import type { ClassSummaryWithPlan } from "@/lib/clase/resumen-servidor";
 import type { SummaryStudent } from "@/lib/clase/resumen";
 import type { ExerciseType } from "@/lib/types";
 import { hideName } from "./alias";
+import { DescargarCsv } from "./DescargarCsv";
 import { FichaAlumno } from "./FichaAlumno";
 import { formatClock } from "./LoHeExplicado";
 import { useStudentName } from "./modo-proyector";
@@ -48,6 +49,7 @@ export function ResumenClase() {
         Clase del {day} · datos de las {formatClock(status.updatedAt.toISOString())}
         {status.error && <span className="print:hidden"> · sin conexión: mostrando los últimos datos recibidos</span>}
       </p>
+      {summary.students > 0 && <DescargarCsv nameOf={nameOf} />}
 
       {summary.students === 0 ? (
         <div className="rounded-xl border-2 border-dashed border-zinc-400 bg-white p-8">
