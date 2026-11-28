@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { GruposClase } from "@/components/profesor/GruposClase";
 import { GruposServidor } from "@/components/profesor/GruposServidor";
 import { MapaClase } from "@/components/profesor/MapaClase";
+import { ParaMananaServidor } from "@/components/profesor/ParaMananaServidor";
 
 export const metadata: Metadata = { title: "Profesor · Radar de clase" };
 
@@ -18,6 +19,9 @@ export default function ProfesorPage() {
       {/* While the saved explanations load, the groups already show (without them). */}
       <Suspense fallback={<GruposClase />}>
         <GruposServidor />
+      </Suspense>
+      <Suspense fallback={<p className="text-xl text-zinc-700">Cargando «Para mañana»…</p>}>
+        <ParaMananaServidor />
       </Suspense>
     </main>
   );
