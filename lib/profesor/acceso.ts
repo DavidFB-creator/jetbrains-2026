@@ -1,0 +1,119 @@
+// Teacher code (#159): the panel /profesor and /api/clase/* need it, so a student on the same
+// network can't open a classmate's file (with their answer) or the whole class's errors.
+// No accounts: one code per class, from PROFESOR_CODIGO or generated when the server starts.
+// Used by proxy.ts, /api/profesor/* and the scripts. No dependencies beyond node:crypto.
+import { createHmac, randomInt, timingSafeEqual } from "node:crypto";
+
+export const PROFESOR_COOKIE = "profesor";
+/** Scripts (seed:clase, demo:preparar, carga, eval) send the code in this header instead of the cookie. */
+export const PROFESOR_HEADER = "x-profesor-codigo";
+/** The session lasts a school day. */
+export const SESSION_MS = 12 * 60 * 60 * 1000;
+export const MAX_FAILED_ATTEMPTS = 5;
+export const ATTEMPTS_WINDOW_MS = 60 * 1000;
+
+/** A fresh 6-digit code (leading zeros included). */
+export function generateCode(): string {
+  return String(randomInt(0, 1_000_000)).padStart(6, "0");
+}
+
+// One code for the whole process: proxy.ts and the route handlers run in the same Node.js process.
+const store = globalThis as unknown as { radarProfesorCode?: string };
+
+/**
+ * PROFESOR_CODIGO from the environment (.env.local), or one generated the first time it is
+ * needed and kept until the server stops. The generated one is printed once in the server's log.
+ */
+export function profesorCode(): string {
+  const fromEnv = process.env.PROFESOR_CODIGO?.trim();
+  if (fromEnv) return fromEnv;
+  if (!store.radarProfesorCode) {
+    store.radarProfesorCode = generateCode();
+    console.log(
+      `Código de profesor: ${store.radarProfesorCode} (generado al arrancar; ponlo en PROFESOR_CODIGO en .env.local para fijarlo).`,
+    );
+  }
+  return store.radarProfesorCode;
+}
+
+/** Same length and same bytes, without leaking where they differ through timing. */
+export function sameSecret(a: string, b: string): boolean {
+  const x = Buffer.from(a);
+  const y = Buffer.from(b);
+  return x.length === y.length && timingSafeEqual(x, y);
+}
+
+const sign = (code: string, expires: number) => createHmac("sha256", code).update(`profesor.${expires}`).digest("base64url");
+
+/** The cookie's value: until when it is valid, signed with the code (a new code invalidates it). */
+export function sessionToken(code: string, now: number): string {
+  const expires = now + SESSION_MS;
+  return `${expires}.${sign(code, expires)}`;
+}
+
+export function validSession(token: string | undefined, code: string, now: number): boolean {
+  if (!token) return false;
+  const [expiresText, signature, ...rest] = token.split(".");
+  const expires = Number(expiresText);
+  if (rest.length > 0 || !signature || !Number.isInteger(expires) || expires <= now) return false;
+  return sameSecret(signature, sign(code, expires));
+}
+
+/** Cookie options: not readable from JavaScript, not sent from other sites, 12 h. */
+export const sessionCookie = (token: string) => ({
+  name: PROFESOR_COOKIE,
+  value: token,
+  httpOnly: true,
+  sameSite: "lax" as const,
+  path: "/",
+  maxAge: SESSION_MS / 1000,
+});
+
+/**
+ * Failed attempts per client, in a sliding window. Only failures count: whoever types the right
+ * code at the first try never waits.
+ */
+export class AttemptLimiter {
+  private failures = new Map<string, number[]>();
+
+  constructor(
+    private readonly max = MAX_FAILED_ATTEMPTS,
+    private readonly windowMs = ATTEMPTS_WINDOW_MS,
+  ) {}
+
+  private recent(key: string, now: number): number[] {
+    const list = (this.failures.get(key) ?? []).filter((t) => now - t < this.windowMs);
+    this.failures.set(key, list);
+    return list;
+  }
+
+  /** Seconds to wait before trying again, or 0 if this client may try now. */
+  retryAfter(key: string, now: number): number {
+    const list = this.recent(key, now);
+    return list.length >= this.max ? Math.ceil((list[0] + this.windowMs - now) / 1000) : 0;
+  }
+
+  fail(key: string, now: number): void {
+    this.recent(key, now).push(now);
+  }
+
+  reset(key: string): void {
+    this.failures.delete(key);
+  }
+}
+
+const limiterStore = globalThis as unknown as { radarProfesorLimiter?: AttemptLimiter };
+export const attemptLimiter = (limiterStore.radarProfesorLimiter ??= new AttemptLimiter());
+
+/** The client's address as Next passes it on; all clients without one share a key. */
+export function clientKey(headers: Headers): string {
+  return headers.get("x-forwarded-for")?.split(",")[0]?.trim() || headers.get("x-real-ip") || "desconocida";
+}
+
+/** Is this request the teacher's: the signed cookie, or the code in the scripts' header? */
+export function isProfesor(request: { headers: Headers; cookies: { get(name: string): { value: string } | undefined } }, now: number): boolean {
+  const code = profesorCode();
+  const header = request.headers.get(PROFESOR_HEADER);
+  if (header && sameSecret(header.trim(), code)) return true;
+  return validSession(request.cookies.get(PROFESOR_COOKIE)?.value, code, now);
+}
