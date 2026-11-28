@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { AvisoPizarra } from "@/components/alumno/aviso-pizarra";
 import { EjercicioActual } from "@/components/alumno/ejercicio-actual";
 import { EsqueletoAlumno } from "@/components/alumno/esqueleto";
 import { BARRA, FOCO_SOBRE_BARRA, FONDO, ISLA } from "@/components/ui/estilos";
@@ -88,6 +89,7 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
         {/* Brand signature: a thin line in Air's blues. */}
         <div aria-hidden className="h-0.5 bg-linear-to-r from-sky-700 via-sky-400 to-cyan-300" />
       </header>
+      <AvisoPizarra />
 
       <div className="mx-auto w-full max-w-7xl flex-1 px-4 py-4 sm:px-6 sm:py-6">
         {exercises.length === 0 ? (
