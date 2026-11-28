@@ -1,0 +1,85 @@
+// One student's file (#69): state of each exercise and how their diagnosis
+// evolved turn by turn. Pure calculation; GET /api/clase/alumno/[id] loads the data.
+import type { CellState, Diagnosis, Misconception } from "@/lib/types";
+import { cellState, type MapAttempt, type MapExercise } from "./mapa";
+
+/** Latest tutor messages shown per exercise. */
+export const FILE_MAX_MESSAGES = 6;
+
+export type FileAttempt = MapAttempt & { id: number; answer: string };
+export type FileDiagnosis = Diagnosis & {
+  id: number; // increasing: gives the order
+  exerciseId: string;
+  attemptId: number | null; // null = it came from a message to the Tutor
+  createdAt: Date;
+};
+export type FileMessage = { id: number; exerciseId: string; role: "student" | "tutor"; text: string };
+
+export type FileDiagnosisStep = {
+  category: Diagnosis["category"];
+  name: string; // readable name; «Otro error» for `other`
+  confidence: number;
+  evidence: string;
+  source: "attempt" | "tutor";
+  createdAt: string; // ISO
+};
+
+export type FileExercise = {
+  id: string;
+  title: string;
+  state: CellState;
+  attempts: number;
+  lastAnswer: string | null; // the student's latest answer (code or prediction)
+  diagnoses: FileDiagnosisStep[]; // oldest first: how the diagnosis evolved
+  messages: { role: "student" | "tutor"; text: string }[]; // latest FILE_MAX_MESSAGES, oldest first
+};
+
+export type StudentFile = { student: { id: string; name: string }; exercises: FileExercise[] };
+
+export const OTHER_NAME = "Otro error (fuera de la lista)";
+
+/**
+ * The file of one student. Exercises keep the given order; those the student has
+ * not touched (no attempts, diagnoses or messages) go after the rest.
+ */
+export function buildStudentFile(input: {
+  student: { id: string; name: string };
+  exercises: readonly MapExercise[];
+  attempts: readonly FileAttempt[];
+  diagnoses: readonly FileDiagnosis[];
+  messages: readonly FileMessage[];
+  misconceptions: readonly Misconception[];
+  now: Date;
+}): StudentFile {
+  const names = new Map<string, string>(input.misconceptions.map((m) => [m.id, m.name]));
+  const of = <T extends { exerciseId: string }>(items: readonly T[], id: string) =>
+    items.filter((item) => item.exerciseId === id);
+
+  const exercises = input.exercises.map((exercise): FileExercise => {
+    const attempts = of(input.attempts, exercise.id).sort((a, b) => a.id - b.id);
+    const diagnoses = of(input.diagnoses, exercise.id).sort((a, b) => a.id - b.id);
+    const messages = of(input.messages, exercise.id).sort((a, b) => a.id - b.id);
+    return {
+      id: exercise.id,
+      title: exercise.title,
+      state: cellState(attempts, input.now),
+      attempts: attempts.length,
+      lastAnswer: attempts.at(-1)?.answer ?? null,
+      diagnoses: diagnoses.map((d) => ({
+        category: d.category,
+        name: d.category === "other" ? OTHER_NAME : (names.get(d.category) ?? d.category),
+        confidence: d.confidence,
+        evidence: d.evidence,
+        source: d.attemptId === null ? "tutor" : "attempt",
+        createdAt: d.createdAt.toISOString(),
+      })),
+      messages: messages.slice(-FILE_MAX_MESSAGES).map(({ role, text }) => ({ role, text })),
+    };
+  });
+
+  const touched = (e: FileExercise) => e.attempts > 0 || e.diagnoses.length > 0 || e.messages.length > 0;
+  return {
+    student: input.student,
+    exercises: [...exercises.filter(touched), ...exercises.filter((e) => !touched(e))],
+  };
+}
