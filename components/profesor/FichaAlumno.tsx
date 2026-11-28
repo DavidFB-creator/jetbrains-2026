@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import type { FileExercise, StudentFile } from "@/lib/clase/ficha";
 import type { CellState } from "@/lib/types";
 import { hideName } from "./alias";
+import { FamiliaAlumno } from "./FamiliaAlumno";
 import { formatClock } from "./LoHeExplicado";
 import { useStudentName } from "./modo-proyector";
 import { usePolling } from "./use-polling";
@@ -64,7 +65,9 @@ export function FichaAlumno({ student, onClose }: { student: { id: string; name:
           </button>
         </header>
 
-        <div className="flex-1 overflow-y-auto px-6 py-5">
+        <div className="flex flex-1 flex-col gap-5 overflow-y-auto px-6 py-5">
+          {/* The family's link (#199): inside the file, so the projected panel stays as it is (#172). */}
+          <FamiliaAlumno student={student} />
           {status.kind === "loading" ? (
             <p className="text-xl text-zinc-700 dark:text-zinc-300" role="status">
               {status.failed ? "No se ha podido cargar la ficha. Reintentando…" : "Cargando la ficha…"}
