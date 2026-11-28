@@ -121,6 +121,9 @@ Con tres capas: el prompt del Tutor lo prohíbe, un filtro en el código revisa 
 **¿Y si el profesor quiere usarla mañana con su clase?**
 `npm run demo:preparar -- --clase` la arranca sin alumnos inventados, en `data/clase.db`. La primera vez la crea; las siguientes conserva a los alumnos y su trabajo; `--nueva` empieza de cero, pero pregunta antes de borrar. La guía para el profesor (`docs/guia-profesor.md`) explica cómo entran los alumnos, qué significa cada señal del panel y qué se envía a OpenAI. [#125, #113, #126]
 
+**¿Y si un alumno abre /profesor?**
+No puede entrar: el panel y su API piden un código de profesor de 6 cifras. Sin código, `/profesor` lleva a la pantalla de entrada y `/api/clase/*` responde 401, también con la sesión de un alumno; tras 5 códigos equivocados en un minuto, espera obligatoria (429). [#159, #161; medido en `docs/evidencias.md`]
+
 **¿Cómo sabe el profesor si su explicación ha servido?**
 Al pulsar «Lo he explicado», se guarda quién estaba en ese momento en el grupo. Desde entonces, la tarjeta solo cuenta a esos alumnos y solo si resuelven el ejercicio **después** de la explicación («desde entonces, 2 de 5 lo han resuelto»). Los que entran después en el grupo no cuentan. Y en la ficha de cada alumno pone «Lo resolvió después de que explicaras a la clase…». Si se marcó por error, «Deshacer» la borra. [#95; medido el 2026-11-28 en `docs/evidencias.md`]
 

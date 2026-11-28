@@ -42,6 +42,7 @@ Una sección por cada criterio del enunciado (`vault/jetbrains-reto.md`, «Judgi
 | El panel del profesor se actualiza solo | `REFRESH_MS` en `components/profesor/use-polling.ts` | cada **3 s**, sin recargar |
 | Ficha del alumno, sin salir del panel | `GET /api/clase/alumno/<id>` (#74) | responde al momento (< 0,1 s en el ensayo de la #82) |
 | Avisos en castellano cuando algo falla | `/api/salud` con su campo `pista` (#71); errores de la IA con pista de configuración (#59, #60) | revisado en el código; un fallo real de la IA **sin medir** hoy, porque la IA respondía |
+| **Los alumnos no pueden abrir el panel** | Código de profesor (#159, #161); probado por la API con la rama de la #176 el 2026-11-28 | Sin código: `/profesor` → **307** a `/profesor/entrar`, y `/api/clase/mapa` → **401** («Hace falta el código de profesor…»), también con la cookie de un alumno. Código equivocado → 401; el 6.º fallo en un minuto → **429**. Con el código → entra en 0,02 s; «Salir» vuelve a pedirlo. En el navegador con la ventana visible: **sin medir** (esta sesión no tiene navegador) |
 | La usaría un alumno o un profesor real | — | **sin medir**: no se ha probado con alumnos ni profesores reales |
 
 ---
