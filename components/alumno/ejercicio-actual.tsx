@@ -3,6 +3,7 @@ import { EjercicioFix } from "./ejercicio-fix";
 import { EjercicioParsons } from "./ejercicio-parsons";
 import { EjercicioPredict } from "./ejercicio-predict";
 import { CABECERA_ISLA, CODIGO, ETIQUETA, ISLA } from "@/components/ui/estilos";
+import { IconoCheck } from "@/components/ui/iconos";
 import { TIPOS } from "./tipos";
 
 type Props = {
@@ -10,14 +11,23 @@ type Props = {
   /** Its place in the list (1-based) and how many there are. */
   position: number;
   total: number;
+  /** Already solved before (the student came back to it). */
+  solved: boolean;
   nextExerciseId: string | null;
   /** Predict: the wrong prediction the student has to explain to the Tutor before checking again. */
   pendingPrediction: string | null;
 };
 
 /** The current exercise: what kind it is, its statement and the part the student works on. */
-export function EjercicioActual({ exercise, position, total, nextExerciseId, pendingPrediction }: Props) {
+export function EjercicioActual({ exercise, position, total, solved, nextExerciseId, pendingPrediction }: Props) {
   const tipo = TIPOS[exercise.type];
+  // Coming back to a solved exercise: say so, next to its kind (the list only shows a tick).
+  const resuelto = solved && (
+    <p className={`${ETIQUETA} bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200 dark:bg-emerald-400/10 dark:text-emerald-300 dark:ring-emerald-400/30`}>
+      <IconoCheck className="size-3.5" />
+      Ya lo resolviste
+    </p>
+  );
   return (
     // The stripe on top has the colour of the kind of exercise.
     <article className={`${ISLA} border-t-[3px] ${tipo.franja}`}>
@@ -27,13 +37,17 @@ export function EjercicioActual({ exercise, position, total, nextExerciseId, pen
           <tipo.Icon className="size-3.5" />
           {tipo.label}
         </p>
+        {resuelto}
       </div>
       <div className="flex flex-col gap-3 p-4 sm:gap-5 sm:p-6">
         <div className="flex items-center justify-between gap-2 sm:hidden">
-          <p className={`${ETIQUETA} ${tipo.chip}`}>
-            <tipo.Icon className="size-3.5" />
-            {tipo.label}
-          </p>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <p className={`${ETIQUETA} ${tipo.chip}`}>
+              <tipo.Icon className="size-3.5" />
+              {tipo.label}
+            </p>
+            {resuelto}
+          </div>
           <p className={`${CODIGO} text-sm font-semibold tabular-nums`}>
             <span className="sr-only">Ejercicio {position} de {total}</span>
             <span aria-hidden>{String(position).padStart(2, "0")}</span>
