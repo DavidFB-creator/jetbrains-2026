@@ -1,10 +1,17 @@
 "use client";
 
+import { useEffect } from "react";
 import { setProjectorMode, useProjectorMode } from "./modo-proyector";
 
 /** «Modo proyector»: hides the students' names behind stable aliases. */
 export function InterruptorProyector() {
   const on = useProjectorMode();
+
+  // Opening /profesor?proyector=1 turns the mode on and remembers it, like the switch.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("proyector") === "1") setProjectorMode(true);
+  }, []);
+
   return (
     <button
       type="button"
