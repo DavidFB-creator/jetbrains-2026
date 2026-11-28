@@ -78,7 +78,7 @@ Todos los comandos se han probado con `npm run demo:preparar` o con `npm run bui
 
    Di: «con el código solo, parecía un despiste de uno; al hablar con el Tutor, el Diagnosticador entiende el error de fondo y lo cambia. No es un diagnóstico de un solo disparo». Cierra la ficha.
 
-   En las 5 pruebas con la clave real (#86 y `docs/evidencias.md`) cambió siempre de `off_by_one` a `range_includes_end`, pero con confianza 0,99–1,00 en los dos: **no digas que «gana confianza»**, porque ya la tenía alta. Si un día no cambia, la ficha de Laura sirve igual: enseña la lista de diagnósticos de cada intento y cada mensaje.
+   En las pruebas con la clave real cambió de `off_by_one` a `range_includes_end` en **8 de 9** (2026-11-28; una vez, en un `demo:preparar`, se quedó en `off_by_one`; #86, #148), pero con confianza 0,99–1,00 en los dos: **no digas que «gana confianza»**, porque ya la tenía alta. Si un día no cambia, la ficha de Laura sirve igual: enseña la lista de diagnósticos de cada intento y cada mensaje.
 3. **Errores agrupados**: «5 alumnos creen que `range(n)` incluye `n`» (di el número que veas: 5 o 6 según la ejecución). Abre los ejemplos: el código real de cada alumno y la frase del Diagnosticador que lo justifica.
 4. Pulsa **«Pedir otras propuestas»** (o «Proponer explicaciones» si no lo hiciste antes). En unos 4 s salen tres opciones: analogía, dibujo y ejemplo. Elige una y guárdala. Remarca la regla: **la IA propone, el profesor decide**.
 5. **«Lo he explicado».** Di: «ahora el profesor lo explica a la clase con esta analogía». Pulsa **«Lo he explicado»** en la tarjeta del grupo (#95). Debajo sale «Explicado a las … · desde entonces, **0 de 5** lo han resuelto»: se guarda quién estaba en el grupo en ese momento.
@@ -96,7 +96,7 @@ Todos los comandos se han probado con `npm run demo:preparar` o con `npm run bui
 1. Cuatro agentes de Claude de desarrollo y un agente revisor, coordinados solo por GitHub. Enseña `docs/proceso-agentes.md`, actualizado justo antes con `npm run docs:proceso`.
 2. Un ejemplo concreto: la **#32**. El revisor probó el filtro del Tutor con respuestas trampa y encontró que dejaba pasar la salida escrita en una frase («Imprime 0, 1 y 2»). El agente lo arregló en una ronda.
 3. Las issues que se abrieron por el camino al probar la app, no solo al leer el código: #40 (la demo se quedó sin grupos grandes) y #62 (el plan B de este guion no funcionaba sin Pyodide).
-4. El dato del Diagnosticador, de `docs/eval-diagnosticador.md`: 33 de 34 en casos claros, 5 de 5 en ambiguos y 7 de 7 en los que no son ningún error típico. Dilo con su matiz: son casos escritos por el equipo, no alumnos reales.
+4. El dato del Diagnosticador, de `docs/eval-diagnosticador.md`: 31 de 32 en casos claros, 7 de 7 en ambiguos y 7 de 7 en los que no son ningún error típico. Dilo con su matiz: son casos escritos por el equipo, no alumnos reales.
 
 ## Plan B
 

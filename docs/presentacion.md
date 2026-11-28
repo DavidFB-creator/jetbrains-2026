@@ -53,7 +53,7 @@ Contenido diapositiva a diapositiva, listo para pasar a slides. Cada diapositiva
 - **Mapa en directo**: quién va bien, quién trabaja y quién se ha atascado, con «Necesitan apoyo», «Van sobrados» y **«Atascados sin pedir ayuda»**: han fallado 3 veces el mismo ejercicio y no han escrito al Tutor en él. En la clase simulada salen 5, y 2 de ellos no están en «Necesitan apoyo». [#130; `docs/demo.md`] Los alumnos entran con la URL de la red local o un QR («Cómo entran los alumnos»). [#121]
 - **Errores agrupados**: «5 alumnos creen que `range(n)` incluye `n`» (5 o 6 según la ejecución: di el número que veas), con su código y la frase del Diagnosticador. Para cada grupo, la IA propone una analogía, un dibujo y un ejemplo; el profesor **elige o edita**. [`docs/evidencias.md`; `PLAN.md`, §5]
 - **¿Ha servido la explicación?** Tras explicarlo, pulsa **«Lo he explicado»** y la tarjeta cuenta cuántos de ese grupo lo resuelven después: «0 de 5» → «2 de 5» en la prueba. Al terminar, el **resumen de la clase** recoge cifras, errores del día, explicaciones marcadas y el calentamiento **«Para mañana»**, que el profesor aprueba o descarta; se imprime o se guarda en PDF. [#95, #106; `docs/evidencias.md`]
-- **Ficha del alumno**: sus diagnósticos en orden, con su evidencia. La de **Hugo Medina** pasa de `off_by_one` a `range_includes_end` tras su mensaje al Tutor (5 de 5 pruebas). [#74, #86; `docs/demo.md`]
+- **Ficha del alumno**: sus diagnósticos en orden, con su evidencia. La de **Hugo Medina** pasa de `off_by_one` a `range_includes_end` tras su mensaje al Tutor (8 de 9 pruebas). [#74, #86; `docs/demo.md`]
 
 **Imagen:** la tarjeta del grupo con «Lo he explicado» pasando de «0 de 5» a «2 de 5» (captura antes y después, o un GIF), y la ficha de Hugo abierta.
 
@@ -63,7 +63,7 @@ Contenido diapositiva a diapositiva, listo para pasar a slides. Cada diapositiva
 
 - **Tutor** (alumno): conversa con preguntas y pistas graduales. **Diagnosticador** (sistema): etiqueta el error de fondo con una lista cerrada de 6 errores típicos o `other`, y siempre devuelve JSON validado. **Analista** (profesor): propone explicaciones y el calentamiento. [`PLAN.md`, §6; `CLAUDE.md`, regla 4]
 - **Memoria por alumno**: cada diagnóstico se guarda, y el siguiente se hace con los 10 últimos del alumno delante. [`lib/ai/diagnosticador.ts`, `MAX_PREVIOUS`]
-- **Diagnóstico en varios turnos**: el alumno se vuelve a diagnosticar con cada intento fallido y con cada mensaje al Tutor, así que la etiqueta puede cambiar con la conversación: Hugo pasa de `off_by_one` a `range_includes_end` cuando explica lo que pensaba (5 de 5 pruebas). [`lib/ai/tutor-servicio.ts`; #86]
+- **Diagnóstico en varios turnos**: el alumno se vuelve a diagnosticar con cada intento fallido y con cada mensaje al Tutor, así que la etiqueta puede cambiar con la conversación: Hugo pasa de `off_by_one` a `range_includes_end` cuando explica lo que pensaba (8 de 9 pruebas). [`lib/ai/tutor-servicio.ts`; #86]
 - **Patrones de grupo**: los diagnósticos de toda la clase se agrupan por error, y solo cuentan con confianza ≥ 0,6 si el alumno no lo ha resuelto después. Los grupos los calcula el código, no la IA: así no hay grupos que la IA se invente. [`lib/clase/grupos.ts`]
 
 **Imagen:** diagrama del flujo: intento o mensaje → Diagnosticador (con memoria) → base de datos → grupos → Analista → profesor.
@@ -72,9 +72,9 @@ Contenido diapositiva a diapositiva, listo para pasar a slides. Cada diapositiva
 
 ## 7. ¿Acierta el Diagnosticador?
 
-- **Casos claros**: 33 de 34 (97 %). El único fallo fue un `off_by_one` etiquetado como `range_starts_at_one`. [`docs/eval-diagnosticador.md`]
-- **Casos ambiguos**, donde valen dos errores: 5 de 5. **Casos que no son ningún error típico** (erratas, código vacío, formato): 7 de 7 en `other`, así que esos alumnos no entran en ningún grupo. [`docs/eval-diagnosticador.md`]
-- **Con su matiz**: los casos los escribió el equipo y son pocos (34 + 12). Indican una tendencia, no son un porcentaje fino ni datos de alumnos reales. [`docs/eval-diagnosticador.md`, «Cómo leer este resultado»]
+- **Casos claros**: 31 de 32 (97 %; 32/32 en una de 3 pasadas). El único fallo es el claro #15 (`range(0, 6)`), un `off_by_one` que dice `range_starts_at_one`; una segunda anotación ciega confirma que la etiqueta está bien. [`docs/eval-diagnosticador.md`, 2026-11-28; `docs/auditoria-casos.md`, #143, #148]
+- **Casos ambiguos**, donde valen dos errores: 7 de 7. **Casos que no son ningún error típico** (erratas, código vacío, formato): 7 de 7 en `other`, así que esos alumnos no entran en ningún grupo. [`docs/eval-diagnosticador.md`]
+- **Con su matiz**: los casos los escribió el equipo y son pocos (32 + 14). Indican una tendencia, no son un porcentaje fino ni datos de alumnos reales. [`docs/eval-diagnosticador.md`, «Cómo leer este resultado»]
 
 **Imagen:** la matriz de confusión de `docs/eval-diagnosticador.md` (casi toda en la diagonal) y, al lado, la tabla de casos difíciles.
 
@@ -93,7 +93,7 @@ Contenido diapositiva a diapositiva, listo para pasar a slides. Cada diapositiva
 
 ## 9. Límites y siguiente paso
 
-- **Exceso de confianza en lo ambiguo**: en los casos ambiguos el Diagnosticador acierta, pero con una confianza media de 0,96 (0,99 en la ejecución anterior), así que no avisa de que el caso es dudoso. Lo mismo con Hugo: cambia de opinión al saber más, pero con 0,99–1,00 de confianza antes y después. **Subir el esfuerzo de razonamiento no lo arregla**: con `medium`, la confianza media en los ambiguos sigue en 0,94 (igual que con `low`), solo gana 1 acierto (45/46 frente a 44/46) y tarda un 42 % más (p50: 2467 ms frente a 1737 ms). Seguimos en `low`. Calibrarla desde el prompt está **en estudio (#131)**. [`docs/eval-diagnosticador.md`; `docs/eval-esfuerzo.md`, #112; #86]
+- **Exceso de confianza en lo ambiguo**: en los casos ambiguos el Diagnosticador acierta, pero con una confianza media de 0,98–0,99, así que no avisa de que el caso es dudoso. Lo mismo con Hugo: cambia de opinión al saber más, pero con 0,99–1,00 de confianza antes y después. **Subir el esfuerzo de razonamiento no lo arregla**: con `medium`, la confianza media en los ambiguos sigue en 0,94 (igual que con `low`), solo gana 1 acierto (45/46 frente a 44/46) y tarda un 42 % más (p50: 2467 ms frente a 1737 ms). Seguimos en `low`. Desde el prompt sí se puede: la variante **`calibrado`** la baja a 0,83–0,86 sin perder aciertos, pero la app aún usa el prompt `actual` (lo deciden los humanos). [`docs/eval-diagnosticador.md`; `docs/eval-esfuerzo.md`, #112; `docs/eval-calibracion.md`, #131; #148; #86]
 - **No está probado con alumnos reales**: los 20 alumnos de la demo son simulados y los casos de la evaluación los escribió el equipo. Siguiente paso: una clase de verdad.
 - **Un solo tema**: bucles y `range` en Python. Los ejercicios y los errores son datos (JSON), así que añadir un tema es añadir contenido, pero no lo hemos probado. [`PLAN.md`, §7; `lib/exercises/data/`]
 
@@ -125,7 +125,7 @@ Con tres capas: el prompt del Tutor lo prohíbe, un filtro en el código revisa 
 Al pulsar «Lo he explicado», se guarda quién estaba en ese momento en el grupo. Desde entonces, la tarjeta solo cuenta a esos alumnos y solo si resuelven el ejercicio **después** de la explicación («desde entonces, 2 de 5 lo han resuelto»). Los que entran después en el grupo no cuentan. Y en la ficha de cada alumno pone «Lo resolvió después de que explicaras a la clase…». Si se marcó por error, «Deshacer» la borra. [#95; medido el 2026-11-28 en `docs/evidencias.md`]
 
 **¿Y si el Diagnosticador se equivoca?**
-Un alumno solo entra en un grupo con confianza ≥ 0,6. El profesor ve, junto a cada grupo, el código del alumno y la frase que justifica el diagnóstico, así que puede no creérselo. En la **ficha del alumno** ve además toda la lista de diagnósticos en orden, con su evidencia y de dónde salió cada uno (#74). Además, el diagnóstico se rehace con cada intento y cada mensaje. Lo hemos medido: 33/34 en casos claros, 5/5 en ambiguos y 7/7 en `other`, con su límite (casos escritos por el equipo). En los ambiguos se muestra demasiado seguro, y razonar más no lo corrige: con esfuerzo `medium`, la confianza media sigue en 0,94 y tarda un 42 % más. Por eso la defensa es el umbral del 60 % y que el profesor vea la evidencia, no más IA. [`docs/eval-diagnosticador.md`; `docs/eval-esfuerzo.md`]
+Un alumno solo entra en un grupo con confianza ≥ 0,6. El profesor ve, junto a cada grupo, el código del alumno y la frase que justifica el diagnóstico, así que puede no creérselo. En la **ficha del alumno** ve además toda la lista de diagnósticos en orden, con su evidencia y de dónde salió cada uno (#74). Además, el diagnóstico se rehace con cada intento y cada mensaje. Lo hemos medido: 31/32 en casos claros, 7/7 en ambiguos y 7/7 en `other`, con su límite (casos escritos por el equipo). En los ambiguos se muestra demasiado seguro, y razonar más no lo corrige: con esfuerzo `medium`, la confianza media sigue en 0,94 y tarda un 42 % más. Un prompt que pide prudencia (`calibrado`) sí la baja, a 0,83–0,86. Por eso la defensa es el umbral del 60 % y que el profesor vea la evidencia, no más IA. [`docs/eval-diagnosticador.md`; `docs/eval-esfuerzo.md`]
 
 **En predecir, ¿no puede el alumno copiar la salida real y aprobar?**
 No a la primera. Tras una predicción fallida, «Comprobar» se bloquea hasta que el alumno le explica al Tutor por qué cree que sale lo que sale (la pregunta viene preparada y la puede editar). Ese mensaje lo lee el Diagnosticador y el profesor lo ve en la ficha. El bloqueo sigue aunque recargue la página. [PR #81]

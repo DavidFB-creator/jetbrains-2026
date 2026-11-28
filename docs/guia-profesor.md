@@ -53,7 +53,7 @@ El panel se actualiza solo cada 3 segundos. Nada de lo que ves te obliga a nada:
 ## 4. Lo que hace la IA y lo que no
 
 - **El Tutor nunca da la solución.** Contesta con preguntas y pistas que van de lo general a lo concreto, y solo sube de nivel si el alumno vuelve a fallar. Si su respuesta revela la solución, el programa la cambia por una pista escrita por nosotros. Si la IA no responde, también usa esas pistas.
-- **El Diagnosticador propone, tú decides.** Elige entre los 6 errores típicos o «ninguno» (`other`). En nuestras pruebas acertó **33 de 34** casos claros, **5 de 5** ambiguos y **7 de 7** que no eran ningún error típico (`docs/eval-diagnosticador.md`). **Límite**: en los casos ambiguos se muestra **demasiado seguro** (confianza media de 0,96): no te avisa de que dudaba. Son casos escritos por el equipo, no alumnos reales. Antes de actuar, mira su código y la frase que lo justifica.
+- **El Diagnosticador propone, tú decides.** Elige entre los 6 errores típicos o «ninguno» (`other`). En nuestras pruebas acertó **31 de 32** casos claros, **7 de 7** ambiguos y **7 de 7** que no eran ningún error típico (`docs/eval-diagnosticador.md`, 2026-11-28). **Límite**: en los casos ambiguos se muestra **demasiado seguro** (confianza media de 0,98–0,99): no te avisa de que dudaba. Son casos escritos por el equipo, no alumnos reales. Antes de actuar, mira su código y la frase que lo justifica.
 - La IA **propone** explicaciones y calentamientos; no se aplica nada que no elijas tú.
 
 ## 5. Privacidad
