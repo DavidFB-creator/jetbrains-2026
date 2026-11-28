@@ -86,7 +86,7 @@ function AccessDialog({ onClose }: { onClose: () => void }) {
               <Qr url={current.url} />
               <div className="flex min-w-0 flex-col gap-2">
                 <p className="text-lg text-zinc-700 dark:text-zinc-300">Dirección para los alumnos</p>
-                <p className="font-(family-name:--font-codigo) [font-variant-ligatures:none] text-3xl font-bold break-all sm:text-5xl">{current.url}</p>
+                <p className="font-(family-name:--font-codigo) [font-variant-ligatures:none] text-3xl font-bold break-all sm:text-4xl xl:text-5xl">{current.url}</p>
                 <p className="text-lg text-zinc-700 dark:text-zinc-300">
                   O con la cámara del móvil, el código QR. Lleva a la misma dirección.
                 </p>

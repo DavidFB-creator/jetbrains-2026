@@ -118,13 +118,13 @@ export function useMapRows(map: ClassMap | null, nameOf: (s: MapStudent) => stri
 export function ControlesMapa({ state }: { state: MapRows }) {
   const { view, moved, rows, total } = state;
   return (
-    <div className="mb-4 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl bg-white p-4 text-lg ring-1 ring-zinc-300 dark:bg-[#1b1c20] dark:ring-white/10">
+    <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl bg-white px-4 py-2 text-base ring-1 ring-zinc-300 dark:bg-[#1b1c20] dark:ring-white/10">
       <label className="flex items-center gap-2">
-        <span className="font-semibold text-zinc-950 dark:text-zinc-50">Ordenar por</span>
+        <span className="font-medium text-zinc-800 dark:text-zinc-200">Ordenar por</span>
         <select
           value={view.sort}
           onChange={(e) => state.choose(e.target.value as MapSort)}
-          className="rounded-md bg-white px-3 py-1.5 text-lg text-zinc-950 ring-1 ring-zinc-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 dark:bg-[#1b1c20] dark:text-zinc-50 dark:ring-white/20 dark:focus-visible:ring-violet-400"
+          className="rounded-md bg-white px-2 py-1 text-base text-zinc-950 ring-1 ring-zinc-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 dark:bg-[#1b1c20] dark:text-zinc-50 dark:ring-white/20 dark:focus-visible:ring-violet-400"
         >
           {MAP_SORTS.map((sort) => (
             <option key={sort} value={sort}>

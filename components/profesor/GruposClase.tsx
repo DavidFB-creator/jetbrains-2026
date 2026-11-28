@@ -77,7 +77,7 @@ export function GruposClase({ initialExplanations = {} }: { initialExplanations?
       ) : (
         <ul className="grid gap-4 lg:grid-cols-2">
           {sorted.items.map((group) => (
-            <li key={group.category}>
+            <li key={group.category} className="has-[details[open]]:lg:col-span-2">
               <GroupCard
                 group={group}
                 saved={initialExplanations[group.category]}
@@ -171,7 +171,7 @@ function GroupCard({
         </span>
         <span className="flex-1">
           <span className="block text-lg font-medium text-zinc-700 dark:text-zinc-300">{count === 1 ? "alumno" : "alumnos"}</span>
-          <span className="block text-2xl font-bold leading-tight text-zinc-950 dark:text-zinc-50">{group.name}</span>
+          <span className="block text-2xl font-bold leading-tight text-balance text-zinc-950 dark:text-zinc-50">{group.name}</span>
           {mark && <ResumenExplicado mark={mark} />}
         </span>
         <span aria-hidden className="mt-1 text-2xl text-zinc-500 group-open:rotate-90 motion-safe:transition-transform dark:text-zinc-400">

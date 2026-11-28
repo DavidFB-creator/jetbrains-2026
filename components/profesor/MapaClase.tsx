@@ -53,19 +53,20 @@ export function MapaClase() {
 
   const { data: map, updatedAt, error } = status;
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-5">
       <Anuncio text={supportNews} />
       <Anuncio text={connectionNews} />
       <Anuncio text={mapRows.news} />
-      <p className="flex items-center gap-2.5 text-lg text-zinc-700 dark:text-zinc-300">
+      <p className="flex items-center gap-2.5 text-base text-zinc-700 dark:text-zinc-300">
         {/* Live or not, at a glance (the sentence says the same). Still: it never blinks. */}
         <span
           aria-hidden
           className={`size-2.5 shrink-0 rounded-full ${error ? "bg-amber-500 shadow-[0_0_0_4px] shadow-amber-500/25" : "bg-emerald-500 shadow-[0_0_0_4px] shadow-emerald-500/25"}`}
         />
         {error
-          ? `Sin conexión: mostrando los datos de las ${formatTime(updatedAt)}. Reintentando…`
-          : `Se actualiza solo cada ${REFRESH_MS / 1000} s · última vez a las ${formatTime(updatedAt)}`}
+          ? `Sin conexión: mostrando los datos de las ${formatTime(updatedAt, true)}. Reintentando…`
+          : // Hours and minutes: a clock ticking every 3 s distracts while the teacher talks (#160).
+            `Se actualiza solo cada ${REFRESH_MS / 1000} s · última vez a las ${formatTime(updatedAt, false)}`}
       </p>
 
       {map.students.length === 0 ? (
@@ -79,17 +80,13 @@ export function MapaClase() {
           una columna por ejercicio.
         </EmptyState>
       ) : (
-        <div className="flex flex-col gap-8 xl:flex-row xl:items-start">
-          <section aria-labelledby="mapa-titulo" className="min-w-0 flex-1">
-            <h2 id="mapa-titulo" className="sr-only">
-              Mapa de alumnos por ejercicio
-            </h2>
-            <ControlesMapa state={mapRows} />
-            <Legend />
-            <Grid map={map} rows={mapRows.rows} onOpen={setSelected} onOpenExercise={setExercise} nameOf={nameOf} />
-          </section>
-          <aside className="grid gap-6 sm:grid-cols-2 xl:w-80 xl:grid-cols-1">
-            <AtascadosSinAyuda onOpen={setSelected} nameOf={nameOf} />
+        // On a wide screen the alerts go beside the map. Projected at 1280x720 and 125 %
+        // (1024 px) they go above it: below, they were four screens down, past every row (#160).
+        <div className="flex flex-col gap-6 xl:flex-row xl:items-start">
+          <aside aria-label="Avisos" className="grid gap-4 md:grid-cols-2 xl:order-2 xl:w-80 xl:grid-cols-1">
+            <div className="md:col-span-2 xl:col-span-1">
+              <AtascadosSinAyuda onOpen={setSelected} nameOf={nameOf} />
+            </div>
             <StudentList
               title="Necesitan apoyo"
               description={`Atascados en ${NEEDS_SUPPORT_MIN_STUCK} ejercicios o más`}
@@ -114,6 +111,14 @@ export function MapaClase() {
               nameOf={nameOf}
             />
           </aside>
+          <section aria-labelledby="mapa-titulo" className="min-w-0 flex-1">
+            <h2 id="mapa-titulo" className="sr-only">
+              Mapa de alumnos por ejercicio
+            </h2>
+            <ControlesMapa state={mapRows} />
+            <Legend />
+            <Grid map={map} rows={mapRows.rows} onOpen={setSelected} onOpenExercise={setExercise} nameOf={nameOf} />
+          </section>
         </div>
       )}
       {exercise && (
@@ -132,19 +137,19 @@ export function MapaClase() {
 
 function Legend() {
   return (
-    <ul className="mb-4 flex flex-wrap gap-x-6 gap-y-2 text-lg text-zinc-900 dark:text-zinc-100" aria-label="Leyenda">
+    <ul className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-base text-zinc-900 dark:text-zinc-100" aria-label="Leyenda">
       {LEGEND_ORDER.map((state) => (
         <li key={state} className="flex items-center gap-2">
           <span
             aria-hidden
-            className={`inline-flex h-7 w-7 items-center justify-center rounded-md text-base font-bold ${STATE_STYLE[state].className}`}
+            className={`inline-flex h-6 w-6 items-center justify-center rounded-md text-sm font-bold ${STATE_STYLE[state].className}`}
           >
             {STATE_STYLE[state].symbol}
           </span>
           {STATE_STYLE[state].label}
         </li>
       ))}
-      <li className="text-zinc-700 dark:text-zinc-300">
+      <li className="basis-full text-zinc-700 dark:text-zinc-300">
         El número es cuántas veces ha pulsado «Comprobar». Pulsa un nombre para ver su ficha, o un ejercicio para ver qué ha respondido la clase.
       </li>
     </ul>
@@ -184,7 +189,7 @@ function Grid({
               <th
                 key={exercise.id}
                 scope="col"
-                className="min-w-24 px-1 py-1 text-center align-bottom font-semibold text-zinc-950 dark:text-zinc-50"
+                className="min-w-20 px-0.5 py-1 text-center align-bottom font-semibold text-zinc-950 dark:text-zinc-50"
               >
                 {/* A button: what the class answered in this exercise (#154). */}
                 <button
@@ -205,7 +210,7 @@ function Grid({
             <tr key={student.id}>
               <th
                 scope="row"
-                className="sticky left-0 max-w-56 bg-white px-1 text-left text-xl font-semibold text-zinc-950 dark:bg-[#1b1c20] dark:text-zinc-50"
+                className="sticky left-0 max-w-48 bg-white px-1 text-left text-lg font-semibold text-zinc-950 dark:bg-[#1b1c20] dark:text-zinc-50"
               >
                 <StudentButton student={student} onOpen={onOpen} nameOf={nameOf} />
               </th>
@@ -220,7 +225,7 @@ function Grid({
                   // column headers, so they are not repeated in every cell (#134).
                   <td
                     key={exercise.id}
-                    className={`h-14 rounded-lg text-center text-xl font-bold tabular-nums ${style.className}`}
+                    className={`h-12 rounded-lg text-center text-xl font-bold tabular-nums ${style.className}`}
                   >
                     {state === "not_started" ? (
                       <span className="sr-only">{style.label}</span>
@@ -259,7 +264,7 @@ function StudentList(props: {
   nameOf: NameOf;
 }) {
   return (
-    <section className={`${ISLA} border-t-[3px] p-5 ${props.accent}`}>
+    <section className={`${ISLA} border-t-[3px] p-4 ${props.accent}`}>
       <CabeceraPanel icono={props.icon} tesela={props.tile} descripcion={props.description}>
         <h2 className="text-2xl font-bold text-zinc-950 dark:text-zinc-50">
           {props.title} <span className="tabular-nums text-zinc-600 dark:text-zinc-400">({props.students.length})</span>
@@ -268,7 +273,7 @@ function StudentList(props: {
       {props.students.length === 0 ? (
         <p className="text-lg text-zinc-700 dark:text-zinc-300">{props.empty}</p>
       ) : (
-        <ul className="flex flex-col gap-1 text-xl font-medium text-zinc-950 dark:text-zinc-50">
+        <ul className="flex flex-wrap gap-x-1 text-lg font-medium text-zinc-950 dark:text-zinc-50 xl:flex-col">
           {props.students.map((s) => (
             <li key={s.id}>
               <StudentButton student={s} onOpen={props.onOpen} nameOf={props.nameOf} />
@@ -304,6 +309,6 @@ function EmptyState({ title, children }: { title: string; children: React.ReactN
   );
 }
 
-function formatTime(date: Date): string {
-  return date.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+function formatTime(date: Date, seconds: boolean): string {
+  return date.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit", second: seconds ? "2-digit" : undefined });
 }
