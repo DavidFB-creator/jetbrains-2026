@@ -43,6 +43,8 @@ Todos los comandos se han probado con `npm run build && npm run start`. La últi
    npm run seed:clase -- --students 20 --speed 10 --tutor 0
    ```
 
+   Crea 20 alumnos simulados y, además, siempre a **Hugo Medina**, el alumno guion de la ficha (ver el minuto del profesor). Es el único que escribe al Tutor aunque se use `--tutor 0`: una sola llamada.
+
    Al terminar, en `/profesor` tienen que verse los grupos (en las pruebas: 6 · 4 · 3 · 3 y 5 · 4 · 3 · 3), 3 alumnos en «Necesitan apoyo» y 3 en «Van sobrados». Si un grupo sale con uno menos, es normal: el Diagnosticador real a veces etiqueta a un alumno con un error vecino. En el guion, «6» es el tamaño del grupo grande: di el número que veas.
 
 5. **Pyodide en caché.** Abre `http://localhost:3000`, entra con un nombre de prueba y abre un ejercicio de «Arregla el bug». Pulsa «Comprobar» una vez: así Pyodide, que se descarga de jsDelivr, queda en la caché del navegador. Después cierra la pestaña.
@@ -67,12 +69,14 @@ Todos los comandos se han probado con `npm run build && npm run start`. La últi
 
 ### 2:00–4:00 · El profesor
 
-1. Pestaña del profesor: **mapa de la clase**, con los 20 alumnos simulados y Laura. Señala «Necesitan apoyo» y «Van sobrados».
-2. **Ficha del alumno.** Pulsa el nombre de **Laura** en el mapa y se abre su ficha, sin salir de la página. En «Contar hasta 5» se ve que lo resolvió en 2 intentos y la **lista de sus diagnósticos, en orden**:
-   - primero, el que salió del intento fallido («Cree que range(n) incluye n»);
-   - luego, uno por cada mensaje al Tutor, cada uno con su evidencia: por ejemplo, «El alumno pregunta "¿por qué no sale el 5?" tras usar `range(1, 5)`…».
+1. Pestaña del profesor: **mapa de la clase**, con los 20 alumnos simulados, Hugo Medina y Laura. Señala «Necesitan apoyo» y «Van sobrados».
+2. **Ficha del alumno: Hugo Medina.** Pulsa su nombre en el mapa y se abre su ficha, sin salir de la página. En «Cuenta atrás» (resuelto en 2 intentos) se ve **cómo cambia el diagnóstico al hablar con el Tutor**:
+   - **Tras su intento** (dejó el código sin tocar, que se para en el 2): «Se pasa o se queda corto por uno» (`off_by_one`). Con el código solo, es lo razonable.
+   - **Tras su mensaje** al Tutor («creía que range(10, 1, -1) llegaba hasta el 1, que el último número también entraba»): «Cree que range(n) incluye n» (`range_includes_end`), con la evidencia «El alumno afirma que `range(10, 1, -1)` llega hasta el 1 porque cree que el último límite de `range` también se incluye».
 
-   Di: «el diagnóstico no es de un solo disparo: cada intento y cada mensaje lo vuelve a revisar, con la memoria de lo anterior». Cierra la ficha.
+   Di: «con el código solo, parecía un despiste de uno; al hablar con el Tutor, el Diagnosticador entiende el error de fondo y lo cambia. No es un diagnóstico de un solo disparo». Cierra la ficha.
+
+   En las 4 pruebas con la clave real (#86) cambió siempre de `off_by_one` a `range_includes_end`, pero con confianza 0,99–1,00 en los dos: **no digas que «gana confianza»**, porque ya la tenía alta. Si un día no cambia, la ficha de Laura sirve igual: enseña la lista de diagnósticos de cada intento y cada mensaje.
 3. **Errores agrupados**: «6 alumnos creen que `range(n)` incluye `n`». Abre los ejemplos: el código real de cada alumno y la frase del Diagnosticador que lo justifica.
 4. Lanza en la terminal 2, **antes** de pedir explicaciones, para que las dos esperas coincidan:
 
