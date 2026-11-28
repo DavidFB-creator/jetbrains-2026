@@ -75,7 +75,7 @@ async function listJsonFiles(dir: string): Promise<string[]> {
 const cache = new Map<string, { signature: string; value: unknown }>();
 
 async function cached<T>(key: string, dir: string, files: string[], load: () => Promise<T>): Promise<T> {
-  const stats = await Promise.all(files.map((f) => stat(path.join(dir, f))));
+  const stats = await Promise.all(files.map((f) => stat(path.join(/*turbopackIgnore: true*/ dir, f))));
   const signature = files.map((f, i) => `${f}:${stats[i].size}:${stats[i].mtimeMs}`).join("|");
   const hit = cache.get(key);
   if (hit?.signature === signature) return hit.value as T;
@@ -90,7 +90,7 @@ export async function getExercises(dir: string = EXERCISES_DIR): Promise<Exercis
   const exercises = await cached(`exercises:${dir}`, dir, files, async () => {
     const parsed: Exercise[] = [];
     for (const file of files) {
-      const exercise = parseExercise(await readJson(path.join(dir, file)), file);
+      const exercise = parseExercise(await readJson(path.join(/*turbopackIgnore: true*/ dir, file)), file);
       if (`${exercise.id}.json` !== file) {
         throw new Error(`${file}: el id "${exercise.id}" tiene que coincidir con el nombre del archivo`);
       }
@@ -110,7 +110,7 @@ export async function getExercise(id: string, dir: string = EXERCISES_DIR): Prom
 export async function getMisconceptions(dir: string = EXERCISES_DIR): Promise<Misconception[]> {
   if (!(await listJsonFiles(dir)).includes(MISCONCEPTIONS_FILE)) return [];
   const list = await cached(`misconceptions:${dir}`, dir, [MISCONCEPTIONS_FILE], async () => {
-    const result = z.array(misconceptionSchema).safeParse(await readJson(path.join(dir, MISCONCEPTIONS_FILE)));
+    const result = z.array(misconceptionSchema).safeParse(await readJson(path.join(/*turbopackIgnore: true*/ dir, MISCONCEPTIONS_FILE)));
     if (!result.success) {
       throw new Error(`${MISCONCEPTIONS_FILE} no es válido:\n${z.prettifyError(result.error)}`);
     }
