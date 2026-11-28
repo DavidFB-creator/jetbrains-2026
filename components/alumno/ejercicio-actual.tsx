@@ -1,5 +1,7 @@
 import type { ExerciseType, PublicExercise } from "@/lib/types";
 import { EjercicioFix } from "./ejercicio-fix";
+import { EjercicioParsons } from "./ejercicio-parsons";
+import { EjercicioPredict } from "./ejercicio-predict";
 
 const TYPE_LABEL: Record<ExerciseType, string> = {
   fix: "Arregla el bug",
@@ -21,13 +23,13 @@ export function EjercicioActual({ exercise, nextExerciseId }: Props) {
         <h2 className="text-2xl font-semibold tracking-tight">{exercise.title}</h2>
       </header>
       <p className="text-zinc-700 dark:text-zinc-300">{exercise.statement}</p>
-      {exercise.type === "fix" ? (
-        <EjercicioFix key={exercise.id} exercise={exercise} nextExerciseId={nextExerciseId} />
-      ) : (
-        // predict and parsons get their own interaction in T15.
-        <pre className="overflow-x-auto rounded-lg bg-zinc-100 p-4 font-mono text-sm dark:bg-zinc-900">
-          <code>{exercise.type === "parsons" ? exercise.lines.join("\n") : exercise.code}</code>
-        </pre>
+      {/* `key` resets the exercise state when the student moves to another one. */}
+      {exercise.type === "fix" && <EjercicioFix key={exercise.id} exercise={exercise} nextExerciseId={nextExerciseId} />}
+      {exercise.type === "predict" && (
+        <EjercicioPredict key={exercise.id} exercise={exercise} nextExerciseId={nextExerciseId} />
+      )}
+      {exercise.type === "parsons" && (
+        <EjercicioParsons key={exercise.id} exercise={exercise} nextExerciseId={nextExerciseId} />
       )}
     </article>
   );
