@@ -64,8 +64,8 @@ describe("findOrigin", () => {
 });
 
 describe("findings", () => {
-  it("solo problemas ([FIX], [UX], [PEDAGOGÍA], [A11Y]) o issues con origen explícito, nunca el backlog", () => {
-    const prs = new Set([30, 113]);
+  it("solo problemas ([FIX], [UX], [PEDAGOGÍA]) o issues con origen explícito, nunca el backlog ni [A11Y] planificadas", () => {
+    const prs = new Set([30, 92, 113]);
     const list = findings(
       [
         issue(3, "[T03] Ejercicios", "como #30"),
@@ -73,15 +73,36 @@ describe("findings", () => {
         issue(90, "[FEAT] Lo he explicado", "(#30)"),
         issue(119, "[FEAT] --clase", "Lo encontró `contenido` en la #113"),
         issue(85, "[A11Y] Accesibilidad", "nada"),
+        issue(134, "[A11Y] Accesibilidad del profesor", "El alumno tuvo su pasada (#92)"),
       ],
       prs,
       [],
     );
-    expect(list.map((f) => [f.issue.number, f.origin?.pr ?? null])).toEqual([
-      [33, 30],
-      [85, null],
-      [119, 113],
+    expect(list.map((f) => [f.issue.number, f.origin?.pr ?? null, f.origin?.how ?? null])).toEqual([
+      [33, 30, "citada"],
+      [119, 113, "explícito"],
     ]);
+  });
+
+  it("«salió de la #N» y «al probar la #N» también son explícitos", () => {
+    const prs = new Set([44, 57]);
+    expect(findOrigin(issue(52, "[FIX] x", "Salió de la #44 al ensayar"), prs, [])).toEqual({ pr: 44, how: "explícito" });
+    expect(findOrigin(issue(62, "[FIX] x", "Al probar la #57 sin red…"), prs, [])).toEqual({ pr: 57, how: "explícito" });
+  });
+
+  it("el informe separa los orígenes confirmados de las simples menciones", () => {
+    const prs: HistoriaPr[] = [30, 113].map((number) => ({ number, title: "x", state: "MERGED", roles: [], commits: 1, comments: [] }));
+    const md = renderHistoria({
+      prs,
+      issues: [issue(33, "[FIX] Grupos", "(#30)"), issue(122, "[FIX] Aviso", "Lo encontró `contenido` en la #113")],
+      events: [],
+      quoted: [],
+    }).join("\n");
+    const confirmed = md.slice(md.indexOf("### Con origen confirmado"), md.indexOf("### Mencionan una PR"));
+    const mentioned = md.slice(md.indexOf("### Mencionan una PR"), md.indexOf("## Cuando los humanos"));
+    expect(confirmed).toContain("| #122 | #113 | explícito |");
+    expect(confirmed).not.toContain("#33");
+    expect(mentioned).toContain("| #33 | #30 | Grupos |");
   });
 });
 

@@ -24,7 +24,7 @@ const REVIEW_CHANGES = /<!--\s*agent-review\b[^>]*verdict=changes/;
 const FIX = /<!--\s*agent-fix\b/;
 const BACKLOG = /^\[T\d+\]/;
 /** Tags of issues that report a problem (not a new feature or document). */
-const PROBLEM_TAG = /^\[(FIX|UX|PEDAGOGÍA|A11Y)\]/;
+const PROBLEM_TAG = /^\[(FIX|UX|PEDAGOGÍA)\]/;
 
 const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
 
@@ -77,13 +77,23 @@ export function agentStats(prs: readonly HistoriaPr[], issues: readonly Historia
   });
 }
 
+/**
+ * «explícito» and «por el texto citado» are confirmed origins. «citada» is only a mention: the
+ * issue cites an earlier PR, which may be the origin or just context (#132 R1-1: #134 cites #92
+ * as a precedent). The report keeps them apart.
+ */
 export type Origin = { pr: number; how: "explícito" | "citada" | "por el texto citado" };
+export const isConfirmed = (o: Origin | null) => o !== null && o.how !== "citada";
 
-/** Explicit phrases: «R1-1 de la review de #125», «Lo encontró `contenido` en la #120», «sale de la #44». */
+/**
+ * Explicit phrases: «R1-1 de la review de #125», «Lo encontró `contenido` en la #120»,
+ * «sale de la #44», «salió de la #44», «al probar la #57».
+ */
 const EXPLICIT = [
   /review de (?:la )?#(\d+)/i,
   /lo encontr[óo][^.\n]{0,80}?#(\d+)/i,
-  /sale de (?:la )?#(\d+)/i,
+  /sal(?:e|i[óo]) de (?:la )?#(\d+)/i,
+  /al probar (?:la )?#(\d+)/i,
 ];
 
 /**
@@ -103,7 +113,10 @@ export function findOrigin(issue: HistoriaIssue, prNumbers: ReadonlySet<number>,
 
 export type Finding = { issue: HistoriaIssue; origin: Origin | null };
 
-/** Problem issues ([FIX], [UX], [PEDAGOGÍA], [A11Y]) plus any issue with an explicit origin. */
+/**
+ * Problem issues ([FIX], [UX], [PEDAGOGÍA]) plus any issue with an explicit origin. [A11Y] only
+ * with an explicit origin: those are planned passes, not something found in a PR (#132 R1-1).
+ */
 export function findings(issues: readonly HistoriaIssue[], prNumbers: ReadonlySet<number>, quoted: readonly QuotedOrigin[]): Finding[] {
   return issues
     .filter((i) => !BACKLOG.test(i.title))
@@ -151,7 +164,8 @@ export function renderHistoria(input: {
   const stats = agentStats(input.prs, input.issues);
   const prNumbers = new Set(input.prs.map((p) => p.number));
   const found = findings(input.issues, prNumbers, input.quoted);
-  const withOrigin = found.filter((f) => f.origin);
+  const confirmed = found.filter((f) => isConfirmed(f.origin));
+  const mentioned = found.filter((f) => f.origin?.how === "citada");
   const without = found.filter((f) => !f.origin);
   const stories = labelStories(input.events);
   const stateOf = (n: number) => input.issues.find((i) => i.number === n)?.state ?? input.prs.find((p) => p.number === n)?.state ?? "?";
@@ -178,18 +192,33 @@ export function renderHistoria(input: {
     "",
     "## Problemas encontrados al revisar o probar",
     "",
-    "Issues que informan de un problema (`[FIX]`, `[UX]`, `[PEDAGOGÍA]`, `[A11Y]`) o que dicen de qué review salen, con la PR de la que vienen. «Explícito»: la issue lo dice («R1-1 de la review de #N», «lo encontró … en la #N»). «Citada»: la primera PR anterior que cita. «Por el texto citado»: la PR que escribió el texto que la issue cita (`git log -S`). Quién la abrió es la cuenta de GitHub: el revisor y su humano comparten cuenta, así que no se distingue si la abrió el agente o la persona.",
+    "Issues que informan de un problema (`[FIX]`, `[UX]`, `[PEDAGOGÍA]`) o que dicen de qué review salen. Quién la abrió es la cuenta de GitHub: el revisor y su humano comparten cuenta, así que no se distingue si la abrió el agente o la persona.",
     "",
-    "| Issue | De la PR | Cómo se sabe | Qué era | Abierta por | Estado |",
-    "|---|---|---|---|---|---|",
-    ...withOrigin.map(
+    "### Con origen confirmado",
+    "",
+    "«Explícito»: la issue lo dice («R1-1 de la review de #N», «lo encontró … en la #N», «salió de la #N»). «Por el texto citado»: la issue cita un texto y `git log -S` da la PR que lo escribió.",
+    "",
+    confirmed.length ? "| Issue | De la PR | Cómo se sabe | Qué era | Abierta por | Estado |" : "Ninguna todavía.",
+    confirmed.length ? "|---|---|---|---|---|---|" : null,
+    ...confirmed.map(
       (f) =>
         `| #${f.issue.number} | #${f.origin!.pr} | ${f.origin!.how} | ${clean(f.issue.title.replace(/^\[[^\]]+\]\s*/, ""))} | \`${f.issue.author}\` | ${f.issue.state === "CLOSED" ? "cerrada" : "abierta"} |`,
     ),
     "",
+    "### Mencionan una PR (origen sin confirmar)",
+    "",
+    "La issue cita una PR anterior, pero no dice que saliera de ella: puede ser el origen o solo contexto (un precedente, la PR que añadió lo que ahora se mejora).",
+    "",
+    mentioned.length ? "| Issue | Menciona la PR | Qué era | Abierta por | Estado |" : "Ninguna.",
+    mentioned.length ? "|---|---|---|---|---|" : null,
+    ...mentioned.map(
+      (f) =>
+        `| #${f.issue.number} | #${f.origin!.pr} | ${clean(f.issue.title.replace(/^\[[^\]]+\]\s*/, ""))} | \`${f.issue.author}\` | ${f.issue.state === "CLOSED" ? "cerrada" : "abierta"} |`,
+    ),
+    "",
     without.length
-      ? `Sin PR de origen en el texto: ${without.map((f) => `#${f.issue.number}`).join(", ")} (sin datos en el repositorio para enlazarlas).`
-      : "Todas tienen PR de origen.",
+      ? `Sin ninguna PR en el texto: ${without.map((f) => `#${f.issue.number}`).join(", ")} (sin datos en el repositorio para enlazarlas).`
+      : "Todas mencionan alguna PR.",
     "",
     "## Cuando los humanos dirigieron",
     "",
