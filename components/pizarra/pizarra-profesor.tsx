@@ -4,6 +4,7 @@ import { useEffect, useReducer, useRef, useState, type PointerEvent, type ReactN
 import { loginUrl } from "@/components/profesor/sesion";
 import { BOTON_PRIMARIO, BOTON_SECUNDARIO, FOCO, ISLA } from "@/components/ui/estilos";
 import { IconoArreglar, IconoDescargar } from "@/components/ui/iconos";
+import { Kodee } from "@/components/ui/kodee";
 import { NOMBRE_COLOR, pizarraPng } from "./dibujar";
 import { crearGuardador, type Guardado } from "./guardar";
 import { historia, historiaInicial } from "./historia";
@@ -260,9 +261,11 @@ export function PizarraProfesor({ initial }: { initial: { strokes: Stroke[]; sha
           onPointerCancel={end}
         >
           {strokes.length === 0 && !drawing && (
-            <p className="pointer-events-none absolute inset-0 grid place-items-center text-center text-2xl font-semibold text-zinc-500 dark:text-zinc-400">
-              Empieza a dibujar
-            </p>
+            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3">
+              {/* Kodee drawing, while the board is empty (#212). */}
+              <Kodee pose="dibujando" size="md" />
+              <p className="text-center text-2xl font-semibold text-zinc-500 dark:text-zinc-400">Empieza a dibujar</p>
+            </div>
           )}
         </Lienzo>
       </div>

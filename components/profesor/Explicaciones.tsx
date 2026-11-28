@@ -104,7 +104,9 @@ export function Explicaciones({ category, initial }: { category: MisconceptionId
                 className={`rounded-lg p-4 ${isChosen ? "bg-violet-50 ring-2 ring-violet-700 dark:bg-violet-400/10 dark:ring-violet-400" : "bg-zinc-50 ring-1 ring-zinc-200 dark:bg-[#131417] dark:ring-white/[0.07]"}`}
               >
                 <div className="mb-2 flex items-center justify-between gap-3">
-                  <span className="text-base font-bold uppercase tracking-wide text-violet-800 dark:text-violet-300">
+                  <span className="inline-flex items-center gap-2 text-base font-bold uppercase tracking-wide text-violet-800 dark:text-violet-300">
+                    {/* Kodee drawing, next to the «drawing» option (#212). */}
+                    {option.style === "dibujo" && <Kodee pose="dibujando" size="sm" />}
                     {STYLE_LABEL[option.style]}
                   </span>
                   {isChosen ? (
