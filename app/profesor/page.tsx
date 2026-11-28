@@ -1,0 +1,17 @@
+import type { Metadata } from "next";
+import { MapaClase } from "@/components/profesor/MapaClase";
+
+export const metadata: Metadata = { title: "Profesor · Radar de clase" };
+
+// Light, high-contrast colours on purpose: this screen is usually projected.
+export default function ProfesorPage() {
+  return (
+    <main className="flex flex-1 flex-col gap-6 bg-zinc-50 px-6 py-8 text-zinc-950 sm:px-10">
+      <header>
+        <h1 className="text-4xl font-bold tracking-tight">Mapa de la clase</h1>
+        <p className="mt-2 text-xl text-zinc-700">Quién va bien, quién está trabajando y quién se ha atascado.</p>
+      </header>
+      <MapaClase />
+    </main>
+  );
+}
