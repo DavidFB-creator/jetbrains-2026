@@ -1,0 +1,14 @@
+{
+  "id": "predecir-range-3",
+  "type": "predict",
+  "title": "¿Desde dónde cuenta range?",
+  "statement": "Lee el programa y escribe exactamente lo que imprimirá, una línea por cada print.",
+  "targetMisconception": "range_starts_at_one",
+  "code": "for i in range(3):\n    print(i)\n",
+  "expectedOutput": "0\n1\n2\n",
+  "hints": [
+    "Si a range solo le pasas un número, ¿desde qué número empieza a contar?",
+    "Cuenta cuántas vueltas da el bucle y qué vale i en la primera.",
+    "Ejemplo parecido: en una lista, el primer elemento está en la posición 0. range(2) también empieza ahí."
+  ]
+}
