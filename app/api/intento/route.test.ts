@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { diagnoseStudent } from "@/lib/ai/diagnosticador";
 import { pushTestSchema } from "@/lib/db/testing";
 import { parseExercise } from "@/lib/exercises";
 import { fixRaw, parsonsRaw, predictRaw } from "@/lib/exercises/test-fixtures";
@@ -7,6 +8,7 @@ import { getStudentId } from "@/lib/session";
 import { POST } from "./route";
 
 vi.mock("@/lib/session", () => ({ getStudentId: vi.fn() }));
+vi.mock("@/lib/ai/diagnosticador", () => ({ diagnoseStudent: vi.fn() }));
 vi.mock("@/lib/exercises", async (importOriginal) => {
   const original = await importOriginal<typeof import("@/lib/exercises")>();
   const { fixRaw, parsonsRaw, predictRaw } = await import("@/lib/exercises/test-fixtures");
@@ -43,6 +45,7 @@ beforeAll(async () => {
 
 beforeEach(() => {
   vi.mocked(getStudentId).mockResolvedValue(STUDENT_ID);
+  vi.mocked(diagnoseStudent).mockReset().mockResolvedValue(null); // like having no OpenAI key
 });
 
 describe("POST /api/intento", () => {
@@ -91,6 +94,28 @@ describe("POST /api/intento", () => {
 
     const ko = await (await post(attempt({ exerciseId: predictRaw.id, answer: "1\n2\n3", passed: true }))).json();
     expect(ko.passed).toBe(false);
+  });
+
+  it("un intento fallido llama al Diagnosticador con su attemptId y devuelve el diagnóstico", async () => {
+    const diagnosis = { category: "range_includes_end", confidence: 0.8, evidence: "Usa range(1, 5)." } as const;
+    vi.mocked(diagnoseStudent).mockResolvedValueOnce(diagnosis);
+
+    const json = await (await post(attempt({ passed: false }))).json();
+    expect(diagnoseStudent).toHaveBeenCalledWith(STUDENT_ID, fixRaw.id, json.attemptId);
+    expect(json.diagnosis).toEqual(diagnosis);
+  });
+
+  it("un intento correcto no llama al Diagnosticador", async () => {
+    const json = await (await post(attempt({ passed: true, output: "1\n2\n3\n4\n5\n" }))).json();
+    expect(json).toMatchObject({ passed: true, diagnosis: null });
+    expect(diagnoseStudent).not.toHaveBeenCalled();
+  });
+
+  it("sin diagnóstico (sin IA o si OpenAI falla) el intento se guarda igual", async () => {
+    const json = await (await post(attempt({ passed: false }))).json();
+    expect(json.diagnosis).toBeNull();
+    const [row] = await db.select().from(schema.attempts).where(eq(schema.attempts.id, json.attemptId));
+    expect(row).toBeDefined();
   });
 
   it("ninguna respuesta incluye la solución ni las pistas", async () => {
