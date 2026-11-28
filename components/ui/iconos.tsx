@@ -99,13 +99,6 @@ export const IconoTutor = ({ className }: Props) => (
   </Icono>
 );
 
-export const IconoTrofeo = ({ className }: Props) => (
-  <Icono className={className}>
-    <path d="M8 4h8v5a4 4 0 0 1-8 0V4z" />
-    <path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M10 17h4" />
-  </Icono>
-);
-
 /** A group of students: two people. */
 export const IconoGrupo = ({ className }: Props) => (
   <Icono className={className}>

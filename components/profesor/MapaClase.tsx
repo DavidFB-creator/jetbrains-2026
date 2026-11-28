@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { CabeceraPanel } from "@/components/ui/cabecera-panel";
 import { ISLA } from "@/components/ui/estilos";
-import { IconoAviso, IconoTrofeo } from "@/components/ui/iconos";
+import { IconoAviso, IconoFlecha } from "@/components/ui/iconos";
 import { NEEDS_SUPPORT_MIN_STUCK, type ClassMap, type MapCell, type MapStudent } from "@/lib/clase/mapa";
 import type { CellState } from "@/lib/types";
 import { AtascadosSinAyuda } from "./AtascadosSinAyuda";
@@ -107,7 +107,8 @@ export function MapaClase() {
               students={map.ahead}
               empty="Nadie lo ha terminado todo todavía."
               accent="border-t-emerald-600 dark:border-t-emerald-400"
-              icon={<IconoTrofeo />}
+              // Neutral on purpose: this panel is projected, and a trophy next to names reads as a prize.
+              icon={<IconoFlecha />}
               tile="bg-emerald-100 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300"
               onOpen={setSelected}
               nameOf={nameOf}
