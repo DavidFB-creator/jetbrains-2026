@@ -46,6 +46,25 @@ export function getAiClient(): AiClient | null {
   return cached;
 }
 
+/**
+ * What to change in .env.local for the configuration errors we know, or `null`.
+ * Matched on the real OpenAI errors: 400 with param `reasoning.effort`
+ * (model without reasoning), `model_not_found` (403 no access, 404 no such
+ * model) and 401 (key rejected).
+ */
+export function aiErrorHint(error: unknown): string | null {
+  if (!(error instanceof OpenAI.APIError)) return null;
+  const model = process.env.OPENAI_MODEL ?? "(sin OPENAI_MODEL)";
+  if (error.status === 400 && error.param?.startsWith("reasoning")) {
+    return `El modelo ${model} no admite esfuerzo de razonamiento: pon OPENAI_REASONING_EFFORT=default en .env.local.`;
+  }
+  if (error.code === "model_not_found") {
+    return `La clave no tiene acceso al modelo ${model}: cambia OPENAI_MODEL en .env.local por uno disponible.`;
+  }
+  if (error.status === 401) return "OpenAI rechaza la clave: revisa OPENAI_API_KEY en .env.local.";
+  return null;
+}
+
 export class AiUnavailableError extends Error {
   constructor() {
     super("La IA no está configurada: faltan OPENAI_API_KEY u OPENAI_MODEL en .env.local.");
