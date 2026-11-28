@@ -7,7 +7,7 @@ import { TutorChat } from "@/components/alumno/tutor-chat";
 import { getConversation } from "@/lib/ai/tutor-servicio";
 import { getExercises, toPublic } from "@/lib/exercises";
 import { getStudentId } from "@/lib/session";
-import { findStudent, getSolvedExerciseIds, hasFailedAttempt } from "./datos";
+import { findStudent, getSolvedExerciseIds, hasFailedAttempt, pendingExplanation } from "./datos";
 import { nextUnsolvedExercise, pickCurrentExercise } from "./progreso";
 
 export default function AlumnoPage({ searchParams }: PageProps<"/alumno">) {
@@ -34,9 +34,13 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
   const requestedId = typeof params.ejercicio === "string" ? params.ejercicio : undefined;
   const current = pickCurrentExercise(exercises, solvedIds, requestedId);
   const publicExercises = exercises.map(toPublic);
-  const [conversation, hasFailed] = current
-    ? await Promise.all([getConversation(studentId, current.id), hasFailedAttempt(studentId, current.id)])
-    : [[], false];
+  const [conversation, hasFailed, pendingPrediction] = current
+    ? await Promise.all([
+        getConversation(studentId, current.id),
+        hasFailedAttempt(studentId, current.id),
+        current.type === "predict" ? pendingExplanation(studentId, current.id) : null,
+      ])
+    : [[], false, null];
 
   return (
     <>
@@ -66,6 +70,7 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
               <EjercicioActual
                 exercise={toPublic(current)}
                 nextExerciseId={nextUnsolvedExercise(exercises, solvedIds, current.id)?.id ?? null}
+                pendingPrediction={pendingPrediction}
               />
             ) : (
               <div className="rounded-lg bg-emerald-50 p-8 text-center dark:bg-emerald-950">

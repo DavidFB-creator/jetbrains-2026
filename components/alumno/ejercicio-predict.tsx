@@ -1,17 +1,20 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { RunResult } from "@/lib/pyodide";
 import { formatPythonError } from "@/lib/pyodide";
 import { usePythonRunner } from "@/lib/pyodide/use-python-runner";
 import type { PublicExercise } from "@/lib/types";
 import { saveAttempt, useAfterAttempt } from "./intento";
-import { checkPrediction, type RealOutput } from "./prediccion";
+import { checkPrediction, explanationMessage, type RealOutput } from "./prediccion";
 import { BotonComprobar, Caja, Correcto, Salida } from "./resultado-panel";
+import { onTutorMessageSent, proposeToTutor } from "./tutor-enlace";
 
 type Props = {
   exercise: Extract<PublicExercise, { type: "predict" }>;
   nextExerciseId: string | null;
+  /** The last prediction failed and the student has not written to the Tutor since (from the server, survives a reload). */
+  pendingPrediction: string | null;
 };
 
 type Checked = { passed: boolean; prediction: string };
@@ -19,18 +22,57 @@ type Checked = { passed: boolean; prediction: string };
 /**
  * «Predice la salida»: the student writes what the code will print. The server
  * decides if it is right, without Pyodide; after a wrong prediction the real
- * output, run with Pyodide, is shown.
+ * output, run with Pyodide, is shown. Then «Comprobar» stays locked until the
+ * student tells the Tutor why they think it prints that (#77): copying the real
+ * output without thinking teaches nothing.
  */
-export function EjercicioPredict({ exercise, nextExerciseId }: Props) {
+export function EjercicioPredict({ exercise, nextExerciseId, pendingPrediction }: Props) {
   const { run } = usePythonRunner(); // also starts loading Pyodide for the real output
   const afterAttempt = useAfterAttempt(exercise.id);
-  const [prediction, setPrediction] = useState("");
+  // Only the first render counts: later refreshes of the page come after this component's own checks.
+  const [initialPending] = useState(pendingPrediction);
+  const [prediction, setPrediction] = useState(initialPending ?? "");
   const [checking, setChecking] = useState(false);
-  const [checked, setChecked] = useState<Checked | null>(null);
-  const [real, setReal] = useState<RealOutput | null>(null);
+  const [checked, setChecked] = useState<Checked | null>(
+    initialPending === null ? null : { passed: false, prediction: initialPending },
+  );
+  const [real, setReal] = useState<RealOutput | null>(initialPending === null ? null : { kind: "running" });
+  const [mustExplain, setMustExplain] = useState(initialPending !== null);
   const [notice, setNotice] = useState<string | null>(null);
   const lastCheck = useRef(0);
+  const proposedFor = useRef(-1);
   const inputId = useId();
+
+  // Back after a reload with a wrong prediction to explain: show its real output again.
+  useEffect(() => {
+    if (initialPending === null) return;
+    run(exercise.code).then(
+      (result) => lastCheck.current === 0 && setReal({ kind: "ran", result }),
+      () => lastCheck.current === 0 && setReal({ kind: "failed" }),
+    );
+  }, [initialPending, run, exercise.code]);
+
+  // Once the real output is known, propose the question in the Tutor's chat.
+  useEffect(() => {
+    if (!mustExplain || !checked || checked.passed || !real || real.kind === "running") return;
+    if (proposedFor.current === lastCheck.current) return;
+    proposedFor.current = lastCheck.current;
+    proposeToTutor({ exerciseId: exercise.id, text: explanationMessage(checked.prediction, real), focus: false });
+  }, [mustExplain, checked, real, exercise.id]);
+
+  // The student wrote to the Tutor: they can check again.
+  useEffect(
+    () =>
+      onTutorMessageSent((exerciseId) => {
+        if (exerciseId === exercise.id) setMustExplain(false);
+      }),
+    [exercise.id],
+  );
+
+  function askTutor() {
+    if (!checked) return;
+    proposeToTutor({ exerciseId: exercise.id, text: explanationMessage(checked.prediction, real), focus: true });
+  }
 
   async function check() {
     if (prediction.trim() === "") {
@@ -55,6 +97,7 @@ export function EjercicioPredict({ exercise, nextExerciseId }: Props) {
       setNotice(saved.error);
     } else {
       setChecked({ passed: saved.passed, prediction });
+      setMustExplain(!saved.passed);
       afterAttempt(saved.passed);
     }
     setChecking(false);
@@ -84,7 +127,12 @@ export function EjercicioPredict({ exercise, nextExerciseId }: Props) {
       </div>
 
       {/* The server checks the prediction: Comprobar never waits for Pyodide. */}
-      <BotonComprobar onClick={check} checking={checking} loading={false} />
+      <BotonComprobar onClick={check} checking={checking} loading={false} disabled={mustExplain} />
+      {mustExplain && (
+        <p className="-mt-3 text-sm text-zinc-600 dark:text-zinc-400">
+          Para volver a comprobar, primero cuéntale al Tutor por qué crees que sale esto.
+        </p>
+      )}
 
       <div aria-live="polite" className="flex flex-col gap-3">
         {checked &&
@@ -99,6 +147,7 @@ export function EjercicioPredict({ exercise, nextExerciseId }: Props) {
               <div className="mt-3 grid gap-3">
                 <Salida title="Tu predicción" text={checked.prediction} />
               </div>
+              <Explicar mustExplain={mustExplain} onAsk={askTutor} />
             </Caja>
           ) : (
             <Caja tone="amber" title="No es lo que imprime">
@@ -116,6 +165,7 @@ export function EjercicioPredict({ exercise, nextExerciseId }: Props) {
                   </p>
                 )}
               </div>
+              <Explicar mustExplain={mustExplain} onAsk={askTutor} />
             </Caja>
           ))}
         {notice && (
@@ -124,6 +174,33 @@ export function EjercicioPredict({ exercise, nextExerciseId }: Props) {
           </p>
         )}
       </div>
+    </div>
+  );
+}
+
+/** After a wrong prediction: ask why, in the Tutor's chat, before checking again. */
+function Explicar({ mustExplain, onAsk }: { mustExplain: boolean; onAsk: () => void }) {
+  if (!mustExplain) {
+    return (
+      <p className="mt-3 text-sm text-zinc-700 dark:text-zinc-300">
+        Cuando lo tengas claro, cambia tu predicción y vuelve a comprobar.
+      </p>
+    );
+  }
+  return (
+    <div className="mt-3 flex flex-col gap-2 border-t border-amber-200 pt-3 dark:border-amber-900">
+      <p className="font-medium text-amber-900 dark:text-amber-200">¿Por qué crees que sale esto?</p>
+      <p className="text-sm text-zinc-700 dark:text-zinc-300">
+        Cuéntaselo al Tutor. En el chat tienes una pregunta preparada con lo que esperabas y lo que sale: cámbiala si
+        quieres y envíala. Después podrás volver a comprobar.
+      </p>
+      <button
+        type="button"
+        onClick={onAsk}
+        className="self-start rounded-lg border border-amber-300 px-3 py-1.5 text-sm font-medium text-amber-900 hover:bg-amber-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 dark:border-amber-800 dark:text-amber-200 dark:hover:bg-amber-900"
+      >
+        Escribir al Tutor
+      </button>
     </div>
   );
 }

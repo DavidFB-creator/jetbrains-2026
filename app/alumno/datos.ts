@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq, gt } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 
 /** The student behind the cookie, or `null` if they no longer exist (e.g. the database was reset). */
@@ -35,4 +35,32 @@ export async function getSolvedExerciseIds(studentId: string): Promise<Set<strin
     .from(schema.attempts)
     .where(and(eq(schema.attempts.studentId, studentId), eq(schema.attempts.passed, true)));
   return new Set(rows.map((row) => row.exerciseId));
+}
+
+/**
+ * Predict: the student's last prediction failed and they have not written to the
+ * Tutor since. Until they do, «Comprobar» stays locked, also after a reload (#77).
+ * Returns that prediction (the student's own text), or `null`.
+ */
+export async function pendingExplanation(studentId: string, exerciseId: string): Promise<string | null> {
+  const [last] = await db
+    .select({ answer: schema.attempts.answer, passed: schema.attempts.passed, createdAt: schema.attempts.createdAt })
+    .from(schema.attempts)
+    .where(and(eq(schema.attempts.studentId, studentId), eq(schema.attempts.exerciseId, exerciseId)))
+    .orderBy(desc(schema.attempts.id))
+    .limit(1);
+  if (!last || last.passed) return null;
+  const [message] = await db
+    .select({ id: schema.tutorMessages.id })
+    .from(schema.tutorMessages)
+    .where(
+      and(
+        eq(schema.tutorMessages.studentId, studentId),
+        eq(schema.tutorMessages.exerciseId, exerciseId),
+        eq(schema.tutorMessages.role, "student"),
+        gt(schema.tutorMessages.createdAt, last.createdAt),
+      ),
+    )
+    .limit(1);
+  return message ? null : last.answer;
 }
