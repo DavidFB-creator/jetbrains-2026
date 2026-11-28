@@ -32,12 +32,12 @@ Cada rol es dueño de sus carpetas y solo toca las suyas. Si necesitas un cambio
 
 | Rol | Label | Carpetas |
 |---|---|---|
-| core | `role:core` | `lib/db/**`, `lib/ai/client.ts`, `lib/ai/diagnosticador*`, `lib/types.ts`, `lib/exercises/index.ts`, `lib/session.ts`, `app/api/ejercicios/**`, `app/api/intento/**`, configuración (`next.config.*`, `tsconfig.json`, `eslint.config.*`, `vitest.config.*`, `drizzle.config.*`) |
+| core | `role:core` | `lib/db/**`, `lib/ai/client.ts`, `lib/ai/diagnosticador*`, `lib/types.ts`, `lib/exercises/index.ts`, `lib/session.ts`, `app/api/ejercicios/**`, `app/api/intento/**`, `app/api/salud/**`, configuración (`next.config.*`, `tsconfig.json`, `eslint.config.*`, `vitest.config.*`, `drizzle.config.*`) |
 | alumno | `role:alumno` | `app/page.tsx`, `app/alumno/**`, `app/api/sesion/**`, `app/api/tutor/**`, `lib/ai/tutor*`, `lib/pyodide/**`, `components/alumno/**` |
 | profesor | `role:profesor` | `app/profesor/**`, `app/api/clase/**`, `lib/ai/analista*`, `lib/clase/**`, `components/profesor/**` |
 | contenido | `role:contenido` | `lib/exercises/data/**`, `lib/seed/**`, `scripts/**`, `docs/**` |
 | revisor | (ninguno) | No escribe código. Solo comenta y cambia labels. |
-| humanos | (ninguno) | `CLAUDE.md`, `PLAN.md`, `vault/**`, `agents/**`, `.claude/**`, `.github/**`. Ningún agente los toca. |
+| humanos | (ninguno) | `CLAUDE.md`, `PLAN.md`, `vault/**`, `agents/**`, `.claude/**`, `.github/**`. Ningún agente los toca. La CI (`.github/workflows/**`) también es suya: `core` solo la cambia cuando una issue se lo autoriza. |
 
 Zonas compartidas (cambios mínimos y avisados en la PR): `package.json`, `package-lock.json`, `app/layout.tsx`, `app/globals.css`, `components/ui/**`. En `lib/db/schema.ts` solo se **añade**; nunca se renombran ni se borran columnas.
 
