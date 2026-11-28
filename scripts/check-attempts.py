@@ -27,8 +27,9 @@ attempts = json.loads(ATTEMPTS.read_text(encoding="utf-8"))
 
 
 def run(src: str) -> str:
-    r = subprocess.run([sys.executable, "-I", "-c", src], capture_output=True, text=True, timeout=5)
-    return r.stdout + r.stderr
+    # -X utf8: the «¡» of «¡Despegue!» stays intact on Windows too (#162); -I ignores PYTHONIOENCODING.
+    r = subprocess.run([sys.executable, "-I", "-X", "utf8", "-c", src], capture_output=True, text=True, encoding="utf-8", timeout=5)
+    return (r.stdout + r.stderr).replace("\r\n", "\n")
 
 
 def lines(code: str) -> Counter[str]:
