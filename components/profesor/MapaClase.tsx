@@ -126,6 +126,9 @@ function Grid({ map, onOpen, nameOf }: { map: ClassMap; onOpen: OpenFile; nameOf
   return (
     <div className="overflow-x-auto rounded-xl ring-1 ring-zinc-300">
       <table className="w-full border-separate border-spacing-1.5 bg-white text-lg">
+        <caption className="sr-only">
+          Estado de cada alumno en cada ejercicio y cuántas veces ha pulsado «Comprobar»
+        </caption>
         <thead>
           <tr>
             <th scope="col" className="sticky left-0 bg-white px-3 py-2 text-left font-semibold text-zinc-950">
@@ -159,19 +162,23 @@ function Grid({ map, onOpen, nameOf }: { map: ClassMap; onOpen: OpenFile; nameOf
                 const attempts = cell?.attempts ?? 0;
                 const style = STATE_STYLE[state];
                 return (
+                  // The symbol is hidden from screen readers and its name is read instead
+                  // («Atascado, 3 intentos»). Student and exercise come from the row and
+                  // column headers, so they are not repeated in every cell (#134).
                   <td
                     key={exercise.id}
                     className={`h-14 rounded-lg text-center text-xl font-bold tabular-nums ${style.className}`}
-                    aria-label={`${nameOf(student)}, ${exercise.title}: ${style.label.toLowerCase()}, ${attempts} ${attempts === 1 ? "intento" : "intentos"}`}
                   >
                     {state === "not_started" ? (
-                      ""
+                      <span className="sr-only">{style.label}</span>
                     ) : (
                       <>
                         <span aria-hidden className="mr-1">
                           {style.symbol}
                         </span>
+                        <span className="sr-only">{style.label}, </span>
                         {attempts}
+                        <span className="sr-only"> {attempts === 1 ? "intento" : "intentos"}</span>
                       </>
                     )}
                   </td>
