@@ -73,7 +73,7 @@ export function EntradaForm() {
       <button
         type="submit"
         disabled={pending}
-        className="rounded-lg bg-indigo-600 px-4 py-2.5 font-medium text-white hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-60"
+        className="rounded-lg bg-indigo-600 px-4 py-2.5 font-medium text-white hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-60 dark:focus-visible:outline-indigo-400"
       >
         {pending ? "Entrando…" : "Entrar como alumno"}
       </button>
@@ -81,7 +81,7 @@ export function EntradaForm() {
         type="button"
         disabled={pending}
         onClick={() => startNavigation(() => router.push("/profesor"))}
-        className="rounded-lg border border-zinc-300 px-4 py-2.5 font-medium hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-60 dark:border-zinc-700 dark:hover:bg-zinc-800"
+        className="rounded-lg border border-zinc-300 px-4 py-2.5 font-medium hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-60 dark:border-zinc-700 dark:focus-visible:outline-indigo-400 dark:hover:bg-zinc-800"
       >
         Soy el profesor
       </button>

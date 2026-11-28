@@ -1,7 +1,9 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { EjercicioActual } from "@/components/alumno/ejercicio-actual";
+import { FOCO } from "@/components/alumno/estilos";
 import { ListaEjercicios } from "@/components/alumno/lista-ejercicios";
 import { TutorChat } from "@/components/alumno/tutor-chat";
 import { getConversation } from "@/lib/ai/tutor-servicio";
@@ -9,6 +11,9 @@ import { getExercises, toPublic } from "@/lib/exercises";
 import { getStudentId } from "@/lib/session";
 import { findStudent, getSolvedExerciseIds, hasFailedAttempt, pendingExplanation } from "./datos";
 import { nextUnsolvedExercise, pickCurrentExercise } from "./progreso";
+
+// Each screen has its own title: it is the first thing a screen reader says.
+export const metadata: Metadata = { title: "Tus ejercicios · Radar de clase" };
 
 export default function AlumnoPage({ searchParams }: PageProps<"/alumno">) {
   return (
@@ -46,7 +51,10 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
     <>
       <header className="flex flex-wrap items-baseline justify-between gap-2">
         <h1 className="text-2xl font-semibold tracking-tight">Hola, {student.name}</h1>
-        <Link href="/" className="text-sm text-zinc-500 underline-offset-4 hover:underline dark:text-zinc-400">
+        <Link
+          href="/"
+          className={`rounded text-sm text-zinc-600 underline-offset-4 hover:underline dark:text-zinc-400 ${FOCO}`}
+        >
           No soy {student.name}
         </Link>
       </header>

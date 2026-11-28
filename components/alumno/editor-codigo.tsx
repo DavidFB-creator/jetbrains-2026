@@ -19,16 +19,23 @@ const theme = EditorView.theme({
   ".cm-cursor": { borderLeftColor: "currentColor" },
 });
 
-// Mid-tone colours readable on light and dark backgrounds (CodeMirror's default
-// ones are for light mode: numbers disappear on a dark page).
+// Syntax colours from CSS variables set on the editor's box (SYNTAX_COLOURS),
+// one palette for light mode and one for dark: each one has at least 4.5:1
+// contrast on its background (WCAG AA). CodeMirror's default ones are for
+// light mode only, and one set of mid tones failed in both.
 const highlight = HighlightStyle.define([
-  { tag: [tags.keyword, tags.controlKeyword, tags.operatorKeyword], color: "#a855f7" },
-  { tag: [tags.number, tags.bool, tags.null], color: "#f59e0b" },
-  { tag: [tags.string, tags.special(tags.string)], color: "#22c55e" },
-  { tag: tags.comment, color: "#71717a", fontStyle: "italic" },
-  { tag: [tags.function(tags.variableName), tags.standard(tags.variableName)], color: "#3b82f6" },
+  { tag: [tags.keyword, tags.controlKeyword, tags.operatorKeyword], color: "var(--cm-keyword)" },
+  { tag: [tags.number, tags.bool, tags.null], color: "var(--cm-number)" },
+  { tag: [tags.string, tags.special(tags.string)], color: "var(--cm-string)" },
+  { tag: tags.comment, color: "var(--cm-comment)", fontStyle: "italic" },
+  { tag: [tags.function(tags.variableName), tags.standard(tags.variableName)], color: "var(--cm-function)" },
   { tag: [tags.definition(tags.variableName), tags.variableName], color: "inherit" },
 ]);
+
+// Light: Tailwind 700–800 tones. Dark: 400 tones.
+const SYNTAX_COLOURS =
+  "[--cm-keyword:#7e22ce] [--cm-number:#92400e] [--cm-string:#166534] [--cm-comment:#52525b] [--cm-function:#1d4ed8] " +
+  "dark:[--cm-keyword:#c084fc] dark:[--cm-number:#fbbf24] dark:[--cm-string:#4ade80] dark:[--cm-comment:#a1a1aa] dark:[--cm-function:#60a5fa]";
 
 type Props = {
   /** Code shown when the editor mounts. To start over with other code, remount with a new `key`. */
@@ -76,7 +83,7 @@ export function EditorCodigo({ initialCode, onChange, label, describedBy }: Prop
   return (
     <div
       ref={parent}
-      className="overflow-hidden rounded-lg border border-zinc-300 bg-zinc-50 focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/30 dark:border-zinc-700 dark:bg-zinc-900"
+      className={`overflow-hidden rounded-lg border border-zinc-300 bg-zinc-50 focus-within:border-indigo-500 focus-within:ring-2 focus-within:ring-indigo-500/30 dark:border-zinc-700 dark:bg-zinc-900 ${SYNTAX_COLOURS}`}
     />
   );
 }

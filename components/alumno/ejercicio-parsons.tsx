@@ -11,6 +11,7 @@ import {
   moveLine,
   type ParsonsLine,
 } from "./parsons";
+import { FOCO } from "./estilos";
 import { BotonComprobar, ResultadoPanel, SalidaEsperada } from "./resultado-panel";
 import { useComprobar } from "./use-comprobar";
 
@@ -28,6 +29,8 @@ export function EjercicioParsons({ exercise, nextExerciseId }: Props) {
   const [dropAt, setDropAt] = useState<number | null>(null);
   const { check, checking, loading, verdict, notice } = useComprobar(exercise);
   const helpId = useId();
+  // What the last button did, for screen readers: the focus stays on the same button, so nothing else is said.
+  const [announcement, setAnnouncement] = useState("");
 
   // Keep keyboard focus on the button that was pressed, even when its line moves.
   const buttons = useRef(new Map<string, HTMLButtonElement>());
@@ -47,11 +50,20 @@ export function EjercicioParsons({ exercise, nextExerciseId }: Props) {
 
   function act(index: number, action: Action) {
     const line = lines[index];
-    if (action === "up") setLines(moveLine(lines, index, index - 1));
-    if (action === "down") setLines(moveLine(lines, index, index + 1));
-    if (action === "outdent") setLines(changeIndent(lines, index, -1));
-    if (action === "indent") setLines(changeIndent(lines, index, 1));
+    const next =
+      action === "up"
+        ? moveLine(lines, index, index - 1)
+        : action === "down"
+          ? moveLine(lines, index, index + 1)
+          : changeIndent(lines, index, action === "indent" ? 1 : -1);
+    setLines(next);
     setFocusTarget(`${line.id}:${action}`);
+    const position = next.findIndex((item) => item.id === line.id);
+    setAnnouncement(
+      action === "up" || action === "down"
+        ? `«${line.text}» ahora es la línea ${position + 1} de ${next.length}.`
+        : `«${line.text}»: ${indentText(next[position].indent)}.`,
+    );
   }
 
   function onDrop(event: DragEvent, index: number) {
@@ -98,7 +110,9 @@ export function EjercicioParsons({ exercise, nextExerciseId }: Props) {
                   ⠿
                 </span>
                 <code className="overflow-x-auto font-mono text-sm whitespace-pre">
-                  {INDENT.repeat(line.indent)}
+                  {/* Screen readers skip the spaces: say the indentation in words. */}
+                  {line.indent > 0 && <span className="sr-only">({indentText(line.indent)}) </span>}
+                  <span aria-hidden>{INDENT.repeat(line.indent)}</span>
                   {line.text}
                 </code>
               </span>
@@ -135,6 +149,9 @@ export function EjercicioParsons({ exercise, nextExerciseId }: Props) {
             </li>
           ))}
         </ol>
+        <p role="status" className="sr-only">
+          {announcement}
+        </p>
       </div>
 
       <SalidaEsperada text={exercise.expectedOutput} />
@@ -151,6 +168,11 @@ export function EjercicioParsons({ exercise, nextExerciseId }: Props) {
       </div>
     </div>
   );
+}
+
+function indentText(indent: number): string {
+  if (indent === 0) return "sin sangría";
+  return indent === 1 ? "1 nivel de sangría" : `${indent} niveles de sangría`;
 }
 
 const OPPOSITE: Record<Action, Action> = { up: "down", down: "up", indent: "outdent", outdent: "indent" };
@@ -184,7 +206,7 @@ function BotonLinea({
       disabled={disabled}
       aria-label={`${BUTTON[action].label} «${line.text}»`}
       title={`${BUTTON[action].label} la línea`}
-      className="h-8 w-8 rounded-md text-zinc-600 hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-indigo-600 disabled:opacity-30 dark:text-zinc-300 dark:hover:bg-zinc-800"
+      className={`h-8 w-8 rounded-md text-zinc-600 hover:bg-zinc-100 disabled:opacity-30 dark:text-zinc-300 dark:hover:bg-zinc-800 ${FOCO}`}
     >
       {BUTTON[action].symbol}
     </button>
