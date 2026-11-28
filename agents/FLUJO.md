@@ -140,12 +140,15 @@ Pantallas: `/` (nombre y elegir alumno o profesor), `/alumno` y `/profesor`. No 
 | `GET /api/clase/atascados` | (nada) | `{ students: [{ student: { id, name }, exercises: [{ exerciseId, title, stuckSince, diagnosis }] }] }`: 3 fallos o más en el mismo ejercicio, sin resolver y sin escribir al Tutor en él; `stuckSince` es la hora del 3.er fallo (#122) | profesor |
 | `GET /api/clase/acceso` | (nada) | `{ urls: [{ url, name, likely }] }`: IPv4 de la red local con el protocolo y el puerto de la petición, la más probable primero; `[]` sin red | profesor |
 | `GET /api/clase/ejercicio/[id]` | (nada) | `{ exercise: { id, title, type }, counts: { solved, in_progress, stuck, not_started }, meanAttemptsToSolve, groups: [{ key, kind, output, label, correct, students, example, diagnosis }] }`; `400` con un id que no es `[a-z0-9-]`, `404` si no existe | profesor |
+| `POST /api/profesor/entrar` | `{ codigo }` | `{ ok: true }` + cookie `profesor` (HttpOnly, 12 h); `401` si el código es malo, `429` si se pasa el límite global de 5 fallos por minuto | core |
+| `POST /api/profesor/salir` | (nada) | `{ ok: true }` y borra la cookie | core |
 | `POST /api/clase/explicaciones` | `{ category }` | `{ id, options: [{ style: "analogia" \| "dibujo" \| "ejemplo", text }] }` | profesor |
 | `PATCH /api/clase/explicaciones` | `{ id, chosenIndex, editedText? }` | `{ ok: true }` | profesor |
 | `POST /api/clase/para-manana` | (nada) | `{ id, proposal }` | profesor |
 | `PATCH /api/clase/para-manana` | `{ id, status, teacherNotes? }` | `{ ok: true }` | profesor |
 
 - **El diagnóstico nunca va al navegador del alumno**, porque nombrar su error es media solución. `POST /api/intento` lo calcula y lo guarda en `diagnoses` cuando el intento falla, y lo leen el profesor (`/api/clase/grupos`) y el Tutor, en el servidor.
+- **Código de profesor (#159):** `/profesor/**` y `/api/clase/**` piden la cookie `profesor` o la cabecera `x-profesor-codigo` (la usan los scripts). Sin ella, las páginas redirigen a `/profesor/entrar?siguiente=…` y la API responde `401`. El código sale de `PROFESOR_CODIGO` en `.env.local` o lo genera el servidor; `demo:preparar` lo imprime. Las rutas del alumno y `/api/salud` no lo piden.
 - `GET /api/salud` es un informe para preparar la demo: responde siempre `200`, y `ok: false` dice qué pieza falla. Nunca incluye la clave; `ia.responde`, `ia.ms` e `ia.pista` solo salen con `?ia=1`.
 - `400` si el cuerpo no es válido (se valida con Zod).
 - `401` si falta la cookie cuando hace falta.
