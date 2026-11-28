@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { firstBlocking, renderProceso, summarizePr, type GhIssue, type GhPr } from "./proceso-report";
+import { firstBlocking, mergeStats, renderProceso, summarizePr, type GhIssue, type GhPr } from "./proceso-report";
 
 const changes = `<!-- agent-review round=1 sha=abc verdict=changes -->
 ## 🤖 Review · ronda 1 · Cambios necesarios
@@ -61,5 +61,43 @@ describe("renderProceso", () => {
     expect(md).toContain("  - 🔴 R1-1 `lib/ai/tutor-filtro.ts:30`: deja pasar «Imprime 0, 1 y 2».");
     expect(md).toContain("- **#33** [FIX] Grupos · role:profesor · cerrada · abierta por `rev`");
     expect(md).not.toContain("#3 [T03]");
+  });
+});
+
+describe("mergeStats y el reparto de papeles", () => {
+  const mark = { author: "alvaro", body: "<!-- agent-merge -->\nFusionada tras la review." };
+  const merged = (number: number, comments = [] as GhPr["comments"]): GhPr => ({
+    number,
+    title: `pr ${number}`,
+    state: "MERGED",
+    roles: [],
+    comments,
+    mergedAt: "2026-11-28T15:00:00Z",
+    mergedBy: "alvaro",
+  });
+  const list = [
+    merged(17),
+    merged(56),
+    merged(70, [mark]),
+    // A review that only mentions the marker inside its text is not a merge mark.
+    merged(71, [{ author: "alvaro", body: "Al fusionar, deja `<!-- agent-merge -->`." }]),
+  ];
+
+  it("cuenta solo los comentarios que empiezan por el marcador agent-merge", () => {
+    expect(mergeStats(list)).toEqual({ merged: 4, marked: 1, logins: ["alvaro"] });
+  });
+
+  it("el marcador de fusión no cuenta como comentario humano", () => {
+    expect(summarizePr(list[2]).humanComments).toBe(0);
+  });
+
+  it("la introducción describe los tres papeles sin partir en antes y después de la #56", () => {
+    const md = renderProceso(list, [], { date: "2026-11-28", commits: 1 });
+    expect(md).toContain("- **Agentes de desarrollo**");
+    expect(md).toContain("fusiona las PR que aprueba, con el permiso que le dieron los humanos en el chat al empezar a fusionar.");
+    expect(md).toContain("- **Humanos**: dirigen y deciden lo importante");
+    expect(md).not.toContain("antes de que el revisor pudiera fusionar");
+    expect(md).toContain("**Fusiones**: 4 PR fusionadas. GitHub no distingue si fusionó el agente o el humano: el revisor usa la misma cuenta (`alvaro`).");
+    expect(md).toContain("lleva **1**; las anteriores no se pueden atribuir.");
   });
 });

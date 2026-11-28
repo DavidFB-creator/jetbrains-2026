@@ -20,6 +20,8 @@ type RawPr = {
   state: GhPr["state"];
   labels: Label[];
   comments: { author: { login: string } | null; body: string }[];
+  mergedAt: string | null;
+  mergedBy: { login: string } | null;
 };
 type RawIssue = { number: number; title: string; state: GhIssue["state"]; labels: Label[]; author: { login: string } | null };
 
@@ -36,12 +38,14 @@ const roles = (labels: Label[]) => labels.map((l) => l.name).filter((n) => n.sta
 
 function main() {
   const prs: GhPr[] = gh<RawPr[]>([
-    "pr", "list", "--state", "all", "--limit", "500", "--json", "number,title,state,labels,comments",
+    "pr", "list", "--state", "all", "--limit", "500", "--json", "number,title,state,labels,comments,mergedAt,mergedBy",
   ]).map((p) => ({
     number: p.number,
     title: p.title,
     state: p.state,
     roles: roles(p.labels),
+    mergedAt: p.mergedAt,
+    mergedBy: p.mergedBy?.login ?? null,
     comments: p.comments.map((c) => ({ author: c.author?.login ?? "", body: c.body })),
   }));
   const issues: GhIssue[] = gh<RawIssue[]>([
