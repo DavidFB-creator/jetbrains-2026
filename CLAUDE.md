@@ -51,8 +51,21 @@ Notas:
 ## Forma de trabajar
 
 - Trabaja **por fases** (PLAN.md, sección 9). Al acabar cada fase tiene que haber algo que funcione y se pueda enseñar.
-- Antes de un cambio grande, explica el plan y espera el visto bueno.
+- Antes de un cambio grande que no esté en tu issue, explica el plan y espera el visto bueno. Las issues del backlog ya son el plan aprobado: dentro de ellas, trabaja sin pedir confirmación.
 - Commits pequeños y frecuentes: forman parte de la evaluación.
-- Mensajes de commit **en inglés y de una sola línea corta** (por ejemplo `Add teacher dashboard`, `Fix hint ladder`). Sin cuerpo largo.
-- **Nunca** añadas `Co-Authored-By` ni ninguna atribución a Claude o a la IA en commits ni en PR.
+- Mensajes de commit **en inglés, de una sola línea corta y en formato Conventional Commits** (por ejemplo `feat(profesor): add teacher dashboard`, `fix(alumno): fix hint ladder`). Sin cuerpo largo.
+- **Nunca** añadas `Co-Authored-By` ni ninguna atribución a Claude o a la IA en commits ni en PR: ni en el mensaje, ni en el título, ni en la descripción, ni en los comentarios.
 - No añadas funcionalidades fuera del plan sin preguntar.
+
+## Trabajo en paralelo con agentes
+
+Somos 4 agentes de desarrollo (`core`, `alumno`, `profesor` y `contenido`) y 1 revisor, coordinados solo por GitHub. Los roles, las carpetas de cada uno, los contratos entre roles y el flujo de issues, PR y reviews están en @agents/FLUJO.md: léelo antes de cualquier tarea.
+
+### Arranque: «Soy …»
+
+Si el primer mensaje de la sesión es una presentación («Soy Alvaro», «soy jan», «Soy Reviewer»…), arranca así:
+1. Busca a esa persona en la tabla «Quién es quién» de `agents/FLUJO.md`, sin importar mayúsculas ni tildes.
+2. Lee el prompt de su rol (`agents/prompts/<rol>.md`) y síguelo como si te lo hubieran pegado: empieza el ciclo ya, sin preguntar nada.
+3. Antes de empezar, dile en una línea qué rol has cogido («Hola, Jan: soy el agente de `alumno`. Empiezo.»).
+
+«Soy Reviewer» (o «Soy el revisor») arranca el agente revisor, aunque quien lo lleve también tenga un rol de desarrollo. Si el nombre no está en la tabla, pregunta qué rol tiene antes de hacer nada.

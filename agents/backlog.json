@@ -1,0 +1,261 @@
+{
+  "tasks": [
+    {
+      "key": "T01",
+      "role": "core",
+      "phase": "Fase 0",
+      "title": "Scaffold del proyecto Next.js",
+      "pr": "chore(core): scaffold next.js app with tooling",
+      "deps": [],
+      "what": "Crea la app Next.js (última versión estable) con TypeScript strict, App Router, **sin** carpeta `src/` (la estructura es la de PLAN.md, sección 8), Tailwind, ESLint y alias `@/*`, usando npm. El repo ya tiene archivos y `create-next-app` no acepta carpetas con archivos: genérala en una carpeta temporal fuera del repo y mueve el contenido dentro. Fusiona su `.gitignore` con el que ya hay, sin quitar nada. Deja como están `.idea/`, `jetbrains.iml`, `CLAUDE.md`, `PLAN.md`, `vault/`, `agents/`, `.claude/` y `.github/`. Añade Vitest y los scripts `typecheck` (`tsc --noEmit`) y `test` (`vitest run --passWithNoTests`). Crea `.env.example` con `OPENAI_API_KEY=` y `OPENAI_MODEL=`. Hazlo rápido: los demás roles esperan esta PR.",
+      "done": [
+        "`npm run dev` arranca y muestra una página de inicio provisional",
+        "`npm run lint`, `npm run typecheck`, `npm test` y `npm run build` existen y pasan",
+        "`.env.example` creado y ningún secreto en git",
+        "No se ha tocado ningún archivo de los humanos"
+      ]
+    },
+    {
+      "key": "T02",
+      "role": "core",
+      "phase": "Fase 0",
+      "title": "Base de datos, tipos compartidos y carga de ejercicios",
+      "pr": "feat(core): add database schema, shared types and exercise loader",
+      "deps": [
+        "T01"
+      ],
+      "what": "SQLite con Drizzle ORM vía `@libsql/client` (así no hay que compilar módulos nativos) y base de datos en `data/app.db`. Esquema completo según `agents/FLUJO.md`, con todas las tablas aunque las usen otros roles más adelante, y el script `npm run db:push`. Tipos del contrato en `lib/types.ts`. `lib/exercises/index.ts` lee y valida con Zod `lib/exercises/data/*.json` y `errores.json`, y expone `getExercises()`, `getExercise(id)` (solo servidor, completo) y `toPublic(exercise)` según el contrato. Si aún no hay contenido, devuelve listas vacías. `lib/session.ts` expone `getStudentId()`, que lee la cookie `studentId`.",
+      "done": [
+        "`npm run db:push` crea `data/app.db` con todas las tablas",
+        "Tests: el loader acepta un ejercicio válido de cada tipo y rechaza uno mal formado",
+        "Tests de `toPublic`: nunca hay `solution` ni `hints`; en `predict` no hay `expectedOutput`; en `parsons` hay `lines` desordenadas y sin sangría en lugar de `code`"
+      ]
+    },
+    {
+      "key": "T03",
+      "role": "contenido",
+      "phase": "Fase 0",
+      "title": "Ejercicios y lista de errores típicos",
+      "pr": "feat(content): add range exercises and misconception list",
+      "deps": [],
+      "what": "`lib/exercises/data/errores.json` con los 6 errores típicos del contrato (id, nombre legible, descripción de una frase y ejemplo). Entre 6 y 8 ejercicios de bucles y `range` en `lib/exercises/data/<id>.json`, mezclando los tres tipos (`fix`, `predict` y `parsons`) con el formato del contrato. Cada ejercicio apunta a un error típico, y entre todos cubren los 6. Las 3 pistas de referencia guían sin dar la solución.",
+      "done": [
+        "Todos los JSON siguen el contrato de `agents/FLUJO.md`",
+        "Comprobado con `python3` que `expectedOutput` es la salida real de `solution` (en `fix`) o de `code` (en `predict` y `parsons`), y que en `fix` el `code` da otra salida. Explica en la PR cómo lo has comprobado.",
+        "Ninguna pista contiene la línea corregida"
+      ]
+    },
+    {
+      "key": "T04",
+      "role": "alumno",
+      "phase": "Fase 1",
+      "title": "Inicio y sesión del alumno",
+      "pr": "feat(alumno): add home screen and student session",
+      "deps": [
+        "T02"
+      ],
+      "what": "`/` pide el nombre y elegir Alumno o Profesor. Alumno: `POST /api/sesion` crea el estudiante, pone la cookie `studentId` (httpOnly) y lleva a `/alumno`. Profesor: lleva a `/profesor` (sin login). `/alumno` muestra el ejercicio que le toca (el primero sin resolver) y una lista para moverse entre ejercicios.",
+      "done": [
+        "Un nombre vacío da un error claro",
+        "Recargar la página mantiene la sesión",
+        "Sin ejercicios se ve un estado vacío con texto"
+      ]
+    },
+    {
+      "key": "T05",
+      "role": "core",
+      "phase": "Fase 1",
+      "title": "API de ejercicios e intentos",
+      "pr": "feat(core): add exercises and attempts api",
+      "deps": [
+        "T02"
+      ],
+      "what": "`GET /api/ejercicios` (públicos, con `toPublic`) y `POST /api/intento` según el contrato. `/api/intento` valida con Zod, exige la cookie `studentId` y guarda el intento. En `predict`, calcula `passed` en el servidor comparando con `expectedOutput`. Devuelve `diagnosis: null` y deja un punto claro donde T07 enchufará el Diagnosticador.",
+      "done": [
+        "400 con un cuerpo no válido y 401 sin cookie",
+        "Test de la comparación de `predict` (ignora espacios del final)",
+        "Ninguna respuesta incluye `solution` ni `hints`"
+      ]
+    },
+    {
+      "key": "T06",
+      "role": "alumno",
+      "phase": "Fase 1",
+      "title": "Ejercicio de arreglar el bug con Pyodide",
+      "pr": "feat(alumno): run fix exercises in a pyodide web worker",
+      "deps": [
+        "T02",
+        "T05"
+      ],
+      "what": "Ejercicios `fix` en `/alumno`: enunciado, editor CodeMirror con `code`, salida esperada y botón Comprobar. Pyodide corre en un Web Worker (`lib/pyodide/`), cargado desde su CDN, capturando lo que imprime el programa. Límite de 3 s: si se pasa, se termina el worker, se crea otro y el intento se marca `timedOut`. Comprobar compara la salida con `expectedOutput` y envía el intento a `POST /api/intento`.",
+      "done": [
+        "Un bucle infinito no congela la pestaña y se muestra como tal",
+        "Los errores de Python se muestran legibles (tipo y línea)",
+        "La primera carga de Pyodide muestra un estado de carga",
+        "Cada Comprobar queda guardado como intento"
+      ]
+    },
+    {
+      "key": "T07",
+      "role": "core",
+      "phase": "Fase 3",
+      "title": "Diagnosticador con memoria por alumno",
+      "pr": "feat(ai): add multi-step diagnoser with per-student memory",
+      "deps": [
+        "T05",
+        "T03"
+      ],
+      "what": "`lib/ai/client.ts` con el cliente de OpenAI (`import \"server-only\"`). `lib/ai/diagnosticador.ts` con dos funciones. `diagnose(input)` recibe el ejercicio (con solución), la respuesta del alumno, la salida, la conversación con el Tutor, la lista de errores y los diagnósticos anteriores del alumno, y devuelve un `Diagnosis` con salida estructurada (JSON schema) validada con Zod. `diagnoseStudent(studentId, exerciseId, attemptId?)` carga todo eso de la base de datos, llama a `diagnose` y guarda una fila nueva en `diagnoses`. Así el diagnóstico se afina en varios turnos. `/api/intento` lo llama cuando `passed` es falso, y el Tutor (T09) lo llamará tras cada mensaje del alumno. Si OpenAI falla, el intento se guarda igual con `diagnosis: null`.",
+      "done": [
+        "Una categoría fuera de la lista se convierte en `other`",
+        "Test con el cliente de OpenAI simulado",
+        "El diagnóstico usa los anteriores del alumno (memoria) y la conversación (test)"
+      ]
+    },
+    {
+      "key": "T08",
+      "role": "contenido",
+      "phase": "Fase 3",
+      "title": "Intentos erróneos de ejemplo",
+      "pr": "feat(seed): add labeled wrong-attempt fixtures",
+      "deps": [
+        "T03"
+      ],
+      "what": "`lib/seed/attempts.json` con al menos 5 intentos por error típico (30 o más), cada uno `{ exerciseId, answer, studentMessage, expectedCategory }`. `studentMessage` es lo que el alumno le diría al Tutor, y a veces va vacío. Escríbelos como lo haría un alumno de primero: con dudas y a medias.",
+      "done": [
+        "Todos los `exerciseId` existen",
+        "Están cubiertos los 6 errores típicos"
+      ]
+    },
+    {
+      "key": "T09",
+      "role": "alumno",
+      "phase": "Fase 2",
+      "title": "Tutor con pistas graduales",
+      "pr": "feat(alumno): add tutor chat with graduated hints",
+      "deps": [
+        "T06",
+        "T07"
+      ],
+      "what": "Panel de chat junto al ejercicio. Tras un fallo, el Tutor empieza preguntando al alumno qué cree que pasa. `POST /api/tutor` guarda el mensaje del alumno en `tutor_messages`, llama a `diagnoseStudent` y genera la respuesta con `lib/ai/tutor.ts`, usando el diagnóstico vigente, la conversación y las pistas de referencia. Las pistas van de más general a más concreta (niveles 1–3), y el nivel solo sube si el alumno sigue atascado. Filtro determinista: si la respuesta contiene alguna línea de `solution` que no está en `code`, se descarta y se usa la pista de referencia del nivel. Las reglas pedagógicas de `CLAUDE.md` son obligatorias.",
+      "done": [
+        "Test del filtro que bloquea la solución",
+        "El Tutor nunca da el código corregido (pruébalo con 3 alumnos que piden la solución directamente)",
+        "La conversación se conserva al recargar"
+      ]
+    },
+    {
+      "key": "T10",
+      "role": "profesor",
+      "phase": "Fase 4",
+      "title": "Mapa de la clase en directo",
+      "pr": "feat(profesor): add live class map",
+      "deps": [
+        "T02"
+      ],
+      "what": "`GET /api/clase/mapa` según el contrato. Estado de cada celda: `solved` si algún intento pasa; `stuck` si hay 3 o más intentos fallidos o más de 5 minutos desde el primero sin resolver; `in_progress` si hay intentos; `not_started` si no hay ninguno. `needsSupport` son los alumnos con 2 o más ejercicios `stuck`; `ahead`, los que lo han resuelto todo a la primera o casi. Los umbrales van en constantes. `/profesor` muestra el mapa alumnos × ejercicios con color y número de intentos, se refresca cada 3 s, y tiene las listas «Necesitan apoyo» y «Van sobrados».",
+      "done": [
+        "Estado vacío cuando aún no hay alumnos",
+        "Test del cálculo de estados y de las dos listas",
+        "Se lee bien proyectado (texto grande y buen contraste)"
+      ]
+    },
+    {
+      "key": "T11",
+      "role": "profesor",
+      "phase": "Fase 4",
+      "title": "Errores agrupados de la clase",
+      "pr": "feat(profesor): group students by misconception",
+      "deps": [
+        "T10",
+        "T07"
+      ],
+      "what": "`GET /api/clase/grupos`: para cada error típico, los alumnos cuyo diagnóstico vigente es ese con confianza ≥ 0,6, más hasta 3 ejemplos recientes. En `/profesor`, tarjetas ordenadas por tamaño, del estilo «8 alumnos creen que `range` incluye el final», con el nombre legible del error. Al abrir una tarjeta se ven los ejemplos con su respuesta y la evidencia.",
+      "done": [
+        "Test de la agregación",
+        "El panel muestra y no decide: ningún texto da órdenes al profesor"
+      ]
+    },
+    {
+      "key": "T12",
+      "role": "contenido",
+      "phase": "Fase 3",
+      "title": "Evaluación del Diagnosticador",
+      "pr": "test(content): add diagnoser evaluation script",
+      "deps": [
+        "T07",
+        "T08"
+      ],
+      "what": "`scripts/eval-diagnosticador.ts` (`npm run eval:diagnosticador`, ejecutado con tsx) pasa cada intento de `lib/seed/attempts.json` por `diagnose(input)` de `lib/ai/diagnosticador.ts`, sin base de datos. Escribe en `docs/eval-diagnosticador.md` el acierto global, el acierto por error y una matriz de confusión. Ese dato va a la presentación.",
+      "done": [
+        "Admite `--limit 10` para probar sin gastar mucho",
+        "El resultado se guarda en `docs/eval-diagnosticador.md`"
+      ]
+    },
+    {
+      "key": "T13",
+      "role": "contenido",
+      "phase": "Fase 4",
+      "title": "20 alumnos simulados para la demo",
+      "pr": "feat(seed): add simulated class",
+      "deps": [
+        "T04",
+        "T05",
+        "T08"
+      ],
+      "what": "`lib/seed/clase.ts` (`npm run seed:clase -- --students 20 --speed 1 --url http://localhost:3000`) crea alumnos con nombres realistas vía `/api/sesion`, guarda la cookie de cada uno y envía intentos de `lib/seed/attempts.json` a `/api/intento` con tiempos creíbles. Algunos alumnos acaban resolviendo el ejercicio y unos pocos le escriben al Tutor. El resultado tiene que ser un panel del profesor con grupos claros.",
+      "done": [
+        "Con `--speed 10` llena el panel en menos de un minuto",
+        "Solo usa la API: no toca la base de datos directamente",
+        "Limita las llamadas al Tutor para no gastar la clave"
+      ]
+    },
+    {
+      "key": "T14",
+      "role": "profesor",
+      "phase": "Fase 5",
+      "title": "Explicaciones alternativas para un grupo",
+      "pr": "feat(profesor): propose alternative explanations for a group",
+      "deps": [
+        "T11"
+      ],
+      "what": "En cada tarjeta de grupo, el botón «Proponer explicaciones». `POST /api/clase/explicaciones` usa el Analista de clase (`lib/ai/analista.ts`, salida estructurada) para proponer 2 o 3 formas distintas de volver a explicar el error: una analogía, un dibujo (descrito o en ASCII) y un ejemplo. El profesor elige una o la edita, y `PATCH` guarda su elección. La IA no elige por él.",
+      "done": [
+        "Siempre 2 o 3 opciones de estilos distintos",
+        "Nada se marca como elegido sin que el profesor lo haga",
+        "Editar y guardar funciona y se conserva al recargar"
+      ]
+    },
+    {
+      "key": "T15",
+      "role": "alumno",
+      "phase": "Fase 1–2",
+      "title": "Ejercicios de predecir y de ordenar líneas",
+      "pr": "feat(alumno): add predict and parsons exercises",
+      "deps": [
+        "T06"
+      ],
+      "what": "Ejercicios `predict`: el alumno lee el código y escribe qué imprimirá. `/api/intento` decide si acierta y después se le muestra la salida real ejecutada con Pyodide. Ejercicios `parsons`: el alumno arrastra las `lines` para ordenarlas y les pone sangría. Comprobar ejecuta el programa montado y compara la salida. Los dos tipos usan el mismo Tutor y la misma lista de ejercicios que `fix`.",
+      "done": [
+        "Se puede ordenar y sangrar solo con teclado, no solo arrastrando",
+        "Un orden incorrecto muestra la salida obtenida, no la correcta",
+        "Cada Comprobar queda guardado como intento"
+      ]
+    },
+    {
+      "key": "T16",
+      "role": "profesor",
+      "phase": "Fase 5",
+      "title": "«Para mañana»: calentamiento para la próxima clase",
+      "pr": "feat(profesor): draft a warm-up for the next class",
+      "deps": [
+        "T11"
+      ],
+      "what": "`POST /api/clase/para-manana`: a partir de los grupos de la sesión, el Analista de clase propone con salida estructurada un ejercicio de calentamiento para la próxima clase centrado en lo que más ha fallado, con el motivo. Se guarda como borrador. En `/profesor` el profesor lo edita y lo aprueba o lo descarta. Nunca se aplica solo.",
+      "done": [
+        "Con pocos datos lo dice en vez de inventar",
+        "Editar y aprobar se guarda"
+      ]
+    }
+  ]
+}
