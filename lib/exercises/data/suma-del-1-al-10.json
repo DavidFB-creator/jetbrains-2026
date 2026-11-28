@@ -11,5 +11,6 @@
     "Imprime 10 en lugar de 55. ¿Qué valor tiene total al empezar cada vuelta del bucle?",
     "Fíjate en qué líneas se repiten en cada vuelta y cuáles solo deberían ocurrir una vez.",
     "Ejemplo parecido: si en cada vuelta vacías la hucha antes de meter una moneda, al final solo tendrás la última moneda."
-  ]
+  ],
+  "entendidoFamilia": "Sabe ir sumando números uno a uno sin perder la cuenta por el camino."
 }

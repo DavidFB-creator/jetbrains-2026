@@ -10,5 +10,6 @@
     "Si a range solo le pasas un número, ¿desde qué número empieza a contar?",
     "Cuenta cuántas vueltas da el bucle y qué vale i en la primera.",
     "Ejemplo parecido: en una lista, el primer elemento está en la posición 0. range(2) también empieza ahí."
-  ]
+  ],
+  "entendidoFamilia": "Sabe prever, solo leyéndolo, desde qué número empieza a contar un programa."
 }

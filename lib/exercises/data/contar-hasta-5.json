@@ -11,5 +11,6 @@
     "¿Cuál es el último número que imprime ahora? ¿Por qué crees que se para ahí?",
     "Fíjate en el segundo número que le pasas a range.",
     "Ejemplo parecido: range(0, 3) da 0, 1 y 2. El segundo número nunca se incluye."
-  ]
+  ],
+  "entendidoFamilia": "Sabe hacer que un programa cuente justo hasta el número que se le pide."
 }

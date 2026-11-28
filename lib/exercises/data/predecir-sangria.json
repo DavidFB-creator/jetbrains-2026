@@ -10,5 +10,6 @@
     "¿Qué líneas forman parte del bucle y cuáles van después?",
     "Fíjate en la sangría de cada print: la que no tiene espacios delante, ¿está dentro del for?",
     "Ejemplo parecido: en una receta, «remueve 3 veces» se repite, pero «sirve el plato» solo se hace una vez al final."
-  ]
+  ],
+  "entendidoFamilia": "Sabe prever, solo leyéndolo, qué partes de un programa se repiten y cuáles no."
 }

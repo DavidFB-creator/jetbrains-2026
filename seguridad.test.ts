@@ -47,7 +47,8 @@ const OPEN = new Set([
   "/api/profesor/salir",
   // Families and office hours (#198): the families' door, the public timetable, and the messages,
   // which the route itself gives only to a student (studentId cookie) or a family (familia cookie).
-  // "/familia/entrar" goes here too when its page exists (proxy.ts already leaves it open).
+  // The families' door, now that its page exists (#200; proxy.ts already left it open).
+  "/familia/entrar",
   "/api/familia/entrar",
   "/api/tutorias/horario",
   "/api/tutorias/mensajes",

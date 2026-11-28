@@ -21,7 +21,7 @@ export const GENERIC_HOME_TIP =
 
 export function buildFamilySummary(input: {
   studentName: string;
-  exercises: readonly Pick<Exercise, "id" | "title" | "targetMisconception">[];
+  exercises: readonly Pick<Exercise, "id" | "title" | "targetMisconception" | "entendidoFamilia">[];
   misconceptions: readonly Pick<Misconception, "id" | "temaFamilia" | "consejoFamilia">[];
   /** Only this student's attempts. */
   attempts: readonly { exerciseId: string; passed: boolean }[];
@@ -37,8 +37,8 @@ export function buildFamilySummary(input: {
   const working: FamilySummary["working"] = [];
   for (const exercise of input.exercises) {
     if (solvedIds.has(exercise.id)) {
-      // `understood` will come from `contenido`; meanwhile, the title says what it was about.
-      solved.push({ exerciseId: exercise.id, title: exercise.title, understood: exercise.title });
+      // What solving it shows (entendidoFamilia, #200); without it, the title says what it was about.
+      solved.push({ exerciseId: exercise.id, title: exercise.title, understood: exercise.entendidoFamilia ?? exercise.title });
     } else if (triedIds.has(exercise.id)) {
       const misconception = byId.get(exercise.targetMisconception);
       working.push({

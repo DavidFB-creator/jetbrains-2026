@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AvisoPizarra } from "@/components/alumno/aviso-pizarra";
 import { EjercicioActual } from "@/components/alumno/ejercicio-actual";
+import { EscribeAlProfe } from "@/components/alumno/escribe-al-profe";
 import { EsqueletoAlumno } from "@/components/alumno/esqueleto";
 import { BARRA, FOCO_SOBRE_BARRA, FONDO, ISLA } from "@/components/ui/estilos";
 import { fuenteCodigo, fuenteTexto } from "@/components/ui/fuentes";
@@ -16,6 +17,7 @@ import { ScriptTema } from "@/components/ui/tema-script";
 import { TutorChat } from "@/components/alumno/tutor-chat";
 import { getConversation } from "@/lib/ai/tutor-servicio";
 import { getExercises, toPublic } from "@/lib/exercises";
+import { getFamily } from "@/lib/familia/servidor";
 import { getStudentId } from "@/lib/session";
 import type { Exercise } from "@/lib/types";
 import { findStudent, getSolvedExerciseIds, hasFailedAttempt, pendingExplanation } from "./datos";
@@ -46,10 +48,11 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
   const student = await findStudent(studentId);
   if (!student) redirect("/");
 
-  const [exercises, solvedIds, params] = await Promise.all([
+  const [exercises, solvedIds, params, escribe] = await Promise.all([
     getExercises(),
     getSolvedExerciseIds(studentId),
     searchParams,
+    quienEscribe(student),
   ]);
   const requestedId = typeof params.ejercicio === "string" ? params.ejercicio : undefined;
   const current = pickCurrentExercise(exercises, solvedIds, requestedId);
@@ -75,9 +78,10 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
             <span aria-hidden className="hidden h-4 w-px bg-white/15 lg:block" />
             <h1 className="min-w-0 truncate text-sm font-semibold">Hola, {student.name}</h1>
             {/* On phones the link goes next to the name; from md, at the end of the bar. */}
-            <NoSoy name={student.name} className="md:hidden" />
+            <NoSoy name={student.name} className="md:hidden" corto />
           </div>
           <div className="flex shrink-0 items-center gap-2 md:gap-4">
+            <EscribeAlProfe quien={escribe.quien} aviso={escribe.aviso} />
             <BuscarEjercicio
               exercises={exercises.map(({ id, title, type }) => ({ id, title, type, solved: solvedIds.has(id) }))}
             />
@@ -204,14 +208,32 @@ function Progreso({
   );
 }
 
-/** Back to the home page, to enter with another name. On the dark title bar. */
-function NoSoy({ name, className }: { name: string; className: string }) {
+/**
+ * Who a message to the teacher goes from (#200). With a family's cookie in this same browser
+ * (the computer at home), POST /api/tutorias/mensajes writes as the family: say so before the
+ * student writes, so it is never a surprise.
+ */
+async function quienEscribe(student: { id: string; name: string }): Promise<{ quien: string; aviso?: string }> {
+  const family = await getFamily();
+  if (!family) return { quien: student.name };
+  const child = family.studentId === student.id ? student : await findStudent(family.studentId);
+  return {
+    quien: `la familia de ${child?.name ?? "otro alumno"}`,
+    aviso: "En este navegador también ha entrado una familia, así que el mensaje irá en su nombre. Para escribir como tú, la familia tiene que salir desde su página.",
+  };
+}
+
+/**
+ * Back to the home page, to enter with another name. On the dark title bar. `corto` (phones):
+ * «No soy yo», since the greeting next to it already says the name and the bar is narrow.
+ */
+function NoSoy({ name, className, corto = false }: { name: string; className: string; corto?: boolean }) {
   return (
     <Link
       href="/"
       className={`shrink-0 rounded text-sm text-zinc-300 underline-offset-4 hover:text-white hover:underline ${FOCO_SOBRE_BARRA} ${className}`}
     >
-      No soy {name}
+      {corto ? "No soy yo" : `No soy ${name}`}
     </Link>
   );
 }
