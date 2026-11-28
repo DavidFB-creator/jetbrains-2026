@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { BOTON_PRIMARIO, BOTON_SECUNDARIO, FOCO } from "@/components/ui/estilos";
+import { IconoDescargar } from "@/components/ui/iconos";
 import type { StuckWithoutHelp } from "@/lib/clase/atascados";
 import type { ClassMap } from "@/lib/clase/mapa";
 import type { ClassSummaryWithPlan } from "@/lib/clase/resumen-servidor";
@@ -76,15 +78,16 @@ export function DescargarCsv({ nameOf }: { nameOf: NameOf }) {
   }
 
   return (
-    <div className="flex flex-col gap-2 print:hidden">
-      <div className="flex flex-wrap items-center gap-3">
+    <div className="flex max-w-xl flex-col items-end gap-2 print:hidden">
+      <div className="flex flex-wrap-reverse items-center justify-end gap-3">
         <Boton
           ref={mainRef}
           type="button"
           inactive={busy || asking}
           onClick={() => (projector ? setAsking(true) : void download(false))}
-          className="rounded-md bg-white px-4 py-2 text-lg font-semibold text-sky-900 ring-2 ring-sky-700 hover:bg-sky-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+          className={`${BOTON_SECUNDARIO} px-4 py-2 text-lg aria-disabled:cursor-not-allowed aria-disabled:opacity-55`}
         >
+          <IconoDescargar />
           Descargar CSV
         </Boton>
         <p role="status" className="text-base text-zinc-700">
@@ -100,7 +103,7 @@ export function DescargarCsv({ nameOf }: { nameOf: NameOf }) {
             setAsking(false);
             mainRef.current?.focus();
           }}
-          className="flex flex-col gap-3 rounded-lg bg-amber-50 p-4 ring-1 ring-amber-300"
+          className="flex flex-col gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4"
         >
           <p id="csv-proyector" className="text-lg text-amber-950">
             El modo proyector está activo. El archivo puede llevar los <strong>nombres reales</strong> (para la hoja del
@@ -111,14 +114,14 @@ export function DescargarCsv({ nameOf }: { nameOf: NameOf }) {
               ref={firstChoiceRef}
               type="button"
               onClick={() => void download(false)}
-              className="rounded-md bg-sky-700 px-4 py-2 text-lg font-semibold text-white hover:bg-sky-800"
+              className={`${BOTON_PRIMARIO} px-4 py-2 text-lg`}
             >
               Con los nombres reales
             </button>
             <button
               type="button"
               onClick={() => void download(true)}
-              className="rounded-md bg-white px-4 py-2 text-lg font-semibold text-sky-900 ring-1 ring-sky-700 hover:bg-sky-50"
+              className={`${BOTON_SECUNDARIO} px-4 py-2 text-lg`}
             >
               Con los alias
             </button>
@@ -128,7 +131,7 @@ export function DescargarCsv({ nameOf }: { nameOf: NameOf }) {
                 setAsking(false);
                 mainRef.current?.focus();
               }}
-              className="text-lg font-medium text-zinc-800 underline"
+              className={`rounded text-lg font-medium text-zinc-800 underline underline-offset-4 ${FOCO}`}
             >
               Cancelar
             </button>
