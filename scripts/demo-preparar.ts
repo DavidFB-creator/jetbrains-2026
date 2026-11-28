@@ -9,15 +9,15 @@
  *    If the port is busy it stops and says so, without killing anything.
  * 4. Checks /api/salud?ia=1. If the AI doesn't answer it warns about plan B and carries on.
  * 5. Runs `seed:clase -- --students 20 --speed 10 --tutor 0` and shows the size of the groups.
- * 6. Prints the URLs to open and how to stop the server, which stays running.
+ * 6. Prints the URLs to open. The server stays running: `npm run demo:parar` stops it.
  */
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
-import net from "node:net";
 import path from "node:path";
 import type { Salud } from "../app/api/salud/estado";
 import type { ApiGroup } from "../lib/seed/resolver";
-import { groupsSummary, isBuildInput, needsBuild, parseDemoArgs, saludSummary, seedSummary, stopCommand } from "./demo-report";
+import { formatPidFile, groupsSummary, isBuildInput, needsBuild, parseDemoArgs, saludSummary, seedSummary } from "./demo-report";
+import { portBusy } from "./demo-puerto";
 
 // `npm run demo:preparar` always runs from the repository root.
 const ROOT = process.cwd();
@@ -32,27 +32,6 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const step = (text: string) => console.log(`\n▸ ${text}`);
 
 class DemoError extends Error {}
-
-/** Busy if something answers on localhost:port or the port can't be bound. Never touches that process. */
-async function portBusy(port: number): Promise<boolean> {
-  const answers = await new Promise<boolean>((resolve) => {
-    const socket = net.connect({ port, host: "localhost" });
-    socket.setTimeout(1_000);
-    const done = (busy: boolean) => {
-      socket.destroy();
-      resolve(busy);
-    };
-    socket.once("connect", () => done(true));
-    socket.once("timeout", () => done(false));
-    socket.once("error", () => done(false));
-  });
-  if (answers) return true;
-  return new Promise<boolean>((resolve) => {
-    const server = net.createServer();
-    server.once("error", () => resolve(true));
-    server.listen(port, () => server.close(() => resolve(false)));
-  });
-}
 
 /** npm scripts through the shell, so `npm` works the same on Windows. The arguments are fixed. */
 function npm(args: string, opts: { quiet?: boolean } = {}): { ok: boolean; output: string } {
@@ -120,7 +99,7 @@ function startServer(port: number): ChildProcess {
   });
   closeSync(log);
   child.unref();
-  if (child.pid) writeFileSync(PID_FILE, `${child.pid}\n`);
+  if (child.pid) writeFileSync(PID_FILE, formatPidFile(child.pid, port));
   return child;
 }
 
@@ -187,7 +166,7 @@ async function main() {
   if (await portBusy(port)) {
     throw new DemoError(
       `El puerto ${port} está ocupado: ya hay algo escuchando en ${base}. No he tocado nada.\n` +
-        `  Si es una demo anterior, párala (su PID está en data/demo-server.pid). O usa otro puerto: npm run demo:preparar -- --port ${port + 1}`,
+        `  Si es una demo anterior, párala con npm run demo:parar. O usa otro puerto: npm run demo:preparar -- --port ${port + 1}`,
     );
   }
 
@@ -224,7 +203,7 @@ async function main() {
   console.log(`\n✔ Demo lista en ${seconds} s. El servidor sigue corriendo.`);
   console.log(`  Profesor: ${base}/profesor`);
   console.log(`  Alumno:   ${base}/alumno   (sin sesión te lleva a la portada para poner un nombre)`);
-  console.log(`  Para pararlo: ${stopCommand(server.pid ?? 0, process.platform)}`);
+  console.log("  Para pararlo: npm run demo:parar");
   if (!seed.ok) process.exitCode = 1;
 }
 
