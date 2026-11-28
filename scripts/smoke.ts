@@ -6,6 +6,7 @@
  *   npm run smoke -- --url http://localhost:3000 [--codigo 424242] [--sin-ia] [--si]
  *
  * --codigo: teacher code for /api/clase/* (by default PROFESOR_CODIGO from the environment or .env.local).
+ *           Against `demo:preparar`, pass the one it prints: --codigo <the one after «código de profesor:»>.
  * --sin-ia: the server has no OpenAI key (the CI): /api/salud must say so and the Tutor must
  *           answer with a fallback hint. Without it, it works with or without the AI.
  * --si:     run even if the class already has students. The smoke adds a student «Smoke HH:MM:SS»
@@ -104,6 +105,7 @@ async function main() {
   await check("GET /api/clase/mapa con x-profesor-codigo → 200", async () => {
     expect(code !== null, "no tengo el código de profesor: pásalo con --codigo o ponlo en PROFESOR_CODIGO");
     const res = await get("/api/clase/mapa", { headers: teacher });
+    expect(res.status !== 401, `respondió 401. ${MISSING_CODE_HELP}`);
     expect(res.status === 200, `respondió ${res.status}`);
     return "200";
   });
@@ -142,7 +144,11 @@ async function main() {
     expect(res.status === 200, `respondió ${res.status}`);
     const body = (await res.json()) as { attemptId: number; passed: boolean };
     expect(typeof body.attemptId === "number" && body.passed === false, `respondió ${JSON.stringify(body)}`);
-    const mapa = (await (await get("/api/clase/mapa", { headers: teacher })).json()) as {
+    // Without the teacher code the map answers 401: say that, not «the student isn't in the map» (R1-2).
+    const mapRes = await get("/api/clase/mapa", { headers: teacher });
+    expect(mapRes.status !== 401, `el intento se ha guardado, pero no puedo leer el mapa. ${MISSING_CODE_HELP}`);
+    expect(mapRes.status === 200, `/api/clase/mapa respondió ${mapRes.status}`);
+    const mapa = (await mapRes.json()) as {
       students: { id: string; name: string }[];
       cells: { studentId: string; exerciseId: string; attempts: number }[];
     };
