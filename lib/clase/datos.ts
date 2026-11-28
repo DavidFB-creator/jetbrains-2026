@@ -6,8 +6,8 @@ import { getExercises } from "@/lib/exercises";
 import { buildClassMap, type ClassMap } from "./mapa";
 
 /** Current class map from the database. Always read at request time: it is live data. */
-export async function getClassMap(now: Date = new Date()): Promise<ClassMap> {
-  await connection();
+export async function getClassMap(now?: Date): Promise<ClassMap> {
+  await connection(); // callers with a try/catch must await connection() before it (see the route)
   const [exercises, students, attempts] = await Promise.all([
     getExercises(),
     db
@@ -27,6 +27,6 @@ export async function getClassMap(now: Date = new Date()): Promise<ClassMap> {
     students,
     exercises: exercises.map(({ id, title }) => ({ id, title })),
     attempts,
-    now,
+    now: now ?? new Date(), // read after connection(): only at request time
   });
 }
