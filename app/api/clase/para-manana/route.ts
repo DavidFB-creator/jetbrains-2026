@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { NotEnoughDataError } from "@/lib/ai/analista-manana";
-import { AiUnavailableError } from "@/lib/ai/client";
+import { aiErrorHint, AiUnavailableError } from "@/lib/ai/client";
 import { PLAN_STATUSES, createPlan, updatePlan } from "@/lib/clase/para-manana";
 
 const MAX_NOTES = 6_000;
@@ -24,6 +24,8 @@ export async function POST() {
       return error("La IA no está configurada todavía: falta la clave de OpenAI en el servidor.", 503);
     }
     console.error("POST /api/clase/para-manana", e);
+    const hint = aiErrorHint(e); // what to change in .env.local, if it is a known configuration error
+    if (hint) console.warn(`Analista (para mañana): ${hint}`);
     return error("La IA no ha podido proponer el calentamiento. Puedes volver a intentarlo.", 502);
   }
 }

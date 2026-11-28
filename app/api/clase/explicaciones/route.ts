@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { ExplanationsError } from "@/lib/ai/analista";
-import { AiUnavailableError } from "@/lib/ai/client";
+import { aiErrorHint, AiUnavailableError } from "@/lib/ai/client";
 import { UnknownMisconceptionError, chooseExplanation, createExplanation } from "@/lib/clase/explicaciones";
 import { MISCONCEPTION_IDS } from "@/lib/types";
 
@@ -36,6 +36,8 @@ export async function POST(request: Request) {
       return error("La IA no está configurada todavía: falta la clave de OpenAI en el servidor.", 503);
     }
     console.error("POST /api/clase/explicaciones", e);
+    const hint = aiErrorHint(e); // what to change in .env.local, if it is a known configuration error
+    if (hint) console.warn(`Analista (explicaciones): ${hint}`);
     const detail = e instanceof ExplanationsError ? ` ${e.message}` : "";
     return error(`La IA no ha podido proponer explicaciones.${detail} Puedes volver a intentarlo.`, 502);
   }

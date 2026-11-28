@@ -1,5 +1,6 @@
+import OpenAI from "openai";
 import { eq } from "drizzle-orm";
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { proposeExplanations } from "@/lib/ai/analista";
 import { AiUnavailableError } from "@/lib/ai/client";
 import { getLatestExplanations } from "@/lib/clase/explicaciones";
@@ -96,6 +97,40 @@ describe("POST /api/clase/explicaciones", () => {
     expect(res.status).toBe(502);
     expect(await res.json()).toEqual({ error: expect.any(String) });
     expect((await db.select().from(schema.explanations)).length).toBe(before);
+  });
+});
+
+describe("POST /api/clase/explicaciones: errores de configuración de la IA", () => {
+  afterEach(() => vi.restoreAllMocks()); // console spies
+  const unsupportedReasoning = () => {
+    const message = "Unsupported parameter: 'reasoning.effort' is not supported with this model.";
+    return OpenAI.APIError.generate(
+      400,
+      { error: { code: "unsupported_parameter", param: "reasoning.effort", message } },
+      message,
+      new Headers(),
+    );
+  };
+
+  it("deja en el log qué cambiar en .env.local y el profesor ve el mismo error de siempre", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.mocked(proposeExplanations).mockRejectedValueOnce(unsupportedReasoning());
+
+    const res = await post({ category: "range_includes_end" });
+    expect(res.status).toBe(502);
+    expect(await res.json()).toEqual({
+      error: "La IA no ha podido proponer explicaciones. Puedes volver a intentarlo.",
+    });
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("OPENAI_REASONING_EFFORT=default"));
+  });
+
+  it("con un error que no es de configuración no añade pista", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.mocked(proposeExplanations).mockRejectedValueOnce(new Error("timeout"));
+    expect((await post({ category: "range_includes_end" })).status).toBe(502);
+    expect(warn).not.toHaveBeenCalled();
   });
 });
 

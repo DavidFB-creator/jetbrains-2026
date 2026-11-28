@@ -1,4 +1,5 @@
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import OpenAI from "openai";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { proposeWarmUp, NotEnoughDataError, type WarmUp } from "@/lib/ai/analista-manana";
 import { AiUnavailableError } from "@/lib/ai/client";
 import { getClassGroups } from "@/lib/clase/datos";
@@ -92,6 +93,25 @@ describe("POST /api/clase/para-manana", () => {
     expect((await POST()).status).toBe(503);
     vi.mocked(proposeWarmUp).mockRejectedValueOnce(new Error("timeout"));
     expect((await POST()).status).toBe(502);
+  });
+});
+
+describe("POST /api/clase/para-manana: errores de configuración de la IA", () => {
+  afterEach(() => vi.restoreAllMocks()); // console spies
+  it("deja en el log qué cambiar en .env.local y el profesor ve el mismo error de siempre", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const message = "The model `modelo-de-prueba` does not exist or you do not have access to it.";
+    vi.mocked(proposeWarmUp).mockRejectedValueOnce(
+      OpenAI.APIError.generate(404, { error: { code: "model_not_found", message } }, message, new Headers()),
+    );
+
+    const res = await POST();
+    expect(res.status).toBe(502);
+    expect(await res.json()).toEqual({
+      error: "La IA no ha podido proponer el calentamiento. Puedes volver a intentarlo.",
+    });
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("cambia OPENAI_MODEL"));
   });
 });
 
