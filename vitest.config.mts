@@ -11,6 +11,8 @@ export default defineConfig({
   },
   test: {
     environment: "node",
+    // Tests never touch data/app.db: each test file gets its own in-memory SQLite.
+    env: { DATABASE_URL: ":memory:" },
     include: ["**/*.test.ts", "**/*.test.tsx"],
     exclude: ["node_modules/**", ".next/**"],
   },
