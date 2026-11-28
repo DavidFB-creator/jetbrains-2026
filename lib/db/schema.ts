@@ -1,0 +1,89 @@
+// Database schema: the contract in agents/FLUJO.md («Base de datos»).
+// Only ADD columns or tables here; never rename or delete them.
+import { index, integer, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { MISCONCEPTION_IDS, type ExplanationOption } from "../types"; // relative: drizzle-kit loads this file too
+
+const createdAt = () =>
+  integer("created_at", { mode: "timestamp_ms" })
+    .notNull()
+    .$defaultFn(() => new Date());
+
+const id = () => integer("id").primaryKey({ autoIncrement: true });
+
+export const students = sqliteTable("students", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  name: text("name").notNull(),
+  createdAt: createdAt(),
+});
+
+export const attempts = sqliteTable(
+  "attempts",
+  {
+    id: id(),
+    studentId: text("student_id")
+      .notNull()
+      .references(() => students.id),
+    exerciseId: text("exercise_id").notNull(),
+    answer: text("answer").notNull(), // code (fix, parsons) or prediction (predict)
+    output: text("output").notNull(),
+    passed: integer("passed", { mode: "boolean" }).notNull(),
+    timedOut: integer("timed_out", { mode: "boolean" }).notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("attempts_student_exercise_idx").on(t.studentId, t.exerciseId)],
+);
+
+export const tutorMessages = sqliteTable(
+  "tutor_messages",
+  {
+    id: id(),
+    studentId: text("student_id")
+      .notNull()
+      .references(() => students.id),
+    exerciseId: text("exercise_id").notNull(),
+    role: text("role", { enum: ["student", "tutor"] }).notNull(),
+    text: text("text").notNull(),
+    hintLevel: integer("hint_level"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("tutor_messages_student_exercise_idx").on(t.studentId, t.exerciseId)],
+);
+
+/** The latest diagnosis of each student and exercise is the current one: it is their memory. */
+export const diagnoses = sqliteTable(
+  "diagnoses",
+  {
+    id: id(),
+    studentId: text("student_id")
+      .notNull()
+      .references(() => students.id),
+    exerciseId: text("exercise_id").notNull(),
+    attemptId: integer("attempt_id").references(() => attempts.id),
+    category: text("category", { enum: [...MISCONCEPTION_IDS, "other"] }).notNull(),
+    confidence: real("confidence").notNull(), // 0..1
+    evidence: text("evidence").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("diagnoses_student_exercise_idx").on(t.studentId, t.exerciseId)],
+);
+
+export const explanations = sqliteTable("explanations", {
+  id: id(),
+  category: text("category", { enum: [...MISCONCEPTION_IDS, "other"] }).notNull(),
+  options: text("options", { mode: "json" }).$type<ExplanationOption[]>().notNull(), // 2–3 options
+  chosenIndex: integer("chosen_index"),
+  editedText: text("edited_text"),
+  createdAt: createdAt(),
+});
+
+export const plans = sqliteTable("plans", {
+  id: id(),
+  proposal: text("proposal", { mode: "json" }).$type<unknown>().notNull(),
+  status: text("status", { enum: ["draft", "approved", "discarded"] })
+    .notNull()
+    .default("draft"),
+  teacherNotes: text("teacher_notes"),
+  createdAt: createdAt(),
+});
