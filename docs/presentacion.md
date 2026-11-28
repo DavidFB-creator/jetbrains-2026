@@ -40,7 +40,7 @@ Contenido diapositiva a diapositiva, listo para pasar a slides. Cada diapositiva
 ## 4. El alumno: aprender sin que le den la respuesta
 
 - Tres tipos de ejercicio sobre bucles y `range`: **arreglar el bug**, **predecir la salida** y **ordenar líneas** (Parsons). En total son 8 y cubren los 6 errores típicos. [`lib/exercises/data/`]
-- El código se ejecuta **de verdad en el navegador** (Pyodide) y se compara con la salida esperada. [`PLAN.md`, §5]
+- El código se ejecuta **de verdad en el navegador** (Pyodide) y se compara con la salida esperada. [`PLAN.md`, §5] En **predecir**, si falla, el alumno ve la salida real, pero no puede copiarla y volver a comprobar: antes tiene que explicarle al Tutor la diferencia («Yo esperaba… y sale…, ¿por qué?»). El bloqueo se mantiene al recargar y el mensaje queda en su ficha. [PR #81]
 - El **Tutor** da pistas en tres escalones (una pregunta, dónde mirar y un ejemplo parecido) y solo sube de escalón si el alumno vuelve a fallar. [`agents/FLUJO.md`, «Contratos»; PR #32]
 - Un **filtro en el código** revisa cada respuesta del modelo. Si da la solución o la salida esperada, el alumno recibe la pista de reserva. El revisor lo atacó con respuestas trampa: en la ronda 1 se colaba «Imprime 0, 1 y 2»; tras el arreglo, **16 de 16** casos salen como se esperaba (se bloquean las trampas y pasan las preguntas legítimas). [PR #32, reviews de las rondas 1 y 2]
 
@@ -99,7 +99,6 @@ Contenido diapositiva a diapositiva, listo para pasar a slides. Cada diapositiva
 ## 9. Límites y siguiente paso
 
 - **Exceso de confianza en lo ambiguo**: en los casos ambiguos el Diagnosticador acierta, pero con una confianza media de 0,99, así que no avisa de que el caso es dudoso. Siguiente paso: pedirle en el prompt que baje la confianza cuando dos errores encajan. [`docs/eval-diagnosticador.md`]
-- **Predecir vale sobre todo al primer intento**: cuando falla, el alumno ve la salida real, y el segundo intento ya no mide lo que pensaba. [#62 y #65]
 - **No está probado con alumnos reales**: los 20 alumnos de la demo son simulados y los casos de la evaluación los escribió el equipo. Siguiente paso: una clase de verdad.
 - **Un solo tema**: bucles y `range` en Python. Los ejercicios y los errores son datos (JSON), así que añadir un tema es añadir contenido, pero no lo hemos probado. [`PLAN.md`, §7; `lib/exercises/data/`]
 
@@ -126,6 +125,9 @@ Con tres capas: el prompt del Tutor lo prohíbe, un filtro en el código revisa 
 
 **¿Y si el Diagnosticador se equivoca?**
 Un alumno solo entra en un grupo con confianza ≥ 0,6. El profesor ve, junto a cada grupo, el código del alumno y la frase que justifica el diagnóstico, así que puede no creérselo. En la **ficha del alumno** ve además toda la lista de diagnósticos en orden, con su evidencia y de dónde salió cada uno (#74). Además, el diagnóstico se rehace con cada intento y cada mensaje. Lo hemos medido: 33/34 en casos claros, 5/5 en ambiguos y 7/7 en `other`, con su límite (casos escritos por el equipo). [`docs/eval-diagnosticador.md`]
+
+**En predecir, ¿no puede el alumno copiar la salida real y aprobar?**
+No a la primera. Tras una predicción fallida, «Comprobar» se bloquea hasta que el alumno le explica al Tutor por qué cree que sale lo que sale (la pregunta viene preparada y la puede editar). Ese mensaje lo lee el Diagnosticador y el profesor lo ve en la ficha. El bloqueo sigue aunque recargue la página. [PR #81]
 
 **¿Por qué una lista cerrada de errores y no texto libre?**
 Para que los grupos sean fiables y comparables entre alumnos: con texto libre, «se pasa uno» y «no llega al final» saldrían como dos grupos. El Diagnosticador devuelve JSON validado con uno de los 6 ids o `other`. [`CLAUDE.md`, regla 4]
