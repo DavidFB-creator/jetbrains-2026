@@ -1,0 +1,15 @@
+{
+  "id": "contar-hasta-5",
+  "type": "fix",
+  "title": "Contar hasta 5",
+  "statement": "El programa debería imprimir los números del 1 al 5, uno por línea.",
+  "targetMisconception": "range_includes_end",
+  "code": "for i in range(1, 5):\n    print(i)\n",
+  "solution": "for i in range(1, 6):\n    print(i)\n",
+  "expectedOutput": "1\n2\n3\n4\n5\n",
+  "hints": [
+    "¿Cuál es el último número que imprime ahora? ¿Por qué crees que se para ahí?",
+    "Fíjate en el segundo número que le pasas a range.",
+    "Ejemplo parecido: range(0, 3) da 0, 1 y 2. El segundo número nunca se incluye."
+  ]
+}
