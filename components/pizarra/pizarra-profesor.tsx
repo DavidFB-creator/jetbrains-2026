@@ -5,6 +5,7 @@ import { loginUrl } from "@/components/profesor/sesion";
 import { BOTON_PRIMARIO, BOTON_SECUNDARIO, FOCO, ISLA } from "@/components/ui/estilos";
 import { IconoArreglar, IconoDescargar } from "@/components/ui/iconos";
 import { Kodee } from "@/components/ui/kodee";
+import { EnviarAlDiario } from "./diario";
 import { NOMBRE_COLOR, pizarraPng } from "./dibujar";
 import { crearGuardador, type Guardado } from "./guardar";
 import { historia, historiaInicial } from "./historia";
@@ -228,6 +229,8 @@ export function PizarraProfesor({ initial }: { initial: { strokes: Stroke[]; sha
             <IconoDescargar className="size-4" />
           </button>
         </Grupo>
+        {/* Today's whiteboard to every family, with one sentence (#216). */}
+        <EnviarAlDiario strokes={strokes} />
         <button
           type="button"
           role="switch"
