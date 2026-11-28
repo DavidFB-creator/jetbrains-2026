@@ -5,7 +5,7 @@ import type { RunResult } from "@/lib/pyodide";
 import { formatPythonError } from "@/lib/pyodide";
 import { usePythonRunner } from "@/lib/pyodide/use-python-runner";
 import type { PublicExercise } from "@/lib/types";
-import { saveAttempt, useShowSolved } from "./intento";
+import { saveAttempt, useAfterAttempt } from "./intento";
 import { attemptOutput } from "./resultado";
 import { BotonComprobar, Caja, Correcto, Salida } from "./resultado-panel";
 
@@ -22,7 +22,7 @@ type Checked = { passed: boolean; prediction: string; result: RunResult };
  */
 export function EjercicioPredict({ exercise, nextExerciseId }: Props) {
   const { status, run } = usePythonRunner();
-  const showSolved = useShowSolved(exercise.id);
+  const afterAttempt = useAfterAttempt(exercise.id);
   const [prediction, setPrediction] = useState("");
   const [checking, setChecking] = useState(false);
   const [checked, setChecked] = useState<Checked | null>(null);
@@ -55,7 +55,7 @@ export function EjercicioPredict({ exercise, nextExerciseId }: Props) {
       setNotice(saved.error);
     } else {
       setChecked({ passed: saved.passed, prediction, result });
-      if (saved.passed) showSolved();
+      afterAttempt(saved.passed);
     }
     setChecking(false);
   }

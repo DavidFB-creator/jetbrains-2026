@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { RunResult } from "@/lib/pyodide";
 import { usePythonRunner } from "@/lib/pyodide/use-python-runner";
-import { saveAttempt, useShowSolved } from "./intento";
+import { saveAttempt, useAfterAttempt } from "./intento";
 import { attemptOutput, judge, type Verdict } from "./resultado";
 
 /**
@@ -13,7 +13,7 @@ import { attemptOutput, judge, type Verdict } from "./resultado";
  */
 export function useComprobar(exercise: { id: string; expectedOutput: string }) {
   const { status, run } = usePythonRunner();
-  const showSolved = useShowSolved(exercise.id);
+  const afterAttempt = useAfterAttempt(exercise.id);
   const [checking, setChecking] = useState(false);
   const [verdict, setVerdict] = useState<Verdict | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -40,7 +40,7 @@ export function useComprobar(exercise: { id: string; expectedOutput: string }) {
       timedOut: result.timedOut,
     });
     if (!saved.ok) setNotice(saved.error);
-    else if (passed) showSolved();
+    else afterAttempt(passed);
     setChecking(false);
   }
 
