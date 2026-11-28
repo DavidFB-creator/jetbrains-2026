@@ -3,13 +3,13 @@
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition, type FormEvent } from "react";
 import { NAME_MAX_LENGTH } from "@/app/api/sesion/limites";
-import { BOTON_PRIMARIO, BOTON_SECUNDARIO, CAMPO } from "@/components/ui/estilos";
+import { BOTON_PRIMARIO, CAMPO } from "@/components/ui/estilos";
 import { IconoFlecha } from "@/components/ui/iconos";
 import { Kodee } from "@/components/ui/kodee";
 
 const SIN_CONEXION = "No hay conexión con el servidor. Inténtalo otra vez.";
 
-/** Home form: the student's name, then enter as student or as teacher. */
+/** Home form: the student's name, then enter as a student (the teacher has a choice of its own, #220). */
 export function EntradaForm() {
   const router = useRouter();
   const [name, setName] = useState("");
@@ -84,14 +84,6 @@ export function EntradaForm() {
       >
         {pending ? "Entrando…" : "Entrar como alumno"}
         {!pending && <IconoFlecha className="size-4" />}
-      </button>
-      <button
-        type="button"
-        disabled={pending}
-        onClick={() => startNavigation(() => router.push("/profesor"))}
-        className={`${BOTON_SECUNDARIO} px-4 py-3`}
-      >
-        Soy el profesor
       </button>
     </form>
   );
