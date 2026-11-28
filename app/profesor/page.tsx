@@ -6,6 +6,7 @@ import { ComoEntran } from "@/components/profesor/ComoEntran";
 import { EnlaceTutorias } from "@/components/profesor/EnlaceTutorias";
 import { GruposClase } from "@/components/profesor/GruposClase";
 import { GruposServidor } from "@/components/profesor/GruposServidor";
+import { GruposTrabajo } from "@/components/profesor/GruposTrabajo";
 import { InterruptorProyector } from "@/components/profesor/InterruptorProyector";
 import { MapaClase } from "@/components/profesor/MapaClase";
 import { ParaMananaServidor } from "@/components/profesor/ParaMananaServidor";
@@ -43,6 +44,7 @@ export default function ProfesorPage() {
           ["#atascados-titulo", "Atascados sin pedir ayuda"],
           ["#animo-titulo", "¿Cómo os ha ido?"],
           ["#grupos-titulo", "Errores repetidos"],
+          ["#grupos-trabajo-titulo", "Grupos de trabajo"],
           ["#manana-titulo", "Para mañana"],
         ].map(([href, label]) => (
           <a
@@ -114,6 +116,7 @@ export default function ProfesorPage() {
         <Suspense fallback={<GruposClase />}>
           <GruposServidor />
         </Suspense>
+        <GruposTrabajo />
         <Suspense fallback={<p className="text-xl text-zinc-700 dark:text-zinc-300">Cargando «Para mañana»…</p>}>
           <ParaMananaServidor />
         </Suspense>
