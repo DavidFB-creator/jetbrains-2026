@@ -3,7 +3,6 @@
 import { PythonRunner, type WorkerLike } from "./runner";
 
 export { formatPythonError, parsePythonError } from "./errors";
-export { normalizeOutput, outputsMatch } from "./output";
 export type { PythonErrorInfo } from "./protocol";
 export { DEFAULT_TIMEOUT_MS, PythonRunner, type RunResult, type RunnerStatus } from "./runner";
 
