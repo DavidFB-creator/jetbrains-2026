@@ -3,8 +3,64 @@ import { asc, eq } from "drizzle-orm";
 import { connection } from "next/server";
 import { db, schema } from "@/lib/db";
 import { getExercises, getMisconceptions } from "@/lib/exercises";
+import { buildStudentFile, type StudentFile } from "./ficha";
 import { buildClassGroups, type ClassGroup } from "./grupos";
 import { buildClassMap, type ClassMap } from "./mapa";
+
+/**
+ * One student's file (#69), or null if the student does not exist.
+ * Always read at request time. Callers with a try/catch must await connection() before it.
+ */
+export async function getStudentFile(studentId: string): Promise<StudentFile | null> {
+  await connection();
+  const { students, attempts, diagnoses, tutorMessages } = schema;
+  const [student] = await db
+    .select({ id: students.id, name: students.name })
+    .from(students)
+    .where(eq(students.id, studentId));
+  if (!student) return null;
+
+  const [exercises, misconceptions, attemptRows, diagnosisRows, messageRows] = await Promise.all([
+    getExercises(),
+    getMisconceptions(),
+    db
+      .select({
+        id: attempts.id,
+        studentId: attempts.studentId,
+        exerciseId: attempts.exerciseId,
+        passed: attempts.passed,
+        answer: attempts.answer,
+        createdAt: attempts.createdAt,
+      })
+      .from(attempts)
+      .where(eq(attempts.studentId, studentId)),
+    db
+      .select({
+        id: diagnoses.id,
+        exerciseId: diagnoses.exerciseId,
+        attemptId: diagnoses.attemptId,
+        category: diagnoses.category,
+        confidence: diagnoses.confidence,
+        evidence: diagnoses.evidence,
+        createdAt: diagnoses.createdAt,
+      })
+      .from(diagnoses)
+      .where(eq(diagnoses.studentId, studentId)),
+    db
+      .select({ id: tutorMessages.id, exerciseId: tutorMessages.exerciseId, role: tutorMessages.role, text: tutorMessages.text })
+      .from(tutorMessages)
+      .where(eq(tutorMessages.studentId, studentId)),
+  ]);
+  return buildStudentFile({
+    student,
+    exercises: exercises.map(({ id, title }) => ({ id, title })),
+    attempts: attemptRows,
+    diagnoses: diagnosisRows,
+    messages: messageRows,
+    misconceptions,
+    now: new Date(), // read after connection(): only at request time
+  });
+}
 
 /**
  * Errors of the class grouped by misconception, from the database.

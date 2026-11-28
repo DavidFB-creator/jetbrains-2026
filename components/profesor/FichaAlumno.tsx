@@ -1,0 +1,158 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import type { FileExercise, StudentFile } from "@/lib/clase/ficha";
+import type { CellState } from "@/lib/types";
+import { usePolling } from "./use-polling";
+
+const STATE_LABEL: Record<CellState, { label: string; className: string }> = {
+  solved: { label: "Resuelto", className: "bg-emerald-700 text-white" },
+  in_progress: { label: "Trabajando", className: "bg-amber-300 text-zinc-950" },
+  stuck: { label: "Atascado", className: "bg-red-700 text-white" },
+  not_started: { label: "Sin empezar", className: "bg-zinc-200 text-zinc-800" },
+};
+
+const SOURCE_LABEL = { attempt: "tras un intento", tutor: "tras hablar con el Tutor" } as const;
+
+/**
+ * One student's file in a side <dialog>: state of each exercise and how their
+ * diagnosis evolved turn by turn. Esc (native) or «Cerrar» closes it.
+ */
+export function FichaAlumno({ student, onClose }: { student: { id: string; name: string }; onClose: () => void }) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const status = usePolling<StudentFile>(`/api/clase/alumno/${student.id}`);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (dialog && !dialog.open) dialog.showModal();
+  }, []);
+
+  return (
+    <dialog
+      ref={dialogRef}
+      onClose={onClose}
+      aria-labelledby="ficha-titulo"
+      // Click on the backdrop (the dialog itself, outside the panel) closes it too.
+      onClick={(e) => {
+        if (e.target === e.currentTarget) e.currentTarget.close();
+      }}
+      className="m-0 ml-auto h-dvh max-h-dvh w-full max-w-3xl bg-transparent p-0 backdrop:bg-zinc-950/50"
+    >
+      <div className="flex h-full flex-col bg-zinc-50 text-zinc-950 shadow-2xl">
+        <header className="flex items-start justify-between gap-4 border-b border-zinc-300 bg-white px-6 py-5">
+          <div>
+            <p className="text-base font-medium text-zinc-600">Ficha del alumno</p>
+            <h2 id="ficha-titulo" className="text-3xl font-bold tracking-tight">
+              {student.name}
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={() => dialogRef.current?.close()}
+            className="rounded-md bg-white px-4 py-2 text-lg font-semibold text-zinc-900 ring-1 ring-zinc-400 hover:bg-zinc-100"
+          >
+            Cerrar <span className="text-zinc-500">(Esc)</span>
+          </button>
+        </header>
+
+        <div className="flex-1 overflow-y-auto px-6 py-5">
+          {status.kind === "loading" ? (
+            <p className="text-xl text-zinc-700" role="status">
+              {status.failed ? "No se ha podido cargar la ficha. Reintentando…" : "Cargando la ficha…"}
+            </p>
+          ) : (
+            <FileBody file={status.data} />
+          )}
+        </div>
+      </div>
+    </dialog>
+  );
+}
+
+function FileBody({ file }: { file: StudentFile }) {
+  const active = file.exercises.filter((e) => e.attempts > 0 || e.diagnoses.length > 0 || e.messages.length > 0);
+  const untouched = file.exercises.filter((e) => !active.includes(e));
+  return (
+    <div className="flex flex-col gap-5">
+      {active.length === 0 && (
+        <p className="text-xl text-zinc-700">Todavía no ha empezado ningún ejercicio.</p>
+      )}
+      {active.map((exercise) => (
+        <ExerciseCard key={exercise.id} exercise={exercise} />
+      ))}
+      {untouched.length > 0 && (
+        <p className="text-lg text-zinc-700">
+          <span className="font-semibold text-zinc-900">Sin empezar:</span> {untouched.map((e) => e.title).join(", ")}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function ExerciseCard({ exercise }: { exercise: FileExercise }) {
+  const state = STATE_LABEL[exercise.state];
+  return (
+    <article className="flex flex-col gap-4 rounded-xl bg-white p-5 ring-1 ring-zinc-300">
+      <header className="flex flex-wrap items-center gap-3">
+        <h3 className="text-2xl font-bold">{exercise.title}</h3>
+        <span className={`rounded-full px-3 py-0.5 text-base font-semibold ${state.className}`}>{state.label}</span>
+        <span className="text-base text-zinc-700 tabular-nums">
+          {exercise.attempts} {exercise.attempts === 1 ? "intento" : "intentos"}
+        </span>
+      </header>
+
+      {exercise.diagnoses.length > 0 && (
+        <section>
+          <h4 className="mb-2 text-lg font-semibold">Cómo ha evolucionado el diagnóstico</h4>
+          <ol className="flex flex-col gap-2">
+            {exercise.diagnoses.map((d, i) => (
+              <li key={i} className="flex gap-3">
+                <span
+                  aria-hidden
+                  className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-violet-700 text-sm font-bold text-white"
+                >
+                  {i + 1}
+                </span>
+                <div className="min-w-0 flex-1 rounded-lg bg-violet-50 p-3 ring-1 ring-violet-200">
+                  <p className="text-lg">
+                    <span className="font-semibold">{d.name}</span>{" "}
+                    <span className="tabular-nums text-zinc-700">· confianza {Math.round(d.confidence * 100)} %</span>{" "}
+                    <span className="text-base text-violet-800">· {SOURCE_LABEL[d.source]}</span>
+                  </p>
+                  <p className="text-base text-zinc-800">{d.evidence}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      {exercise.lastAnswer !== null && (
+        <section>
+          <h4 className="mb-1 text-lg font-semibold">Su última respuesta</h4>
+          <pre className="overflow-x-auto rounded-md bg-zinc-900 p-3 font-mono text-base text-zinc-50">
+            {exercise.lastAnswer || "(vacía)"}
+          </pre>
+        </section>
+      )}
+
+      {exercise.messages.length > 0 && (
+        <details>
+          <summary className="cursor-pointer text-lg font-semibold">
+            Conversación con el Tutor (últimos {exercise.messages.length} mensajes)
+          </summary>
+          <ul className="mt-2 flex flex-col gap-2">
+            {exercise.messages.map((m, i) => (
+              <li
+                key={i}
+                className={`rounded-lg p-3 text-base ${m.role === "student" ? "bg-zinc-100" : "bg-sky-50 ring-1 ring-sky-200"}`}
+              >
+                <span className="font-semibold">{m.role === "student" ? "Alumno" : "Tutor"}:</span> {m.text}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </article>
+  );
+}
