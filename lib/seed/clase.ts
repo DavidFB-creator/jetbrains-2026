@@ -4,10 +4,11 @@
  *   npm run seed:clase -- --students 20 --speed 1 --url http://localhost:3000
  *
  * Options:
- *   --students N   number of students (default 20)
+ *   --students N   number of students (default 20), plus the scripted student Hugo Medina
  *   --speed X      speeds up the delays (default 1; with 10 it fills the panel in under a minute)
  *   --url URL      where the app is running (default http://localhost:3000)
- *   --tutor N      maximum calls to the Tutor in the whole run, to save the OpenAI key (default 3; 0 = none)
+ *   --tutor N      maximum calls to the Tutor in the whole run, to save the OpenAI key (default 3; 0 = none).
+ *                  The scripted student (Hugo Medina, see GUION in plan.ts) always sends their one message.
  *   --seed N       same seed, same class (default 1)
  *
  * During the demo, on a class already seeded:
@@ -90,8 +91,8 @@ async function main() {
   async function act(cookie: string, action: Action, name: string) {
     await sleep(action.delayMs);
     if (action.kind === "tutor") {
-      if (!tutorAvailable || tutorBudget <= 0) return;
-      tutorBudget--;
+      if (!tutorAvailable || (!action.always && tutorBudget <= 0)) return;
+      if (!action.always) tutorBudget--;
       const res = await post(`${args.url}/api/tutor`, { exerciseId: action.exerciseId, message: action.message }, cookie);
       if (res.status === 404) {
         tutorAvailable = false;
@@ -136,7 +137,7 @@ async function main() {
   const seconds = Math.round((Date.now() - start) / 1000);
   console.log(
     `\nHecho en ${seconds} s: ${stats.students} alumnos, ${stats.attempts} intentos (${stats.solved} resueltos), ` +
-      `${stats.tutor} mensajes al Tutor, ${stats.errors} errores.`,
+      `${stats.tutor} ${stats.tutor === 1 ? "mensaje" : "mensajes"} al Tutor, ${stats.errors} errores.`,
   );
   if (stats.errors > 0) process.exitCode = 1;
 }

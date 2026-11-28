@@ -53,7 +53,7 @@ Contenido diapositiva a diapositiva, listo para pasar a slides. Cada diapositiva
 - **Mapa en directo**: quién va bien, quién trabaja y quién se ha atascado en cada ejercicio, con «Necesitan apoyo» y «Van sobrados». [`PLAN.md`, §5]
 - **Errores agrupados**: «6 alumnos creen que `range(n)` incluye `n`», con el código real de cada alumno y la frase del Diagnosticador que lo justifica. [`docs/demo.md`: grupos 6 · 4 · 3 · 3 con la clase simulada]
 - **Explicaciones**: para cada grupo, la IA propone una analogía, un dibujo y un ejemplo; el profesor **elige o edita**. **«Para mañana»**: un calentamiento para la próxima clase según lo que más ha fallado; el profesor lo **aprueba o lo descarta**. [`PLAN.md`, §5]
-- **Ficha del alumno**: al pulsar un nombre se ve, por ejercicio, la lista de sus diagnósticos en orden, cada uno con su evidencia y diciendo si salió de un intento o de un mensaje al Tutor. Es la memoria por alumno, a la vista del profesor. [#69, PR #74; ensayo en `docs/demo.md`]
+- **Ficha del alumno**: al pulsar un nombre se ve, por ejercicio, la lista de sus diagnósticos en orden, cada uno con su evidencia y diciendo si salió de un intento o de un mensaje al Tutor. Es la memoria por alumno, a la vista del profesor. En la demo, la de **Hugo Medina**: su intento en «Cuenta atrás» sale `off_by_one`, y tras su mensaje al Tutor («creía que… llegaba hasta el 1») pasa a `range_includes_end`. Así fue en 4 de 4 pruebas con la clave real. [#69, PR #74; #86; `docs/demo.md`]
 
 **Imagen:** captura de `/profesor` con un grupo desplegado y las tres explicaciones, y otra con la ficha de Laura abierta. Si se puede, un GIF del grupo bajando de tamaño con `--resolver 1`.
 
@@ -63,7 +63,7 @@ Contenido diapositiva a diapositiva, listo para pasar a slides. Cada diapositiva
 
 - **Tutor** (alumno): conversa con preguntas y pistas graduales. **Diagnosticador** (sistema): etiqueta el error de fondo con una lista cerrada de 6 errores típicos o `other`, y siempre devuelve JSON validado. **Analista** (profesor): propone explicaciones y el calentamiento. [`PLAN.md`, §6; `CLAUDE.md`, regla 4]
 - **Memoria por alumno**: cada diagnóstico se guarda, y el siguiente se hace con los 10 últimos del alumno delante. [`lib/ai/diagnosticador.ts`, `MAX_PREVIOUS`]
-- **Diagnóstico en varios turnos**: el alumno se vuelve a diagnosticar con cada intento fallido y con cada mensaje al Tutor, así que la etiqueta se afina con la conversación. [`lib/ai/tutor-servicio.ts`]
+- **Diagnóstico en varios turnos**: el alumno se vuelve a diagnosticar con cada intento fallido y con cada mensaje al Tutor, así que la etiqueta puede cambiar con la conversación: Hugo pasa de `off_by_one` a `range_includes_end` cuando explica lo que pensaba (4 de 4 pruebas). [`lib/ai/tutor-servicio.ts`; #86]
 - **Patrones de grupo**: los diagnósticos de toda la clase se agrupan por error, y solo cuentan con confianza ≥ 0,6 si el alumno no lo ha resuelto después. Los grupos los calcula el código, no la IA: así no hay grupos que la IA se invente. [`lib/clase/grupos.ts`]
 
 **Imagen:** diagrama del flujo: intento o mensaje → Diagnosticador (con memoria) → base de datos → grupos → Analista → profesor.
@@ -98,7 +98,7 @@ Contenido diapositiva a diapositiva, listo para pasar a slides. Cada diapositiva
 
 ## 9. Límites y siguiente paso
 
-- **Exceso de confianza en lo ambiguo**: en los casos ambiguos el Diagnosticador acierta, pero con una confianza media de 0,99, así que no avisa de que el caso es dudoso. Siguiente paso: pedirle en el prompt que baje la confianza cuando dos errores encajan. [`docs/eval-diagnosticador.md`]
+- **Exceso de confianza en lo ambiguo**: en los casos ambiguos el Diagnosticador acierta, pero con una confianza media de 0,99, así que no avisa de que el caso es dudoso. Lo mismo con Hugo: cambia de opinión al saber más, pero con 0,99–1,00 de confianza antes y después. Siguiente paso: pedirle en el prompt que baje la confianza cuando dos errores encajan. [`docs/eval-diagnosticador.md`; #86]
 - **No está probado con alumnos reales**: los 20 alumnos de la demo son simulados y los casos de la evaluación los escribió el equipo. Siguiente paso: una clase de verdad.
 - **Un solo tema**: bucles y `range` en Python. Los ejercicios y los errores son datos (JSON), así que añadir un tema es añadir contenido, pero no lo hemos probado. [`PLAN.md`, §7; `lib/exercises/data/`]
 
