@@ -25,6 +25,8 @@ const base = {
   code: text,
   expectedOutput: text,
   hints: z.tuple([text, text, text]),
+  // Optional, for the families' summary (#200): what solving it shows. Filled in with the content.
+  entendidoFamilia: text.optional(),
 };
 // `solution` only exists in `fix`.
 const noSolution = z.never({ error: "solution solo existe en ejercicios fix" }).optional();

@@ -36,6 +36,8 @@ type ExerciseBase = {
   code: string;
   expectedOutput: string;
   hints: [string, string, string]; // 1) a question, 2) where to look, 3) a similar example
+  /** For the families (#200): what solving it shows the student understood, in plain words. Optional. */
+  entendidoFamilia?: string;
 };
 
 /** Full exercise, server only: it has the solution and the hints. */

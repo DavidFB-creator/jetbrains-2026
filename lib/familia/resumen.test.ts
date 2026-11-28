@@ -28,6 +28,18 @@ describe("resumen de la familia (#198)", () => {
     expect(summary.lastActivity).toBe("2026-11-28T10:00:00.000Z");
   });
 
+  it("con entendidoFamilia en el ejercicio, «lo que ya ha entendido» es ese texto (#200)", () => {
+    const summary = buildFamilySummary({
+      studentName: "Ana",
+      exercises: [{ ...exercises[0], entendidoFamilia: "Sabe contar hasta donde se le pide." }],
+      misconceptions: [],
+      attempts: [{ exerciseId: "a", passed: true }],
+      lastActivity: null,
+      officeHours,
+    });
+    expect(summary.solved).toEqual([{ exerciseId: "a", title: "Contar hasta 5", understood: "Sabe contar hasta donde se le pide." }]);
+  });
+
   it("con temaFamilia y consejoFamilia en errores.json, usa esos textos (opcionales en el esquema)", () => {
     const entry = { id: "off_by_one" as const, name: "x", description: "x", example: "x", temaFamilia: "Bucles que cuentan", consejoFamilia: "Contad juntos en voz alta." };
     expect(misconceptionSchema.parse(entry)).toMatchObject({ temaFamilia: "Bucles que cuentan", consejoFamilia: "Contad juntos en voz alta." });
