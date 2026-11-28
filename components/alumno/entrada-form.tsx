@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition, type FormEvent } from "react";
 import { NAME_MAX_LENGTH } from "@/app/api/sesion/limites";
+import { BOTON_PRIMARIO, BOTON_SECUNDARIO, CAMPO } from "@/components/ui/estilos";
+import { IconoFlecha } from "@/components/ui/iconos";
 
 /** Home form: the student's name, then enter as student or as teacher. */
 export function EntradaForm() {
@@ -45,9 +47,9 @@ export function EntradaForm() {
   }
 
   return (
-    <form onSubmit={enterAsStudent} noValidate className="flex w-full max-w-sm flex-col gap-4 text-left">
+    <form onSubmit={enterAsStudent} noValidate className="flex w-full flex-col gap-3 text-left">
       <div className="flex flex-col gap-2">
-        <label htmlFor={inputId} className="text-sm font-medium">
+        <label htmlFor={inputId} className="text-sm font-semibold">
           ¿Cómo te llamas?
         </label>
         <input
@@ -63,7 +65,8 @@ export function EntradaForm() {
           }}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
-          className="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-base text-zinc-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 aria-invalid:border-red-500 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+          placeholder="Por ejemplo, Laura"
+          className={`${CAMPO} py-3 text-base aria-invalid:border-red-600 dark:aria-invalid:border-red-400`}
         />
         <p id={errorId} role="alert" className="min-h-5 text-sm text-red-600 dark:text-red-400">
           {error}
@@ -73,15 +76,16 @@ export function EntradaForm() {
       <button
         type="submit"
         disabled={pending}
-        className="rounded-lg bg-indigo-600 px-4 py-2.5 font-medium text-white hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-60 dark:focus-visible:outline-indigo-400"
+        className={`${BOTON_PRIMARIO} px-4 py-3`}
       >
         {pending ? "Entrando…" : "Entrar como alumno"}
+        {!pending && <IconoFlecha className="size-4" />}
       </button>
       <button
         type="button"
         disabled={pending}
         onClick={() => startNavigation(() => router.push("/profesor"))}
-        className="rounded-lg border border-zinc-300 px-4 py-2.5 font-medium hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-60 dark:border-zinc-700 dark:focus-visible:outline-indigo-400 dark:hover:bg-zinc-800"
+        className={`${BOTON_SECUNDARIO} px-4 py-3`}
       >
         Soy el profesor
       </button>
