@@ -23,6 +23,7 @@
     "@libsql/client": "^0.18.0",
     "codemirror": "^6.0.2",
     "drizzle-orm": "^0.45.4",
+    "geist": "^1.9.2",
     "next": "16.4.6",
     "openai": "^7.65.0",
     "react": "19.3.0",
