@@ -50,6 +50,5 @@ export async function getStuckWithoutHelp(): Promise<StuckWithoutHelp[]> {
     messages: messageRows,
     diagnoses: diagnosisRows,
     misconceptions,
-    now: new Date(), // read after connection(): only at request time
   });
 }

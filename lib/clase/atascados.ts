@@ -1,15 +1,13 @@
-// «Atascados sin pedir ayuda» (#108): pure calculation, no database.
-// «Atascado» is exactly the map's `stuck` (cellState); «sin pedir ayuda» means
-// the student has not written to the Tutor in that exercise.
+// «Atascados sin pedir ayuda» (#108, #122): pure calculation, no database.
+// Only for this notice: someone who keeps trying and failing without asking. That is
+// 3 failed attempts or more in the same exercise (the map's number), not solved, and
+// no message of theirs to the Tutor in it. The map's 5-minute rule is left out on
+// purpose (#122): an exercise left half done is not «not asking», and with that rule
+// the notice filled up 5 minutes after the class started. Time plays no part here, so
+// the list is the same at minute 0 and at minute 15. The map and «Necesitan apoyo»
+// keep their own rule.
 import type { Misconception } from "@/lib/types";
-import {
-  cellState,
-  STUCK_AFTER_MS,
-  STUCK_MIN_FAILED_ATTEMPTS,
-  type MapAttempt,
-  type MapExercise,
-  type MapStudent,
-} from "./mapa";
+import { STUCK_MIN_FAILED_ATTEMPTS, type MapAttempt, type MapExercise, type MapStudent } from "./mapa";
 
 /** Only who wrote: the Tutor's own messages do not count as asking. */
 export type HelpMessage = { studentId: string; exerciseId: string; role: "student" | "tutor" };
@@ -18,7 +16,7 @@ export type LatestDiagnosis = { id: number; studentId: string; exerciseId: strin
 export type StuckExercise = {
   exerciseId: string;
   title: string;
-  /** When the cell became `stuck`: its 3rd failed attempt or 5 minutes after the first, whichever came first. */
+  /** Its 3rd failed attempt: since then it counts for the notice. */
   stuckSince: string;
   /** Readable name of the latest diagnosis in that exercise, if any. */
   diagnosis: string | null;
@@ -26,20 +24,19 @@ export type StuckExercise = {
 
 export type StuckWithoutHelp = { student: MapStudent; exercises: StuckExercise[] };
 
-/** The moment a cell turned `stuck`, with the same two rules as `cellState`. */
-export function stuckSince(attempts: readonly MapAttempt[]): Date {
+/** The moment of the 3rd failed attempt, or null with fewer failures or once it is solved. */
+export function stuckSince(attempts: readonly MapAttempt[]): Date | null {
+  if (attempts.some((a) => a.passed)) return null;
   const times = attempts.map((a) => a.createdAt.getTime()).sort((a, b) => a - b);
-  const byTime = times[0] + STUCK_AFTER_MS;
-  const byAttempts = times.length >= STUCK_MIN_FAILED_ATTEMPTS ? times[STUCK_MIN_FAILED_ATTEMPTS - 1] : Infinity;
-  return new Date(Math.min(byTime, byAttempts));
+  return times.length >= STUCK_MIN_FAILED_ATTEMPTS ? new Date(times[STUCK_MIN_FAILED_ATTEMPTS - 1]) : null;
 }
 
 const key = (studentId: string, exerciseId: string) => `${studentId}\u0000${exerciseId}`;
 
 /**
- * Students with at least one `stuck` exercise where they have not written to
- * the Tutor. Each student's exercises go longest-stuck first, and students are
- * sorted by their longest one.
+ * Students who failed the same exercise 3 times or more, have not solved it and
+ * have not written to the Tutor in it. Each student's exercises go longest first
+ * (by the 3rd failure), and students are sorted by their longest one.
  */
 export function buildStuckWithoutHelp(input: {
   students: readonly MapStudent[];
@@ -48,7 +45,6 @@ export function buildStuckWithoutHelp(input: {
   messages: readonly HelpMessage[];
   diagnoses: readonly LatestDiagnosis[];
   misconceptions: readonly Misconception[];
-  now: Date;
 }): StuckWithoutHelp[] {
   const byCell = new Map<string, MapAttempt[]>();
   for (const a of input.attempts)
@@ -67,13 +63,13 @@ export function buildStuckWithoutHelp(input: {
     const exercises: StuckExercise[] = [];
     for (const exercise of input.exercises) {
       const k = key(student.id, exercise.id);
-      const attempts = byCell.get(k) ?? [];
-      if (cellState(attempts, input.now) !== "stuck" || asked.has(k)) continue;
+      const since = stuckSince(byCell.get(k) ?? []);
+      if (!since || asked.has(k)) continue;
       const diagnosis = latest.get(k);
       exercises.push({
         exerciseId: exercise.id,
         title: exercise.title,
-        stuckSince: stuckSince(attempts).toISOString(),
+        stuckSince: since.toISOString(),
         diagnosis: diagnosis ? nameOf(diagnosis.category) : null,
       });
     }

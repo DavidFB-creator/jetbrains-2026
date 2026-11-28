@@ -4,18 +4,18 @@ import type { StuckWithoutHelp } from "@/lib/clase/atascados";
 import type { MapStudent } from "@/lib/clase/mapa";
 import { usePolling } from "./use-polling";
 
-/** «desde hace 7 min», measured against the moment the data arrived. */
+/** «3.er fallo hace 7 min», measured against the moment the data arrived. */
 function since(iso: string, now: Date): string {
   const minutes = Math.max(0, Math.floor((now.getTime() - new Date(iso).getTime()) / 60_000));
-  if (minutes < 1) return "desde hace menos de 1 min";
-  if (minutes < 60) return `desde hace ${minutes} min`;
+  if (minutes < 1) return "3.er fallo hace menos de 1 min";
+  if (minutes < 60) return `3.er fallo hace ${minutes} min`;
   const hours = Math.floor(minutes / 60);
-  return `desde hace ${hours} h ${minutes % 60} min`;
+  return `3.er fallo hace ${hours} h ${minutes % 60} min`;
 }
 
 /**
- * «Atascados sin pedir ayuda» (#108): stuck in an exercise (same rule as the
- * map) and no message to the Tutor in it. Refreshed every 3 s like the map.
+ * «Atascados sin pedir ayuda» (#108): 3 failures in the same exercise, not
+ * solved, and no message to the Tutor in it (#122). Refreshed every 3 s like the map.
  */
 export function AtascadosSinAyuda({
   onOpen,
@@ -36,7 +36,9 @@ export function AtascadosSinAyuda({
       <h2 id="atascados-titulo" className="text-2xl font-bold text-zinc-950">
         Atascados sin pedir ayuda {list && <span className="tabular-nums text-zinc-600">({list.length})</span>}
       </h2>
-      <p className="mb-3 text-base text-zinc-700">Atascados en un ejercicio sin haber escrito al Tutor en él</p>
+      <p className="mb-3 text-base text-zinc-700">
+        Han fallado 3 veces el mismo ejercicio y no han escrito al Tutor en él
+      </p>
       {!list || !now ? (
         <p className="text-lg text-zinc-700">
           {status.kind === "loading" && status.failed ? "No se puede conectar. Reintentando…" : "Cargando…"}
