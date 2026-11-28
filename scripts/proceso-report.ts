@@ -89,7 +89,7 @@ export function mergeStats(prs: GhPr[]) {
   return { merged: merged.length, marked, logins };
 }
 
-export function renderProceso(prs: GhPr[], issues: GhIssue[], meta: ProcesoMeta): string {
+export function renderProceso(prs: GhPr[], issues: GhIssue[], meta: ProcesoMeta, historia: string[] = []): string {
   const summaries = prs.map(summarizePr).sort((a, b) => a.number - b.number);
   const reviewed = summaries.filter((s) => s.rounds > 0);
   const firstTime = reviewed.filter((s) => s.approved && s.changesRounds === 0);
@@ -149,6 +149,7 @@ export function renderProceso(prs: GhPr[], issues: GhIssue[], meta: ProcesoMeta)
     later.length === 0 ? "Ninguna todavía." : null,
     ...later.map((i) => `- **#${i.number}** ${i.title} · ${i.roles.join(", ") || "sin rol"} · ${i.state === "CLOSED" ? "cerrada" : "abierta"} · abierta por \`${i.author}\``),
     "",
+    ...historia,
     "## Todas las PR",
     "",
     "| PR | Título | Rol | Rondas | Estado |",
