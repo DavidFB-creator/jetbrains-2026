@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { NEEDS_SUPPORT_MIN_STUCK, type ClassMap, type MapCell, type MapStudent } from "@/lib/clase/mapa";
 import type { CellState } from "@/lib/types";
+import { AtascadosSinAyuda } from "./AtascadosSinAyuda";
 import { FichaAlumno } from "./FichaAlumno";
 import { useStudentName } from "./modo-proyector";
 import { REFRESH_MS, usePolling } from "./use-polling";
@@ -62,6 +63,7 @@ export function MapaClase() {
             <Grid map={map} onOpen={setSelected} nameOf={nameOf} />
           </section>
           <aside className="grid gap-6 sm:grid-cols-2 xl:w-80 xl:grid-cols-1">
+            <AtascadosSinAyuda onOpen={setSelected} nameOf={nameOf} />
             <StudentList
               title="Necesitan apoyo"
               description={`Atascados en ${NEEDS_SUPPORT_MIN_STUCK} ejercicios o más`}
