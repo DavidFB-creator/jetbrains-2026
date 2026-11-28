@@ -45,7 +45,7 @@ Todos los comandos se han probado con `npm run demo:preparar` o con `npm run bui
    ```
 
    - **Todo ✅**: sigue con el paso 2. Los 24 alumnos son 20 simulados y siempre 4 de guion: **Hugo Medina** (la ficha), **Elena Rubio** y **Óscar Vega** (atascados sin pedir ayuda) y **Marta Soler** (atascada, pero ha preguntado). Hugo y Marta escriben al Tutor aunque se use `--tutor 0`: son 2 llamadas.
-   - **Los grupos**: en las pruebas salieron 6 · 4 · 3 · 3, 5 · 4 · 3 · 3, 5 · 4 · 3 · 2 · 2 · 1 y 6 · 4 · 3 · 2 · 1 · 1. El grupo grande tiene 5 o 6: di el número que veas.
+   - **Los grupos**: los tres primeros suelen ser **5–6 · 4–5 · 3–4**. El 2026-11-28 salieron 6 · 4 · 3 (#179), 5 · 4 · 4 (#184) y 5 · 5 · 4, con empate en cabeza (#187); y en 3 `demo:preparar` seguidos para la #189, 5 · 4 · 4, 6 · 4 · 3 y 6 · 4 · 3. El grande, «Cree que range(n) incluye n», tiene 5 o 6: di el número que veas.
    - **⚠ en Pyodide** («Pyodide se cargará de internet…»): la copia local no está. Ejecuta `npm install` y vuelve a lanzar `demo:preparar`. Mientras no salga ✅, «Arregla el bug» necesita internet.
    - **Algún ❌ en la IA**: el script avisa del plan B y sigue. Mira la pista que imprime, corrígela, para el servidor y vuelve a lanzarlo. Si no hay forma, la demo sigue con el plan B.
    - **Si el script falla del todo**, usa la «Preparación a mano» del plan B.
@@ -84,8 +84,8 @@ Todos los comandos se han probado con `npm run demo:preparar` o con `npm run bui
 
    Di: «con el código solo, parecía un despiste de uno; al hablar con el Tutor, el Diagnosticador entiende el error de fondo y lo cambia. No es un diagnóstico de un solo disparo». Cierra la ficha.
 
-   En las pruebas con la clave real cambió de `off_by_one` a `range_includes_end` en **50 de 51** (98 %, 2026-11-28: 26 por la API, 21 dentro de `seed:clase` y 4 en `demo:preparar`; solo una vez se quedó en `off_by_one`; #86, #148, #155), pero con confianza 0,99–1,00 en los dos: **no digas que «gana confianza»**, porque ya la tenía alta. Si un día no cambia, la ficha de Laura sirve igual: enseña la lista de diagnósticos de cada intento y cada mensaje.
-3. **Errores agrupados**: «5 alumnos creen que `range(n)` incluye `n`» (di el número que veas: 5 o 6 según la ejecución). Abre los ejemplos: el código real de cada alumno y la frase del Diagnosticador que lo justifica.
+   En las pruebas con la clave real cambió de `off_by_one` a `range_includes_end` en **52 de 53** (98 %, 2026-11-28: 26 por la API, 21 dentro de `seed:clase` y 6 en `demo:preparar`; solo una vez se quedó en `off_by_one`; #86, #148, #155), pero con confianza 0,99–1,00 en los dos: **no digas que «gana confianza»**, porque ya la tenía alta. Si un día no cambia, la ficha de Laura sirve igual: enseña la lista de diagnósticos de cada intento y cada mensaje.
+3. **Errores agrupados**: «5 alumnos creen que `range(n)` incluye `n`» (di el número que veas: 5 o 6 según la ejecución). **Con un empate, este grupo sale primero**: los grupos se ordenan por tamaño y, a igual tamaño, por el orden de `errores.json`, donde `range_includes_end` es el primero (`lib/clase/grupos.ts`). Que no te sorprenda ver otro grupo con el mismo número. En las 6 pruebas del 2026-11-28 nunca quedó por debajo de otro. Abre los ejemplos: el código real de cada alumno y la frase del Diagnosticador que lo justifica.
 4. Pulsa **«Pedir otras propuestas»** (o «Proponer explicaciones» si no lo hiciste antes). En unos 4 s salen tres opciones: analogía, dibujo y ejemplo. Elige una y guárdala. Remarca la regla: **la IA propone, el profesor decide**.
 5. **«Lo he explicado».** Di: «ahora el profesor lo explica a la clase con esta analogía». Pulsa **«Lo he explicado»** en la tarjeta del grupo (#95). Debajo sale «Explicado a las … · desde entonces, **0 de 5** lo han resuelto»: se guarda quién estaba en el grupo en ese momento.
 6. Lanza en la terminal 2:

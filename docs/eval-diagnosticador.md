@@ -15,7 +15,7 @@ Cada intento se diagnostica por separado: el ejercicio, la respuesta, su salida 
 |---|---|---|
 | `range_includes_end` | 100 % (5/5) | 0.99 |
 | `range_starts_at_one` | 100 % (5/5) | 0.99 |
-| `off_by_one` | 80 % (4/5) | 0.98 |
+| `off_by_one` | 80 % (4/5) | 0.99 |
 | `indentation_scope` | 100 % (6/6) | 0.99 |
 | `accumulator_reset` | 100 % (6/6) | 0.99 |
 | `assign_vs_compare` | 100 % (5/5) | 1.00 |
@@ -44,18 +44,18 @@ Filas: error esperado. Columnas: lo que dijo el Diagnosticador.
 
 | Ejercicio | Se acepta | Dijo | Confianza | Por qué es difícil |
 |---|---|---|---|---|
-| `suma-del-1-al-10` | `range_includes_end` o `off_by_one` | ✔ `range_includes_end` | 0.96 | range(1, 10) para sumar del 1 al 10: puede creer que range incluye el final o equivocarse por uno en el límite. |
-| `contar-hasta-5` | `range_starts_at_one` o `off_by_one` | ✔ `range_starts_at_one` | 0.99 | Pone 0 y 5: puede creer que range empieza en 1 o haberse desplazado uno en los límites. |
+| `suma-del-1-al-10` | `range_includes_end` o `off_by_one` | ✔ `range_includes_end` | 0.98 | range(1, 10) para sumar del 1 al 10: puede creer que range incluye el final o equivocarse por uno en el límite. |
+| `contar-hasta-5` | `range_starts_at_one` o `off_by_one` | ✔ `range_starts_at_one` | 0.97 | Pone 0 y 5: puede creer que range empieza en 1 o haberse desplazado uno en los límites. |
 | `cuenta-atras` | `off_by_one` o `range_includes_end` | ✔ `off_by_one` | 1.00 | Sin mensaje no se sabe si se equivoca por uno o cree que el límite se incluye. |
 | `ordenar-suma` | `accumulator_reset` o `indentation_scope` | ✔ `accumulator_reset` | 0.99 | Mete dentro del bucle tanto el acumulador como el print: dos errores a la vez. |
-| `suma-del-1-al-10` | `accumulator_reset` o `indentation_scope` | ✔ `indentation_scope` | 0.99 | El acumulador se reinicia dentro y la suma ha quedado fuera del bucle. |
-| `contar-hasta-5` | `other` | ✔ `other` | 1.00 | Errata de mayúsculas (I en vez de i): NameError, no es un error de range. |
+| `suma-del-1-al-10` | `accumulator_reset` o `indentation_scope` | ✔ `indentation_scope` | 0.98 | El acumulador se reinicia dentro y la suma ha quedado fuera del bucle. |
+| `contar-hasta-5` | `other` | ✔ `other` | 0.99 | Errata de mayúsculas (I en vez de i): NameError, no es un error de range. |
 | `contar-hasta-5` | `other` | ✔ `other` | 0.98 | Ha borrado todo el código: no hay nada que diagnosticar. |
 | `suma-del-1-al-10` | `other` | ✔ `other` | 0.99 | Imprime el texto "total" en lugar de la variable: confusión entre texto y variable. |
 | `cuenta-atras` | `other` | ✔ `other` | 0.99 | El bucle está bien; solo cambia el texto final (sin los signos de exclamación). |
 | `doblar-4-veces` | `other` | ✔ `other` | 0.99 | Falta cerrar un paréntesis: SyntaxError que no tiene que ver con = y ==. |
 | `predecir-sangria` | `other` | ✔ `other` | 0.99 | No es una predicción. |
-| `predecir-range-3` | `other` | ✔ `other` | 0.98 | Los números son correctos pero en una sola línea: es un fallo de formato, no de range. |
+| `predecir-range-3` | `other` | ✔ `other` | 0.99 | Los números son correctos pero en una sola línea: es un fallo de formato, no de range. |
 | `contar-hasta-5` | `range_includes_end` o `off_by_one` | ✔ `range_includes_end` | 0.98 | Parchea el valor (i + 1) en vez del límite: el origen es creer que el 5 entraba, pero el intento muestra un desplazamiento de uno (auditoría #143). |
 | `cuenta-atras` | `off_by_one` o `range_includes_end` | ✔ `off_by_one` | 1.00 | Con el mensaje, puede creer que el límite se incluye; con el código, solo da una vuelta de menos (auditoría #143). |
 

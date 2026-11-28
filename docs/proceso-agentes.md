@@ -10,20 +10,20 @@ Cuatro agentes de Claude de desarrollo (uno por persona y rol) y un agente revis
 
 ## En cifras
 
-- **73 PR** (72 fusionadas) y **325 commits** en `main`.
-- **64 issues**: 16 del backlog inicial y **48 abiertas durante el desarrollo**.
-- **71 rondas de review** del agente revisor en 63 PR: 55 aprobadas a la primera y **8 con cambios pedidos**.
-- **4 comentarios humanos** en las PR (además de las reviews y las respuestas de los agentes).
-- **Fusiones**: 72 PR fusionadas. GitHub no distingue si fusionó el agente o el humano: el revisor usa la misma cuenta (`alvaroelpob`). Desde que el revisor deja el marcador `agent-merge` al fusionar, lleva **37**; las anteriores no se pueden atribuir.
+- **103 PR** (100 fusionadas) y **448 commits** en `main`.
+- **85 issues**: 16 del backlog inicial y **69 abiertas durante el desarrollo**.
+- **103 rondas de review** del agente revisor en 88 PR: 74 aprobadas a la primera y **14 con cambios pedidos**.
+- **12 comentarios humanos** en las PR (además de las reviews y las respuestas de los agentes).
+- **Fusiones**: 100 PR fusionadas. GitHub no distingue si fusionó el agente o el humano: el revisor usa la misma cuenta (`alvaroelpob`). Desde que el revisor deja el marcador `agent-merge` al fusionar, lleva **65**; las anteriores no se pueden atribuir.
 
 ## Roles
 
 | Rol | Qué lleva | PR | Issues |
 |---|---|---|---|
-| `core` | Base de datos, API de ejercicios e intentos y Diagnosticador | 24 | 15 |
-| `alumno` | Pantalla del alumno, Pyodide y Tutor | 12 | 13 |
-| `profesor` | Panel del profesor, grupos, explicaciones y «Para mañana» | 16 | 17 |
-| `contenido` | Ejercicios, errores típicos, alumnos simulados y evaluación | 19 | 19 |
+| `core` | Base de datos, API de ejercicios e intentos y Diagnosticador | 35 | 21 |
+| `alumno` | Pantalla del alumno, Pyodide y Tutor | 14 | 13 |
+| `profesor` | Panel del profesor, grupos, explicaciones y «Para mañana» | 22 | 22 |
+| `contenido` | Ejercicios, errores típicos, alumnos simulados y evaluación | 29 | 29 |
 | revisor | Prueba cada PR, pide cambios, abre issues y fusiona las que aprueba | — | — |
 | humanos | Dirigen, deciden contratos, permisos y prioridades, y comentan | — | — |
 
@@ -38,6 +38,15 @@ Cuatro agentes de Claude de desarrollo (uno por persona y rol) y un agente revis
 - **#120** feat(seed): add students stuck in one exercise, with and without asking · 2 rondas · aprobada
 - **#126** docs(content): add one-page demo cheat sheet · 2 rondas · aprobada
 - **#132** feat(content): add per-agent comparison, findings and human decisions to process report · 2 rondas · aprobada
+- **#152** fix(seed): apply the case audit and remeasure the diagnoser · 2 rondas · aprobada
+- **#171** feat(core): protect the teacher panel and /api/clase with a teacher code · 2 rondas · aprobada
+  - 🔴 R1-1 `proxy.ts`/`lib/profesor/acceso.ts:116`: la cabecera `x-profesor-codigo` no tiene límite de intentos. Medido: 8 códigos malos seguidos por la cabecera → 8 × 401, ningún 429. Y 1000 intentos en 10 s (`xargs -P 32`).…
+- **#172** style(profesor): polish the teacher panel for the projected demo · 2 rondas · aprobada
+  - 🔴 R1-1 Solape con la #173, el rediseño a mano de Jan (#94, label `manual`). Toca los mismos 9 archivos de `components/profesor` y `app/profesor/page.tsx`: al juntarlas hay 9 conflictos. Según «Solapes» en FLUJO.md, se ada…
+- **#176** feat(profesor): finish teacher sign-in, sign-out and expired session · 3 rondas · aprobada
+  - 🔴 R1-1 `app/profesor/entrar/formulario.tsx:10`, `nextPath`: redirección a otra web. El navegador quita los tabuladores y los saltos de línea de las URL, así que `?siguiente=/%09/evil.com` llega como `"/\t/evil.com"`, pasa…
+- **#179** docs(content): add the teacher code to demo, guide and slides · 2 rondas · aprobada
+- **#182** test(core): smoke test with the compiled app in ci, without the openai key · 2 rondas · aprobada
 
 ## Issues abiertas durante el desarrollo
 
@@ -70,7 +79,7 @@ No estaban en el backlog inicial: salieron de las reviews, de probar la app y de
 - **#86** [DEMO] Un alumno guion cuya ficha muestre cómo cambia el diagnóstico al hablar con el Tutor · role:contenido · cerrada · abierta por `alvaroelpob`
 - **#87** [DOCS] FLUJO.md al día: rutas nuevas, carpetas y CI · role:core · cerrada · abierta por `alvaroelpob`
 - **#90** [FEAT] «Lo he explicado»: ver si la explicación del profesor ha funcionado · role:profesor · cerrada · abierta por `alvaroelpob`
-- **#94** [DESIGN] Rediseño del frontend del alumno (a mano, Jan) · role:alumno · abierta · abierta por `alvaroelpob`
+- **#94** [DESIGN] Rediseño del frontend del alumno (a mano, Jan) · role:alumno · cerrada · abierta por `alvaroelpob`
 - **#97** [DEMO] npm run demo:preparar: la demo lista con un solo comando · role:core · cerrada · abierta por `alvaroelpob`
 - **#98** [DOCS] Hoja de evidencias por criterio del jurado, todo medido · role:contenido · cerrada · abierta por `alvaroelpob`
 - **#101** [FEAT] Resumen de la clase al terminar, listo para imprimir · role:profesor · cerrada · abierta por `alvaroelpob`
@@ -87,10 +96,31 @@ No estaban en el backlog inicial: salieron de las reviews, de probar la app y de
 - **#124** [DEMO] Chuleta de una página para el escenario, con «Cómo entran los alumnos» · role:contenido · cerrada · abierta por `alvaroelpob`
 - **#127** [UX] Los scripts no enseñan la traza de pila en los errores esperados · role:core · cerrada · abierta por `alvaroelpob`
 - **#128** [DOCS] Proceso con agentes: comparativa por agente, hallazgos del revisor y decisiones humanas · role:contenido · cerrada · abierta por `alvaroelpob`
-- **#131** [EVAL] ¿Se puede calibrar la confianza del Diagnosticador con el prompt? Medirlo sin cambiar la app · role:core · abierta · abierta por `alvaroelpob`
-- **#134** [A11Y] Pasada de accesibilidad del panel del profesor y del resumen · role:profesor · abierta · abierta por `alvaroelpob`
+- **#131** [EVAL] ¿Se puede calibrar la confianza del Diagnosticador con el prompt? Medirlo sin cambiar la app · role:core · cerrada · abierta por `alvaroelpob`
+- **#134** [A11Y] Pasada de accesibilidad del panel del profesor y del resumen · role:profesor · cerrada · abierta por `alvaroelpob`
 - **#135** [DEMO] Guion y chuleta al día con el criterio nuevo de «Atascados sin pedir ayuda» · role:contenido · cerrada · abierta por `alvaroelpob`
-- **#137** [DOCS] Presentación al día: lo nuevo del profesor, el proceso con datos y los límites · role:contenido · abierta · abierta por `alvaroelpob`
+- **#137** [DOCS] Presentación al día: lo nuevo del profesor, el proceso con datos y los límites · role:contenido · cerrada · abierta por `alvaroelpob`
+- **#140** [UX] Ordenar y filtrar el mapa: quién necesita ayuda arriba, sin saltos · role:profesor · cerrada · abierta por `alvaroelpob`
+- **#141** [PEDAGOGÍA] Auditoría de las pistas de reserva: el plan B sin IA no puede dar la solución · role:contenido · cerrada · abierta por `alvaroelpob`
+- **#143** [EVAL] Segunda anotación de los 46 casos: ¿son correctas las etiquetas que sostienen el 33/34? · role:contenido · cerrada · abierta por `alvaroelpob`
+- **#147** [TEST] Integración del guion actual: explicado, atascados, resumen, acceso y +15 min · role:core · cerrada · abierta por `alvaroelpob`
+- **#148** [EVAL] Aplicar la auditoría: 2 casos claros pasan a ambiguos, y volver a medir · role:contenido · cerrada · abierta por `alvaroelpob`
+- **#149** [FEAT] Descargar la clase en CSV para la hoja del profesor · role:profesor · cerrada · abierta por `alvaroelpob`
+- **#151** [CARGA] 25 alumnos pulsan «Comprobar» a la vez: ¿aguantan la IA y la SQLite? · role:core · cerrada · abierta por `alvaroelpob`
+- **#154** [FEAT] Mirar la clase por ejercicio: respuestas agrupadas por lo que imprimen · role:profesor · cerrada · abierta por `alvaroelpob`
+- **#155** [DEMO] Hugo no cambia de diagnóstico 1 de cada 9 veces: hacerlo fiable para el directo · role:contenido · cerrada · abierta por `alvaroelpob`
+- **#157** [DEMO] Pyodide servido por la propia app, con el CDN de reserva: «Arregla el bug» sin wifi · role:core · cerrada · abierta por `alvaroelpob`
+- **#159** [SEGURIDAD] Código de profesor: el panel y /api/clase/* abiertos a cualquier alumno · role:core · cerrada · abierta por `alvaroelpob`
+- **#160** [PULIDO] El panel del profesor, entero y proyectado, siguiendo la chuleta de la demo · role:profesor · cerrada · abierta por `alvaroelpob`
+- **#161** [UX] Entrar y salir del panel con el código de profesor · role:profesor · cerrada · abierta por `alvaroelpob`
+- **#162** [PULIDO] Seed en UTF-8 y guía del profesor con el mapa ordenado, la vista por ejercicio y el CSV · role:contenido · cerrada · abierta por `alvaroelpob`
+- **#167** [PULIDO] Guion y chuleta: Pyodide ya va en local, solo la IA necesita red · role:contenido · cerrada · abierta por `alvaroelpob`
+- **#168** [PULIDO] Guion, guía y presentación con el código de profesor · role:contenido · cerrada · abierta por `alvaroelpob`
+- **#174** [DOCS] README.md para el jurado: qué es, cómo probarlo y dónde está cada evidencia · role:contenido · cerrada · abierta por `alvaroelpob`
+- **#178** [TEST] Red de seguridad: toda ruta del profesor pide el código, y el alumno nunca ve datos de otros · role:core · cerrada · abierta por `alvaroelpob`
+- **#181** [CI] Smoke test con la app compilada y arrancada, sin la clave de OpenAI · role:core · cerrada · abierta por `alvaroelpob`
+- **#184** docs(contenido): chuleta 2:00 and 3:45 match the demo after #172 · role:contenido · cerrada · abierta por `alvaroelpob`
+- **#187** docs(contenido): refresh evidencias.md after the redesign, sign-in and smoke test · role:contenido · abierta · abierta por `alvaroelpob`
 
 ## Comparativa por agente
 
@@ -98,10 +128,10 @@ Cada rol lo lleva un agente de desarrollo. «Respuesta»: tiempo medio desde una
 
 | Agente | PR (fusionadas) | Rondas de review | PR con cambios pedidos | Respuesta a los cambios | Commits por PR | Sus issues, por tipo |
 |---|---|---|---|---|---|---|
-| `core` | 24 (24) | 18 | 1 | 2 min (1) | 3,9 | backlog 4, DEMO 2, EVAL 2, FEAT 2, CI 1, DOCS 1, FIX 1, TEST 1, UX 1 |
-| `alumno` | 12 (12) | 12 | 1 | 2 min (1) | 4,3 | FIX 5, backlog 4, A11Y 1, DESIGN 1, PEDAGOGÍA 1, UX 1 |
-| `profesor` | 16 (16) | 16 | 0 | — | 3,8 | FIX 6, backlog 4, FEAT 4, UX 2, A11Y 1 |
-| `contenido` | 19 (19) | 25 | 6 | 2 min (6) | 4,2 | DOCS 8, DEMO 5, backlog 4, EVAL 1, FIX 1 |
+| `core` | 35 (34) | 27 | 3 | 4 min (3) | 3,5 | backlog 4, DEMO 3, TEST 3, CI 2, EVAL 2, FEAT 2, CARGA 1, DOCS 1, FIX 1, SEGURIDAD 1, UX 1 |
+| `alumno` | 14 (14) | 14 | 1 | 2 min (1) | 4,9 | FIX 5, backlog 4, A11Y 1, DESIGN 1, PEDAGOGÍA 1, UX 1 |
+| `profesor` | 22 (22) | 25 | 2 | 1 min (2) | 3,9 | FEAT 6, FIX 6, backlog 4, UX 4, A11Y 1, PULIDO 1 |
+| `contenido` | 29 (29) | 37 | 8 | 2 min (8) | 3,8 | DOCS 9, DEMO 6, backlog 4, EVAL 3, PULIDO 3, sin etiqueta 2, FIX 1, PEDAGOGÍA 1 |
 
 ## Problemas encontrados al revisar o probar
 
@@ -119,6 +149,7 @@ Issues que informan de un problema (`[FIX]`, `[UX]`, `[PEDAGOGÍA]`) o que dicen
 | #119 | #113 | explícito | demo:preparar --clase: arrancar para una clase real sin alumnos inventados | `alvaroelpob` | cerrada |
 | #122 | #120 | explícito | «Atascados sin pedir ayuda» se llena a los 5 minutos: criterio solo para el aviso | `alvaroelpob` | cerrada |
 | #127 | #125 | explícito | Los scripts no enseñan la traza de pila en los errores esperados | `alvaroelpob` | cerrada |
+| #159 | #158 | explícito | Código de profesor: el panel y /api/clase/* abiertos a cualquier alumno | `alvaroelpob` | cerrada |
 
 ### Mencionan una PR (origen sin confirmar)
 
@@ -136,8 +167,10 @@ La issue cita una PR anterior, pero no dice que saliera de ella: puede ser el or
 | #60 | #45 | Pista de configuración en los errores de IA del Analista | `alvaroelpob` | cerrada |
 | #68 | #41 | Tutor «escribiendo…» y lista de ejercicios plegable en el móvil | `alvaroelpob` | cerrada |
 | #115 | #111 | next dev recarga sin parar con una base de datos dentro del proyecto | `alvaroelpob` | cerrada |
+| #140 | #88 | Ordenar y filtrar el mapa: quién necesita ayuda arriba, sin saltos | `alvaroelpob` | cerrada |
+| #161 | #138 | Entrar y salir del panel con el código de profesor | `alvaroelpob` | cerrada |
 
-Sin ninguna PR en el texto: #23, #47, #79 (sin datos en el repositorio para enlazarlas).
+Sin ninguna PR en el texto: #23, #47, #79, #141 (sin datos en el repositorio para enlazarlas).
 
 ## Cuando los humanos dirigieron
 
@@ -145,8 +178,10 @@ Lo que GitHub registra: los labels `needs-human` (un agente se bloquea y pide a 
 
 | Label | Issue o PR | Puesto por | Quitado por | Cómo se resolvió (último comentario) | Estado |
 |---|---|---|---|---|---|
-| `manual` | #94 Rediseño del frontend del alumno (a mano, Jan) | `alvaroelpob`, 16:37 | sigue puesto | — | abierta |
+| `manual` | #94 Rediseño del frontend del alumno (a mano, Jan) | `alvaroelpob`, 16:37 | sigue puesto | — | cerrada |
 | `needs-human` | #115 next dev recarga sin parar con una base de datos dentro del proyecto | `DavidFB-creator`, 17:31 | `alvaroelpob`, 17:36 | Decisión del revisor: cerrar como «no se reproduce» | cerrada |
+| `manual` | #173 feat(alumno): redesign the student and teacher screens | `JanIluminati`, 18:59 | sigue puesto | — | fusionada |
+| `manual` | #185 style(alumno): show solved exercises and pressed buttons | `JanIluminati`, 19:47 | sigue puesto | — | fusionada |
 
 ## Todas las PR
 
@@ -225,3 +260,33 @@ Lo que GitHub registra: los labels `needs-human` (un agente se bloquea y pide a 
 | #132 | feat(content): add per-agent comparison, findings and human decisions to process report | contenido | 2 | fusionada |
 | #133 | docs(agents): describe the stuck notice criterion in flujo | core | — | fusionada |
 | #136 | docs(content): update demo docs for the new stuck-without-help criterion | contenido | 1 | fusionada |
+| #138 | fix(profesor): accessibility pass of the teacher panel and summary | profesor | 1 | fusionada |
+| #139 | docs(content): bring presentation up to date | contenido | 1 | fusionada |
+| #142 | fix(content): audit reference hints and fix countdown hint 2 | contenido | 1 | fusionada |
+| #144 | feat(core): measure a calibrated prompt for the diagnosticador | core | 1 | fusionada |
+| #145 | feat(profesor): sort and filter the class map without rows jumping | profesor | 1 | fusionada |
+| #146 | docs(content): add blind second annotation of the evaluation cases | contenido | 1 | fusionada |
+| #150 | test(core): cover the current demo script end to end | core | 1 | fusionada |
+| #152 | fix(seed): apply the case audit and remeasure the diagnoser | contenido | 2 | fusionada |
+| #153 | feat(profesor): download the class as csv from the summary | profesor | 1 | fusionada |
+| #156 | feat(core): add npm run carga and measure 10, 25 and 40 students at once | core | 1 | fusionada |
+| #158 | feat(profesor): see what the class answered in each exercise | profesor | 1 | fusionada |
+| #163 | test(seed): measure Hugo's diagnosis change and update the rate | contenido | 1 | fusionada |
+| #164 | docs(agents): add per-exercise route to flujo contracts | core | — | fusionada |
+| #165 | feat(core): serve pyodide from the app with the cdn as fallback | core | 1 | fusionada |
+| #166 | fix(seed): run python in utf-8 and update the teacher guide | contenido | 1 | fusionada |
+| #169 | docs(content): pyodide runs locally, only the AI needs internet | contenido | 1 | fusionada |
+| #170 | fix(core): ignore the local pyodide copy in eslint | core | — | fusionada |
+| #171 | feat(core): protect the teacher panel and /api/clase with a teacher code | core | 2 | fusionada |
+| #172 | style(profesor): polish the teacher panel for the projected demo | profesor | 2 | fusionada |
+| #173 | feat(alumno): redesign the student and teacher screens | alumno | 1 | fusionada |
+| #175 | docs(content): add README for the jury | contenido | 1 | fusionada |
+| #176 | feat(profesor): finish teacher sign-in, sign-out and expired session | profesor | 3 | fusionada |
+| #177 | docs(agents): add the teacher code contract to flujo | core | — | fusionada |
+| #179 | docs(content): add the teacher code to demo, guide and slides | contenido | 2 | fusionada |
+| #180 | test(core): add a safety net for teacher routes and student data | core | 1 | fusionada |
+| #182 | test(core): smoke test with the compiled app in ci, without the openai key | core | 2 | fusionada |
+| #183 | test(core): break the matcher to see the smoke fail (do not merge) | — | — | cerrada |
+| #185 | style(alumno): show solved exercises and pressed buttons | alumno | 1 | fusionada |
+| #186 | docs(content): match cheat sheet 2:00 and 3:45 with the panel | contenido | 1 | fusionada |
+| #188 | docs(agents): mention the smoke test in the ci rules | core | — | abierta |

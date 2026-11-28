@@ -53,7 +53,7 @@ Contenido diapositiva a diapositiva, listo para pasar a slides. Cada diapositiva
 - **Mapa en directo**: quién va bien, quién trabaja y quién se ha atascado, con «Necesitan apoyo», «Van sobrados» y **«Atascados sin pedir ayuda»**: han fallado 3 veces el mismo ejercicio y no han escrito al Tutor en él. En la clase simulada salen 5, y 2 de ellos no están en «Necesitan apoyo». [#130; `docs/demo.md`] Los alumnos entran con la URL de la red local o un QR («Cómo entran los alumnos»). [#121]
 - **Errores agrupados**: «5 alumnos creen que `range(n)` incluye `n`» (5 o 6 según la ejecución: di el número que veas), con su código y la frase del Diagnosticador. Para cada grupo, la IA propone una analogía, un dibujo y un ejemplo; el profesor **elige o edita**. [`docs/evidencias.md`; `PLAN.md`, §5]
 - **¿Ha servido la explicación?** Tras explicarlo, pulsa **«Lo he explicado»** y la tarjeta cuenta cuántos de ese grupo lo resuelven después: «0 de 5» → «2 de 5» en la prueba. Al terminar, el **resumen de la clase** recoge cifras, errores del día, explicaciones marcadas y el calentamiento **«Para mañana»**, que el profesor aprueba o descarta; se imprime o se guarda en PDF. [#95, #106; `docs/evidencias.md`]
-- **Ficha del alumno**: sus diagnósticos en orden, con su evidencia. La de **Hugo Medina** pasa de `off_by_one` a `range_includes_end` tras su mensaje al Tutor (50 de 51 pruebas). [#74, #86; `docs/demo.md`]
+- **Ficha del alumno**: sus diagnósticos en orden, con su evidencia. La de **Hugo Medina** pasa de `off_by_one` a `range_includes_end` tras su mensaje al Tutor (52 de 53 pruebas). [#74, #86; `docs/demo.md`]
 
 **Imagen:** la tarjeta del grupo con «Lo he explicado» pasando de «0 de 5» a «2 de 5» (captura antes y después, o un GIF), y la ficha de Hugo abierta.
 
@@ -63,7 +63,7 @@ Contenido diapositiva a diapositiva, listo para pasar a slides. Cada diapositiva
 
 - **Tutor** (alumno): conversa con preguntas y pistas graduales. **Diagnosticador** (sistema): etiqueta el error de fondo con una lista cerrada de 6 errores típicos o `other`, y siempre devuelve JSON validado. **Analista** (profesor): propone explicaciones y el calentamiento. [`PLAN.md`, §6; `CLAUDE.md`, regla 4]
 - **Memoria por alumno**: cada diagnóstico se guarda, y el siguiente se hace con los 10 últimos del alumno delante. [`lib/ai/diagnosticador.ts`, `MAX_PREVIOUS`]
-- **Diagnóstico en varios turnos**: el alumno se vuelve a diagnosticar con cada intento fallido y con cada mensaje al Tutor, así que la etiqueta puede cambiar con la conversación: Hugo pasa de `off_by_one` a `range_includes_end` cuando explica lo que pensaba (50 de 51 pruebas). [`lib/ai/tutor-servicio.ts`; #86]
+- **Diagnóstico en varios turnos**: el alumno se vuelve a diagnosticar con cada intento fallido y con cada mensaje al Tutor, así que la etiqueta puede cambiar con la conversación: Hugo pasa de `off_by_one` a `range_includes_end` cuando explica lo que pensaba (52 de 53 pruebas). [`lib/ai/tutor-servicio.ts`; #86]
 - **Patrones de grupo**: los diagnósticos de toda la clase se agrupan por error, y solo cuentan con confianza ≥ 0,6 si el alumno no lo ha resuelto después. Los grupos los calcula el código, no la IA: así no hay grupos que la IA se invente. [`lib/clase/grupos.ts`]
 
 **Imagen:** diagrama del flujo: intento o mensaje → Diagnosticador (con memoria) → base de datos → grupos → Analista → profesor.
@@ -82,8 +82,8 @@ Contenido diapositiva a diapositiva, listo para pasar a slides. Cada diapositiva
 
 ## 8. Cómo lo hicimos: agentes dirigidos por humanos
 
-- **Cuatro agentes de desarrollo y un revisor**, coordinados solo por GitHub. A 2026-11-28, 19:03: **73 PR** y **325 commits** en `main`; **71 rondas de review** en 63 PR, 55 aprobadas a la primera y **8 con cambios pedidos**; 48 issues abiertas durante el desarrollo. [`docs/proceso-agentes.md`, «En cifras»; regenerar antes de presentar]
-- **Por agente**: `core` 24 PR (1 con cambios pedidos), `alumno` 12 (1), `profesor` 16 (0) y `contenido` 19 (6). Cuando se piden cambios, el agente responde en unos 2 minutos, según las horas de GitHub. Las diferencias las explica sobre todo el tipo de issues: `contenido` lleva documentos y demo, y `profesor`, sobre todo arreglos. [`docs/proceso-agentes.md`, «Comparativa por agente»]
+- **Cuatro agentes de desarrollo y un revisor**, coordinados solo por GitHub. A 2026-11-28, 21:03: **103 PR** y **448 commits** en `main`; **103 rondas de review** en 88 PR, 74 aprobadas a la primera y **14 con cambios pedidos**; 69 issues abiertas durante el desarrollo. [`docs/proceso-agentes.md`, «En cifras»; regenerar antes de presentar]
+- **Por agente**: `core` 35 PR (3 con cambios pedidos), `alumno` 14 (1), `profesor` 22 (2) y `contenido` 29 (8). Cuando se piden cambios, el agente responde en 1–4 minutos, según las horas de GitHub. Las diferencias las explica sobre todo el tipo de issues: `contenido` lleva documentos y demo, y `profesor`, funciones y arreglos. [`docs/proceso-agentes.md`, «Comparativa por agente»]
 - **Problemas con origen confirmado** al revisar o probar: #62 (el plan B no funcionaba sin Pyodide, de la #57), #77 (en predecir se podía copiar la salida, de la #72), #122 (el aviso se llenaba a los 5 minutos, de la #120) y #127 (trazas de pila en los scripts, de la #125). [`docs/proceso-agentes.md`, «Con origen confirmado»]
 - **Cuando dirigieron los humanos**: el agente `core` se bloqueó en la #115 (`needs-human`) y a los 5 minutos se cerró como «no se reproduce»; el rediseño del alumno (#94) se sacó del ciclo de agentes a propósito (`manual`) para hacerlo a mano. [`docs/proceso-agentes.md`, «Cuando los humanos dirigieron»]
 
