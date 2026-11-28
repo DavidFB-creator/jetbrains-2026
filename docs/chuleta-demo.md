@@ -1,6 +1,6 @@
 # Chuleta de la demo · Radar de clase
 
-**Antes** (unos 15 min antes): `PROFESOR_CODIGO=<6 cifras>` en `.env.local` → `npm run demo:preparar` → todo ✅, «Pyodide en local», «IA … responde», grupos tipo **5–6 · 4 · 3**, «Demo lista en ~50 s». Abre `/profesor` y **entra con el código** (12 h de sesión), y la portada; zoom 125 %. **Al acabar**: `npm run demo:parar`.
+**Antes** (unos 15 min antes): `PROFESOR_CODIGO=<6 cifras>` en `.env.local` → `npm run demo:preparar` → todo ✅, «Pyodide en local», «IA … responde», grupos tipo **5–6 · 4–5 · 3–4**, con «range(n) incluye n» primero, «Demo lista en ~50 s». Abre `/profesor` y **entra con el código** (12 h de sesión), y la portada; zoom 125 %. **Al acabar**: `npm run demo:parar`.
 
 | Min | Pulsa | Di | Esperas ver | Plan B |
 |---|---|---|---|---|
@@ -12,7 +12,7 @@
 | 1:40 | `range(1, 6)` → **Comprobar** | — | ✅ | — |
 | 2:00 | Profesor, de arriba abajo (al 125 %): **Atascados sin pedir ayuda** → Necesitan apoyo · Van sobrados → **mapa** | «Estos dos no han preguntado: son a los que conviene acercarse». Luego: «y aquí, la clase de un vistazo». | 5 en el aviso (Elena y Óscar solo aquí; Marta no: preguntó) · 3 en apoyo · 3 sobrados | Sin aviso: enséñalos en el mapa |
 | 2:20 | **Hugo Medina** (ficha) | «Al hablar con el Tutor, el diagnóstico cambia». | `off_by_one` → `range_includes_end` (52/53) | Usa la ficha de Laura |
-| 2:45 | Grupo «Cree que range(n) incluye n» → ejemplos | «5 alumnos con el mismo error». | 5 o 6 (di el que veas) | — |
+| 2:45 | Grupo «Cree que range(n) incluye n» → ejemplos | «5 alumnos con el mismo error». | 5 o 6 (di el que veas); sale primero aunque otro grupo empate | — |
 | 3:00 | **Pedir otras propuestas** → **Elegir esta** | «**La IA propone, el profesor decide**». | Analogía · dibujo · ejemplo, ~4 s | Sin IA: la guardada |
 | 3:20 | **Lo he explicado** + terminal: `npm run seed:clase -- --resolver 2 --grupo range_includes_end --speed 10 --tutor 0` | «Ve si su explicación ha servido». | «0 de N» → **«2 de N»** (N = 5 o 6) en ~2 s + ≤3 s de refresco | Pide código: añade `--codigo <código>`. Falla: **Deshacer** y cuéntalo |
 | 3:45 | **Para mañana** → **Proponer calentamiento** → **Aprobar** | Mientras propone: «mira el error más repetido y prepara un calentamiento para empezar mañana». | Un ejercicio para el error más repetido, en ~2,5 s | Sin IA: «La IA no ha podido proponer el calentamiento…»; cuéntalo de palabra |
