@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { GruposClase } from "@/components/profesor/GruposClase";
+import { GruposServidor } from "@/components/profesor/GruposServidor";
 import { MapaClase } from "@/components/profesor/MapaClase";
 
 export const metadata: Metadata = { title: "Profesor · Radar de clase" };
@@ -13,7 +15,10 @@ export default function ProfesorPage() {
         <p className="mt-2 text-xl text-zinc-700">Quién va bien, quién está trabajando y quién se ha atascado.</p>
       </header>
       <MapaClase />
-      <GruposClase />
+      {/* While the saved explanations load, the groups already show (without them). */}
+      <Suspense fallback={<GruposClase />}>
+        <GruposServidor />
+      </Suspense>
     </main>
   );
 }
