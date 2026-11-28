@@ -1,15 +1,18 @@
 import { describe, expect, it } from "vitest";
 import type { Salud } from "../app/api/salud/estado";
 import {
+  classSize,
   formatPidFile,
   groupsSummary,
   isBuildInput,
+  isYes,
   listenersFromLsof,
   listenersFromNetstat,
   listenersFromSs,
   needsBuild,
   parseDemoArgs,
   parsePidFile,
+  planDatabase,
   planStop,
   saludSummary,
   seedSummary,
@@ -25,15 +28,59 @@ const salud = (ia: Partial<Salud["ia"]> = {}, rest: Partial<Salud> = {}): Salud 
 });
 
 describe("parseDemoArgs", () => {
-  it("puerto 3000 por defecto y --port N si se pasa", () => {
-    expect(parseDemoArgs([])).toEqual({ port: 3000 });
-    expect(parseDemoArgs(["--port", "3001"])).toEqual({ port: 3001 });
+  it("puerto 3000 por defecto y --port N si se pasa; sin opciones, la demo de siempre", () => {
+    expect(parseDemoArgs([])).toEqual({ port: 3000, clase: false, nueva: false, si: false });
+    expect(parseDemoArgs(["--port", "3001"])).toMatchObject({ port: 3001, clase: false });
   });
 
   it("un puerto que no es válido da un error en castellano", () => {
     for (const bad of [["--port"], ["--port", "abc"], ["--port", "0"], ["--port", "70000"], ["--port", "30.5"]]) {
       expect(() => parseDemoArgs(bad)).toThrow(/--port tiene que ser un número/);
     }
+  });
+
+  it("--clase, --nueva y --si, en cualquier orden y con --port", () => {
+    expect(parseDemoArgs(["--clase"])).toEqual({ port: 3000, clase: true, nueva: false, si: false });
+    expect(parseDemoArgs(["--si", "--port", "3005", "--nueva", "--clase"])).toEqual({ port: 3005, clase: true, nueva: true, si: true });
+  });
+
+  it("--nueva sin --clase, o --si sin --nueva, es un error: nunca se borra nada por una opción mal puesta", () => {
+    expect(() => parseDemoArgs(["--nueva"])).toThrow(/--nueva solo vale con --clase/);
+    expect(() => parseDemoArgs(["--clase", "--si"])).toThrow(/--si solo vale con --clase --nueva/);
+    expect(() => parseDemoArgs(["--si"])).toThrow(/--si solo vale/);
+  });
+});
+
+describe("planDatabase", () => {
+  const none = { clase: false, nueva: false, si: false };
+
+  it("sin --clase: data/demo.db, se borra siempre y lleva la clase simulada (como antes)", () => {
+    for (const exists of [true, false]) {
+      expect(planDatabase(none, exists)).toEqual({ file: "data/demo.db", databaseUrl: "file:data/demo.db", action: "reset", seed: true });
+    }
+  });
+
+  it("--clase: data/clase.db sin seed; si ya existe se conserva", () => {
+    expect(planDatabase({ ...none, clase: true }, true)).toEqual({ file: "data/clase.db", databaseUrl: "file:data/clase.db", action: "keep", seed: false });
+    expect(planDatabase({ ...none, clase: true }, false)).toMatchObject({ file: "data/clase.db", action: "reset", seed: false });
+  });
+
+  it("--clase --nueva: pregunta antes de borrar una clase que existe; con --si, no pregunta", () => {
+    expect(planDatabase({ clase: true, nueva: true, si: false }, true).action).toBe("ask");
+    expect(planDatabase({ clase: true, nueva: true, si: true }, true).action).toBe("reset");
+    // If there is nothing to lose, there is nothing to ask.
+    expect(planDatabase({ clase: true, nueva: true, si: false }, false).action).toBe("reset");
+  });
+
+  it("solo «s», «si» o «sí» confirman; Enter o cualquier otra cosa es que no", () => {
+    for (const yes of ["s", "S", " si ", "Sí"]) expect(isYes(yes), yes).toBe(true);
+    for (const no of ["", "n", "no", "sii", "yes", "s s"]) expect(isYes(no), no).toBe(false);
+  });
+
+  it("classSize dice cuántos alumnos hay ya", () => {
+    expect(classSize(0)).toContain("aún no tiene alumnos");
+    expect(classSize(1)).toBe("👥 La clase ya tiene 1 alumno.");
+    expect(classSize(23)).toBe("👥 La clase ya tiene 23 alumnos.");
   });
 });
 

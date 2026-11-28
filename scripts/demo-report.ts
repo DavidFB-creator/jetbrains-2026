@@ -6,16 +6,60 @@
 import type { Salud } from "../app/api/salud/estado";
 import type { ApiGroup } from "../lib/seed/resolver";
 
-export type DemoArgs = { port: number };
+export type DemoArgs = {
+  port: number;
+  /** --clase: a real class (data/clase.db, kept between runs, no simulated students). */
+  clase: boolean;
+  /** --nueva (with --clase): start the class from scratch, after confirming. */
+  nueva: boolean;
+  /** --si (with --nueva): don't ask. */
+  si: boolean;
+};
 
 export function parseDemoArgs(argv: string[]): DemoArgs {
+  let port = 3000;
   const i = argv.indexOf("--port");
-  if (i < 0) return { port: 3000 };
-  const port = Number(argv[i + 1]);
-  if (!Number.isInteger(port) || port < 1 || port > 65535) {
-    throw new Error("--port tiene que ser un número entre 1 y 65535 (por ejemplo, --port 3001).");
+  if (i >= 0) {
+    port = Number(argv[i + 1]);
+    if (!Number.isInteger(port) || port < 1 || port > 65535) {
+      throw new Error("--port tiene que ser un número entre 1 y 65535 (por ejemplo, --port 3001).");
+    }
   }
-  return { port };
+  const clase = argv.includes("--clase");
+  const nueva = argv.includes("--nueva");
+  const si = argv.includes("--si");
+  if (nueva && !clase) throw new Error("--nueva solo vale con --clase: npm run demo:preparar -- --clase --nueva");
+  if (si && !nueva) throw new Error("--si solo vale con --clase --nueva: sirve para borrar la clase sin preguntar.");
+  return { port, clase, nueva, si };
+}
+
+export type DbPlan = {
+  /** Relative to the repository. */
+  file: string;
+  databaseUrl: string;
+  /** reset: wipe and create · keep: keep the data (only new tables or columns) · ask: reset if the teacher confirms. */
+  action: "reset" | "keep" | "ask";
+  seed: boolean;
+};
+
+/** Which database and what to do with it. A real class is never wiped without --nueva and a confirmation. */
+export function planDatabase(args: Pick<DemoArgs, "clase" | "nueva" | "si">, exists: boolean): DbPlan {
+  if (!args.clase) return { file: "data/demo.db", databaseUrl: "file:data/demo.db", action: "reset", seed: true };
+  const clase = { file: "data/clase.db", databaseUrl: "file:data/clase.db", seed: false };
+  if (!exists) return { ...clase, action: "reset" }; // nothing to lose
+  if (!args.nueva) return { ...clase, action: "keep" };
+  return { ...clase, action: args.si ? "reset" : "ask" };
+}
+
+/** «s», «si» or «sí», in any case, confirms. Anything else (Enter included) is a no. */
+export function isYes(answer: string): boolean {
+  return ["s", "si", "sí"].includes(answer.trim().toLowerCase());
+}
+
+/** The closing line of --clase: how many students the class already has. */
+export function classSize(n: number): string {
+  if (n === 0) return "👥 La clase aún no tiene alumnos: entran en la portada poniendo su nombre.";
+  return `👥 La clase ya tiene ${n} ${n === 1 ? "alumno" : "alumnos"}.`;
 }
 
 /** Root files whose change means the build is stale. */
