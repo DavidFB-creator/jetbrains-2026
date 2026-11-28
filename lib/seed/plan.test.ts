@@ -3,7 +3,8 @@ import { buildClassGroups, type GroupDiagnosis, type PassedAttempt } from "@/lib
 import { getExercises, getMisconceptions } from "@/lib/exercises";
 import type { Misconception, MisconceptionId } from "@/lib/types";
 import attempts from "./attempts.json";
-import { correctAnswer, planClass, type SeedExercise, type StudentPlan } from "./plan";
+import hard from "./attempts-dificiles.json";
+import { correctAnswer, GUION, planClass, type SeedExercise, type StudentPlan } from "./plan";
 
 const load = async () => (await getExercises()) as SeedExercise[];
 
@@ -40,7 +41,7 @@ function simulateDiagnoses(plans: StudentPlan[], misconceptions: Misconception[]
 describe("planClass", () => {
   it("con --speed 10 la clase de 20 termina en menos de un minuto", async () => {
     const plans = planClass(await load(), attempts, { students: 20, speed: 10, seed: 1 });
-    expect(plans).toHaveLength(20);
+    expect(plans).toHaveLength(21); // 20 + the scripted student
     // Students run in parallel: what counts is the slowest one.
     const longest = Math.max(...plans.map((p) => p.actions.reduce((sum, a) => sum + a.delayMs, 0)));
     expect(longest).toBeLessThan(60_000);
@@ -56,7 +57,7 @@ describe("planClass", () => {
 
   it("cada alumno con un error deja pendiente un ejercicio, con menos de 3 fallos si no está atascado", async () => {
     for (const plan of planClass(await load(), attempts, { students: 20, speed: 1, seed: 1 })) {
-      if (plan.misconception === null || plan.stuck) continue;
+      if (plan.misconception === null || plan.stuck || plan.scripted) continue;
       const failed = new Map<string, number>();
       const solved = new Set<string>();
       for (const a of plan.actions) {
@@ -73,6 +74,7 @@ describe("planClass", () => {
   it("solo usa intentos erróneos del error de cada alumno y resuelve con la respuesta correcta", async () => {
     const exercises = await load();
     for (const plan of planClass(exercises, attempts, { students: 20, speed: 1, seed: 1 })) {
+      if (plan.scripted) continue; // covered by its own test
       for (const action of plan.actions) {
         if (action.kind !== "attempt") continue;
         if (action.passed) {
@@ -106,5 +108,38 @@ describe("planClass", () => {
     const exercises = await load();
     const options = { students: 20, speed: 1, seed: 7 };
     expect(planClass(exercises, attempts, options)).toEqual(planClass(exercises, attempts, options));
+  });
+});
+
+describe("alumno guion (Hugo Medina)", () => {
+  it("siempre está, con el mismo nombre, sea cual sea la semilla o el tamaño de la clase", async () => {
+    const exercises = await load();
+    for (const options of [
+      { students: 20, speed: 10, seed: 1 },
+      { students: 5, speed: 1, seed: 42 },
+    ]) {
+      const plans = planClass(exercises, attempts, options);
+      expect(plans.filter((p) => p.scripted).map((p) => p.name)).toEqual([GUION.name]);
+      expect(plans.filter((p) => p.name.startsWith("Hugo"))).toHaveLength(1);
+    }
+  });
+
+  it("falla la cuenta atrás con el intento ambiguo, escribe al Tutor siempre y luego lo resuelve", async () => {
+    const exercises = await load();
+    const hugo = planClass(exercises, attempts, { students: 20, speed: 1, seed: 1 }).find((p) => p.scripted)!;
+    const onExercise = hugo.actions.filter((a) => a.exerciseId === GUION.exerciseId);
+    expect(onExercise.map((a) => a.kind)).toEqual(["attempt", "tutor", "attempt"]);
+    expect(onExercise[0]).toMatchObject({ answer: GUION.answer, passed: false });
+    expect(onExercise[1]).toMatchObject({ message: GUION.message, always: true });
+    const cuentaAtras = exercises.find((e) => e.id === GUION.exerciseId)!;
+    expect(onExercise[2]).toMatchObject({ answer: correctAnswer(cuentaAtras), passed: true });
+    // The ambiguous try is the same as in the hard cases of the evaluation.
+    expect(hard.some((a) => a.exerciseId === GUION.exerciseId && a.answer === GUION.answer)).toBe(true);
+  });
+
+  it("no cambia los grupos de la demo, porque acaba resolviendo", async () => {
+    const plans = planClass(await load(), attempts, { students: 20, speed: 10, seed: 1 });
+    const groups = buildClassGroups(simulateDiagnoses(plans, await getMisconceptions()));
+    expect(groups.flatMap((g) => g.students.map((s) => s.name))).not.toContain(GUION.name);
   });
 });
