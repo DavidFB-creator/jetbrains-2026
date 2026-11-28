@@ -1,8 +1,21 @@
-import { describe, expect, it, vi } from "vitest";
+import OpenAI from "openai";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Exercise } from "@/lib/types";
+import { getAiClient } from "./client";
 import { generateTutorReply } from "./tutor";
 import { nextHintLevel } from "./tutor-escalera";
+import { openAiTutorModel } from "./tutor-modelo";
 import { buildTutorMessages, type ChatMessage, type TutorContext } from "./tutor-prompt";
+
+vi.mock("./client", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./client")>()),
+  getAiClient: vi.fn(),
+}));
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllEnvs();
+});
 
 const hints: [string, string, string] = [
   "¿Cuál es el último número que imprime ahora?",
@@ -129,6 +142,7 @@ describe("generateTutorReply", () => {
   });
 
   it("falls back to the reference hint when the model fails or answers badly", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
     await expect(generateTutorReply(context(), vi.fn().mockRejectedValue(new Error("timeout")))).resolves.toMatchObject({
       reply: hints[0],
       source: "reference",
@@ -137,5 +151,58 @@ describe("generateTutorReply", () => {
       reply: hints[0],
       source: "reference",
     });
+  });
+});
+
+describe("generateTutorReply with OpenAI (simulated client)", () => {
+  const fakeClient = (create: ReturnType<typeof vi.fn>) => ({ responses: { create } }) as unknown as OpenAI;
+  // Same shape as the real answer of OpenAI to a model without reasoning.
+  const noReasoning = "Unsupported parameter: 'reasoning.effort' is not supported with this model.";
+  const noReasoningError = () =>
+    OpenAI.APIError.generate(
+      400,
+      { error: { code: "unsupported_parameter", param: "reasoning.effort", message: noReasoning } },
+      noReasoning,
+      new Headers(),
+    );
+
+  it("logs what to change in .env.local when the AI is misconfigured, and answers with the reference hint", async () => {
+    vi.stubEnv("OPENAI_MODEL", "gpt-4.1-mini");
+    const create = vi.fn().mockRejectedValue(noReasoningError());
+    vi.mocked(getAiClient).mockReturnValue({ client: fakeClient(create), model: "gpt-4.1-mini", reasoningEffort: "low" });
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+
+    await expect(generateTutorReply(context(), openAiTutorModel)).resolves.toEqual({
+      reply: hints[0],
+      hintLevel: 1,
+      source: "reference",
+    });
+    expect(create).toHaveBeenCalledOnce();
+    expect(error).toHaveBeenCalledWith("Tutor:", expect.any(OpenAI.APIError));
+    expect(warn).toHaveBeenCalledWith(
+      "Tutor: El modelo gpt-4.1-mini no admite esfuerzo de razonamiento: pon OPENAI_REASONING_EFFORT=default en .env.local.",
+    );
+  });
+
+  it("logs other errors without a hint", async () => {
+    const create = vi.fn().mockRejectedValue(new Error("Request timed out."));
+    vi.mocked(getAiClient).mockReturnValue({ client: fakeClient(create), model: "modelo-de-prueba" });
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+
+    await expect(generateTutorReply(context(), openAiTutorModel)).resolves.toMatchObject({ source: "reference" });
+    expect(error).toHaveBeenCalledOnce();
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it("does not log on every message when there is no key (the Diagnosticador already warns once)", async () => {
+    vi.mocked(getAiClient).mockReturnValue(null);
+    const error = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+
+    await expect(generateTutorReply(context(), openAiTutorModel)).resolves.toMatchObject({ source: "reference" });
+    expect(error).not.toHaveBeenCalled();
+    expect(warn).not.toHaveBeenCalled();
   });
 });
