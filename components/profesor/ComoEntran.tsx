@@ -16,7 +16,7 @@ export function ComoEntran() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="rounded-full bg-white px-4 py-2 text-lg font-semibold text-sky-900 ring-2 ring-sky-700 hover:bg-sky-50"
+        className="rounded-full bg-white px-4 py-2 text-lg font-semibold text-sky-900 ring-2 ring-sky-700 hover:bg-sky-50 dark:bg-[#1b1c20] dark:text-sky-200 dark:ring-sky-400 dark:hover:bg-sky-400/10"
       >
         Cómo entran los alumnos
       </button>
@@ -47,7 +47,7 @@ function AccessDialog({ onClose }: { onClose: () => void }) {
       onClick={(e) => {
         if (e.target === e.currentTarget) e.currentTarget.close();
       }}
-      className="m-auto w-full max-w-4xl rounded-2xl bg-white p-0 text-zinc-950 shadow-2xl backdrop:bg-zinc-950/60"
+      className="m-auto w-full max-w-4xl rounded-2xl bg-white p-0 text-zinc-950 shadow-2xl backdrop:bg-zinc-950/60 dark:bg-[#1b1c20] dark:text-zinc-50"
     >
       <div className="flex flex-col gap-6 p-8">
         <header className="flex items-start justify-between gap-4">
@@ -55,27 +55,27 @@ function AccessDialog({ onClose }: { onClose: () => void }) {
             <h2 id="acceso-titulo" className="text-3xl font-bold tracking-tight">
               Cómo entran los alumnos
             </h2>
-            <p className="mt-1 text-lg text-zinc-700">
+            <p className="mt-1 text-lg text-zinc-700 dark:text-zinc-300">
               Desde cualquier equipo o móvil conectado a la misma red que este ordenador.
             </p>
           </div>
           <button
             type="button"
             onClick={() => dialogRef.current?.close()}
-            className="rounded-md bg-white px-4 py-2 text-lg font-semibold text-zinc-900 ring-1 ring-zinc-400 hover:bg-zinc-100"
+            className="rounded-md bg-white px-4 py-2 text-lg font-semibold text-zinc-900 ring-1 ring-zinc-400 hover:bg-zinc-100 dark:bg-[#1b1c20] dark:text-zinc-100 dark:ring-white/20 dark:hover:bg-white/[0.06]"
           >
-            Cerrar <span className="text-zinc-500">(Esc)</span>
+            Cerrar <span className="text-zinc-500 dark:text-zinc-400">(Esc)</span>
           </button>
         </header>
 
         {status.kind === "loading" ? (
-          <p className="text-xl text-zinc-700" role="status">
+          <p className="text-xl text-zinc-700 dark:text-zinc-300" role="status">
             {status.failed ? "No se puede conectar con el servidor. Reintentando…" : "Buscando la dirección de la red…"}
           </p>
         ) : !current ? (
-          <div className="rounded-xl border-2 border-dashed border-zinc-400 p-6">
+          <div className="rounded-xl border-2 border-dashed border-zinc-400 p-6 dark:border-white/20">
             <p className="text-2xl font-bold">No hay red local: los alumnos no podrán entrar desde otros equipos</p>
-            <p className="mt-2 text-lg text-zinc-700">
+            <p className="mt-2 text-lg text-zinc-700 dark:text-zinc-300">
               Este ordenador no tiene ninguna dirección en una red. En cuanto se conecte a la wifi o a un cable de la
               clase, la dirección aparecerá aquí sola.
             </p>
@@ -85,9 +85,9 @@ function AccessDialog({ onClose }: { onClose: () => void }) {
             <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-center">
               <Qr url={current.url} />
               <div className="flex min-w-0 flex-col gap-2">
-                <p className="text-lg text-zinc-700">Dirección para los alumnos</p>
-                <p className="font-mono text-3xl font-bold break-all sm:text-5xl">{current.url}</p>
-                <p className="text-lg text-zinc-700">
+                <p className="text-lg text-zinc-700 dark:text-zinc-300">Dirección para los alumnos</p>
+                <p className="font-(family-name:--font-codigo) [font-variant-ligatures:none] text-3xl font-bold break-all sm:text-5xl">{current.url}</p>
+                <p className="text-lg text-zinc-700 dark:text-zinc-300">
                   O con la cámara del móvil, el código QR. Lleva a la misma dirección.
                 </p>
               </div>
@@ -107,7 +107,7 @@ function Qr({ url }: { url: string }) {
     <div
       role="img"
       aria-label={`Código QR de ${url}`}
-      className="w-64 shrink-0 rounded-lg ring-1 ring-zinc-300 [&>svg]:h-auto [&>svg]:w-full"
+      className="w-64 shrink-0 rounded-lg ring-1 ring-zinc-300 [&>svg]:h-auto [&>svg]:w-full dark:ring-white/10"
       dangerouslySetInnerHTML={{ __html: svg }}
     />
   );
@@ -123,7 +123,7 @@ function OtherAddresses({
   onPick: (url: string) => void;
 }) {
   return (
-    <fieldset className="flex min-w-0 flex-col gap-2 border-t border-zinc-200 pt-4">
+    <fieldset className="flex min-w-0 flex-col gap-2 border-t border-zinc-200 pt-4 dark:border-white/[0.07]">
       <legend className="pt-4 text-lg font-semibold">
         Este ordenador tiene varias redes. La primera suele ser la de la clase.
       </legend>
@@ -136,8 +136,8 @@ function OtherAddresses({
             onChange={() => onPick(u.url)}
             className="h-5 w-5 accent-sky-700"
           />
-          <span className="min-w-0 font-mono font-semibold break-all">{u.url}</span>
-          <span className="text-zinc-700">
+          <span className="min-w-0 font-(family-name:--font-codigo) [font-variant-ligatures:none] font-semibold break-all">{u.url}</span>
+          <span className="text-zinc-700 dark:text-zinc-300">
             · {u.name}
             {!u.likely && " (VPN o adaptador virtual: desde otros equipos no suele funcionar)"}
           </span>

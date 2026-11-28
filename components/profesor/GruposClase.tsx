@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { ISLA, TESELA_SECCION } from "@/components/ui/estilos";
+import { IconoGrupo } from "@/components/ui/iconos";
 import type { SavedExplanation } from "@/lib/clase/explicaciones";
 import type { TeachingStatus } from "@/lib/clase/explicado-servidor";
 import { GROUP_MIN_CONFIDENCE, type ClassGroup } from "@/lib/clase/grupos";
@@ -44,25 +46,30 @@ export function GruposClase({ initialExplanations = {} }: { initialExplanations?
     <section aria-labelledby={GROUPS_HEADING_ID} className="flex flex-col gap-4">
       <Anuncio text={groupsNews} />
       <Anuncio text={marksNews} />
-      <header>
-        <h2 id={GROUPS_HEADING_ID} tabIndex={-1} className="text-3xl font-bold tracking-tight text-zinc-950">
-          Errores repetidos
-        </h2>
-        <p className="mt-1 text-lg text-zinc-700">
-          Alumnos agrupados por la idea equivocada que ha detectado el Diagnosticador (con una confianza del{" "}
-          {Math.round(GROUP_MIN_CONFIDENCE * 100)} % o más).
-          {status.kind === "ready" && status.error && " Sin conexión: mostrando los últimos datos recibidos."}
-        </p>
+      <header className="flex items-start gap-4">
+        <span aria-hidden className={TESELA_SECCION}>
+          <IconoGrupo className="size-6" />
+        </span>
+        <div>
+          <h2 id={GROUPS_HEADING_ID} tabIndex={-1} className="text-3xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50">
+            Errores repetidos
+          </h2>
+          <p className="mt-1 text-lg text-zinc-700 dark:text-zinc-300">
+            Alumnos agrupados por la idea equivocada que ha detectado el Diagnosticador (con una confianza del{" "}
+            {Math.round(GROUP_MIN_CONFIDENCE * 100)} % o más).
+            {status.kind === "ready" && status.error && " Sin conexión: mostrando los últimos datos recibidos."}
+          </p>
+        </div>
       </header>
 
       {status.kind === "loading" ? (
-        <p className="text-xl text-zinc-700" role="status">
+        <p className="text-xl text-zinc-700 dark:text-zinc-300" role="status">
           {status.failed ? "No se puede conectar con el servidor. Reintentando…" : "Cargando los errores de la clase…"}
         </p>
       ) : !sorted || (sorted.items.length === 0 && emptied.length === 0) ? (
-        <div className="rounded-xl border-2 border-dashed border-zinc-400 bg-white p-8 text-center">
-          <p className="text-2xl font-bold text-zinc-950">Todavía no hay errores repetidos</p>
-          <p className="mx-auto mt-2 max-w-2xl text-lg text-zinc-700">
+        <div className="rounded-xl border-2 border-dashed border-zinc-400 bg-white p-8 text-center dark:border-white/20 dark:bg-[#1b1c20]">
+          <p className="text-2xl font-bold text-zinc-950 dark:text-zinc-50">Todavía no hay errores repetidos</p>
+          <p className="mx-auto mt-2 max-w-2xl text-lg text-zinc-700 dark:text-zinc-300">
             Cuando un alumno falle un ejercicio, el Diagnosticador identificará la idea de fondo y aparecerá aquí,
             junto a los compañeros que tengan la misma.
           </p>
@@ -99,9 +106,9 @@ const FLASH_MS = 2000;
 /** An explained group nobody is in any more. */
 function EmptiedCard({ mark, onTeachingChange }: { mark: TeachingStatus; onTeachingChange: () => void }) {
   return (
-    <div className="flex flex-col gap-2 rounded-xl border-l-8 border-emerald-700 bg-white p-5 ring-1 ring-zinc-300">
-      <span className="text-lg font-medium text-zinc-700">Ya no queda nadie en el grupo</span>
-      <span className="text-2xl font-bold leading-tight text-zinc-950">{mark.name}</span>
+    <div className={`flex flex-col gap-2 ${ISLA} border-t-[3px] border-t-emerald-600 p-5 dark:border-t-emerald-400`}>
+      <span className="text-lg font-medium text-zinc-700 dark:text-zinc-300">Ya no queda nadie en el grupo</span>
+      <span className="text-2xl font-bold leading-tight text-zinc-950 dark:text-zinc-50">{mark.name}</span>
       <ResumenExplicado mark={mark} />
       <BotonesExplicado
         category={mark.category as Exclude<TeachingStatus["category"], "other">}
@@ -154,44 +161,44 @@ function GroupCard({
 
   return (
     // Uncontrolled <details>: it stays open across refreshes because React keeps the node.
-    <details className="group rounded-xl border-l-8 border-violet-700 bg-white ring-1 ring-zinc-300">
-      <summary className="flex cursor-pointer list-none items-start gap-4 p-5 [&::-webkit-details-marker]:hidden">
+    <details className={`group ${ISLA} border-t-[3px] border-t-violet-600 dark:border-t-violet-400`}>
+      <summary className="flex cursor-pointer list-none items-start gap-4 rounded-b-xl p-5 transition-colors group-open:rounded-b-none hover:bg-violet-50/60 dark:hover:bg-violet-400/[0.06] [&::-webkit-details-marker]:hidden">
         <span
           ref={countRef}
-          className="min-w-16 text-center text-5xl font-bold leading-none tabular-nums text-violet-800"
+          className="min-w-16 text-center text-5xl font-bold leading-none tabular-nums text-violet-800 dark:text-violet-300"
         >
           {count}
         </span>
         <span className="flex-1">
-          <span className="block text-lg font-medium text-zinc-700">{count === 1 ? "alumno" : "alumnos"}</span>
-          <span className="block text-2xl font-bold leading-tight text-zinc-950">{group.name}</span>
+          <span className="block text-lg font-medium text-zinc-700 dark:text-zinc-300">{count === 1 ? "alumno" : "alumnos"}</span>
+          <span className="block text-2xl font-bold leading-tight text-zinc-950 dark:text-zinc-50">{group.name}</span>
           {mark && <ResumenExplicado mark={mark} />}
         </span>
-        <span aria-hidden className="mt-1 text-2xl text-zinc-500 group-open:rotate-90 motion-safe:transition-transform">
+        <span aria-hidden className="mt-1 text-2xl text-zinc-500 group-open:rotate-90 motion-safe:transition-transform dark:text-zinc-400">
           ›
         </span>
       </summary>
 
-      <div className="flex flex-col gap-4 border-t border-zinc-200 p-5">
-        <p className="text-lg text-zinc-900">
+      <div className="flex flex-col gap-4 border-t border-zinc-200 p-5 dark:border-white/[0.07]">
+        <p className="text-lg text-zinc-900 dark:text-zinc-100">
           <span className="font-semibold">Quiénes:</span> {group.students.map(nameOf).join(", ")}
         </p>
         <div>
-          <h3 className="mb-2 text-lg font-semibold text-zinc-950">
+          <h3 className="mb-2 text-lg font-semibold text-zinc-950 dark:text-zinc-50">
             {group.examples.length === 1 ? "Ejemplo reciente" : "Ejemplos recientes"}
           </h3>
           <ul className="flex flex-col gap-3">
             {group.examples.map((example, i) => (
-              <li key={i} className="rounded-lg bg-zinc-50 p-4 ring-1 ring-zinc-200">
-                <p className="mb-2 text-lg font-semibold text-zinc-950">{exampleName(example.studentName)}</p>
+              <li key={i} className="rounded-lg bg-zinc-50 p-4 ring-1 ring-zinc-200 dark:bg-[#131417] dark:ring-white/[0.07]">
+                <p className="mb-2 text-lg font-semibold text-zinc-950 dark:text-zinc-50">{exampleName(example.studentName)}</p>
                 {example.answer ? (
-                  <pre className="mb-2 overflow-x-auto rounded-md bg-zinc-900 p-3 font-mono text-base text-zinc-50">
+                  <pre className="mb-2 overflow-x-auto rounded-md bg-zinc-900 p-3 font-(family-name:--font-codigo) [font-variant-ligatures:none] text-base text-zinc-50 dark:bg-[#131417] dark:ring-1 dark:ring-white/10">
                     {example.answer}
                   </pre>
                 ) : (
-                  <p className="mb-2 text-base italic text-zinc-600">Sin respuesta guardada.</p>
+                  <p className="mb-2 text-base italic text-zinc-600 dark:text-zinc-400">Sin respuesta guardada.</p>
                 )}
-                <p className="text-lg text-zinc-800">
+                <p className="text-lg text-zinc-800 dark:text-zinc-200">
                   <span className="font-semibold">Evidencia:</span> {hideName(example.evidence, example.studentName, exampleName(example.studentName))}
                 </p>
               </li>

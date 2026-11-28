@@ -15,7 +15,7 @@ const STATE_LABEL: Record<CellState, { label: string; className: string }> = {
   solved: { label: "Resuelto", className: "bg-emerald-700 text-white" },
   in_progress: { label: "Trabajando", className: "bg-amber-300 text-zinc-950" },
   stuck: { label: "Atascado", className: "bg-red-700 text-white" },
-  not_started: { label: "Sin empezar", className: "bg-zinc-200 text-zinc-800" },
+  not_started: { label: "Sin empezar", className: "bg-zinc-200 text-zinc-800 dark:bg-white/10 dark:text-zinc-200" },
 };
 
 const SOURCE_LABEL = { attempt: "tras un intento", tutor: "tras hablar con el Tutor" } as const;
@@ -47,10 +47,10 @@ export function FichaAlumno({ student, onClose }: { student: { id: string; name:
       }}
       className="m-0 ml-auto h-dvh max-h-dvh w-full max-w-3xl bg-transparent p-0 backdrop:bg-zinc-950/50"
     >
-      <div className="flex h-full flex-col bg-zinc-50 text-zinc-950 shadow-2xl">
-        <header className="flex items-start justify-between gap-4 border-b border-zinc-300 bg-white px-6 py-5">
+      <div className="flex h-full flex-col bg-zinc-50 text-zinc-950 shadow-2xl dark:bg-[#131417] dark:text-zinc-50">
+        <header className="flex items-start justify-between gap-4 border-b border-zinc-300 bg-white px-6 py-5 dark:border-white/10 dark:bg-[#1b1c20]">
           <div>
-            <p className="text-base font-medium text-zinc-600">Ficha del alumno</p>
+            <p className="text-base font-medium text-zinc-600 dark:text-zinc-400">Ficha del alumno</p>
             <h2 id="ficha-titulo" className="text-3xl font-bold tracking-tight">
               {shown}
             </h2>
@@ -58,15 +58,15 @@ export function FichaAlumno({ student, onClose }: { student: { id: string; name:
           <button
             type="button"
             onClick={() => dialogRef.current?.close()}
-            className="rounded-md bg-white px-4 py-2 text-lg font-semibold text-zinc-900 ring-1 ring-zinc-400 hover:bg-zinc-100"
+            className="rounded-md bg-white px-4 py-2 text-lg font-semibold text-zinc-900 ring-1 ring-zinc-400 hover:bg-zinc-100 dark:bg-[#1b1c20] dark:text-zinc-100 dark:ring-white/20 dark:hover:bg-white/[0.06]"
           >
-            Cerrar <span className="text-zinc-500">(Esc)</span>
+            Cerrar <span className="text-zinc-500 dark:text-zinc-400">(Esc)</span>
           </button>
         </header>
 
         <div className="flex-1 overflow-y-auto px-6 py-5">
           {status.kind === "loading" ? (
-            <p className="text-xl text-zinc-700" role="status">
+            <p className="text-xl text-zinc-700 dark:text-zinc-300" role="status">
               {status.failed ? "No se ha podido cargar la ficha. Reintentando…" : "Cargando la ficha…"}
             </p>
           ) : (
@@ -84,14 +84,14 @@ function FileBody({ file, clean }: { file: StudentFile; clean: Clean }) {
   return (
     <div className="flex flex-col gap-5">
       {active.length === 0 && (
-        <p className="text-xl text-zinc-700">Todavía no ha empezado ningún ejercicio.</p>
+        <p className="text-xl text-zinc-700 dark:text-zinc-300">Todavía no ha empezado ningún ejercicio.</p>
       )}
       {active.map((exercise) => (
         <ExerciseCard key={exercise.id} exercise={exercise} clean={clean} />
       ))}
       {untouched.length > 0 && (
-        <p className="text-lg text-zinc-700">
-          <span className="font-semibold text-zinc-900">Sin empezar:</span> {untouched.map((e) => e.title).join(", ")}
+        <p className="text-lg text-zinc-700 dark:text-zinc-300">
+          <span className="font-semibold text-zinc-900 dark:text-zinc-100">Sin empezar:</span> {untouched.map((e) => e.title).join(", ")}
         </p>
       )}
     </div>
@@ -101,17 +101,17 @@ function FileBody({ file, clean }: { file: StudentFile; clean: Clean }) {
 function ExerciseCard({ exercise, clean }: { exercise: FileExercise; clean: Clean }) {
   const state = STATE_LABEL[exercise.state];
   return (
-    <article className="flex flex-col gap-4 rounded-xl bg-white p-5 ring-1 ring-zinc-300">
+    <article className="flex flex-col gap-4 rounded-xl bg-white p-5 ring-1 ring-zinc-300 dark:bg-[#1b1c20] dark:ring-white/10">
       <header className="flex flex-wrap items-center gap-3">
         <h3 className="text-2xl font-bold">{exercise.title}</h3>
         <span className={`rounded-full px-3 py-0.5 text-base font-semibold ${state.className}`}>{state.label}</span>
-        <span className="text-base text-zinc-700 tabular-nums">
+        <span className="text-base text-zinc-700 tabular-nums dark:text-zinc-300">
           {exercise.attempts} {exercise.attempts === 1 ? "intento" : "intentos"}
         </span>
       </header>
 
       {exercise.solvedAfterExplanation && (
-        <p className="rounded-lg bg-emerald-50 p-3 text-lg text-emerald-950 ring-1 ring-emerald-200">
+        <p className="rounded-lg bg-emerald-50 p-3 text-lg text-emerald-950 ring-1 ring-emerald-200 dark:bg-emerald-400/10 dark:text-emerald-100 dark:ring-emerald-400/30">
           Lo resolvió después de que explicaras a la clase «{exercise.solvedAfterExplanation.name}» a las{" "}
           {formatClock(exercise.solvedAfterExplanation.explainedAt)}.
         </p>
@@ -129,13 +129,13 @@ function ExerciseCard({ exercise, clean }: { exercise: FileExercise; clean: Clea
                 >
                   {i + 1}
                 </span>
-                <div className="min-w-0 flex-1 rounded-lg bg-violet-50 p-3 ring-1 ring-violet-200">
+                <div className="min-w-0 flex-1 rounded-lg bg-violet-50 p-3 ring-1 ring-violet-200 dark:bg-violet-400/10 dark:ring-violet-400/30">
                   <p className="text-lg">
                     <span className="font-semibold">{d.name}</span>{" "}
-                    <span className="tabular-nums text-zinc-700">· confianza {Math.round(d.confidence * 100)} %</span>{" "}
-                    <span className="text-base text-violet-800">· {SOURCE_LABEL[d.source]}</span>
+                    <span className="tabular-nums text-zinc-700 dark:text-zinc-300">· confianza {Math.round(d.confidence * 100)} %</span>{" "}
+                    <span className="text-base text-violet-800 dark:text-violet-300">· {SOURCE_LABEL[d.source]}</span>
                   </p>
-                  <p className="text-base text-zinc-800">{clean(d.evidence)}</p>
+                  <p className="text-base text-zinc-800 dark:text-zinc-200">{clean(d.evidence)}</p>
                 </div>
               </li>
             ))}
@@ -146,7 +146,7 @@ function ExerciseCard({ exercise, clean }: { exercise: FileExercise; clean: Clea
       {exercise.lastAnswer !== null && (
         <section>
           <h4 className="mb-1 text-lg font-semibold">Su última respuesta</h4>
-          <pre className="overflow-x-auto rounded-md bg-zinc-900 p-3 font-mono text-base text-zinc-50">
+          <pre className="overflow-x-auto rounded-md bg-zinc-900 p-3 font-(family-name:--font-codigo) [font-variant-ligatures:none] text-base text-zinc-50 dark:bg-[#131417] dark:ring-1 dark:ring-white/10">
             {exercise.lastAnswer || "(vacía)"}
           </pre>
         </section>
@@ -161,7 +161,7 @@ function ExerciseCard({ exercise, clean }: { exercise: FileExercise; clean: Clea
             {exercise.messages.map((m, i) => (
               <li
                 key={i}
-                className={`rounded-lg p-3 text-base ${m.role === "student" ? "bg-zinc-100" : "bg-sky-50 ring-1 ring-sky-200"}`}
+                className={`rounded-lg p-3 text-base ${m.role === "student" ? "bg-zinc-100 dark:bg-white/[0.06]" : "bg-sky-50 ring-1 ring-sky-200 dark:bg-sky-400/10 dark:ring-sky-400/30"}`}
               >
                 <span className="font-semibold">{m.role === "student" ? "Alumno" : "Tutor"}:</span> {clean(m.text)}
               </li>

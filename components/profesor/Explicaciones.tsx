@@ -82,11 +82,11 @@ export function Explicaciones({ category, initial }: { category: MisconceptionId
   const dirty = chosen !== null && draft.trim() !== chosenText(proposal).trim();
 
   return (
-    <div className="flex flex-col gap-3 border-t border-zinc-200 pt-4">
-      <h3 className="text-lg font-semibold text-zinc-950">Formas de volver a explicarlo</h3>
+    <div className="flex flex-col gap-3 border-t border-zinc-200 pt-4 dark:border-white/[0.07]">
+      <h3 className="text-lg font-semibold text-zinc-950 dark:text-zinc-50">Formas de volver a explicarlo</h3>
 
       {proposal === null ? (
-        <p className="text-base text-zinc-700">
+        <p className="text-base text-zinc-700 dark:text-zinc-300">
           El Analista de clase puede proponer 2 o 3 explicaciones de estilos distintos. Ninguna queda elegida hasta
           que la elijas.
         </p>
@@ -97,10 +97,10 @@ export function Explicaciones({ category, initial }: { category: MisconceptionId
             return (
               <li
                 key={i}
-                className={`rounded-lg p-4 ${isChosen ? "bg-violet-50 ring-2 ring-violet-700" : "bg-zinc-50 ring-1 ring-zinc-200"}`}
+                className={`rounded-lg p-4 ${isChosen ? "bg-violet-50 ring-2 ring-violet-700 dark:bg-violet-400/10 dark:ring-violet-400" : "bg-zinc-50 ring-1 ring-zinc-200 dark:bg-[#131417] dark:ring-white/[0.07]"}`}
               >
                 <div className="mb-2 flex items-center justify-between gap-3">
-                  <span className="text-base font-bold uppercase tracking-wide text-violet-800">
+                  <span className="text-base font-bold uppercase tracking-wide text-violet-800 dark:text-violet-300">
                     {STYLE_LABEL[option.style]}
                   </span>
                   {isChosen ? (
@@ -112,7 +112,7 @@ export function Explicaciones({ category, initial }: { category: MisconceptionId
                       type="button"
                       inactive={busy}
                       onClick={() => save(i)}
-                      className="rounded-md bg-white px-3 py-1 text-base font-semibold text-violet-800 ring-1 ring-violet-700 hover:bg-violet-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+                      className="rounded-md bg-white px-3 py-1 text-base font-semibold text-violet-800 ring-1 ring-violet-700 hover:bg-violet-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 dark:bg-[#1b1c20] dark:text-violet-300 dark:ring-violet-400 dark:hover:bg-violet-400/10"
                     >
                       Elegir esta
                     </Boton>
@@ -139,7 +139,7 @@ export function Explicaciones({ category, initial }: { category: MisconceptionId
                         setSaved(false);
                       }}
                       rows={Math.min(14, Math.max(4, draft.split("\n").length + 1))}
-                      className={`w-full rounded-md bg-white p-3 text-lg text-zinc-950 ring-1 ring-zinc-300 focus:outline-none focus:ring-2 focus:ring-violet-700 ${option.style === "dibujo" ? "font-mono" : ""}`}
+                      className={`w-full rounded-md bg-white p-3 text-lg text-zinc-950 ring-1 ring-zinc-300 focus:outline-none focus:ring-2 focus:ring-violet-700 dark:focus:ring-violet-400 dark:bg-[#1b1c20] dark:text-zinc-50 dark:ring-white/10 ${option.style === "dibujo" ? "font-(family-name:--font-codigo) [font-variant-ligatures:none]" : ""}`}
                     />
                     <div className="flex flex-wrap items-center gap-3">
                       <Boton
@@ -154,19 +154,19 @@ export function Explicaciones({ category, initial }: { category: MisconceptionId
                           type="button"
                           inactive={busy}
                           onClick={() => save(i)}
-                          className="text-base font-medium text-violet-800 underline aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+                          className="text-base font-medium text-violet-800 underline aria-disabled:cursor-not-allowed aria-disabled:opacity-50 dark:text-violet-300"
                         >
                           Volver al texto original
                         </Boton>
                       )}
-                      <span className="text-base text-zinc-700" role="status">
+                      <span className="text-base text-zinc-700 dark:text-zinc-300" role="status">
                         {dirty ? "Cambios sin guardar" : saved ? "Guardado" : ""}
                       </span>
                     </div>
                   </form>
                 ) : (
                   <p
-                    className={`whitespace-pre-wrap text-lg text-zinc-900 ${option.style === "dibujo" ? "overflow-x-auto font-mono" : ""}`}
+                    className={`whitespace-pre-wrap text-lg text-zinc-900 dark:text-zinc-100 ${option.style === "dibujo" ? "overflow-x-auto font-(family-name:--font-codigo) [font-variant-ligatures:none]" : ""}`}
                   >
                     {option.text}
                   </p>
@@ -185,22 +185,22 @@ export function Explicaciones({ category, initial }: { category: MisconceptionId
           className={
             proposal === null
               ? "rounded-md bg-violet-700 px-4 py-2 text-lg font-semibold text-white hover:bg-violet-800 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
-              : "rounded-md bg-white px-3 py-1.5 text-base font-semibold text-violet-800 ring-1 ring-violet-700 hover:bg-violet-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+              : "rounded-md bg-white px-3 py-1.5 text-base font-semibold text-violet-800 ring-1 ring-violet-700 hover:bg-violet-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 dark:bg-[#1b1c20] dark:text-violet-300 dark:ring-violet-400 dark:hover:bg-violet-400/10"
           }
         >
           {proposal === null ? "Proponer explicaciones" : "Pedir otras propuestas"}
         </Boton>
         {request.kind === "busy" && request.what === "propose" && (
-          <span className="text-base text-zinc-700" role="status">
+          <span className="text-base text-zinc-700 dark:text-zinc-300" role="status">
             El Analista está preparando las propuestas…
           </span>
         )}
       </div>
       {proposal !== null && chosen !== null && (
-        <p className="text-sm text-zinc-600">Si pides otras propuestas, sustituyen a estas en pantalla, con la elección y los cambios incluidos.</p>
+        <p className="text-sm text-zinc-600 dark:text-zinc-400">Si pides otras propuestas, sustituyen a estas en pantalla, con la elección y los cambios incluidos.</p>
       )}
       {request.kind === "error" && (
-        <p className="rounded-md bg-red-50 p-3 text-base text-red-800 ring-1 ring-red-200" role="alert">
+        <p className="rounded-md bg-red-50 p-3 text-base text-red-800 ring-1 ring-red-200 dark:bg-red-400/10 dark:text-red-300 dark:ring-red-400/30" role="alert">
           {request.message}
         </p>
       )}

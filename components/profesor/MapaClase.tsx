@@ -1,6 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { CabeceraPanel } from "@/components/ui/cabecera-panel";
+import { ISLA } from "@/components/ui/estilos";
+import { IconoAviso, IconoTrofeo } from "@/components/ui/iconos";
 import { NEEDS_SUPPORT_MIN_STUCK, type ClassMap, type MapCell, type MapStudent } from "@/lib/clase/mapa";
 import type { CellState } from "@/lib/types";
 import { AtascadosSinAyuda } from "./AtascadosSinAyuda";
@@ -20,7 +23,7 @@ const STATE_STYLE: Record<CellState, { label: string; symbol: string; className:
   solved: { label: "Resuelto", symbol: "✓", className: "bg-emerald-700 text-white" },
   in_progress: { label: "Trabajando", symbol: "…", className: "bg-amber-300 text-zinc-950" },
   stuck: { label: "Atascado", symbol: "!", className: "bg-red-700 text-white" },
-  not_started: { label: "Sin empezar", symbol: "", className: "bg-zinc-100 text-zinc-500 ring-1 ring-inset ring-zinc-300" },
+  not_started: { label: "Sin empezar", symbol: "", className: "bg-zinc-100 text-zinc-500 ring-1 ring-inset ring-zinc-300 dark:bg-white/[0.06] dark:text-zinc-400 dark:ring-white/10" },
 };
 const LEGEND_ORDER: CellState[] = ["stuck", "in_progress", "solved", "not_started"];
 
@@ -42,7 +45,7 @@ export function MapaClase() {
 
   if (status.kind === "loading") {
     return (
-      <p className="text-2xl text-zinc-700" role="status">
+      <p className="text-2xl text-zinc-700 dark:text-zinc-300" role="status">
         {status.failed ? "No se puede conectar con el servidor. Reintentando…" : "Cargando el mapa de la clase…"}
       </p>
     );
@@ -54,7 +57,12 @@ export function MapaClase() {
       <Anuncio text={supportNews} />
       <Anuncio text={connectionNews} />
       <Anuncio text={mapRows.news} />
-      <p className="text-lg text-zinc-700">
+      <p className="flex items-center gap-2.5 text-lg text-zinc-700 dark:text-zinc-300">
+        {/* Live or not, at a glance (the sentence says the same). Still: it never blinks. */}
+        <span
+          aria-hidden
+          className={`size-2.5 shrink-0 rounded-full ${error ? "bg-amber-500 shadow-[0_0_0_4px] shadow-amber-500/25" : "bg-emerald-500 shadow-[0_0_0_4px] shadow-emerald-500/25"}`}
+        />
         {error
           ? `Sin conexión: mostrando los datos de las ${formatTime(updatedAt)}. Reintentando…`
           : `Se actualiza solo cada ${REFRESH_MS / 1000} s · última vez a las ${formatTime(updatedAt)}`}
@@ -87,7 +95,9 @@ export function MapaClase() {
               description={`Atascados en ${NEEDS_SUPPORT_MIN_STUCK} ejercicios o más`}
               students={map.needsSupport}
               empty="Nadie está atascado en varios ejercicios."
-              accent="border-red-700"
+              accent="border-t-red-600 dark:border-t-red-400"
+              icon={<IconoAviso />}
+              tile="bg-red-100 text-red-700 dark:bg-red-400/15 dark:text-red-300"
               onOpen={setSelected}
               nameOf={nameOf}
             />
@@ -96,7 +106,9 @@ export function MapaClase() {
               description="Lo han resuelto todo a la primera o casi"
               students={map.ahead}
               empty="Nadie lo ha terminado todo todavía."
-              accent="border-emerald-700"
+              accent="border-t-emerald-600 dark:border-t-emerald-400"
+              icon={<IconoTrofeo />}
+              tile="bg-emerald-100 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300"
               onOpen={setSelected}
               nameOf={nameOf}
             />
@@ -119,7 +131,7 @@ export function MapaClase() {
 
 function Legend() {
   return (
-    <ul className="mb-4 flex flex-wrap gap-x-6 gap-y-2 text-lg text-zinc-900" aria-label="Leyenda">
+    <ul className="mb-4 flex flex-wrap gap-x-6 gap-y-2 text-lg text-zinc-900 dark:text-zinc-100" aria-label="Leyenda">
       {LEGEND_ORDER.map((state) => (
         <li key={state} className="flex items-center gap-2">
           <span
@@ -131,7 +143,7 @@ function Legend() {
           {STATE_STYLE[state].label}
         </li>
       ))}
-      <li className="text-zinc-700">
+      <li className="text-zinc-700 dark:text-zinc-300">
         El número es cuántas veces ha pulsado «Comprobar». Pulsa un nombre para ver su ficha, o un ejercicio para ver qué ha respondido la clase.
       </li>
     </ul>
@@ -157,30 +169,30 @@ function Grid({
   return (
     // relative: the screen-reader texts of the cells (absolute, sr-only) stay inside this
     // scroll box; without it they widened the whole page on a narrow screen (#134).
-    <div className="relative overflow-x-auto rounded-xl ring-1 ring-zinc-300">
-      <table className="w-full border-separate border-spacing-1.5 bg-white text-lg">
+    <div className={`relative ${ISLA} overflow-x-auto`}>
+      <table className="w-full border-separate border-spacing-1.5 bg-white text-lg dark:bg-[#1b1c20]">
         <caption className="sr-only">
           Estado de cada alumno en cada ejercicio y cuántas veces ha pulsado «Comprobar»
         </caption>
         <thead>
           <tr>
-            <th scope="col" className="sticky left-0 bg-white px-3 py-2 text-left font-semibold text-zinc-950">
+            <th scope="col" className="sticky left-0 bg-white px-3 py-2 text-left font-semibold text-zinc-950 dark:bg-[#1b1c20] dark:text-zinc-50">
               Alumno
             </th>
             {map.exercises.map((exercise, i) => (
               <th
                 key={exercise.id}
                 scope="col"
-                className="min-w-24 px-1 py-1 text-center align-bottom font-semibold text-zinc-950"
+                className="min-w-24 px-1 py-1 text-center align-bottom font-semibold text-zinc-950 dark:text-zinc-50"
               >
                 {/* A button: what the class answered in this exercise (#154). */}
                 <button
                   type="button"
                   onClick={() => onOpenExercise({ id: exercise.id, title: exercise.title })}
                   title={`Ver qué ha respondido la clase en «${exercise.title}»`}
-                  className="w-full rounded-md px-1 py-1 underline decoration-zinc-400 decoration-2 underline-offset-4 hover:bg-violet-50 hover:decoration-violet-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700"
+                  className="w-full rounded-md px-1 py-1 underline decoration-zinc-400 decoration-2 underline-offset-4 hover:bg-violet-50 hover:decoration-violet-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 dark:decoration-zinc-500 dark:hover:bg-violet-400/10 dark:hover:decoration-violet-400 dark:focus-visible:ring-violet-400"
                 >
-                  <span className="block text-base text-zinc-600">Ej. {i + 1}</span>
+                  <span className="block text-base text-zinc-600 dark:text-zinc-400">Ej. {i + 1}</span>
                   <span className="line-clamp-2 text-base leading-tight">{exercise.title}</span>
                 </button>
               </th>
@@ -192,7 +204,7 @@ function Grid({
             <tr key={student.id}>
               <th
                 scope="row"
-                className="sticky left-0 max-w-56 bg-white px-1 text-left text-xl font-semibold text-zinc-950"
+                className="sticky left-0 max-w-56 bg-white px-1 text-left text-xl font-semibold text-zinc-950 dark:bg-[#1b1c20] dark:text-zinc-50"
               >
                 <StudentButton student={student} onOpen={onOpen} nameOf={nameOf} />
               </th>
@@ -237,20 +249,25 @@ function StudentList(props: {
   description: string;
   students: MapStudent[];
   empty: string;
+  /** Colour of the top stripe (`border-t-…`), like the exercise cards of the student. */
   accent: string;
+  icon: React.ReactNode;
+  /** Colours of the icon tile. */
+  tile: string;
   onOpen: OpenFile;
   nameOf: NameOf;
 }) {
   return (
-    <section className={`rounded-xl border-l-8 bg-white p-5 ring-1 ring-zinc-300 ${props.accent}`}>
-      <h2 className="text-2xl font-bold text-zinc-950">
-        {props.title} <span className="tabular-nums text-zinc-600">({props.students.length})</span>
-      </h2>
-      <p className="mb-3 text-base text-zinc-700">{props.description}</p>
+    <section className={`${ISLA} border-t-[3px] p-5 ${props.accent}`}>
+      <CabeceraPanel icono={props.icon} tesela={props.tile} descripcion={props.description}>
+        <h2 className="text-2xl font-bold text-zinc-950 dark:text-zinc-50">
+          {props.title} <span className="tabular-nums text-zinc-600 dark:text-zinc-400">({props.students.length})</span>
+        </h2>
+      </CabeceraPanel>
       {props.students.length === 0 ? (
-        <p className="text-lg text-zinc-700">{props.empty}</p>
+        <p className="text-lg text-zinc-700 dark:text-zinc-300">{props.empty}</p>
       ) : (
-        <ul className="flex flex-col gap-1 text-xl font-medium text-zinc-950">
+        <ul className="flex flex-col gap-1 text-xl font-medium text-zinc-950 dark:text-zinc-50">
           {props.students.map((s) => (
             <li key={s.id}>
               <StudentButton student={s} onOpen={props.onOpen} nameOf={props.nameOf} />
@@ -270,7 +287,7 @@ function StudentButton({ student, onOpen, nameOf }: { student: MapStudent; onOpe
       type="button"
       onClick={() => onOpen(student)}
       title={`Ver la ficha de ${name}`}
-      className="block max-w-full truncate rounded-md px-2 py-1 text-left underline decoration-zinc-400 decoration-2 underline-offset-4 hover:bg-violet-50 hover:decoration-violet-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700"
+      className="block max-w-full truncate rounded-md px-2 py-1 text-left underline decoration-zinc-400 decoration-2 underline-offset-4 hover:bg-violet-50 hover:decoration-violet-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 dark:decoration-zinc-500 dark:hover:bg-violet-400/10 dark:hover:decoration-violet-400 dark:focus-visible:ring-violet-400"
     >
       {name}
     </button>
@@ -279,9 +296,9 @@ function StudentButton({ student, onOpen, nameOf }: { student: MapStudent; onOpe
 
 function EmptyState({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-xl border-2 border-dashed border-zinc-400 bg-white p-10 text-center">
-      <h2 className="mb-3 text-3xl font-bold text-zinc-950">{title}</h2>
-      <p className="mx-auto max-w-2xl text-xl text-zinc-700">{children}</p>
+    <div className="rounded-xl border-2 border-dashed border-zinc-400 bg-white p-10 text-center dark:border-white/20 dark:bg-[#1b1c20]">
+      <h2 className="mb-3 text-3xl font-bold text-zinc-950 dark:text-zinc-50">{title}</h2>
+      <p className="mx-auto max-w-2xl text-xl text-zinc-700 dark:text-zinc-300">{children}</p>
     </div>
   );
 }
