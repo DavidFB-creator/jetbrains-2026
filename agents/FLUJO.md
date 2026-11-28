@@ -167,6 +167,7 @@ Responde con una `ACTION` y los pasos exactos. Prioridad: `fix` > `label` > `syn
 - La base es `main`, o la rama de otra PR aún abierta si tu issue depende de ella (PR apilada). El script te dice cuál.
 - El cuerpo de la PR sigue `.github/pull_request_template.md` e incluye `Closes #<issue>`. Escríbelo en `.agent-tmp/` y pásalo con `--body-file`.
 - Antes de abrir la PR, todo esto tiene que pasar: `npm run lint && npm run typecheck && npm test && npm run build`.
+- La CI (`.github/workflows/ci.yml`, #83) repite esos cuatro checks en GitHub Actions en cada PR y en cada push a `main`, sin secretos. El revisor no aprueba una PR con la CI en rojo.
 
 ### Commits
 
