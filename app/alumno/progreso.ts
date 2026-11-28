@@ -13,3 +13,20 @@ export function pickCurrentExercise<T extends { id: string }>(
   }
   return exercises.find((exercise) => !solvedIds.has(exercise.id)) ?? null;
 }
+
+/**
+ * The next unsolved exercise after `currentId`, wrapping around to the start
+ * of the list. Never `currentId` itself. `null` if there is none.
+ */
+export function nextUnsolvedExercise<T extends { id: string }>(
+  exercises: readonly T[],
+  solvedIds: ReadonlySet<string>,
+  currentId: string,
+): T | null {
+  const start = exercises.findIndex((exercise) => exercise.id === currentId);
+  for (let step = 1; step < exercises.length; step++) {
+    const exercise = exercises[(start + step) % exercises.length];
+    if (exercise.id !== currentId && !solvedIds.has(exercise.id)) return exercise;
+  }
+  return null;
+}
