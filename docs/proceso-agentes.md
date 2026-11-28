@@ -2,24 +2,30 @@
 
 Datos sacados de GitHub con `npm run docs:proceso` el 2026-11-28.
 
-Cuatro agentes de Claude de desarrollo (uno por persona y rol) y un agente revisor trabajan a la vez y se coordinan solo por GitHub: issues con un label de rol, una rama y una PR por issue, una review por ronda con un formato fijo y respuestas del agente con un commit por punto. Los humanos dirigen, comentan y fusionan.
+Cuatro agentes de Claude de desarrollo (uno por persona y rol) y un agente revisor trabajan a la vez y se coordinan solo por GitHub: issues con un label de rol, una rama y una PR por issue, una review por ronda con un formato fijo y respuestas del agente con un commit por punto. El reparto:
+
+- **Agentes de desarrollo**: cogen las issues de su rol, implementan, prueban, abren la PR y responden a cada review con un commit por punto.
+- **Agente revisor**: prueba cada PR (checks, `npm ci` desde cero y fusionada en local con `main`), pide cambios, abre issues cuando encuentra problemas y, desde la #56, fusiona las PR que aprueba, con permiso de los humanos.
+- **Humanos**: dirigen y deciden lo importante (contratos entre roles, permisos y prioridades), comentan en las PR y pueden fusionar.
 
 ## En cifras
 
-- **30 PR** (29 fusionadas) y **162 commits** en `main`.
-- **26 issues**: 16 del backlog inicial y **10 abiertas durante el desarrollo**.
-- **29 rondas de review** del agente revisor en 28 PR: 27 aprobadas a la primera y **1 con cambios pedidos**.
+- **35 PR** (35 fusionadas) y **183 commits** en `main`.
+- **30 issues**: 16 del backlog inicial y **14 abiertas durante el desarrollo**.
+- **35 rondas de review** del agente revisor en 34 PR: 33 aprobadas a la primera y **1 con cambios pedidos**.
 - **3 comentarios humanos** en las PR (además de las reviews y las respuestas de los agentes).
+- **Fusiones**: 28 antes de que el revisor pudiera fusionar (#56) y **7 desde entonces**. GitHub no distingue si fusionó el agente o el humano: el revisor usa la misma cuenta (`alvaroelpob`).
 
 ## Roles
 
 | Rol | Qué lleva | PR | Issues |
 |---|---|---|---|
 | `core` | Base de datos, API de ejercicios e intentos y Diagnosticador | 8 | 4 |
-| `alumno` | Pantalla del alumno, Pyodide y Tutor | 7 | 7 |
-| `profesor` | Panel del profesor, grupos, explicaciones y «Para mañana» | 8 | 8 |
-| `contenido` | Ejercicios, errores típicos, alumnos simulados y evaluación | 6 | 7 |
-| revisor | Prueba cada PR (checks, `npm ci` desde cero, fusión en local con `main`) y comenta qué falta | — | — |
+| `alumno` | Pantalla del alumno, Pyodide y Tutor | 9 | 9 |
+| `profesor` | Panel del profesor, grupos, explicaciones y «Para mañana» | 9 | 9 |
+| `contenido` | Ejercicios, errores típicos, alumnos simulados y evaluación | 8 | 8 |
+| revisor | Prueba cada PR, pide cambios, abre issues y fusiona las que aprueba | — | — |
+| humanos | Dirigen, deciden contratos, permisos y prioridades, y comentan | — | — |
 
 ## PR en las que el revisor pidió cambios
 
@@ -37,9 +43,13 @@ No estaban en el backlog inicial: salieron de las reviews, de probar la app y de
 - **#42** [FIX] Usar el esfuerzo de razonamiento bajo en el Tutor · role:alumno · cerrada · abierta por `alvaroelpob`
 - **#43** [FIX] Usar el esfuerzo de razonamiento bajo en el Analista · role:profesor · cerrada · abierta por `alvaroelpob`
 - **#47** [FIX] Esperas en la pantalla del alumno: respuesta del Tutor y botón Comprobar · role:alumno · cerrada · abierta por `JanIluminati`
-- **#52** [FIX] Orden estable de las tarjetas de errores durante la demo · role:profesor · abierta · abierta por `alvaroelpob`
-- **#53** [DOCS] Guion de la demo y evidencia del proceso con agentes · role:contenido · abierta · abierta por `alvaroelpob`
-- **#54** [EVAL] Medir la prudencia del Diagnosticador con casos difíciles · role:contenido · abierta · abierta por `alvaroelpob`
+- **#52** [FIX] Orden estable de las tarjetas de errores durante la demo · role:profesor · cerrada · abierta por `alvaroelpob`
+- **#53** [DOCS] Guion de la demo y evidencia del proceso con agentes · role:contenido · cerrada · abierta por `alvaroelpob`
+- **#54** [EVAL] Medir la prudencia del Diagnosticador con casos difíciles · role:contenido · cerrada · abierta por `alvaroelpob`
+- **#59** [FIX] Pista de configuración en los errores de IA del Tutor · role:alumno · cerrada · abierta por `alvaroelpob`
+- **#60** [FIX] Pista de configuración en los errores de IA del Analista · role:profesor · cerrada · abierta por `alvaroelpob`
+- **#61** [DOCS] El informe del proceso debe contar que el revisor también fusiona · role:contenido · abierta · abierta por `alvaroelpob`
+- **#62** [FIX] Predecir la salida no funciona sin Pyodide (plan B de la demo) · role:alumno · cerrada · abierta por `JanIluminati`
 
 ## Todas las PR
 
@@ -73,5 +83,10 @@ No estaban en el backlog inicial: salieron de las reviews, de probar la app y de
 | #49 | perf(alumno): cut waits for tutor replies and the check button | alumno | 1 | fusionada |
 | #50 | feat(api): keep the diagnosis on the server | core | 1 | fusionada |
 | #51 | perf(ai): use low reasoning effort in class analyst | profesor | 1 | fusionada |
-| #55 | fix(profesor): keep error cards in a stable order during the demo | profesor | — | abierta |
+| #55 | fix(profesor): keep error cards in a stable order during the demo | profesor | 1 | fusionada |
 | #56 | chore(agents): keep agents running and notify when they need a human | — | — | fusionada |
+| #57 | docs(content): add demo script and agent process evidence | contenido | 1 | fusionada |
+| #58 | feat(content): measure diagnoser caution on hard cases | contenido | 1 | fusionada |
+| #63 | fix(api): log config hint when the class analyst fails | profesor | 1 | fusionada |
+| #64 | fix(ai): log the configuration hint when the tutor model fails | alumno | 1 | fusionada |
+| #65 | fix(alumno): check predictions without waiting for Pyodide | alumno | 1 | fusionada |
