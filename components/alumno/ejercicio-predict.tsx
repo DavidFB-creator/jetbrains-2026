@@ -1,12 +1,12 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import type { RunResult } from "@/lib/pyodide";
 import { formatPythonError } from "@/lib/pyodide";
 import { usePythonRunner } from "@/lib/pyodide/use-python-runner";
 import type { PublicExercise } from "@/lib/types";
 import { saveAttempt, useAfterAttempt } from "./intento";
-import { attemptOutput } from "./resultado";
+import { checkPrediction, type RealOutput } from "./prediccion";
 import { BotonComprobar, Caja, Correcto, Salida } from "./resultado-panel";
 
 type Props = {
@@ -14,19 +14,22 @@ type Props = {
   nextExerciseId: string | null;
 };
 
-type Checked = { passed: boolean; prediction: string; result: RunResult };
+type Checked = { passed: boolean; prediction: string };
 
 /**
  * «Predice la salida»: the student writes what the code will print. The server
- * decides if it is right; then the real output, run with Pyodide, is shown.
+ * decides if it is right, without Pyodide; after a wrong prediction the real
+ * output, run with Pyodide, is shown.
  */
 export function EjercicioPredict({ exercise, nextExerciseId }: Props) {
-  const { status, run } = usePythonRunner();
+  const { run } = usePythonRunner(); // also starts loading Pyodide for the real output
   const afterAttempt = useAfterAttempt(exercise.id);
   const [prediction, setPrediction] = useState("");
   const [checking, setChecking] = useState(false);
   const [checked, setChecked] = useState<Checked | null>(null);
+  const [real, setReal] = useState<RealOutput | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const lastCheck = useRef(0);
   const inputId = useId();
 
   async function check() {
@@ -34,27 +37,24 @@ export function EjercicioPredict({ exercise, nextExerciseId }: Props) {
       setNotice("Escribe qué crees que imprimirá el programa.");
       return;
     }
+    const id = ++lastCheck.current;
     setChecking(true);
     setNotice(null);
-    let result: RunResult;
-    try {
-      result = await run(exercise.code);
-    } catch (error) {
-      setNotice(error instanceof Error ? error.message : "No se ha podido ejecutar el programa.");
-      setChecking(false);
-      return;
-    }
-    const saved = await saveAttempt({
-      exerciseId: exercise.id,
-      answer: prediction,
-      output: attemptOutput(result),
-      passed: false, // in predict the server decides
-      timedOut: result.timedOut,
-    });
+    const saved = await checkPrediction(
+      { exerciseId: exercise.id, prediction },
+      {
+        run: () => run(exercise.code),
+        save: saveAttempt,
+        // Only the latest «Comprobar» shows its run.
+        onRealOutput: (output) => {
+          if (lastCheck.current === id) setReal(output);
+        },
+      },
+    );
     if (!saved.ok) {
       setNotice(saved.error);
     } else {
-      setChecked({ passed: saved.passed, prediction, result });
+      setChecked({ passed: saved.passed, prediction });
       afterAttempt(saved.passed);
     }
     setChecking(false);
@@ -83,12 +83,23 @@ export function EjercicioPredict({ exercise, nextExerciseId }: Props) {
         />
       </div>
 
-      <BotonComprobar onClick={check} checking={checking} loading={status === "loading" && !checking} />
+      {/* The server checks the prediction: Comprobar never waits for Pyodide. */}
+      <BotonComprobar onClick={check} checking={checking} loading={false} />
 
       <div aria-live="polite" className="flex flex-col gap-3">
         {checked &&
           (checked.passed ? (
             <Correcto nextExerciseId={nextExerciseId}>Has acertado lo que imprime el programa.</Correcto>
+          ) : real?.kind === "failed" ? (
+            <Caja tone="amber" title="No es lo que imprime">
+              <p className="mt-1 text-sm text-zinc-700 dark:text-zinc-300">
+                No se ha podido ejecutar el programa en tu navegador, así que no puedo enseñarte lo que imprime. Síguelo
+                línea a línea y apunta qué imprime cada vez que pasa por un print.
+              </p>
+              <div className="mt-3 grid gap-3">
+                <Salida title="Tu predicción" text={checked.prediction} />
+              </div>
+            </Caja>
           ) : (
             <Caja tone="amber" title="No es lo que imprime">
               <p className="mt-1 text-sm text-zinc-700 dark:text-zinc-300">
@@ -97,7 +108,13 @@ export function EjercicioPredict({ exercise, nextExerciseId }: Props) {
               </p>
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 <Salida title="Tu predicción" text={checked.prediction} />
-                <Salida title="Salida real" text={realOutput(checked.result)} />
+                {real?.kind === "ran" ? (
+                  <Salida title="Salida real" text={realOutput(real.result)} />
+                ) : (
+                  <p className="text-sm text-zinc-500 dark:text-zinc-400">
+                    Ejecutando el programa en tu navegador para enseñarte lo que imprime…
+                  </p>
+                )}
               </div>
             </Caja>
           ))}
