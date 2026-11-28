@@ -53,7 +53,7 @@ Contenido diapositiva a diapositiva, listo para pasar a slides. Cada diapositiva
 - **Mapa en directo**: quién va bien, quién trabaja y quién se ha atascado, con «Necesitan apoyo», «Van sobrados» y **«Atascados sin pedir ayuda»**: han fallado 3 veces el mismo ejercicio y no han escrito al Tutor en él. En la clase simulada salen 5, y 2 de ellos no están en «Necesitan apoyo». [#130; `docs/demo.md`] Los alumnos entran con la URL de la red local o un QR («Cómo entran los alumnos»). [#121]
 - **Errores agrupados**: «5 alumnos creen que `range(n)` incluye `n`» (5 o 6 según la ejecución: di el número que veas), con su código y la frase del Diagnosticador. Para cada grupo, la IA propone una analogía, un dibujo y un ejemplo; el profesor **elige o edita**. [`docs/evidencias.md`; `PLAN.md`, §5]
 - **¿Ha servido la explicación?** Tras explicarlo, pulsa **«Lo he explicado»** y la tarjeta cuenta cuántos de ese grupo lo resuelven después: «0 de 5» → «2 de 5» en la prueba. Al terminar, el **resumen de la clase** recoge cifras, errores del día, explicaciones marcadas y el calentamiento **«Para mañana»**, que el profesor aprueba o descarta; se imprime o se guarda en PDF. [#95, #106; `docs/evidencias.md`]
-- **Ficha del alumno**: sus diagnósticos en orden, con su evidencia. La de **Hugo Medina** pasa de `off_by_one` a `range_includes_end` tras su mensaje al Tutor (8 de 9 pruebas). [#74, #86; `docs/demo.md`]
+- **Ficha del alumno**: sus diagnósticos en orden, con su evidencia. La de **Hugo Medina** pasa de `off_by_one` a `range_includes_end` tras su mensaje al Tutor (50 de 51 pruebas). [#74, #86; `docs/demo.md`]
 
 **Imagen:** la tarjeta del grupo con «Lo he explicado» pasando de «0 de 5» a «2 de 5» (captura antes y después, o un GIF), y la ficha de Hugo abierta.
 
@@ -63,7 +63,7 @@ Contenido diapositiva a diapositiva, listo para pasar a slides. Cada diapositiva
 
 - **Tutor** (alumno): conversa con preguntas y pistas graduales. **Diagnosticador** (sistema): etiqueta el error de fondo con una lista cerrada de 6 errores típicos o `other`, y siempre devuelve JSON validado. **Analista** (profesor): propone explicaciones y el calentamiento. [`PLAN.md`, §6; `CLAUDE.md`, regla 4]
 - **Memoria por alumno**: cada diagnóstico se guarda, y el siguiente se hace con los 10 últimos del alumno delante. [`lib/ai/diagnosticador.ts`, `MAX_PREVIOUS`]
-- **Diagnóstico en varios turnos**: el alumno se vuelve a diagnosticar con cada intento fallido y con cada mensaje al Tutor, así que la etiqueta puede cambiar con la conversación: Hugo pasa de `off_by_one` a `range_includes_end` cuando explica lo que pensaba (8 de 9 pruebas). [`lib/ai/tutor-servicio.ts`; #86]
+- **Diagnóstico en varios turnos**: el alumno se vuelve a diagnosticar con cada intento fallido y con cada mensaje al Tutor, así que la etiqueta puede cambiar con la conversación: Hugo pasa de `off_by_one` a `range_includes_end` cuando explica lo que pensaba (50 de 51 pruebas). [`lib/ai/tutor-servicio.ts`; #86]
 - **Patrones de grupo**: los diagnósticos de toda la clase se agrupan por error, y solo cuentan con confianza ≥ 0,6 si el alumno no lo ha resuelto después. Los grupos los calcula el código, no la IA: así no hay grupos que la IA se invente. [`lib/clase/grupos.ts`]
 
 **Imagen:** diagrama del flujo: intento o mensaje → Diagnosticador (con memoria) → base de datos → grupos → Analista → profesor.
