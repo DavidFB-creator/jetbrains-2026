@@ -86,7 +86,7 @@ function AccessDialog({ onClose }: { onClose: () => void }) {
               <Qr url={current.url} />
               <div className="flex min-w-0 flex-col gap-2">
                 <p className="text-lg text-zinc-700">Dirección para los alumnos</p>
-                <p className="font-mono text-4xl font-bold break-all sm:text-5xl">{current.url}</p>
+                <p className="font-mono text-3xl font-bold break-all sm:text-5xl">{current.url}</p>
                 <p className="text-lg text-zinc-700">
                   O con la cámara del móvil, el código QR. Lleva a la misma dirección.
                 </p>
@@ -123,12 +123,12 @@ function OtherAddresses({
   onPick: (url: string) => void;
 }) {
   return (
-    <fieldset className="flex flex-col gap-2 border-t border-zinc-200 pt-4">
+    <fieldset className="flex min-w-0 flex-col gap-2 border-t border-zinc-200 pt-4">
       <legend className="pt-4 text-lg font-semibold">
         Este ordenador tiene varias redes. La primera suele ser la de la clase.
       </legend>
       {urls.map((u) => (
-        <label key={u.url} className="flex cursor-pointer items-center gap-3 text-lg">
+        <label key={u.url} className="flex cursor-pointer flex-wrap items-center gap-x-3 text-lg">
           <input
             type="radio"
             name="direccion-alumnos"
@@ -136,7 +136,7 @@ function OtherAddresses({
             onChange={() => onPick(u.url)}
             className="h-5 w-5 accent-sky-700"
           />
-          <span className="font-mono font-semibold">{u.url}</span>
+          <span className="min-w-0 font-mono font-semibold break-all">{u.url}</span>
           <span className="text-zinc-700">
             · {u.name}
             {!u.likely && " (VPN o adaptador virtual: desde otros equipos no suele funcionar)"}
