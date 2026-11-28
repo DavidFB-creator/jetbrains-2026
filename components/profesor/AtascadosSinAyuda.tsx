@@ -39,41 +39,51 @@ export function AtascadosSinAyuda({
   return (
     <section
       aria-labelledby="atascados-titulo"
-      className={`${ISLA} border-t-[3px] border-t-orange-600 p-5 dark:border-t-orange-400`}
+      className={`${ISLA} border-t-[3px] border-t-orange-600 p-4 dark:border-t-orange-400`}
     >
       <Anuncio text={news} />
       <CabeceraPanel
         icono={<IconoTutor />}
         tesela="bg-orange-100 text-orange-700 dark:bg-orange-400/15 dark:text-orange-300"
-        descripcion="Han fallado 3 veces el mismo ejercicio y no han escrito al Tutor en él"
+        descripcion="Han fallado 3 veces el mismo ejercicio y no han escrito al Tutor en él. Con su último diagnóstico."
       >
         <h2 id="atascados-titulo" tabIndex={-1} className="text-2xl font-bold text-zinc-950 dark:text-zinc-50">
           Atascados sin pedir ayuda {list && <span className="tabular-nums text-zinc-600 dark:text-zinc-400">({list.length})</span>}
         </h2>
       </CabeceraPanel>
       {!list || !now ? (
-        <p className="text-lg text-zinc-700 dark:text-zinc-300">
-          {status.kind === "loading" && status.failed ? "No se puede conectar. Reintentando…" : "Cargando…"}
+        <p className="text-lg text-zinc-700 dark:text-zinc-300" role="status">
+          {status.kind === "loading" && status.failed
+            ? "No se puede conectar con el servidor. Reintentando…"
+            : "Cargando los atascados…"}
         </p>
       ) : list.length === 0 ? (
         <p className="text-lg text-zinc-700 dark:text-zinc-300">Nadie está atascado sin haber pedido ayuda.</p>
       ) : (
-        <ul className="flex flex-col gap-3">
+        // Wide (above the map, #160): the name on the left and one line per exercise, so the
+        // block stays short. Beside the map (xl) the name goes on top, as before.
+        <ul className="flex flex-col gap-2">
           {list.map(({ student, exercises }) => (
-            <li key={student.id}>
+            <li key={student.id} className="md:grid md:grid-cols-[11rem_1fr] md:items-baseline md:gap-x-3 xl:block">
               <button
                 type="button"
                 onClick={() => onOpen(student)}
                 title={`Ver la ficha de ${nameOf(student)}`}
-                className="rounded-md px-2 py-1 text-left text-xl font-semibold text-zinc-950 underline decoration-zinc-400 decoration-2 underline-offset-4 hover:bg-violet-50 hover:decoration-violet-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 dark:text-zinc-50 dark:decoration-zinc-500 dark:hover:bg-violet-400/10 dark:hover:decoration-violet-400 dark:focus-visible:ring-violet-400"
+                className="max-w-full truncate rounded-md px-2 py-0.5 text-left text-lg font-semibold text-zinc-950 underline decoration-zinc-400 decoration-2 underline-offset-4 hover:bg-violet-50 hover:decoration-violet-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 dark:text-zinc-50 dark:decoration-zinc-500 dark:hover:bg-violet-400/10 dark:hover:decoration-violet-400 dark:focus-visible:ring-violet-400"
               >
                 {nameOf(student)}
               </button>
-              <ul className="mt-0.5 flex px-2 flex-col gap-0.5 text-base text-zinc-800 dark:text-zinc-200">
+              <ul className="flex flex-col gap-0.5 px-2 text-base text-zinc-800 dark:text-zinc-200">
                 {exercises.map((e) => (
                   <li key={e.exerciseId}>
-                    <span className="font-medium">{e.title}</span> · {since(e.stuckSince, now)}
-                    {e.diagnosis && <span className="block text-zinc-700 dark:text-zinc-300">Último diagnóstico: {e.diagnosis}</span>}
+                    <span className="font-semibold">{e.title}</span> · {since(e.stuckSince, now)}
+                    {e.diagnosis && (
+                      <span className="text-zinc-700 dark:text-zinc-300">
+                        {" · "}
+                        <span className="sr-only">último diagnóstico: </span>
+                        {e.diagnosis}
+                      </span>
+                    )}
                   </li>
                 ))}
               </ul>
