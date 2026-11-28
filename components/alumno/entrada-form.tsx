@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useId, useState, type FormEvent } from "react";
+import { useId, useState, useTransition, type FormEvent } from "react";
 import { NAME_MAX_LENGTH } from "@/app/api/sesion/limites";
 
 /** Home form: the student's name, then enter as student or as teacher. */
@@ -9,7 +9,11 @@ export function EntradaForm() {
   const router = useRouter();
   const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
+  const [sending, setSending] = useState(false);
+  // Next keeps this page mounted (hidden) after leaving it, so "pending" must
+  // end when the navigation ends, or the buttons stay disabled on coming back.
+  const [navigating, startNavigation] = useTransition();
+  const pending = sending || navigating;
   const inputId = useId();
   const errorId = useId();
 
@@ -19,7 +23,7 @@ export function EntradaForm() {
       setError("Escribe tu nombre para entrar.");
       return;
     }
-    setPending(true);
+    setSending(true);
     setError(null);
     try {
       const response = await fetch("/api/sesion", {
@@ -30,13 +34,13 @@ export function EntradaForm() {
       if (!response.ok) {
         const body = (await response.json().catch(() => null)) as { error?: string } | null;
         setError(body?.error ?? "No se ha podido entrar. Inténtalo otra vez.");
-        setPending(false);
         return;
       }
-      router.push("/alumno");
+      startNavigation(() => router.push("/alumno"));
     } catch {
       setError("No hay conexión con el servidor. Inténtalo otra vez.");
-      setPending(false);
+    } finally {
+      setSending(false);
     }
   }
 
@@ -76,7 +80,7 @@ export function EntradaForm() {
       <button
         type="button"
         disabled={pending}
-        onClick={() => router.push("/profesor")}
+        onClick={() => startNavigation(() => router.push("/profesor"))}
         className="rounded-lg border border-zinc-300 px-4 py-2.5 font-medium hover:bg-zinc-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-60 dark:border-zinc-700 dark:hover:bg-zinc-800"
       >
         Soy el profesor
