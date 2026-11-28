@@ -34,14 +34,14 @@ Todos los comandos se han probado con `npm run demo:preparar` o con `npm run bui
    ✔ Demo lista en 50 s. El servidor sigue corriendo.
      Profesor: http://localhost:3000/profesor
      Alumno:   http://localhost:3000/alumno
-     Para pararlo: kill <PID>
+     Para pararlo: npm run demo:parar
    ```
 
    - **Todo ✅**: sigue con el paso 2. Los 24 alumnos son 20 simulados y siempre 4 de guion: **Hugo Medina** (la ficha), **Elena Rubio** y **Óscar Vega** (atascados sin pedir ayuda) y **Marta Soler** (atascada, pero ha preguntado). Hugo y Marta escriben al Tutor aunque se use `--tutor 0`: son 2 llamadas.
    - **Los grupos**: en las pruebas salieron 6 · 4 · 3 · 3, 5 · 4 · 3 · 3, 5 · 4 · 3 · 2 · 2 · 1 y 6 · 4 · 3 · 2 · 1 · 1. El grupo grande tiene 5 o 6: di el número que veas.
    - **Algún ❌ en la IA**: el script avisa del plan B y sigue. Mira la pista que imprime, corrígela, para el servidor y vuelve a lanzarlo. Si no hay forma, la demo sigue con el plan B.
    - **Si el script falla del todo**, usa la «Preparación a mano» del plan B.
-   - **Para parar el servidor** al acabar: el PID está en `data/demo-server.pid`. En macOS y Linux, `kill <PID>`; en Windows, `Stop-Process -Id <PID>`. Si `kill` da un error raro como «command not found: pidof» (pasó en un Mac con zsh, donde `kill` estaba redefinido), usa `/bin/kill <PID>`.
+   - **Para parar el servidor** al acabar: `npm run demo:parar` (#118). Funciona igual en macOS, Linux y Windows, y solo para el servidor de la demo. En la prueba, en un Mac con zsh donde el `kill` del shell fallaba, paró el servidor en 0,5 s, dejó libre el puerto y borró `data/demo-server.pid`. Si se lanza otra vez, dice «No hay ninguna demo en marcha».
 
 2. **Pyodide en caché.** Abre `http://localhost:3000`, entra con un nombre de prueba y abre un ejercicio de «Arregla el bug». Pulsa «Comprobar» una vez: así Pyodide, que se descarga de jsDelivr, queda en la caché del navegador. Después cierra la pestaña.
 

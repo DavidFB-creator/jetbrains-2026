@@ -13,7 +13,7 @@ Para una clase de bucles y `range` en Python. Tú ves a toda la clase; tus alumn
   DATABASE_URL=file:data/clase.db npm run start
   ```
   En otra terminal, `curl -s "localhost:3000/api/salud?ia=1"` tiene que decir `"ok":true` y `"responde":true`. Si no, el campo `"pista"` dice qué cambiar.
-- **Para probarla o enseñarla**: `npm run demo:preparar`. Hace lo mismo y, además, **llena la clase con 24 alumnos inventados** (tarda unos 50 s). No lo uses con tus alumnos.
+- **Para probarla o enseñarla**: `npm run demo:preparar`. Hace lo mismo y, además, **llena la clase con 24 alumnos inventados** (tarda unos 50 s). No lo uses con tus alumnos. Para pararla: `npm run demo:parar`.
 
 **Qué van a hacer tus alumnos.** Hay 8 ejercicios. Cada uno trabaja un error típico:
 
