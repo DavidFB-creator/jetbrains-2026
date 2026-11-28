@@ -86,20 +86,23 @@ export function EjercicioParsons({ exercise, nextExerciseId }: Props) {
                 setDragFrom(null);
                 setDropAt(null);
               }}
-              className={`flex items-center gap-2 rounded-lg border bg-white px-2 py-1.5 dark:bg-zinc-900 ${
+              // Code first, whole: when it and the buttons do not fit on one line, the buttons wrap below.
+              className={`flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border bg-white px-2 py-1.5 dark:bg-zinc-900 ${
                 dropAt === index && dragFrom !== index
                   ? "border-indigo-500"
                   : "border-zinc-200 dark:border-zinc-800"
               } ${dragFrom === index ? "opacity-50" : ""}`}
             >
-              <span aria-hidden className="cursor-grab select-none px-1 text-zinc-400">
-                ⠿
+              <span className="flex max-w-full grow items-center gap-2">
+                <span aria-hidden className="shrink-0 cursor-grab select-none px-1 text-zinc-400">
+                  ⠿
+                </span>
+                <code className="overflow-x-auto font-mono text-sm whitespace-pre">
+                  {INDENT.repeat(line.indent)}
+                  {line.text}
+                </code>
               </span>
-              <code className="min-w-0 flex-1 overflow-x-auto font-mono text-sm whitespace-pre">
-                {INDENT.repeat(line.indent)}
-                {line.text}
-              </code>
-              <span className="flex shrink-0 gap-1">
+              <span className="ml-auto flex shrink-0 gap-1">
                 <BotonLinea
                   line={line}
                   action="outdent"
