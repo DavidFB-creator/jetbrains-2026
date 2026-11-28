@@ -235,6 +235,23 @@ async function unsupported(ai: AiClient, effort: Effort): Promise<string | null>
 
 const lastLines = (text: string, n = 12) => text.trim().split(/\r?\n/).slice(-n).join("\n");
 
+/** GET with a few retries: one connection hiccup must not throw away minutes of evaluation. */
+async function getJsonWithRetries<T>(url: string, tries = 5): Promise<T> {
+  let last: unknown;
+  for (let i = 0; i < tries; i++) {
+    try {
+      const res = await fetch(url, { signal: AbortSignal.timeout(15_000) });
+      if (res.ok) return (await res.json()) as T;
+      last = new Error(`respondió ${res.status}`);
+    } catch (error) {
+      last = error;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 2_000));
+  }
+  const e = last as Error & { cause?: { code?: string } };
+  throw new UserError(`No he podido leer ${url} después de ${tries} intentos: ${e.message}${e.cause?.code ? ` (${e.cause.code})` : ""}.`);
+}
+
 /**
  * One complete `demo:preparar` (port 3077) with the server on `variant`, and the groups the
  * teacher would see. Stops that server afterwards, and only that one.
@@ -252,8 +269,8 @@ async function measureGroups(variant: DiagnosePrompt, pass: number): Promise<Gro
       throw new UserError(`Falló demo:preparar con el prompt ${variant}. Sus últimas líneas:\n${lastLines(`${prep.stdout}${prep.stderr}`)}`);
     }
     const base = `http://localhost:${DEMO_PORT}`;
-    const { groups } = (await (await fetch(`${base}/api/clase/grupos`)).json()) as { groups: ApiGroup[] };
-    const { students } = (await (await fetch(`${base}/api/clase/mapa`)).json()) as { students: unknown[] };
+    const { groups } = await getJsonWithRetries<{ groups: ApiGroup[] }>(`${base}/api/clase/grupos`);
+    const { students } = await getJsonWithRetries<{ students: unknown[] }>(`${base}/api/clase/mapa`);
     const stats = groupStats(groups);
     console.log(`  ${stats.groups} grupos: ${stats.sizes.join(" · ") || "—"} · ${stats.inGroups} de ${students.length} alumnos en algún grupo`);
     return { variant, pass, stats, students: students.length };
