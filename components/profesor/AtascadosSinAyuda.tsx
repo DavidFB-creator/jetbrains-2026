@@ -2,6 +2,8 @@
 
 import type { StuckWithoutHelp } from "@/lib/clase/atascados";
 import type { MapStudent } from "@/lib/clase/mapa";
+import { Anuncio, useAnuncio } from "./Anuncio";
+import { countChange } from "./anuncios";
 import { usePolling } from "./use-polling";
 
 /** «3.er fallo hace 7 min», measured against the moment the data arrived. */
@@ -27,12 +29,16 @@ export function AtascadosSinAyuda({
   const status = usePolling<{ students: StuckWithoutHelp[] }>("/api/clase/atascados");
   const list = status.kind === "ready" ? status.data.students : null;
   const now = status.kind === "ready" ? status.updatedAt : null;
+  const news = useAnuncio(status.kind === "ready" ? status.data : null, (a, b) =>
+    countChange("Atascados sin pedir ayuda", a.students.length, b.students.length),
+  );
 
   return (
     <section
       aria-labelledby="atascados-titulo"
       className="rounded-xl border-l-8 border-orange-600 bg-white p-5 ring-1 ring-zinc-300"
     >
+      <Anuncio text={news} />
       <h2 id="atascados-titulo" className="text-2xl font-bold text-zinc-950">
         Atascados sin pedir ayuda {list && <span className="tabular-nums text-zinc-600">({list.length})</span>}
       </h2>

@@ -8,7 +8,11 @@ import { Boton } from "./Boton";
 /** The «Errores repetidos» heading: where the focus goes when a card disappears. */
 export const GROUPS_HEADING_ID = "grupos-titulo";
 
-const STYLE_LABEL: Record<ExplanationStyle, string> = { analogia: "la analogía", dibujo: "el dibujo", ejemplo: "el ejemplo" };
+const STYLE_LABEL: Record<ExplanationStyle, string> = {
+  analogia: "la analogía",
+  dibujo: "el dibujo",
+  ejemplo: "el ejemplo",
+};
 
 export function formatClock(iso: string): string {
   return new Date(iso).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
@@ -51,10 +55,13 @@ export function BotonesExplicado({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const markRef = useRef<HTMLButtonElement>(null);
+  // Read out by screen readers after a click: the button label alone may change silently.
+  const [done, setDone] = useState("");
 
   async function send(method: "POST" | "DELETE") {
     setBusy(true);
     setError(null);
+    setDone("");
     try {
       const res = await fetch("/api/clase/explicado", {
         method,
@@ -67,6 +74,7 @@ export function BotonesExplicado({
         throw new Error(typeof message === "string" ? message : "No se ha podido conectar con el servidor.");
       }
       onChange();
+      setDone(method === "POST" ? "Marcado como explicado ahora." : "Marca quitada.");
       // «Deshacer» disappears with the mark: leave the focus on the button that stays,
       // or on the section title when the whole card goes away (an emptied group).
       if (method === "DELETE") (markRef.current ?? document.getElementById(GROUPS_HEADING_ID))?.focus();
@@ -86,19 +94,21 @@ export function BotonesExplicado({
           : "Si lo explicas a la clase, márcalo: desde ese momento verás cuántos de este grupo lo resuelven."}
       </p>
       <div className="flex flex-wrap items-center gap-3">
-        {canMarkAgain && <Boton
-          ref={markRef}
-          type="button"
-          inactive={busy}
-          onClick={() => send("POST")}
-          className={
-            mark
-              ? "rounded-md bg-white px-3 py-1.5 text-base font-semibold text-sky-900 ring-1 ring-sky-700 hover:bg-sky-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
-              : "rounded-md bg-sky-700 px-4 py-2 text-lg font-semibold text-white hover:bg-sky-800 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
-          }
-        >
-          {mark ? "Lo he vuelto a explicar" : "Lo he explicado"}
-        </Boton>}
+        {canMarkAgain && (
+          <Boton
+            ref={markRef}
+            type="button"
+            inactive={busy}
+            onClick={() => send("POST")}
+            className={
+              mark
+                ? "rounded-md bg-white px-3 py-1.5 text-base font-semibold text-sky-900 ring-1 ring-sky-700 hover:bg-sky-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+                : "rounded-md bg-sky-700 px-4 py-2 text-lg font-semibold text-white hover:bg-sky-800 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+            }
+          >
+            {mark ? "Lo he vuelto a explicar" : "Lo he explicado"}
+          </Boton>
+        )}
         {mark && (
           <Boton
             type="button"
@@ -110,6 +120,9 @@ export function BotonesExplicado({
           </Boton>
         )}
       </div>
+      <p role="status" className="sr-only">
+        {done}
+      </p>
       {error && (
         <p className="rounded-md bg-red-50 p-3 text-base text-red-800 ring-1 ring-red-200" role="alert">
           {error}

@@ -4,6 +4,8 @@ import { useState } from "react";
 import { NEEDS_SUPPORT_MIN_STUCK, type ClassMap, type MapCell, type MapStudent } from "@/lib/clase/mapa";
 import type { CellState } from "@/lib/types";
 import { AtascadosSinAyuda } from "./AtascadosSinAyuda";
+import { Anuncio, useAnuncio } from "./Anuncio";
+import { connectionChange, countChange } from "./anuncios";
 import { FichaAlumno } from "./FichaAlumno";
 import { useStudentName } from "./modo-proyector";
 import { REFRESH_MS, usePolling } from "./use-polling";
@@ -25,6 +27,12 @@ export function MapaClase() {
   // The student whose file is open (from the map or from either list), or null.
   const [selected, setSelected] = useState<MapStudent | null>(null);
   const nameOf = useStudentName(status.kind === "ready" ? status.data.students.map((s) => s.id) : []);
+  // For screen readers (#134): the refresh line is not a live region (it changes every
+  // 3 s); only a change in «Necesitan apoyo» or in the connection is announced.
+  const supportNews = useAnuncio(status.kind === "ready" ? status.data : null, (a, b) =>
+    countChange("Necesitan apoyo", a.needsSupport.length, b.needsSupport.length),
+  );
+  const connectionNews = useAnuncio(status.kind === "ready" ? status.error : null, connectionChange);
 
   if (status.kind === "loading") {
     return (
@@ -37,7 +45,9 @@ export function MapaClase() {
   const { data: map, updatedAt, error } = status;
   return (
     <div className="flex flex-col gap-8">
-      <p className="text-lg text-zinc-700" role="status">
+      <Anuncio text={supportNews} />
+      <Anuncio text={connectionNews} />
+      <p className="text-lg text-zinc-700">
         {error
           ? `Sin conexión: mostrando los datos de las ${formatTime(updatedAt)}. Reintentando…`
           : `Se actualiza solo cada ${REFRESH_MS / 1000} s · última vez a las ${formatTime(updatedAt)}`}
