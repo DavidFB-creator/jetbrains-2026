@@ -1,0 +1,14 @@
+{
+  "id": "ordenar-suma",
+  "type": "parsons",
+  "title": "Ordena la suma",
+  "statement": "Ordena las líneas y ponles la sangría correcta para que el programa sume del 1 al 3 e imprima el total una sola vez.",
+  "targetMisconception": "indentation_scope",
+  "code": "total = 0\nfor n in range(1, 4):\n    total = total + n\nprint(total)\n",
+  "expectedOutput": "6\n",
+  "hints": [
+    "¿Qué tiene que pasar antes de empezar a sumar, qué se repite y qué va al final?",
+    "Piensa qué líneas necesitan sangría para estar dentro del for. El total solo se imprime una vez.",
+    "Ejemplo parecido: primero coges una cesta vacía, luego metes las manzanas una a una y al final cuentas lo que hay."
+  ]
+}
