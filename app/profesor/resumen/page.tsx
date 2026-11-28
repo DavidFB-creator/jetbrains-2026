@@ -21,7 +21,9 @@ export default function ResumenPage() {
       </nav>
       <header>
         <h1 className="text-4xl font-bold tracking-tight">Resumen de la clase</h1>
-        <p className="mt-2 text-xl text-zinc-700">Lo que ha pasado hoy: cifras, errores, lo previsto para mañana y cada alumno.</p>
+        <p className="mt-2 text-xl text-zinc-700">
+          Lo que ha pasado hoy: cifras, errores, lo previsto para mañana y cada alumno.
+        </p>
       </header>
       <ResumenClase />
     </main>

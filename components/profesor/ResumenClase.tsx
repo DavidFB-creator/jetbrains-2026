@@ -35,7 +35,12 @@ export function ResumenClase() {
     );
   }
   const summary = status.data;
-  const day = status.updatedAt.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const day = status.updatedAt.toLocaleDateString("es-ES", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
 
   return (
     <div className="flex flex-col gap-10">
@@ -87,11 +92,12 @@ function Cifras({ summary, nameOf }: { summary: ClassSummaryWithPlan; nameOf: Na
     <Section id="resumen-cifras" title="Cifras de la clase">
       <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Figure label={summary.students === 1 ? "alumno" : "alumnos"} value={summary.students} />
+        <Figure label={`ejercicios resueltos de ${cells} (${summary.exercises} por alumno)`} value={summary.solved} />
         <Figure
-          label={`ejercicios resueltos de ${cells} (${summary.exercises} por alumno)`}
-          value={summary.solved}
+          label="necesitan apoyo"
+          value={summary.needsSupport.length}
+          detail={names(summary.needsSupport, nameOf)}
         />
-        <Figure label="necesitan apoyo" value={summary.needsSupport.length} detail={names(summary.needsSupport, nameOf)} />
         <Figure label="van sobrados" value={summary.ahead.length} detail={names(summary.ahead, nameOf)} />
       </dl>
     </Section>
@@ -117,16 +123,26 @@ function Errores({ summary }: { summary: ClassSummaryWithPlan }) {
         <table className="w-full border-collapse text-left text-lg">
           <thead>
             <tr className="border-b-2 border-zinc-400">
-              <th scope="col" className="py-2 pr-4 font-semibold">Error</th>
-              <th scope="col" className="py-2 pr-4 text-right font-semibold">Lo tuvieron</th>
-              <th scope="col" className="py-2 pr-4 text-right font-semibold">Siguen con él</th>
-              <th scope="col" className="py-2 font-semibold">«Lo he explicado»</th>
+              <th scope="col" className="py-2 pr-4 font-semibold">
+                Error
+              </th>
+              <th scope="col" className="py-2 pr-4 text-right font-semibold">
+                Lo tuvieron
+              </th>
+              <th scope="col" className="py-2 pr-4 text-right font-semibold">
+                Siguen con él
+              </th>
+              <th scope="col" className="py-2 font-semibold">
+                «Lo he explicado»
+              </th>
             </tr>
           </thead>
           <tbody>
             {summary.errors.map((e) => (
               <tr key={e.category} className="border-b border-zinc-200 align-top">
-                <th scope="row" className="py-3 pr-4 font-semibold">{e.name}</th>
+                <th scope="row" className="py-3 pr-4 font-semibold">
+                  {e.name}
+                </th>
                 <td className="py-3 pr-4 text-right tabular-nums">{e.had}</td>
                 <td className="py-3 pr-4 text-right tabular-nums">{e.still}</td>
                 <td className="py-3 text-base">
@@ -201,27 +217,30 @@ function PorAlumno({
   return (
     <Section id="resumen-alumnos" title="Por alumno">
       <ul className="flex flex-col divide-y divide-zinc-200 rounded-xl bg-white ring-1 ring-zinc-300">
-        {summary.perStudent.map((s) => (
-          <li key={s.id} className="flex flex-col gap-1 px-5 py-3 break-inside-avoid sm:flex-row sm:gap-4">
-            <span className="shrink-0 sm:w-56">
-              <button
-                type="button"
-                onClick={() => onOpen(s)}
-                title="Abrir su ficha"
-                className="text-left text-lg font-semibold text-sky-800 underline hover:text-sky-950 print:no-underline"
-              >
-                {nameOf(s)}
-              </button>
-              <span className="block text-base text-zinc-700 tabular-nums">
-                {s.solved} de {summary.exercises} resueltos
+        {/* By what is shown: alphabetical, or Alumno 1, 2, 3… in projector mode (the order of the real names would hint at them). */}
+        {[...summary.perStudent]
+          .sort((a, b) => nameOf(a).localeCompare(nameOf(b), "es", { numeric: true }))
+          .map((s) => (
+            <li key={s.id} className="flex flex-col gap-1 px-5 py-3 break-inside-avoid sm:flex-row sm:gap-4">
+              <span className="shrink-0 sm:w-56">
+                <button
+                  type="button"
+                  onClick={() => onOpen(s)}
+                  title="Abrir su ficha"
+                  className="text-left text-lg font-semibold text-sky-800 underline hover:text-sky-950 print:no-underline"
+                >
+                  {nameOf(s)}
+                </button>
+                <span className="block text-base text-zinc-700 tabular-nums">
+                  {s.solved} de {summary.exercises} resueltos
+                </span>
               </span>
-            </span>
-            <span className="text-lg text-zinc-900">
-              {hardestText(s)}
-              {s.error && <span className="text-zinc-700"> Error más repetido: {s.error}.</span>}
-            </span>
-          </li>
-        ))}
+              <span className="text-lg text-zinc-900">
+                {hardestText(s)}
+                {s.error && <span className="text-zinc-700"> Error más repetido: {s.error}.</span>}
+              </span>
+            </li>
+          ))}
       </ul>
     </Section>
   );
