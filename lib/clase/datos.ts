@@ -20,9 +20,11 @@ export async function getStudentFile(studentId: string): Promise<StudentFile | n
     .where(eq(students.id, studentId));
   if (!student) return null;
 
-  const [exercises, misconceptions, attemptRows, diagnosisRows, messageRows] = await Promise.all([
+  const t = schema.teachingMarks;
+  const [exercises, misconceptions, marks, attemptRows, diagnosisRows, messageRows] = await Promise.all([
     getExercises(),
     getMisconceptions(),
+    db.select({ id: t.id, category: t.category, members: t.members, createdAt: t.createdAt }).from(t).orderBy(t.id),
     db
       .select({
         id: attempts.id,
@@ -58,6 +60,7 @@ export async function getStudentFile(studentId: string): Promise<StudentFile | n
     diagnoses: diagnosisRows,
     messages: messageRows,
     misconceptions,
+    marks,
     now: new Date(), // read after connection(): only at request time
   });
 }
