@@ -32,6 +32,11 @@ export type StudentPlan = {
    * With 2 such exercises the teacher's panel lists them under «necesita apoyo».
    */
   stuck: boolean;
+  /**
+   * The rest leave the first exercise where their error shows up unsolved (1 or 2 wrong
+   * tries, not enough to be stuck), so the class ends half-way and the teacher's panel keeps
+   * its groups. `seed:clase -- --resolver N` solves them later, during the demo.
+   */
   actions: Action[];
 };
 
@@ -138,6 +143,7 @@ export function planClass(exercises: SeedExercise[], attempts: SeedAttempt[], op
       return d;
     };
 
+    let leavesPending = !ahead && !profile.stuck;
     for (const exerciseId of order.slice(0, reach)) {
       const exercise = byId.get(exerciseId)!;
       const wrong = ahead
@@ -155,6 +161,10 @@ export function planClass(exercises: SeedExercise[], attempts: SeedAttempt[], op
         }
       }
       if (tries.length > 0 && profile.stuck) continue; // stuck: gives up on this one
+      if (tries.length > 0 && leavesPending) {
+        leavesPending = false; // the first one with their error stays unsolved
+        continue;
+      }
       actions.push({ kind: "attempt", exerciseId, answer: correctAnswer(exercise), passed: true, delayMs: delay(think) });
     }
     return { name, misconception: profile.misconception, stuck: profile.stuck ?? false, actions };
