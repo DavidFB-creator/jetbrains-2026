@@ -58,3 +58,12 @@ export const IconoBrote = ({ className }: Props) => (
     <path d="M12 12c0-4-3-6-7-6 0 4 3 6 7 6zM12 14c0-3.5 2.5-5.5 6-5.5 0 3.5-2.5 5.5-6 5.5z" />
   </Icono>
 );
+
+/** The class diary (#216): a framed picture, the day's whiteboard. */
+export const IconoDiario = ({ className }: Props) => (
+  <Icono className={className}>
+    <rect x="3" y="4" width="18" height="13" rx="2" />
+    <path d="M7 13l3-3 2.5 2.5L16 9" />
+    <path d="M9 21h6M12 17v4" />
+  </Icono>
+);
