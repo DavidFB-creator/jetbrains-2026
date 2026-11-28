@@ -61,3 +61,9 @@ docs/         guion, guía, evidencias, evaluaciones y presentación
 ```
 
 El plan completo del producto está en [`PLAN.md`](PLAN.md).
+
+## Créditos
+
+Kodee, la mascota de Kotlin, acompaña en la app (aciertos, fallos y estados vacíos), con los ficheros oficiales de JetBrains sin modificar ([recursos de marca de Kotlin](https://kotlinlang.org/docs/kotlin-brand-assets.html#kotlin-mascot)). Como piden las [normas de la Kotlin Foundation](https://kotlinfoundation.org/guidelines/):
+
+> Kodee by JetBrains s.r.o. is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
