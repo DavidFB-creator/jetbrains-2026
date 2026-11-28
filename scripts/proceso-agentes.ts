@@ -12,8 +12,6 @@ import path from "node:path";
 import { renderProceso, type GhIssue, type GhPr } from "./proceso-report";
 
 const OUT = path.join("docs", "proceso-agentes.md");
-/** #56: since this PR, the reviewer merges the PR it approves (with the humans' permission). */
-const REVIEWER_MERGES_FROM = 56;
 
 type Label = { name: string };
 type RawPr = {
@@ -63,11 +61,7 @@ function main() {
   execFileSync("git", ["fetch", "--quiet", "origin", "main"]);
   const commits = Number(execFileSync("git", ["rev-list", "--count", "origin/main"], { encoding: "utf8" }).trim());
 
-  const report = renderProceso(prs, issues, {
-    date: new Date().toISOString().slice(0, 10),
-    commits,
-    reviewerMergesFrom: REVIEWER_MERGES_FROM,
-  });
+  const report = renderProceso(prs, issues, { date: new Date().toISOString().slice(0, 10), commits });
   mkdirSync(path.dirname(OUT), { recursive: true });
   writeFileSync(OUT, report);
   console.log(`✔ ${OUT}: ${prs.length} PR y ${issues.length} issues`);
