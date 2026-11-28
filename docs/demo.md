@@ -28,20 +28,20 @@ Todos los comandos se han probado con `npm run demo:preparar` o con `npm run bui
      ✅ Errores típicos: 6
      ✅ IA: gpt-5.6-luna responde en 1307 ms (esfuerzo low)
    ▸ Clase simulada: seed:clase -- --students 20 --speed 10 --tutor 0 (unos 45 s)
-     Hecho en 45 s: 21 alumnos, 169 intentos (108 resueltos), 1 mensaje al Tutor, 0 errores.
+     Hecho en 49 s: 24 alumnos, 181 intentos (111 resueltos), 2 mensajes al Tutor, 0 errores.
    ▸ Grupos (/api/clase/grupos)
      ✅ 6 grupos: 5 · 4 · 3 · 2 · 2 · 1
    ✔ Demo lista en 50 s. El servidor sigue corriendo.
      Profesor: http://localhost:3000/profesor
      Alumno:   http://localhost:3000/alumno
-     Para pararlo: kill <PID>
+     Para pararlo: npm run demo:parar
    ```
 
-   - **Todo ✅**: sigue con el paso 2. Los 21 alumnos son 20 simulados y siempre **Hugo Medina**, el alumno guion de la ficha (ver el minuto del profesor). Hugo es el único que escribe al Tutor aunque se use `--tutor 0`: una sola llamada.
+   - **Todo ✅**: sigue con el paso 2. Los 24 alumnos son 20 simulados y siempre 4 de guion: **Hugo Medina** (la ficha), **Elena Rubio** y **Óscar Vega** (atascados sin pedir ayuda) y **Marta Soler** (atascada, pero ha preguntado). Hugo y Marta escriben al Tutor aunque se use `--tutor 0`: son 2 llamadas.
    - **Los grupos**: en las pruebas salieron 6 · 4 · 3 · 3, 5 · 4 · 3 · 3, 5 · 4 · 3 · 2 · 2 · 1 y 6 · 4 · 3 · 2 · 1 · 1. El grupo grande tiene 5 o 6: di el número que veas.
    - **Algún ❌ en la IA**: el script avisa del plan B y sigue. Mira la pista que imprime, corrígela, para el servidor y vuelve a lanzarlo. Si no hay forma, la demo sigue con el plan B.
    - **Si el script falla del todo**, usa la «Preparación a mano» del plan B.
-   - **Para parar el servidor** al acabar: el PID está en `data/demo-server.pid`. En macOS y Linux, `kill <PID>`; en Windows, `Stop-Process -Id <PID>`. Si `kill` da un error raro como «command not found: pidof» (pasó en un Mac con zsh, donde `kill` estaba redefinido), usa `/bin/kill <PID>`.
+   - **Para parar el servidor** al acabar: `npm run demo:parar` (#118). Funciona igual en macOS, Linux y Windows, y solo para el servidor de la demo. En la prueba, en un Mac con zsh donde el `kill` del shell fallaba, paró el servidor en 0,5 s, dejó libre el puerto y borró `data/demo-server.pid`. Si se lanza otra vez, dice «No hay ninguna demo en marcha».
 
 2. **Pyodide en caché.** Abre `http://localhost:3000`, entra con un nombre de prueba y abre un ejercicio de «Arregla el bug». Pulsa «Comprobar» una vez: así Pyodide, que se descarga de jsDelivr, queda en la caché del navegador. Después cierra la pestaña.
 
@@ -65,7 +65,9 @@ Todos los comandos se han probado con `npm run demo:preparar` o con `npm run bui
 
 ### 2:00–4:00 · El profesor
 
-1. Pestaña del profesor: **mapa de la clase**, con los 20 alumnos simulados, Hugo Medina y Laura. Señala «Necesitan apoyo» y «Van sobrados».
+1. Pestaña del profesor: **mapa de la clase**, con los 20 alumnos simulados, Hugo Medina, Elena Rubio, Óscar Vega, Marta Soler y Laura. Señala «Necesitan apoyo» y «Van sobrados». Después, **«Atascados sin pedir ayuda»**: además de los de «Necesitan apoyo», salen **Elena Rubio** y **Óscar Vega**, atascados en un solo ejercicio. Di: «Estos dos no han preguntado: son a los que conviene acercarse». Marta Soler también está atascada, pero no sale porque sí le escribió al Tutor.
+
+   **Solo funciona en los primeros 4–5 minutos después de `demo:preparar`.** A los 5 minutos, todo el que dejó un ejercicio a medias pasa a «Atascado» por tiempo. En la prueba, el aviso pasó de 5 alumnos a **15** a los 4 min 18 s del final del seed. Si vas a enseñar este aviso, lanza `npm run demo:preparar` justo antes de empezar, no 15 minutos antes.
 2. **Ficha del alumno: Hugo Medina.** Pulsa su nombre en el mapa y se abre su ficha, sin salir de la página. En «Cuenta atrás» (resuelto en 2 intentos) se ve **cómo cambia el diagnóstico al hablar con el Tutor**:
    - **Tras su intento** (dejó el código sin tocar, que se para en el 2): «Se pasa o se queda corto por uno» (`off_by_one`). Con el código solo, es lo razonable.
    - **Tras su mensaje** al Tutor («creía que range(10, 1, -1) llegaba hasta el 1, que el último número también entraba»): «Cree que range(n) incluye n» (`range_includes_end`), con la evidencia «El alumno afirma que `range(10, 1, -1)` llega hasta el 1 porque cree que el último límite de `range` también se incluye».

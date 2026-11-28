@@ -4,7 +4,7 @@ import { getExercises, getMisconceptions } from "@/lib/exercises";
 import type { Misconception, MisconceptionId } from "@/lib/types";
 import attempts from "./attempts.json";
 import hard from "./attempts-dificiles.json";
-import { correctAnswer, GUION, planClass, type SeedExercise, type StudentPlan } from "./plan";
+import { ATASCADOS, correctAnswer, GUION, planClass, type SeedExercise, type StudentPlan } from "./plan";
 
 const load = async () => (await getExercises()) as SeedExercise[];
 
@@ -41,7 +41,7 @@ function simulateDiagnoses(plans: StudentPlan[], misconceptions: Misconception[]
 describe("planClass", () => {
   it("con --speed 10 la clase de 20 termina en menos de un minuto", async () => {
     const plans = planClass(await load(), attempts, { students: 20, speed: 10, seed: 1 });
-    expect(plans).toHaveLength(21); // 20 + the scripted student
+    expect(plans).toHaveLength(24); // 20 + Hugo + the 3 of ATASCADOS
     // Students run in parallel: what counts is the slowest one.
     const longest = Math.max(...plans.map((p) => p.actions.reduce((sum, a) => sum + a.delayMs, 0)));
     expect(longest).toBeLessThan(60_000);
@@ -57,7 +57,7 @@ describe("planClass", () => {
 
   it("cada alumno con un error deja pendiente un ejercicio, con menos de 3 fallos si no está atascado", async () => {
     for (const plan of planClass(await load(), attempts, { students: 20, speed: 1, seed: 1 })) {
-      if (plan.misconception === null || plan.stuck || plan.scripted) continue;
+      if (plan.misconception === null || plan.stuck || plan.scripted || plan.stuckAlone) continue;
       const failed = new Map<string, number>();
       const solved = new Set<string>();
       for (const a of plan.actions) {
@@ -74,7 +74,7 @@ describe("planClass", () => {
   it("solo usa intentos erróneos del error de cada alumno y resuelve con la respuesta correcta", async () => {
     const exercises = await load();
     for (const plan of planClass(exercises, attempts, { students: 20, speed: 1, seed: 1 })) {
-      if (plan.scripted) continue; // covered by its own test
+      if (plan.scripted || plan.stuckAlone) continue; // covered by their own tests
       for (const action of plan.actions) {
         if (action.kind !== "attempt") continue;
         if (action.passed) {
@@ -141,5 +141,49 @@ describe("alumno guion (Hugo Medina)", () => {
     const plans = planClass(await load(), attempts, { students: 20, speed: 10, seed: 1 });
     const groups = buildClassGroups(simulateDiagnoses(plans, await getMisconceptions()));
     expect(groups.flatMap((g) => g.students.map((s) => s.name))).not.toContain(GUION.name);
+  });
+});
+
+describe("atascados en un solo ejercicio (#114)", () => {
+  const plansOf = async () => planClass(await load(), attempts, { students: 20, speed: 10, seed: 1 });
+
+  it("siempre están los tres, con nombres que no se repiten", async () => {
+    const plans = await plansOf();
+    const names = plans.map((p) => p.name);
+    expect(new Set(names).size).toBe(names.length);
+    expect(plans.filter((p) => p.stuckAlone).map((p) => [p.name, p.stuckAlone])).toEqual([
+      ["Elena Rubio", "silent"],
+      ["Óscar Vega", "silent"],
+      ["Marta Soler", "asked"],
+    ]);
+  });
+
+  it("fallan 3 veces un solo ejercicio, con respuestas que no son ningún error típico", async () => {
+    for (const plan of (await plansOf()).filter((p) => p.stuckAlone)) {
+      const failed = plan.actions.filter((a) => a.kind === "attempt" && !a.passed);
+      expect(failed).toHaveLength(3);
+      expect(new Set(failed.map((a) => a.exerciseId)).size).toBe(1);
+      for (const a of failed) {
+        expect(hard).toContainEqual(expect.objectContaining({ exerciseId: a.exerciseId, answer: a.kind === "attempt" ? a.answer : "", acceptedCategories: ["other"] }));
+      }
+      expect(plan.actions.some((a) => a.kind === "attempt" && a.passed && a.exerciseId === failed[0].exerciseId)).toBe(false);
+    }
+  });
+
+  it("solo Marta escribe al Tutor, y lo hace siempre (aunque se use --tutor 0)", async () => {
+    const plans = await plansOf();
+    const tutor = (name: string) => plans.find((p) => p.name === name)!.actions.filter((a) => a.kind === "tutor");
+    expect(tutor("Elena Rubio")).toEqual([]);
+    expect(tutor("Óscar Vega")).toEqual([]);
+    expect(tutor("Marta Soler")).toEqual([expect.objectContaining({ always: true, message: ATASCADOS[2].message })]);
+  });
+
+  it("no cambian los grupos de la demo ni a Hugo", async () => {
+    const plans = await plansOf();
+    const groups = buildClassGroups(simulateDiagnoses(plans, await getMisconceptions()));
+    const sizes = Object.fromEntries(groups.map((g) => [g.category, g.students.length]));
+    expect(sizes).toMatchObject({ range_includes_end: 6, accumulator_reset: 4, indentation_scope: 3 });
+    expect(groups.flatMap((g) => g.students.map((s) => s.name))).not.toEqual(expect.arrayContaining(["Elena Rubio"]));
+    expect(plans.filter((p) => p.scripted).map((p) => p.name)).toEqual([GUION.name]);
   });
 });

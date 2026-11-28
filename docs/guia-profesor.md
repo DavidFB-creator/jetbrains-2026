@@ -13,7 +13,7 @@ Para una clase de bucles y `range` en Python. Tú ves a toda la clase; tus alumn
   DATABASE_URL=file:data/clase.db npm run start
   ```
   En otra terminal, `curl -s "localhost:3000/api/salud?ia=1"` tiene que decir `"ok":true` y `"responde":true`. Si no, el campo `"pista"` dice qué cambiar.
-- **Para probarla o enseñarla**: `npm run demo:preparar`. Hace lo mismo y, además, **llena la clase con 21 alumnos inventados** (tarda unos 50 s). No lo uses con tus alumnos.
+- **Para probarla o enseñarla**: `npm run demo:preparar`. Hace lo mismo y, además, **llena la clase con 24 alumnos inventados** (tarda unos 50 s). No lo uses con tus alumnos. Para pararla: `npm run demo:parar`.
 
 **Qué van a hacer tus alumnos.** Hay 8 ejercicios. Cada uno trabaja un error típico:
 
@@ -38,6 +38,7 @@ El panel se actualiza solo cada 3 segundos. Nada de lo que ves te obliga a nada:
 
 - **Mapa de la clase**: una fila por alumno y una celda por ejercicio. **Resuelto**, **Trabajando**, **Atascado** (3 intentos fallidos, o 5 minutos desde el primer intento, sin resolverlo) o **Sin empezar**. El número es cuántas veces ha pulsado «Comprobar». *Puedes* acercarte a quien lleva un rato atascado.
 - **Necesitan apoyo**: alumnos atascados en **2 o más** ejercicios. Uno atascado en un solo ejercicio sale como «Atascado» en el mapa, pero aún no aquí. **Van sobrados**: lo han resuelto todo en 2 intentos o menos por ejercicio. *Puedes* darles un reto extra.
+- **Atascados sin pedir ayuda**: alumnos atascados en algún ejercicio que **no le han escrito al Tutor** en él. Aquí sí sale quien está atascado en uno solo. *Puedes* acercarte primero a estos: los demás, al menos, han preguntado.
 - **Errores agrupados**: alumnos con el mismo error de fondo, según el Diagnosticador. Solo entra quien tiene un diagnóstico con una confianza del 60 % o más y no lo ha resuelto después. Ves quiénes son, su código y una frase que lo justifica. *Puedes* explicarlo a todos a la vez en lugar de uno por uno.
 - **Explicaciones**: en cada grupo, «Proponer explicaciones» te da 2 o 3 formas de explicarlo (analogía, dibujo o ejemplo), en unos 4 segundos. Ninguna se usa hasta que pulsas «Elegir esta», y puedes editarla. Cuando lo hayas explicado en clase, pulsa **«Lo he explicado»**: desde ese momento la tarjeta dice cuántos de ese grupo lo han resuelto («desde entonces, 2 de 5 lo han resuelto»). Solo cuenta a quien estaba en el grupo cuando lo explicaste. «Deshacer» quita la marca.
 - **Ficha del alumno**: pulsa un nombre y verás, por ejercicio, su estado, su última respuesta, su conversación con el Tutor y **cómo ha cambiado su diagnóstico** con cada intento y cada mensaje. Si lo resolvió después de que lo explicaras, también lo pone. Se cierra con Esc.

@@ -77,7 +77,7 @@ Una sección por cada criterio del enunciado (`vault/jetbrains-reto.md`, «Judgi
 | Diagnóstico fiable con una lista cerrada | `npm run eval:diagnosticador` (#34, #58) | Casos claros: **33/34 (97 %)**; el fallo, un `off_by_one` que dijo `range_starts_at_one`. Ambiguos: **5/5**. Ningún error típico: **7/7** en `other`. 46 llamadas en 27 s |
 | Interacción con código | Pyodide en un Web Worker con límite de tiempo (#22) | **sin medir** hoy: necesita navegador. Las pruebas de la #22 y la #62 se hicieron en el navegador |
 
-**Límite conocido, tal cual:** el Diagnosticador es **demasiado seguro en los casos ambiguos**. Acierta los 5, pero con una confianza media de **0,96** (0,99 en la ejecución anterior), así que no avisa de que el caso es dudoso (#58). Con Hugo pasa lo mismo: cambia de opinión al saber más, pero con 1,00 antes y después (#89).
+**Límite conocido, tal cual:** el Diagnosticador es **demasiado seguro en los casos ambiguos**. Acierta los 5, pero con una confianza media de **0,96** (0,99 en la ejecución anterior), así que no avisa de que el caso es dudoso (#58). Con Hugo pasa lo mismo: cambia de opinión al saber más, pero con 1,00 antes y después (#89). **Subir el esfuerzo de razonamiento no lo corrige** (`npm run eval:comparar`, #112, `docs/eval-esfuerzo.md`, 2026-11-28): con `medium`, la confianza media en los ambiguos sigue en **0,94**, igual que con `low`; los aciertos pasan de 44/46 a 45/46, pero tarda un **42 % más** (p50: 2467 ms frente a 1737 ms; p95: 4748 ms frente a 2628 ms). La app sigue en `low`. Cifras citadas del documento; la comparación no la he repetido.
 
 ---
 

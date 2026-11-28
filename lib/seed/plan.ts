@@ -36,6 +36,11 @@ export type StudentPlan = {
   /** The scripted student of the demo (`GUION`), always the same. */
   scripted?: boolean;
   /**
+   * One of the fixed `ATASCADOS` (#114): stuck in one exercise with answers that are none of the
+   * typical errors. "silent" never writes to the Tutor; "asked" writes once.
+   */
+  stuckAlone?: "silent" | "asked";
+  /**
    * The rest leave the first exercise where their error shows up unsolved (1 or 2 wrong
    * tries, not enough to be stuck), so the class ends half-way and the teacher's panel keeps
    * its groups. `seed:clase -- --resolver N` solves them later, during the demo.
@@ -172,7 +177,7 @@ export function planClass(exercises: SeedExercise[], attempts: SeedAttempt[], op
     }
     return { name, misconception: profile.misconception, stuck: profile.stuck ?? false, actions };
   });
-  return [...plans, planGuion(byId, options.speed)];
+  return [...plans, planGuion(byId, options.speed), ...ATASCADOS.map((a) => planAtascado(a, byId, options.speed))];
 }
 
 /**
@@ -212,4 +217,54 @@ function planGuion(byId: Map<string, SeedExercise>, speed: number): StudentPlan 
       solve(GUION.exerciseId, wait(15_000)),
     ],
   };
+}
+
+/**
+ * «Atascados sin pedir ayuda» (#111, #114): students stuck in a single exercise (3 failed tries),
+ * so they are not in «Necesitan apoyo» (that needs 2). Their answers are none of the typical
+ * errors (the `other` cases of attempts-dificiles.json, 7 of 7 `other` in the evaluation), so
+ * the demo groups do not change. Two never ask the Tutor; one asks once, even with --tutor 0,
+ * and so does not appear in the warning.
+ */
+export const ATASCADOS = [
+  {
+    name: "Elena Rubio",
+    exerciseId: "cuenta-atras",
+    answer: 'for i in range(10, 0, -1):\n    print(i)\nprint("Despegue")\n',
+    message: null,
+  },
+  {
+    name: "Óscar Vega",
+    exerciseId: "doblar-4-veces",
+    answer: "x = 1\nfor i in range(4):\n    x = x * 2\nprint(x\n",
+    message: null,
+  },
+  {
+    name: "Marta Soler",
+    exerciseId: "suma-del-1-al-10",
+    answer: 'total = 0\nfor n in range(1, 11):\n    total = total + n\nprint("total")\n',
+    message: "me sale la palabra total en vez del número, no sé qué pasa",
+  },
+] as const;
+
+function planAtascado(a: (typeof ATASCADOS)[number], byId: Map<string, SeedExercise>, speed: number): StudentPlan {
+  const wait = (ms: number) => Math.round(ms / speed);
+  const actions: Action[] = [];
+  // Solves the first exercise, so the row in the map does not look empty.
+  if (byId.has("contar-hasta-5")) {
+    actions.push({
+      kind: "attempt",
+      exerciseId: "contar-hasta-5",
+      answer: correctAnswer(byId.get("contar-hasta-5")!),
+      passed: true,
+      delayMs: wait(5_000),
+    });
+  }
+  for (let i = 0; i < 3; i++) {
+    actions.push({ kind: "attempt", exerciseId: a.exerciseId, answer: a.answer, passed: false, delayMs: wait(9_000) });
+  }
+  if (a.message) {
+    actions.push({ kind: "tutor", exerciseId: a.exerciseId, message: a.message, delayMs: wait(6_000), always: true });
+  }
+  return { name: a.name, misconception: "other", stuck: false, stuckAlone: a.message ? "asked" : "silent", actions };
 }
