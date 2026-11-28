@@ -84,13 +84,25 @@ Arranca primero David (`core`): hace el scaffold y los demás lo esperan. Antom 
 
 ### 3. El revisor (Alvaro, 5.ª cuenta)
 
-En tu clon normal del repo, abre otro terminal y arranca Claude con otra carpeta de configuración, para usar la 5.ª cuenta a la vez que la tuya:
+El revisor trabaja en **su propio clon** (si compartiera carpeta con tu agente, se pisarían los `checkout` y el guardián de pausas). La primera vez:
 
 ```bash
-CLAUDE_CONFIG_DIR=~/.claude-revisor claude --permission-mode acceptEdits
+git clone git@github.com:DavidFB-creator/jetbrains-2026.git ~/Documents/Github/jetbrains-2026-review
 ```
 
-Inicia sesión con la 5.ª cuenta y escribe «Soy Reviewer». El agente se crea solo su propio clon en `../jetbrains-2026-review` y trabaja allí, así que no toca tu carpeta. Si Claude pide permiso para usar esa carpeta, apruébalo para siempre.
+Después, en otro terminal, arranca Claude en ese clon con otra carpeta de configuración, para usar la 5.ª cuenta a la vez que la tuya:
+
+```bash
+cd ~/Documents/Github/jetbrains-2026-review && CLAUDE_CONFIG_DIR=~/.claude-revisor claude
+```
+
+Inicia sesión con la 5.ª cuenta y escribe «Soy Reviewer». Copia también tu `.env.local` a ese clon para que pueda probar con la IA.
+
+### Que no se paren
+
+- **Guardián**: al decir «Soy …», el agente escribe su rol en `.agent-tmp/rol`. Desde entonces, si intenta terminar su turno sin estar en pausa, el hook `agents/hooks/no-parar.sh` lo devuelve a su ciclo. Las sesiones normales de Claude no se ven afectadas.
+- **Pausa**: escríbele «pausa» y parará. Cualquier otro mensaje lo reanuda. Para pararlo del todo: Esc y `/exit`.
+- **Avisos**: si necesita algo de ti, o Claude se queda esperando, te llega una **notificación al escritorio** (`agents/avisar.sh`, con `notify-send`, `osascript` o PowerShell) y el agente escribe un mensaje que empieza por «🚨 NECESITO AYUDA:». Si afecta a una PR o issue, también le pone el label `needs-human`.
 
 ### Que no se paren a pedir permiso
 
