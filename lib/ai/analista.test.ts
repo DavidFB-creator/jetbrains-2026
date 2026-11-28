@@ -56,6 +56,16 @@ describe("normalizeExplanations", () => {
     const [, dibujo] = normalizeExplanations({ analogia: "A", dibujo: "\n  0 1 2 3 4   \r\n  ^       ^\n\n\n\nfin  ", ejemplo: "E" });
     expect(dibujo.text).toBe("0 1 2 3 4\n  ^       ^\n\nfin");
   });
+
+  it("quita un bloque de Markdown que envuelve todo el texto, pero no las comillas de dentro", () => {
+    const [, dibujo, ejemplo] = normalizeExplanations({
+      analogia: "A",
+      dibujo: "```text\nrange(3, 7)\n  3 4 5 6 | 7\n```",
+      ejemplo: "Mira `range(3)` y luego ```esto```",
+    });
+    expect(dibujo.text).toBe("range(3, 7)\n  3 4 5 6 | 7");
+    expect(ejemplo.text).toBe("Mira `range(3)` y luego ```esto```");
+  });
 });
 
 describe("proposeExplanations (cliente de OpenAI simulado)", () => {

@@ -76,9 +76,12 @@ export function normalizeExplanations(raw: unknown): ExplanationOption[] {
 }
 
 // Keeps line breaks (the drawing needs them) but trims each line's end and blank runs.
+// A Markdown fence around the whole text (```text … ```) is dropped: the panel shows the
+// text as it is, and the teacher saw a literal «```text» above the drawing (#160).
 function cleanText(text: string): string {
   return text
     .replace(/\r\n?/g, "\n")
+    .replace(/^\s*```[\w-]*\n([\s\S]*?)\n```\s*$/, "$1")
     .split("\n")
     .map((line) => line.trimEnd())
     .join("\n")
