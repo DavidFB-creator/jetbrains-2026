@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { pushTestSchema } from "@/lib/db/testing";
+import { getClassMap } from "@/lib/clase/datos";
 import { getExercises } from "@/lib/exercises";
 import { GET } from "./route";
 
@@ -61,6 +62,23 @@ describe("GET /api/clase/atascados", () => {
     await db
       .insert(schema.tutorMessages)
       .values({ studentId: ANA, exerciseId, role: "student", text: "No sé qué pasa" });
+    expect(await list()).toEqual([]);
+  });
+
+  it("un ejercicio a medias de hace 20 min está atascado en el mapa, pero no sale en el aviso", async () => {
+    const BEA = "0b0e7c1e-6a3f-4c55-9d2e-5f1a2b3c4d02";
+    await db.insert(schema.students).values({ id: BEA, name: "Bea" });
+    await db.insert(schema.attempts).values({
+      studentId: BEA,
+      exerciseId,
+      answer: "x",
+      output: "",
+      passed: false,
+      timedOut: false,
+      createdAt: new Date(Date.now() - 20 * 60_000),
+    });
+    const map = await getClassMap();
+    expect(map.cells.find((c) => c.studentId === BEA && c.exerciseId === exerciseId)?.state).toBe("stuck");
     expect(await list()).toEqual([]);
   });
 });
