@@ -10,20 +10,20 @@ Cuatro agentes de Claude de desarrollo (uno por persona y rol) y un agente revis
 
 ## En cifras
 
-- **67 PR** (65 fusionadas) y **296 commits** en `main`.
-- **58 issues**: 16 del backlog inicial y **42 abiertas durante el desarrollo**.
-- **63 rondas de review** del agente revisor en 57 PR: 51 aprobadas a la primera y **6 con cambios pedidos**.
+- **70 PR** (68 fusionadas) y **310 commits** en `main`.
+- **61 issues**: 16 del backlog inicial y **45 abiertas durante el desarrollo**.
+- **67 rondas de review** del agente revisor en 60 PR: 53 aprobadas a la primera y **7 con cambios pedidos**.
 - **4 comentarios humanos** en las PR (además de las reviews y las respuestas de los agentes).
-- **Fusiones**: 65 PR fusionadas. GitHub no distingue si fusionó el agente o el humano: el revisor usa la misma cuenta (`alvaroelpob`). Desde que el revisor deja el marcador `agent-merge` al fusionar, lleva **30**; las anteriores no se pueden atribuir.
+- **Fusiones**: 68 PR fusionadas. GitHub no distingue si fusionó el agente o el humano: el revisor usa la misma cuenta (`alvaroelpob`). Desde que el revisor deja el marcador `agent-merge` al fusionar, lleva **33**; las anteriores no se pueden atribuir.
 
 ## Roles
 
 | Rol | Qué lleva | PR | Issues |
 |---|---|---|---|
-| `core` | Base de datos, API de ejercicios e intentos y Diagnosticador | 22 | 13 |
+| `core` | Base de datos, API de ejercicios e intentos y Diagnosticador | 23 | 15 |
 | `alumno` | Pantalla del alumno, Pyodide y Tutor | 12 | 13 |
-| `profesor` | Panel del profesor, grupos, explicaciones y «Para mañana» | 15 | 16 |
-| `contenido` | Ejercicios, errores típicos, alumnos simulados y evaluación | 16 | 16 |
+| `profesor` | Panel del profesor, grupos, explicaciones y «Para mañana» | 16 | 16 |
+| `contenido` | Ejercicios, errores típicos, alumnos simulados y evaluación | 17 | 17 |
 | revisor | Prueba cada PR, pide cambios, abre issues y fusiona las que aprueba | — | — |
 | humanos | Dirigen, deciden contratos, permisos y prioridades, y comentan | — | — |
 
@@ -36,6 +36,7 @@ Cuatro agentes de Claude de desarrollo (uno por persona y rol) y un agente revis
 - **#83** chore(core): add CI workflow for every PR and push to main · 2 rondas · aprobada
 - **#105** docs(content): show «Lo he explicado» in demo, slides and evidence · 2 rondas · aprobada
 - **#120** feat(seed): add students stuck in one exercise, with and without asking · 2 rondas · aprobada
+- **#126** docs(content): add one-page demo cheat sheet · 2 rondas · aprobada
 
 ## Issues abiertas durante el desarrollo
 
@@ -80,9 +81,57 @@ No estaban en el backlog inicial: salieron de las reviews, de probar la app y de
 - **#114** [DEMO] La clase simulada debe dejar «atascados sin pedir ayuda» distintos de «Necesitan apoyo» · role:contenido · cerrada · abierta por `alvaroelpob`
 - **#115** [FIX] next dev recarga sin parar con una base de datos dentro del proyecto · role:core · cerrada · abierta por `alvaroelpob`
 - **#117** [UX] «Cómo entran los alumnos»: URL de la red local y QR en el panel · role:profesor · cerrada · abierta por `alvaroelpob`
-- **#119** [FEAT] demo:preparar --clase: arrancar para una clase real sin alumnos inventados · role:core · abierta · abierta por `alvaroelpob`
+- **#119** [FEAT] demo:preparar --clase: arrancar para una clase real sin alumnos inventados · role:core · cerrada · abierta por `alvaroelpob`
 - **#122** [FIX] «Atascados sin pedir ayuda» se llena a los 5 minutos: criterio solo para el aviso · role:profesor · abierta · abierta por `alvaroelpob`
-- **#124** [DEMO] Chuleta de una página para el escenario, con «Cómo entran los alumnos» · role:contenido · abierta · abierta por `alvaroelpob`
+- **#124** [DEMO] Chuleta de una página para el escenario, con «Cómo entran los alumnos» · role:contenido · cerrada · abierta por `alvaroelpob`
+- **#127** [UX] Los scripts no enseñan la traza de pila en los errores esperados · role:core · cerrada · abierta por `alvaroelpob`
+- **#128** [DOCS] Proceso con agentes: comparativa por agente, hallazgos del revisor y decisiones humanas · role:contenido · abierta · abierta por `alvaroelpob`
+- **#131** [EVAL] ¿Se puede calibrar la confianza del Diagnosticador con el prompt? Medirlo sin cambiar la app · role:core · abierta · abierta por `alvaroelpob`
+
+## Comparativa por agente
+
+Cada rol lo lleva un agente de desarrollo. «Respuesta»: tiempo medio desde una review con cambios pedidos hasta el comentario `agent-fix` del agente en la misma PR. Son números, no notas: dependen sobre todo del tipo de issues de cada rol (última columna).
+
+| Agente | PR (fusionadas) | Rondas de review | PR con cambios pedidos | Respuesta a los cambios | Commits por PR | Sus issues, por tipo |
+|---|---|---|---|---|---|---|
+| `core` | 23 (23) | 18 | 1 | 2 min (1) | 4,0 | backlog 4, DEMO 2, EVAL 2, FEAT 2, CI 1, DOCS 1, FIX 1, TEST 1, UX 1 |
+| `alumno` | 12 (12) | 12 | 1 | 2 min (1) | 4,3 | FIX 5, backlog 4, A11Y 1, DESIGN 1, PEDAGOGÍA 1, UX 1 |
+| `profesor` | 16 (15) | 15 | 0 | — | 3,8 | FIX 6, backlog 4, FEAT 4, UX 2 |
+| `contenido` | 17 (17) | 22 | 5 | 2 min (5) | 4,2 | DOCS 7, backlog 4, DEMO 4, EVAL 1, FIX 1 |
+
+## Problemas encontrados al revisar o probar
+
+Issues que informan de un problema (`[FIX]`, `[UX]`, `[PEDAGOGÍA]`, `[A11Y]`) o que dicen de qué review salen, con la PR de la que vienen. «Explícito»: la issue lo dice («R1-1 de la review de #N», «lo encontró … en la #N»). «Citada»: la primera PR anterior que cita. «Por el texto citado»: la PR que escribió el texto que la issue cita (`git log -S`). Quién la abrió es la cuenta de GitHub: el revisor y su humano comparten cuenta, así que no se distingue si la abrió el agente o la persona.
+
+| Issue | De la PR | Cómo se sabe | Qué era | Abierta por | Estado |
+|---|---|---|---|---|---|
+| #33 | #30 | citada | Los grupos de errores siguen contando a quien ya lo ha resuelto | `alvaroelpob` | cerrada |
+| #39 | #32 | citada | Las líneas de «Ordena las líneas» se cortan en pantallas estrechas | `JanIluminati` | cerrada |
+| #40 | #36 | citada | La clase simulada ya no deja grupos grandes para la demo | `alvaroelpob` | cerrada |
+| #42 | #37 | citada | Usar el esfuerzo de razonamiento bajo en el Tutor | `alvaroelpob` | cerrada |
+| #43 | #37 | citada | Usar el esfuerzo de razonamiento bajo en el Analista | `alvaroelpob` | cerrada |
+| #52 | #44 | citada | Orden estable de las tarjetas de errores durante la demo | `alvaroelpob` | cerrada |
+| #59 | #45 | citada | Pista de configuración en los errores de IA del Tutor | `alvaroelpob` | cerrada |
+| #60 | #45 | citada | Pista de configuración en los errores de IA del Analista | `alvaroelpob` | cerrada |
+| #62 | #57 | por el texto citado | Predecir la salida no funciona sin Pyodide (plan B de la demo) | `JanIluminati` | cerrada |
+| #68 | #41 | citada | Tutor «escribiendo…» y lista de ejercicios plegable en el móvil | `alvaroelpob` | cerrada |
+| #77 | #72 | por el texto citado | Predecir: tras fallar, explicar la diferencia antes de volver a comprobar | `alvaroelpob` | cerrada |
+| #115 | #111 | citada | next dev recarga sin parar con una base de datos dentro del proyecto | `alvaroelpob` | cerrada |
+| #117 | #113 | explícito | «Cómo entran los alumnos»: URL de la red local y QR en el panel | `alvaroelpob` | cerrada |
+| #119 | #113 | explícito | demo:preparar --clase: arrancar para una clase real sin alumnos inventados | `alvaroelpob` | cerrada |
+| #122 | #120 | explícito | «Atascados sin pedir ayuda» se llena a los 5 minutos: criterio solo para el aviso | `alvaroelpob` | abierta |
+| #127 | #125 | explícito | Los scripts no enseñan la traza de pila en los errores esperados | `alvaroelpob` | cerrada |
+
+Sin PR de origen en el texto: #23, #47, #79, #85 (sin datos en el repositorio para enlazarlas).
+
+## Cuando los humanos dirigieron
+
+Lo que GitHub registra: los labels `needs-human` (un agente se bloquea y pide a una persona) y `manual` (trabajo que se saca del ciclo de agentes a propósito). Las decisiones tomadas en el chat o en persona: sin datos en el repositorio.
+
+| Label | Issue o PR | Puesto por | Quitado por | Cómo se resolvió (último comentario) | Estado |
+|---|---|---|---|---|---|
+| `manual` | #94 Rediseño del frontend del alumno (a mano, Jan) | `alvaroelpob`, 16:37 | sigue puesto | — | abierta |
+| `needs-human` | #115 next dev recarga sin parar con una base de datos dentro del proyecto | `DavidFB-creator`, 17:31 | `alvaroelpob`, 17:36 | Decisión del revisor: cerrar como «no se reproduce» | cerrada |
 
 ## Todas las PR
 
@@ -154,4 +203,7 @@ No estaban en el backlog inicial: salieron de las reviews, de probar la app y de
 | #120 | feat(seed): add students stuck in one exercise, with and without asking | contenido | 2 | fusionada |
 | #121 | feat(profesor): show students the local network address and a qr code | profesor | 1 | fusionada |
 | #123 | docs(agents): add student access route to flujo contracts | core | — | fusionada |
-| #125 | feat(core): add demo:preparar --clase for a real class | core | — | abierta |
+| #125 | feat(core): add demo:preparar --clase for a real class | core | 1 | fusionada |
+| #126 | docs(content): add one-page demo cheat sheet | contenido | 2 | fusionada |
+| #129 | fix(core): hide stack traces on expected errors in scripts | core | 1 | fusionada |
+| #130 | fix(profesor): count only repeated failures without asking in the stuck notice | profesor | — | abierta |
