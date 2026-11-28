@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { getExercises } from "@/lib/exercises";
 import type { Exercise } from "@/lib/types";
 import { revealsSolution } from "./tutor-filtro";
 
@@ -101,18 +102,51 @@ describe("revealsSolution: parsons", () => {
 });
 
 describe("revealsSolution: predict", () => {
-  it("blocks the expected output", () => {
+  const sangria: Exercise = {
+    id: "predecir-sangria",
+    type: "predict",
+    title: "¿Qué se repite?",
+    statement: "Escribe lo que imprimirá.",
+    targetMisconception: "indentation_scope",
+    code: 'for i in range(3):\n    print("hola")\nprint("adiós")\n',
+    expectedOutput: "hola\nhola\nhola\nadiós\n",
+    hints,
+  };
+
+  it("blocks the expected output in lines or with spaces", () => {
     expect(revealsSolution("Imprime:\n0\n1\n2", predecir)).toBe(true);
+    expect(revealsSolution("La salida es 0 1 2", predecir)).toBe(true);
   });
 
-  it("lets other numbers through", () => {
-    expect(revealsSolution("¿Con qué número empieza range si no le dices nada?", predecir)).toBe(false);
+  // R1-1: the output written in a sentence.
+  it("blocks the expected output in a sentence, with commas and connectors", () => {
+    expect(revealsSolution("Imprime 0, 1 y 2", predecir)).toBe(true);
+    expect(revealsSolution("Sale hola, hola, hola y luego adiós", sangria)).toBe(true);
+    expect(revealsSolution("Imprime «hola» tres veces: hola, hola, hola, y después adiós.", sangria)).toBe(true);
+  });
+
+  it("lets questions and other values through", () => {
+    expect(revealsSolution("¿Desde qué número empieza range?", predecir)).toBe(false);
     expect(revealsSolution("Ejemplo parecido: range(2) da 0 y 1.", predecir)).toBe(false);
+    expect(revealsSolution("¿Qué print está dentro del bucle y cuál va después?", sangria)).toBe(false);
+    expect(revealsSolution("Dice hola dos veces: hola, hola. ¿Y luego?", sangria)).toBe(false);
   });
 
-  it("blocks a single-line answer only when it is the whole line", () => {
+  it("blocks a one-value output wherever it appears", () => {
     const single: Exercise = { ...predecir, expectedOutput: "16\n" };
-    expect(revealsSolution("Imprime\n16", single)).toBe(true);
-    expect(revealsSolution("¿Cuántas veces se dobla? 16 no es la única opción.", single)).toBe(false);
+    expect(revealsSolution("Imprime 16.", single)).toBe(true);
+    expect(revealsSolution("¿Cuántas veces se dobla x?", single)).toBe(false);
+  });
+});
+
+describe("revealsSolution: real content", () => {
+  // The reference hints are the fallback when a reply is blocked: they must always get through.
+  it("never blocks a reference hint of lib/exercises/data", async () => {
+    const exercises = await getExercises();
+    expect(exercises.length).toBeGreaterThan(0);
+    const blocked = exercises.flatMap((exercise) =>
+      exercise.hints.filter((hint) => revealsSolution(hint, exercise)).map((hint) => `${exercise.id}: ${hint}`),
+    );
+    expect(blocked).toEqual([]);
   });
 });

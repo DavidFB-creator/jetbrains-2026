@@ -68,13 +68,27 @@ function revealsOrder(reply: string, code: string): boolean {
   return lines.some((line, i) => i + 1 < lines.length && said.includes(line + lines[i + 1]));
 }
 
-/** predict: the expected output, as a block of lines in the reply. */
+// Words that join the values of an output in a sentence: «0, 1 y 2», «hola y luego adiós».
+const CONNECTORS = new Set(["y", "e", "luego", "despues", "después", "entonces", "and", "then"]);
+
+/** Word tokens in lower case (letters with accents and digits), without connectors. */
+function wordTokens(text: string): string[] {
+  return (text.toLowerCase().match(/[\p{L}\p{N}_]+/gu) ?? []).filter((token) => !CONNECTORS.has(token));
+}
+
+/**
+ * predict: the tokens of the expected output, in order and together, anywhere
+ * in the reply. Lines, spaces, commas and connectors do not matter: «Imprime
+ * 0, 1 y 2» gives away «0\n1\n2» as much as the three lines do.
+ */
 function revealsOutput(reply: string, expectedOutput: string): boolean {
-  const expected = codeLines(expectedOutput);
+  const expected = wordTokens(expectedOutput);
   if (expected.length === 0) return false;
-  const replyLines = codeLines(reply).map(compact);
-  if (expected.length === 1) return replyLines.includes(compact(expected[0]));
-  return compact(reply).includes(expected.map(compact).join(""));
+  const said = wordTokens(reply);
+  for (let start = 0; start + expected.length <= said.length; start++) {
+    if (expected.every((token, i) => said[start + i] === token)) return true;
+  }
+  return false;
 }
 
 /** True if the reply gives away the answer to `exercise`, so it must be replaced. */
