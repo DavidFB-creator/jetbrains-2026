@@ -3,14 +3,16 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { EjercicioActual } from "@/components/alumno/ejercicio-actual";
 import { ListaEjercicios } from "@/components/alumno/lista-ejercicios";
+import { TutorChat } from "@/components/alumno/tutor-chat";
+import { getConversation } from "@/lib/ai/tutor-servicio";
 import { getExercises, toPublic } from "@/lib/exercises";
 import { getStudentId } from "@/lib/session";
-import { findStudent, getSolvedExerciseIds } from "./datos";
+import { findStudent, getSolvedExerciseIds, hasFailedAttempt } from "./datos";
 import { nextUnsolvedExercise, pickCurrentExercise } from "./progreso";
 
 export default function AlumnoPage({ searchParams }: PageProps<"/alumno">) {
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 px-6 py-10">
+    <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-8 px-6 py-10">
       <Suspense fallback={<p className="text-zinc-500">Cargando tus ejercicios…</p>}>
         <AreaAlumno searchParams={searchParams} />
       </Suspense>
@@ -32,6 +34,9 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
   const requestedId = typeof params.ejercicio === "string" ? params.ejercicio : undefined;
   const current = pickCurrentExercise(exercises, solvedIds, requestedId);
   const publicExercises = exercises.map(toPublic);
+  const [conversation, hasFailed] = current
+    ? await Promise.all([getConversation(studentId, current.id), hasFailedAttempt(studentId, current.id)])
+    : [[], false];
 
   return (
     <>
@@ -51,7 +56,7 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
         </section>
       ) : (
         <div className="flex flex-col gap-8 md:flex-row">
-          <aside className="md:w-64 md:shrink-0">
+          <aside className="md:w-56 md:shrink-0">
             <ListaEjercicios exercises={publicExercises} solvedIds={solvedIds} currentId={current?.id ?? null} />
           </aside>
           <section className="min-w-0 flex-1">
@@ -69,6 +74,17 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
               </div>
             )}
           </section>
+          {current && (
+            <aside className="md:w-80 md:shrink-0">
+              {/* `key`: a new conversation for each exercise. */}
+              <TutorChat
+                key={current.id}
+                exerciseId={current.id}
+                initialMessages={conversation.map(({ role, text }) => ({ role, text }))}
+                hasFailed={hasFailed}
+              />
+            </aside>
+          )}
         </div>
       )}
     </>
