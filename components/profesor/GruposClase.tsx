@@ -1,8 +1,10 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import type { SavedExplanation } from "@/lib/clase/explicaciones";
 import { GROUP_MIN_CONFIDENCE, type ClassGroup } from "@/lib/clase/grupos";
 import { Explicaciones } from "./Explicaciones";
+import { sameOrder, stableOrder } from "./orden-estable";
 import { usePolling } from "./use-polling";
 
 // This panel shows what happens in the class; it never tells the teacher what to do.
@@ -12,6 +14,13 @@ type SavedByCategory = Partial<Record<string, SavedExplanation>>;
 /** `initialExplanations`: the latest saved proposal of each category, read on the server. */
 export function GruposClase({ initialExplanations = {} }: { initialExplanations?: SavedByCategory }) {
   const status = usePolling<{ groups: ClassGroup[] }>("/api/clase/grupos");
+
+  // Stable order while the page is open: sorted by size the first time, then each
+  // card keeps its place (a reload sorts again). Updating state during render is
+  // React's pattern for state derived from the previous render.
+  const [order, setOrder] = useState<string[] | null>(null);
+  const sorted = status.kind === "ready" ? stableOrder(order, status.data.groups, (g) => g.category) : null;
+  if (sorted && !sameOrder(order, sorted.order)) setOrder(sorted.order);
 
   return (
     <section aria-labelledby="grupos-titulo" className="flex flex-col gap-4">
@@ -30,7 +39,7 @@ export function GruposClase({ initialExplanations = {} }: { initialExplanations?
         <p className="text-xl text-zinc-700" role="status">
           {status.failed ? "No se puede conectar con el servidor. Reintentando…" : "Cargando los errores de la clase…"}
         </p>
-      ) : status.data.groups.length === 0 ? (
+      ) : !sorted || sorted.items.length === 0 ? (
         <div className="rounded-xl border-2 border-dashed border-zinc-400 bg-white p-8 text-center">
           <p className="text-2xl font-bold text-zinc-950">Todavía no hay errores repetidos</p>
           <p className="mx-auto mt-2 max-w-2xl text-lg text-zinc-700">
@@ -40,7 +49,7 @@ export function GruposClase({ initialExplanations = {} }: { initialExplanations?
         </div>
       ) : (
         <ul className="grid gap-4 lg:grid-cols-2">
-          {status.data.groups.map((group) => (
+          {sorted.items.map((group) => (
             <li key={group.category}>
               <GroupCard group={group} saved={initialExplanations[group.category]} />
             </li>
@@ -51,13 +60,38 @@ export function GruposClase({ initialExplanations = {} }: { initialExplanations?
   );
 }
 
+/** How long the number of a card stays highlighted after it changes. */
+const FLASH_MS = 2000;
+
 function GroupCard({ group, saved }: { group: ClassGroup; saved?: SavedExplanation }) {
   const count = group.students.length;
+  const countRef = useRef<HTMLSpanElement>(null);
+  const previousCount = useRef(count);
+
+  // When the number changes (not on the first render), highlight it for a moment.
+  useEffect(() => {
+    if (previousCount.current === count) return;
+    previousCount.current = count;
+    countRef.current?.animate(
+      [
+        { color: "#b45309", transform: "scale(1.35)" },
+        { color: "#b45309", transform: "scale(1.35)", offset: 0.4 },
+        { color: "", transform: "scale(1)" },
+      ],
+      { duration: FLASH_MS, easing: "ease-out" },
+    );
+  }, [count]);
+
   return (
     // Uncontrolled <details>: it stays open across refreshes because React keeps the node.
     <details className="group rounded-xl border-l-8 border-violet-700 bg-white ring-1 ring-zinc-300">
       <summary className="flex cursor-pointer list-none items-start gap-4 p-5 [&::-webkit-details-marker]:hidden">
-        <span className="min-w-16 text-center text-5xl font-bold leading-none tabular-nums text-violet-800">{count}</span>
+        <span
+          ref={countRef}
+          className="min-w-16 text-center text-5xl font-bold leading-none tabular-nums text-violet-800"
+        >
+          {count}
+        </span>
         <span className="flex-1">
           <span className="block text-lg font-medium text-zinc-700">{count === 1 ? "alumno" : "alumnos"}</span>
           <span className="block text-2xl font-bold leading-tight text-zinc-950">{group.name}</span>
