@@ -2,7 +2,8 @@
 
 import { indentWithTab } from "@codemirror/commands";
 import { python } from "@codemirror/lang-python";
-import { indentUnit } from "@codemirror/language";
+import { HighlightStyle, indentUnit, syntaxHighlighting } from "@codemirror/language";
+import { tags } from "@lezer/highlight";
 import { EditorState } from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
 import { basicSetup } from "codemirror";
@@ -17,6 +18,17 @@ const theme = EditorView.theme({
   ".cm-activeLine, .cm-activeLineGutter": { backgroundColor: "rgba(127, 127, 127, 0.08)" },
   ".cm-cursor": { borderLeftColor: "currentColor" },
 });
+
+// Mid-tone colours readable on light and dark backgrounds (CodeMirror's default
+// ones are for light mode: numbers disappear on a dark page).
+const highlight = HighlightStyle.define([
+  { tag: [tags.keyword, tags.controlKeyword, tags.operatorKeyword], color: "#a855f7" },
+  { tag: [tags.number, tags.bool, tags.null], color: "#f59e0b" },
+  { tag: [tags.string, tags.special(tags.string)], color: "#22c55e" },
+  { tag: tags.comment, color: "#71717a", fontStyle: "italic" },
+  { tag: [tags.function(tags.variableName), tags.standard(tags.variableName)], color: "#3b82f6" },
+  { tag: [tags.definition(tags.variableName), tags.variableName], color: "inherit" },
+]);
 
 type Props = {
   /** Code shown when the editor mounts. To start over with other code, remount with a new `key`. */
@@ -47,6 +59,7 @@ export function EditorCodigo({ initialCode, onChange, label, describedBy }: Prop
         extensions: [
           basicSetup,
           python(),
+          syntaxHighlighting(highlight),
           indentUnit.of("    "),
           keymap.of([indentWithTab]),
           theme,

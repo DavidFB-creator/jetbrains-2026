@@ -12,6 +12,22 @@ export async function findStudent(id: string): Promise<{ id: string; name: strin
   return student ?? null;
 }
 
+/** The student has failed this exercise at least once (the Tutor then opens with a question). */
+export async function hasFailedAttempt(studentId: string, exerciseId: string): Promise<boolean> {
+  const [row] = await db
+    .select({ id: schema.attempts.id })
+    .from(schema.attempts)
+    .where(
+      and(
+        eq(schema.attempts.studentId, studentId),
+        eq(schema.attempts.exerciseId, exerciseId),
+        eq(schema.attempts.passed, false),
+      ),
+    )
+    .limit(1);
+  return row !== undefined;
+}
+
 /** Ids of the exercises the student has passed at least once. */
 export async function getSolvedExerciseIds(studentId: string): Promise<Set<string>> {
   const rows = await db

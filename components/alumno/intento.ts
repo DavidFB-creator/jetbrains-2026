@@ -32,13 +32,17 @@ export async function saveAttempt(body: AttemptBody): Promise<SaveResult> {
 }
 
 /**
- * After a solved exercise: stay on it (without ?ejercicio the page would jump
- * to the next unsolved one) and refresh the list so it shows the ✓.
+ * After a saved attempt, refresh the page data. Solved: stay on the exercise
+ * (without ?ejercicio the page would jump to the next unsolved one) so the
+ * list shows the ✓. Failed: the Tutor learns it and opens with a question.
  */
-export function useShowSolved(exerciseId: string): () => void {
+export function useAfterAttempt(exerciseId: string): (passed: boolean) => void {
   const router = useRouter();
-  return useCallback(() => {
-    router.replace(`/alumno?ejercicio=${encodeURIComponent(exerciseId)}`, { scroll: false });
-    router.refresh();
-  }, [router, exerciseId]);
+  return useCallback(
+    (passed: boolean) => {
+      if (passed) router.replace(`/alumno?ejercicio=${encodeURIComponent(exerciseId)}`, { scroll: false });
+      router.refresh();
+    },
+    [router, exerciseId],
+  );
 }
