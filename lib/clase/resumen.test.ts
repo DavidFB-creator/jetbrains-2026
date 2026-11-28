@@ -106,6 +106,17 @@ describe("buildClassSummary", () => {
     expect(s.errors[0].mark).toEqual({ explainedAt, total: 1, solved: 0 });
   });
 
+  it("por alumno, en orden alfabético con tildes", () => {
+    const map = buildClassMap({
+      students: [{ id: "z", name: "Zoe" }, { id: "a", name: "Álvaro" }, { id: "b", name: "Bea" }],
+      exercises,
+      attempts: [],
+      now,
+    });
+    const s = buildClassSummary({ map, diagnoses: [], passedAttempts: [], misconceptions, marks: [] });
+    expect(s.perStudent.map((x) => x.name)).toEqual(["Álvaro", "Bea", "Zoe"]);
+  });
+
   it("por alumno: el ejercicio que más le ha costado (sin resolver primero) y su error más repetido", () => {
     const s = summary({
       attempts: [

@@ -70,7 +70,9 @@ export function buildClassSummary(input: {
   errors.sort((a, b) => b.had - a.had || b.still - a.still);
 
   const titleOf = new Map(map.exercises.map((e) => [e.id, e.title]));
-  const perStudent = map.students.map((student): SummaryStudent => {
+  // Alphabetical as a reader expects it («Álvaro» next to «Adrián», not after «Z»).
+  const alphabetical = [...map.students].sort((a, b) => a.name.localeCompare(b.name, "es"));
+  const perStudent = alphabetical.map((student): SummaryStudent => {
     const cells = map.cells.filter((c) => c.studentId === student.id);
     const started = cells
       .filter((c) => c.attempts > 0)
