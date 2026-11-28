@@ -16,7 +16,7 @@ Una sección por cada criterio del enunciado (`vault/jetbrains-reto.md`, «Judgi
 
 | Evidencia | Comando o PR | Medido el 2026-11-28 |
 |---|---|---|
-| Los checks del proyecto pasan | `npm run lint && npm run typecheck && npm test && npm run build` | lint ✅ · typecheck ✅ · **356 tests** en 47 archivos ✅ (18:40; eran 298 a las 17:59 y 283 a las 17:48) · build ✅ en 4 s (con caché) |
+| Los checks del proyecto pasan | `npm run lint && npm run typecheck && npm test && npm run build` | lint ✅ · typecheck ✅ · **363 tests** en 47 archivos ✅ (18:44; eran 356 a las 18:40, 298 a las 17:59 y 283 a las 17:48) · build ✅ en 4 s (con caché) |
 | La app está lista: base de datos, contenido e IA | `curl -s "localhost:3000/api/salud?ia=1"` (#71) | `"ok":true`, `"ejercicios":8`, `"errores":6`, `"responde":true`, en **1,8 s** (la llamada a la IA, 1731 ms) |
 | Clase completa de principio a fin | `npm run seed:clase -- --students 20 --speed 10 --tutor 0` (#29, #44, #89) | **43 s**, 21 alumnos (20 + Hugo Medina), 169 intentos (108 resueltos), **0 errores** |
 | Contenido del tema | `lib/exercises/data/` (#25) | **8 ejercicios** (4 de arreglar, 2 de predecir, 2 de ordenar) que cubren los **6 errores típicos** |

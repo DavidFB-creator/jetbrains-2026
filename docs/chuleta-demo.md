@@ -23,6 +23,6 @@ Detalle de cada plan B: `docs/demo.md`, «Plan B».
 **5 números para citar**
 1. **Diagnosticador**: 33/34 claros, 5/5 ambiguos, 7/7 «ninguno» (`other`); demasiado seguro en los ambiguos (0,96). — `docs/eval-diagnosticador.md`, `docs/evidencias.md`
 2. **Razonar más no lo arregla**: `medium` deja la confianza en los ambiguos en 0,94, igual que `low`, y tarda un 42 % más. — `docs/eval-esfuerzo.md` (#112)
-3. **356 tests** pasan (2026-11-28, 18:40). — `docs/evidencias.md`
+3. **363 tests** pasan (2026-11-28, 18:44). — `docs/evidencias.md`
 4. **~50 s** para dejar la demo lista con `npm run demo:preparar`. — `docs/demo.md`, «Ensayo cronometrado»
 5. **67 PR, 296 commits, 63 rondas de review** (6 con cambios pedidos). — `docs/proceso-agentes.md` (regenerar antes)
