@@ -6,7 +6,8 @@ Para una clase de bucles y `range` en Python. Tú ves a toda la clase; tus alumn
 
 **Arrancarla.** En el ordenador del profesor, dentro de la carpeta del proyecto, con la clave de OpenAI en `.env.local` (`OPENAI_API_KEY` y `OPENAI_MODEL`; mira `.env.example`):
 
-- **Para una clase de verdad**, sin alumnos inventados:
+- **Para una clase de verdad**, sin alumnos inventados: `npm run demo:preparar -- --clase`. Usa `data/clase.db`. La primera vez la crea vacía y la deja lista en unos segundos (6 s en la prueba, con la build rehecha), y termina con «La clase aún no tiene alumnos…». Las siguientes veces **conserva** a tus alumnos y su trabajo («La clase ya tiene 1 alumno», en 2 s). Para empezar de cero, `npm run demo:preparar -- --clase --nueva`: te pregunta antes de borrar («Vas a borrar data/clase.db y sus N alumnos, y no se puede deshacer. Escribe s para seguir»). Con cualquier otra respuesta no toca nada. Para pararla: `npm run demo:parar`.
+- **Si el comando falla**, a mano:
   ```bash
   DATABASE_URL=file:data/clase.db npm run db:push -- --force
   npm run build

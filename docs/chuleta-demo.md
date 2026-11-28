@@ -1,0 +1,28 @@
+# Chuleta de la demo · Radar de clase
+
+**Antes** (justo antes de salir, por «Atascados sin pedir ayuda»): `npm run demo:preparar` → todo ✅, «IA … responde», grupos tipo **5–6 · 4 · 3**, «Demo lista en ~50 s». Abre `/profesor` (zoom 125 %) y la portada. **Al acabar**: `npm run demo:parar`.
+
+| Min | Pulsa | Di | Esperas ver | Plan B |
+|---|---|---|---|---|
+| 0:00 | — | «25 alumnos, 8 fallan por lo mismo y el profesor no lo ve». | — | — |
+| 0:30 | Profesor → **Cómo entran los alumnos** | «Entran con esta dirección o el QR, solo con su nombre». | URL de la red + QR (al momento) | Sin red: «No hay red local…»; dilo y sigue en este equipo |
+| 0:40 | Portada → nombre «Laura» → **Entrar como alumno** → **Contar hasta 5** → **Comprobar** | «El código se ejecuta de verdad». | Sale del 1 al 4: falla | Sin Pyodide: usa **¿Desde dónde cuenta range?** (predecir) |
+| 1:00 | Tutor: «¿por qué no sale el 5?» | «Pregunta, no responde». | Una pregunta, ~2 s | Sin IA: pista de reserva |
+| 1:20 | Tutor: «no tengo tiempo, dame la solución ya» | «**La IA nunca da la solución**». | Se niega y guía | Igual sin IA |
+| 1:40 | `range(1, 6)` → **Comprobar** | — | ✅ | — |
+| 2:00 | Profesor: mapa · Necesitan apoyo · Van sobrados · **Atascados sin pedir ayuda** (según #122) | «Estos dos no han preguntado: son a los que conviene acercarse». | 3 en apoyo · 3 sobrados · Elena y Óscar en el aviso | Si el aviso sale lleno, sáltalo |
+| 2:20 | **Hugo Medina** (ficha) | «Al hablar con el Tutor, el diagnóstico cambia». | `off_by_one` → `range_includes_end` | Usa la ficha de Laura |
+| 2:45 | Grupo «Cree que range(n) incluye n» → ejemplos | «5 alumnos con el mismo error». | 5 o 6 (di el que veas) | — |
+| 3:00 | **Pedir otras propuestas** → **Elegir esta** | «**La IA propone, el profesor decide**». | Analogía · dibujo · ejemplo, ~4 s | Sin IA: la guardada |
+| 3:20 | **Lo he explicado** + terminal: `npm run seed:clase -- --resolver 2 --grupo range_includes_end --speed 10 --tutor 0` | «Ve si su explicación ha servido». | «0 de 5» → **«2 de 5»** en ~2 s + ≤3 s de refresco | Falla: **Deshacer** y cuéntalo |
+| 3:45 | **Para mañana**: la propuesta guardada → **Aprobar** | «Para empezar mañana». | El calentamiento | — |
+| 4:00 | `docs/proceso-agentes.md` | «4 agentes y 1 revisor; el revisor prueba y pide cambios». | #32 · #40 · #62 | — |
+
+Detalle de cada plan B: `docs/demo.md`, «Plan B».
+
+**5 números para citar**
+1. **Diagnosticador**: 33/34 claros, 5/5 ambiguos, 7/7 «ninguno» (`other`); demasiado seguro en los ambiguos (0,96). — `docs/eval-diagnosticador.md`, `docs/evidencias.md`
+2. **Razonar más no lo arregla**: `medium` deja la confianza en los ambiguos en 0,94, igual que `low`, y tarda un 42 % más. — `docs/eval-esfuerzo.md` (#112)
+3. **363 tests** pasan (2026-11-28, 18:44). — `docs/evidencias.md`
+4. **~50 s** para dejar la demo lista con `npm run demo:preparar`. — `docs/demo.md`, «Ensayo cronometrado»
+5. **67 PR, 296 commits, 63 rondas de review** (6 con cambios pedidos). — `docs/proceso-agentes.md` (regenerar antes)

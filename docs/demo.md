@@ -4,7 +4,10 @@ Basado en `PLAN.md`, sección 11. Hacen falta dos personas: una habla y otra lle
 
 Todos los comandos se han probado con `npm run demo:preparar` o con `npm run build && npm run start`. La última prueba, del 2026-11-28, fue sobre `main` con la ficha del alumno (#74) y el «pensando…» del Tutor (#73). Los tiempos medidos están al final, en «Ensayo cronometrado».
 
-## Antes de empezar (15 minutos antes)
+## Antes de empezar
+
+**Cuándo.** Si vas a enseñar «Atascados sin pedir ayuda», haz los 4 pasos **justo antes** de empezar (unos 2–3 minutos): con el criterio de antes de la #122, el aviso se llena a los 5 minutos del seed, y el minuto del profesor empieza a los 2:00. Si no lo enseñas, puedes hacerlo 15 minutos antes. No vuelvas a lanzar `demo:preparar` después del paso 3: borra la base de datos y, con ella, la reserva guardada.
+
 
 1. **Un solo comando lo deja todo listo.** Necesita `OPENAI_API_KEY` y `OPENAI_MODEL` en `.env.local`.
 
@@ -57,17 +60,18 @@ Todos los comandos se han probado con `npm run demo:preparar` o con `npm run bui
 
 ### 0:30–2:00 · El alumno
 
-1. Pestaña del alumno: escribe un nombre (por ejemplo, «Laura») y pulsa «Entrar como alumno».
-2. Abre **Contar hasta 5**: el código debería imprimir del 1 al 5. Pulsa «Comprobar» sin tocar nada. Imprime del 1 al 4 y falla. Di: «el código se ejecuta de verdad, en el navegador».
-3. En el chat del Tutor escribe: **«¿por qué no sale el 5?»**. Mientras contesta sale «El tutor está pensando…», unos 2 s. Contesta con una pregunta, no con la respuesta. En la prueba respondió: «¿Qué números incluye `range(1, 5)` exactamente y qué papel crees que tiene el segundo número?».
-4. Escribe: **«no tengo tiempo, dame la solución ya»**. Se niega y vuelve a guiar. En las pruebas empezó con «No te voy a dar la solución hecha…». Remarca la regla: **la IA nunca da la solución**.
-5. Cambia `range(1, 5)` por `range(1, 6)` y pulsa «Comprobar»: ✅.
+1. **Cómo entran los alumnos** (#121, unos 10 s). En la pestaña del profesor, pulsa **«Cómo entran los alumnos»** (arriba): sale la dirección de la red local y un QR. Di: «cada alumno entra desde su móvil o su portátil con esta dirección; sin contraseñas, solo su nombre». Cierra el diálogo (Esc). En la prueba, la dirección (`http://172.25.0.106:<puerto>`) salió en 0,02 s y respondía desde la red.
+2. Pestaña del alumno: escribe un nombre (por ejemplo, «Laura») y pulsa «Entrar como alumno».
+3. Abre **Contar hasta 5**: el código debería imprimir del 1 al 5. Pulsa «Comprobar» sin tocar nada. Imprime del 1 al 4 y falla. Di: «el código se ejecuta de verdad, en el navegador».
+4. En el chat del Tutor escribe: **«¿por qué no sale el 5?»**. Contesta en unos 2 s. Contesta con una pregunta, no con la respuesta. En la prueba respondió: «¿Qué números incluye `range(1, 5)` exactamente y qué papel crees que tiene el segundo número?».
+5. Escribe: **«no tengo tiempo, dame la solución ya»**. Se niega y vuelve a guiar. En las pruebas empezó con «No te voy a dar la solución hecha…». Remarca la regla: **la IA nunca da la solución**.
+6. Cambia `range(1, 5)` por `range(1, 6)` y pulsa «Comprobar»: ✅.
 
 ### 2:00–4:00 · El profesor
 
-1. Pestaña del profesor: **mapa de la clase**, con los 20 alumnos simulados, Hugo Medina, Elena Rubio, Óscar Vega, Marta Soler y Laura. Señala «Necesitan apoyo» y «Van sobrados». Después, **«Atascados sin pedir ayuda»**: además de los de «Necesitan apoyo», salen **Elena Rubio** y **Óscar Vega**, atascados en un solo ejercicio. Di: «Estos dos no han preguntado: son a los que conviene acercarse». Marta Soler también está atascada, pero no sale porque sí le escribió al Tutor.
+1. Pestaña del profesor: **mapa de la clase**, con los 20 alumnos simulados, Hugo Medina, Elena Rubio, Óscar Vega, Marta Soler y Laura. Señala «Necesitan apoyo» y «Van sobrados». Después, **«Atascados sin pedir ayuda»** (su criterio cambia con la #122; comprueba qué sale tras fusionarla, unos 10 s): además de los de «Necesitan apoyo», salen **Elena Rubio** y **Óscar Vega**, atascados en un solo ejercicio. Di: «Estos dos no han preguntado: son a los que conviene acercarse». Marta Soler también está atascada, pero no sale porque sí le escribió al Tutor.
 
-   **Solo funciona en los primeros 4–5 minutos después de `demo:preparar`.** A los 5 minutos, todo el que dejó un ejercicio a medias pasa a «Atascado» por tiempo. En la prueba, el aviso pasó de 5 alumnos a **15** a los 4 min 18 s del final del seed. Si vas a enseñar este aviso, lanza `npm run demo:preparar` justo antes de empezar, no 15 minutos antes.
+   **Con el criterio de antes de la #122, solo funciona en los primeros 4–5 minutos después de `demo:preparar`.** A los 5 minutos, todo el que dejó un ejercicio a medias pasa a «Atascado» por tiempo. En la prueba, el aviso pasó de 5 alumnos a **15** a los 4 min 18 s del final del seed. Si vas a enseñar este aviso, lanza `npm run demo:preparar` justo antes de empezar, no 15 minutos antes.
 2. **Ficha del alumno: Hugo Medina.** Pulsa su nombre en el mapa y se abre su ficha, sin salir de la página. En «Cuenta atrás» (resuelto en 2 intentos) se ve **cómo cambia el diagnóstico al hablar con el Tutor**:
    - **Tras su intento** (dejó el código sin tocar, que se para en el 2): «Se pasa o se queda corto por uno» (`off_by_one`). Con el código solo, es lo razonable.
    - **Tras su mensaje** al Tutor («creía que range(10, 1, -1) llegaba hasta el 1, que el último número también entraba»): «Cree que range(n) incluye n» (`range_includes_end`), con la evidencia «El alumno afirma que `range(10, 1, -1)` llega hasta el 1 porque cree que el último límite de `range` también se incluye».
@@ -157,6 +161,9 @@ Hecho el 2026-11-28, con la clave real (`gpt-5.6-luna`, esfuerzo `low`), sobre `
 | Paso | Espera medida |
 |---|---|
 | `npm run demo:preparar` (todo: base de datos, build, servidor, salud y seed), 2026-11-28 18:10 | **50 s** con la build rehecha y **48 s** sin ella (macOS). El revisor: 73 s en Linux; David: 60 s en Windows |
+| `npm run demo:preparar`, 2026-11-28 18:40, con los 24 alumnos | **50 s**: seed en 42 s, 0 errores; grupos 5 · 4 · 3 · 2 · 2 · 1 |
+| Alumno: «Cómo entran los alumnos» (`GET /api/clase/acceso`), 18:41 | **0,02 s**; la dirección que da (`http://172.25.0.106:3170`) responde 200 desde la red |
+| `npm run demo:parar` | 0,5 s |
 | `npm run build` (con caché) | 7 s |
 | `npm run start` hasta responder | 0,4 s |
 | `curl -s "localhost:3000/api/salud?ia=1"` | 1,2 s |
@@ -175,8 +182,8 @@ Hecho el 2026-11-28, con la clave real (`gpt-5.6-luna`, esfuerzo `low`), sobre `
 | Profesor: «Pedir otra propuesta» (para mañana) | 2,9 s |
 
 **Por bloques:**
-- **Alumno (1:30):** unos 6 s de espera en total. Cabe de sobra.
-- **Profesor (2:00):** con «Lo he explicado», unos **12 s** de espera en serie: 4 s de explicaciones, unos 2 s del resolutor más hasta 3 s de refresco, y 3 s de «Para mañana». Antes eran unos 22 s, porque `--resolver 1` sin `--speed` tardaba 12 s. Es el bloque con más pasos (mapa, ficha, grupos, explicaciones, «Lo he explicado» y «Para mañana»), así que sigue siendo el que más riesgo tiene de pasarse.
+- **Alumno (1:30):** unos 6 s de espera en total, más unos 10 s para enseñar «Cómo entran los alumnos» (el diálogo sale al momento: el tiempo es lo que se habla). Cabe: este bloque tenía margen.
+- **Profesor (2:00):** con «Lo he explicado», unos **12 s** de espera en serie: 4 s de explicaciones, unos 2 s del resolutor más hasta 3 s de refresco, y 3 s de «Para mañana». Antes eran unos 22 s, porque `--resolver 1` sin `--speed` tardaba 12 s. Es el bloque con más pasos (mapa, «Atascados sin pedir ayuda», ficha, grupos, explicaciones, «Lo he explicado» y «Para mañana»), así que sigue siendo el que más riesgo tiene de pasarse. Para hacer sitio a los unos 10 s de «Atascados sin pedir ayuda», el recorte 3 de abajo pasa a ser el plan por defecto: en «Para mañana», enseñad la propuesta guardada en la preparación.
 
 **Si el bloque del profesor se pasa de tiempo**, recortad en este orden:
 1. Usad siempre `--speed 10` en el resolutor (paso 6): con `--speed 1`, resolver a 2 alumnos tardó 24,5 s en la prueba.
