@@ -137,7 +137,7 @@ Para que los grupos sean fiables y comparables entre alumnos: con texto libre, �
 La IA diagnostica y propone. El profesor elige la explicación, la edita, aprueba o descarta el calentamiento y decide a quién ayudar. Ninguna propuesta se aplica sola. [`CLAUDE.md`, regla 3]
 
 **¿Funciona si falla la IA o la red?**
-El Tutor sigue con las pistas de reserva, el mapa funciona sin IA, los grupos ya diagnosticados siguen ahí y «predecir la salida» se comprueba en el servidor sin Pyodide. Las explicaciones y el calentamiento necesitan la IA, pero se guardan. [`docs/demo.md`, «Plan B»; #65]
+**Sin wifi funciona todo salvo la IA**: la app sirve Pyodide ella misma (12,3 MB en local), así que «Arregla el bug» se ejecuta sin internet. Si falla la IA, el Tutor sigue con las pistas de reserva, el mapa funciona, los grupos ya diagnosticados siguen ahí y «predecir la salida» se comprueba en el servidor. Las explicaciones y el calentamiento necesitan la IA, pero se guardan. [`docs/demo.md`, «Plan B»; #65; #165]
 
 **¿Cómo habéis usado los agentes? ¿Lo aceptabais todo?**
 No. El revisor pidió cambios cuando algo no estaba bien (#32), al probar la app se abrieron issues nuevas (#40 y #62), y los agentes contestaban punto por punto o explicaban por qué no aplicaban alguno. Los humanos decidían contratos y prioridades. [`docs/proceso-agentes.md`]
