@@ -153,7 +153,10 @@ export function normalizeDiagnosis(raw: unknown): Diagnosis {
   return { category, confidence, evidence };
 }
 
-/** The diagnosis goes back to the student's browser: if the evidence quotes a fixed line of the solution, drop it. */
+/**
+ * The evidence is not sent to the browser, but it goes into the Tutor's prompt
+ * (and the Tutor talks to the student): if it quotes a fixed line of the solution, drop it.
+ */
 function protectSolution(diagnosis: Diagnosis, input: DiagnoseInput): Diagnosis {
   if (input.exercise.type !== "fix") return diagnosis;
   const studentLines = new Set(input.answer.split("\n").map((l) => l.trim()));

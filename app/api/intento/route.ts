@@ -5,7 +5,6 @@ import { db, schema } from "@/lib/db";
 import { getExercise } from "@/lib/exercises";
 import { outputsMatch } from "@/lib/exercises/compare";
 import { getStudentId } from "@/lib/session";
-import type { Diagnosis } from "@/lib/types";
 
 const MAX_TEXT = 20_000;
 
@@ -19,7 +18,7 @@ const bodySchema = z.object({
 
 const error = (message: string, status: number) => Response.json({ error: message }, { status });
 
-/** POST /api/intento → { attemptId, passed, diagnosis }. Saves the attempt of the current student. */
+/** POST /api/intento → { attemptId, passed }. Saves the attempt of the current student (and diagnoses it if it failed). */
 export async function POST(request: Request) {
   const studentId = await getStudentId();
   if (!studentId) return error("Falta la sesión del alumno. Vuelve a entrar con tu nombre.", 401);
@@ -56,10 +55,12 @@ export async function POST(request: Request) {
     })
     .returning({ id: schema.attempts.id });
 
-  // Failed attempt: the Diagnosticador labels the underlying error and saves it
-  // as the student's memory. Without AI (no key, or OpenAI fails) it is null and
-  // the attempt is saved anyway.
-  const diagnosis: Diagnosis | null = passed ? null : await diagnoseStudent(studentId, exercise.id, attempt.id);
+  // Failed attempt: the Diagnosticador labels the underlying error and saves it as
+  // the student's memory, which the teacher and the Tutor read from the database.
+  // It never goes back to the browser: naming the error is half the solution.
+  // Awaited so the Tutor, which opens right after a failed «Comprobar», already has it.
+  // Without AI (no key, or OpenAI fails) nothing is saved and the attempt still is.
+  if (!passed) await diagnoseStudent(studentId, exercise.id, attempt.id);
 
-  return Response.json({ attemptId: attempt.id, passed, diagnosis });
+  return Response.json({ attemptId: attempt.id, passed });
 }
