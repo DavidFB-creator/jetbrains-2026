@@ -140,6 +140,8 @@ function GroupCard({
   useEffect(() => {
     if (previousCount.current === count) return;
     previousCount.current = count;
+    // The highlight is only decoration: skipped with «reduce motion» (#134). The number still changes.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     countRef.current?.animate(
       [
         { color: "#b45309", transform: "scale(1.35)" },
@@ -165,7 +167,7 @@ function GroupCard({
           <span className="block text-2xl font-bold leading-tight text-zinc-950">{group.name}</span>
           {mark && <ResumenExplicado mark={mark} />}
         </span>
-        <span aria-hidden className="mt-1 text-2xl text-zinc-500 transition-transform group-open:rotate-90">
+        <span aria-hidden className="mt-1 text-2xl text-zinc-500 group-open:rotate-90 motion-safe:transition-transform">
           ›
         </span>
       </summary>
