@@ -105,25 +105,32 @@ export async function answerStudent(
   }
   await db.insert(schema.tutorMessages).values({ studentId, exerciseId: exercise.id, role: "student", text: message });
 
-  // Without AI, or if it fails, the latest stored diagnosis is still the student's memory.
-  const diagnosis =
-    (await deps.diagnose(studentId, exercise.id).catch(() => null)) ?? (await latestDiagnosis(studentId, exercise.id));
-  const [conversation, misconceptions] = await Promise.all([
+  // Re-diagnose (with the new message) at the same time as the reply, so the
+  // student does not wait for two AI calls in a row. The reply uses the stored
+  // diagnosis, the student's memory, which /api/intento updates on every failed
+  // check; the model still sees the new message in the conversation. The new
+  // diagnosis is saved for the next turn and for the teacher.
+  const rediagnosis = deps.diagnose(studentId, exercise.id).catch(() => null);
+  const [diagnosis, conversation, misconceptions] = await Promise.all([
+    latestDiagnosis(studentId, exercise.id),
     getConversation(studentId, exercise.id),
     getMisconceptions(),
   ]);
 
-  const reply = await generateTutorReply(
-    {
-      exercise,
-      hintLevel: level,
-      diagnosis,
-      misconceptionName: misconceptions.find((m) => m.id === diagnosis?.category)?.name ?? null,
-      lastAttempt: before,
-      conversation,
-    },
-    deps.model,
-  );
+  const [reply] = await Promise.all([
+    generateTutorReply(
+      {
+        exercise,
+        hintLevel: level,
+        diagnosis,
+        misconceptionName: misconceptions.find((m) => m.id === diagnosis?.category)?.name ?? null,
+        lastAttempt: before,
+        conversation,
+      },
+      deps.model,
+    ),
+    rediagnosis,
+  ]);
 
   await db.insert(schema.tutorMessages).values({
     studentId,

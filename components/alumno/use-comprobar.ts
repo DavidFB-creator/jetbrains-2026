@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { RunResult } from "@/lib/pyodide";
 import { usePythonRunner } from "@/lib/pyodide/use-python-runner";
 import { saveAttempt, useAfterAttempt } from "./intento";
@@ -17,6 +17,8 @@ export function useComprobar(exercise: { id: string; expectedOutput: string }) {
   const [checking, setChecking] = useState(false);
   const [verdict, setVerdict] = useState<Verdict | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  // Attempts are saved in the background, one after another, in click order.
+  const saving = useRef<Promise<void>>(Promise.resolve());
 
   async function check(program: string) {
     setChecking(true);
@@ -31,17 +33,23 @@ export function useComprobar(exercise: { id: string; expectedOutput: string }) {
     }
     const outcome = judge(result, exercise.expectedOutput);
     setVerdict(outcome);
+    // The result is already on screen: the student can try again while the
+    // attempt is saved (a failed one also waits for the server's diagnosis).
+    setChecking(false);
     const passed = outcome.kind === "passed";
-    const saved = await saveAttempt({
+    const attempt = {
       exerciseId: exercise.id,
       answer: program,
       output: attemptOutput(result),
       passed,
       timedOut: result.timedOut,
+    };
+    saving.current = saving.current.then(async () => {
+      const saved = await saveAttempt(attempt);
+      if (!saved.ok) setNotice(saved.error);
+      else afterAttempt(passed);
     });
-    if (!saved.ok) setNotice(saved.error);
-    else afterAttempt(passed);
-    setChecking(false);
+    await saving.current;
   }
 
   return {
