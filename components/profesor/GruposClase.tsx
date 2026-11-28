@@ -12,6 +12,7 @@ import { groupChanges, markChanges } from "./anuncios";
 import { Explicaciones } from "./Explicaciones";
 import { BotonesExplicado, GROUPS_HEADING_ID, ResumenExplicado } from "./LoHeExplicado";
 import { useStudentName } from "./modo-proyector";
+import { useSessionExpired } from "./sesion";
 import { sameOrder, stableOrder } from "./orden-estable";
 import { usePolling } from "./use-polling";
 
@@ -30,6 +31,7 @@ export function GruposClase({ initialExplanations = {} }: { initialExplanations?
   const groupsNews = useAnuncio(status.kind === "ready" ? status.data : null, (a, b) =>
     groupChanges(sizes(a.groups), sizes(b.groups)),
   );
+  const expired = useSessionExpired();
   const marksNews = useAnuncio(teaching.kind === "ready" ? teaching.data : null, (a, b) => markChanges(a.marks, b.marks));
 
   // Stable order while the page is open: sorted by size the first time, then each
@@ -57,7 +59,11 @@ export function GruposClase({ initialExplanations = {} }: { initialExplanations?
           <p className="mt-1 text-lg text-zinc-700 dark:text-zinc-300">
             Alumnos agrupados por la idea equivocada que ha detectado el Diagnosticador (con una confianza del{" "}
             {Math.round(GROUP_MIN_CONFIDENCE * 100)} % o más).
-            {status.kind === "ready" && status.error && " Sin conexión: mostrando los últimos datos recibidos."}
+            {status.kind === "ready" &&
+              status.error &&
+              (expired
+                ? " Sesión caducada: mostrando los últimos datos recibidos."
+                : " Sin conexión: mostrando los últimos datos recibidos.")}
           </p>
         </div>
       </header>

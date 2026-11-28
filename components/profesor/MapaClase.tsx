@@ -13,6 +13,7 @@ import { FichaAlumno } from "./FichaAlumno";
 import { ControlesMapa, useMapRows } from "./OrdenMapa";
 import { VistaEjercicio } from "./VistaEjercicio";
 import { useStudentName } from "./modo-proyector";
+import { useSessionExpired } from "./sesion";
 import { REFRESH_MS, usePolling } from "./use-polling";
 
 type OpenFile = (student: MapStudent) => void;
@@ -39,7 +40,9 @@ export function MapaClase() {
   const supportNews = useAnuncio(status.kind === "ready" ? status.data : null, (a, b) =>
     countChange("Necesitan apoyo", a.needsSupport.length, b.needsSupport.length),
   );
-  const connectionNews = useAnuncio(status.kind === "ready" ? status.error : null, connectionChange);
+  // With the session expired the connection is fine: the alert bar says what happened (#161).
+  const expired = useSessionExpired();
+  const connectionNews = useAnuncio(status.kind === "ready" ? status.error && !expired : null, connectionChange);
   // Order and filter of the rows, chosen by the teacher and stable across refreshes (#140).
   const mapRows = useMapRows(status.kind === "ready" ? status.data : null, nameOf);
 
@@ -63,10 +66,12 @@ export function MapaClase() {
           aria-hidden
           className={`size-2.5 shrink-0 rounded-full ${error ? "bg-amber-500 shadow-[0_0_0_4px] shadow-amber-500/25" : "bg-emerald-500 shadow-[0_0_0_4px] shadow-emerald-500/25"}`}
         />
-        {error
-          ? `Sin conexión: mostrando los datos de las ${formatTime(updatedAt, true)}. Reintentando…`
-          : // Hours and minutes: a clock ticking every 3 s distracts while the teacher talks (#160).
-            `Se actualiza solo cada ${REFRESH_MS / 1000} s · última vez a las ${formatTime(updatedAt, false)}`}
+        {error && expired
+          ? `Sesión caducada: mostrando los datos de las ${formatTime(updatedAt, true)}.`
+          : error
+            ? `Sin conexión: mostrando los datos de las ${formatTime(updatedAt, true)}. Reintentando…`
+            : // Hours and minutes: a clock ticking every 3 s distracts while the teacher talks (#160).
+              `Se actualiza solo cada ${REFRESH_MS / 1000} s · última vez a las ${formatTime(updatedAt, false)}`}
       </p>
 
       {map.students.length === 0 ? (

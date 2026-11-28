@@ -9,11 +9,13 @@ import type { ClassSummaryWithPlan } from "@/lib/clase/resumen-servidor";
 import { Boton } from "./Boton";
 import { buildClassCsv, csvFileName } from "./csv-clase";
 import { useProjectorMode } from "./modo-proyector";
+import { noteSession } from "./sesion";
 
 type NameOf = (student: { id: string; name: string }) => string;
 
 async function getJson<T>(url: string): Promise<T> {
   const res = await fetch(url, { cache: "no-store" });
+  noteSession(res);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return (await res.json()) as T;
 }

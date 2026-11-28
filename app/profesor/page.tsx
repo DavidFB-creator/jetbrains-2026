@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { BotonSalir } from "@/components/profesor/BotonSalir";
 import { ComoEntran } from "@/components/profesor/ComoEntran";
 import { GruposClase } from "@/components/profesor/GruposClase";
 import { GruposServidor } from "@/components/profesor/GruposServidor";
 import { InterruptorProyector } from "@/components/profesor/InterruptorProyector";
 import { MapaClase } from "@/components/profesor/MapaClase";
 import { ParaMananaServidor } from "@/components/profesor/ParaMananaServidor";
+import { SesionCaducada } from "@/components/profesor/SesionCaducada";
 import { BARRA, FOCO, FONDO } from "@/components/ui/estilos";
 import { fuenteCodigo, fuenteTexto } from "@/components/ui/fuentes";
 import { LogoRadar } from "@/components/ui/iconos";
@@ -62,6 +64,7 @@ export default function ProfesorPage() {
       </header>
 
       <div className="mx-auto flex w-full max-w-[100rem] flex-1 flex-col gap-10 px-6 py-8 sm:px-10">
+        <SesionCaducada />
         <div className="flex flex-wrap items-start justify-between gap-6">
           <div className="flex items-center gap-5">
             {/* The class on the radar: this screen is what gives the app its name. */}
@@ -91,6 +94,7 @@ export default function ProfesorPage() {
             </Link>
             {/* Projecting in class: hide the names (also with ?proyector=1). */}
             <InterruptorProyector />
+            <BotonSalir />
           </div>
         </div>
         <MapaClase />

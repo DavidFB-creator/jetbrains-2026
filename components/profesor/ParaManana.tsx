@@ -6,6 +6,7 @@ import { IconoCalendario } from "@/components/ui/iconos";
 import type { PlanStatus, SavedPlan } from "@/lib/clase/para-manana";
 import type { ExerciseType } from "@/lib/types";
 import { Boton } from "./Boton";
+import { noteSession } from "./sesion";
 
 const TYPE_LABEL: Record<ExerciseType, string> = {
   fix: "Arreglar el bug",
@@ -41,6 +42,7 @@ async function send(method: "POST" | "PATCH", body?: unknown): Promise<unknown> 
     headers: body === undefined ? undefined : { "content-type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
+  noteSession(res);
   const data: unknown = await res.json().catch(() => null);
   if (!res.ok) {
     const message = (data as { error?: unknown } | null)?.error;

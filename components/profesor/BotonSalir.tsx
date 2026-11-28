@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { FOCO } from "@/components/ui/estilos";
 import { Boton } from "./Boton";
 
 const LOGIN_PATH = "/profesor/entrar";
@@ -31,12 +32,13 @@ export function BotonSalir() {
         type="button"
         inactive={busy}
         onClick={salir}
-        className="inline-flex items-center rounded-md bg-white px-3 py-1.5 text-base font-semibold text-zinc-900 ring-1 ring-zinc-500 hover:bg-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+        // Like the other header buttons (#173), in grey: it leaves the panel, it does not open anything.
+        className={`rounded-full bg-white px-4 py-2 text-lg font-semibold text-zinc-900 ring-2 ring-zinc-400 hover:bg-zinc-100 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 dark:bg-[#1b1c20] dark:text-zinc-100 dark:ring-white/25 dark:hover:bg-white/5 ${FOCO}`}
       >
         {busy ? "Saliendo…" : "Salir"}
       </Boton>
       {error && (
-        <span role="alert" className="text-base text-red-800">
+        <span role="alert" className="text-base text-red-800 dark:text-red-300">
           No se ha podido salir. Prueba otra vez.
         </span>
       )}
