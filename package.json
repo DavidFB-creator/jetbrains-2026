@@ -11,7 +11,8 @@
     "test": "vitest run --passWithNoTests",
     "db:push": "drizzle-kit push",
     "seed:clase": "tsx lib/seed/clase.ts",
-    "eval:diagnosticador": "tsx --conditions=react-server scripts/eval-diagnosticador.ts"
+    "eval:diagnosticador": "tsx --conditions=react-server scripts/eval-diagnosticador.ts",
+    "docs:proceso": "tsx scripts/proceso-agentes.ts"
   },
   "dependencies": {
     "@codemirror/commands": "^6.11.2",
