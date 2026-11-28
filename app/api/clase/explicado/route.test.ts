@@ -69,6 +69,7 @@ describe("/api/clase/explicado", () => {
     expect(await marks()).toEqual([
       {
         category: "range_includes_end",
+        name: "Cree que range(n) incluye n",
         explainedAt: expect.any(String),
         explanation: { style: "ejemplo", text: "range(3) da 0, 1 y 2." },
         total: 3,

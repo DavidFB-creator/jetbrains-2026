@@ -2,6 +2,7 @@ import "server-only";
 import { and, desc, eq, isNotNull } from "drizzle-orm";
 import { connection } from "next/server";
 import { db, schema } from "@/lib/db";
+import { getMisconceptions } from "@/lib/exercises";
 import type { ExplanationStyle, MisconceptionId } from "@/lib/types";
 import { loadGroupData } from "./datos";
 import { teachingProgress, type TeachingMark } from "./explicado";
@@ -10,6 +11,7 @@ import { activeDiagnoses, groupMembers } from "./grupos";
 /** What the teacher sees on a group card after «Lo he explicado». */
 export type TeachingStatus = {
   category: MisconceptionId | "other";
+  name: string; // readable name from errores.json
   explainedAt: string; // ISO
   explanation: { style: ExplanationStyle; text: string } | null; // the chosen one, if any
   total: number; // students in the group when explaining
@@ -37,7 +39,8 @@ export async function getTeachingStatus(): Promise<TeachingStatus[]> {
   await connection();
   const t = schema.teachingMarks;
   const e = schema.explanations;
-  const [rows, { passedAttempts }] = await Promise.all([
+  const [misconceptions, rows, { passedAttempts }] = await Promise.all([
+    getMisconceptions(),
     db
       .select({
         id: t.id,
@@ -57,6 +60,7 @@ export async function getTeachingStatus(): Promise<TeachingStatus[]> {
     const chosen = row.options && row.chosenIndex !== null ? row.options[row.chosenIndex] : undefined;
     return {
       category: row.category,
+      name: misconceptions.find((m) => m.id === row.category)?.name ?? row.category,
       explainedAt: row.createdAt.toISOString(),
       explanation: chosen ? { style: chosen.style, text: row.editedText ?? chosen.text } : null,
       ...teachingProgress(row, passedAttempts),
