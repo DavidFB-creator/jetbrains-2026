@@ -1,5 +1,5 @@
 import { EntradaForm } from "@/components/alumno/entrada-form";
-import { BARRA, CABECERA_ISLA, FONDO, ISLA, TITULO_ISLA } from "@/components/ui/estilos";
+import { BARRA, CABECERA_ISLA, FOCO, FONDO, ISLA, TITULO_ISLA } from "@/components/ui/estilos";
 import { fuenteTexto } from "@/components/ui/fuentes";
 import { IconoTutor, LogoRadar } from "@/components/ui/iconos";
 import { Kodee } from "@/components/ui/kodee";
@@ -105,6 +105,18 @@ export default function Home() {
           </div>
         </section>
       </div>
+      {/* Kodee's licence asks for credit (#208); also in the README. */}
+      <p className="relative mx-auto w-full max-w-5xl px-4 pb-4 text-xs text-zinc-600 sm:px-6 dark:text-zinc-400">
+        Kodee, la mascota de Kotlin, es de JetBrains s.r.o. y tiene licencia{" "}
+        <a
+          href="https://creativecommons.org/licenses/by/4.0/"
+          rel="license"
+          className={`rounded underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100 ${FOCO}`}
+        >
+          CC BY 4.0
+        </a>
+        .
+      </p>
     </main>
   );
 }
