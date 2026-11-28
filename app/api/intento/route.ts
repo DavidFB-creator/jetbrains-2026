@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm";
 import { z } from "zod";
+import { diagnoseStudent } from "@/lib/ai/diagnosticador";
 import { db, schema } from "@/lib/db";
 import { getExercise } from "@/lib/exercises";
 import { outputsMatch } from "@/lib/exercises/compare";
@@ -55,10 +56,10 @@ export async function POST(request: Request) {
     })
     .returning({ id: schema.attempts.id });
 
-  // T07 plugs the Diagnosticador in here: on a failed attempt, diagnose it
-  // (code + tutor conversation + previous diagnosis), save it in `diagnoses`
-  // with this attemptId and return it.
-  const diagnosis: Diagnosis | null = null;
+  // Failed attempt: the Diagnosticador labels the underlying error and saves it
+  // as the student's memory. Without AI (no key, or OpenAI fails) it is null and
+  // the attempt is saved anyway.
+  const diagnosis: Diagnosis | null = passed ? null : await diagnoseStudent(studentId, exercise.id, attempt.id);
 
   return Response.json({ attemptId: attempt.id, passed, diagnosis });
 }
