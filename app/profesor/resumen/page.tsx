@@ -46,7 +46,7 @@ export default function ResumenPage() {
         <div aria-hidden className="h-0.5 bg-linear-to-r from-sky-700 via-sky-400 to-cyan-300" />
       </header>
 
-      <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-10 px-6 py-8 sm:px-10 print:max-w-none print:p-0">
+      <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-10 px-6 py-8 sm:px-10 print:max-w-none print:px-1 print:py-0">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="flex items-center gap-5">
             <RadarIlustracion
