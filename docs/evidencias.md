@@ -1,0 +1,109 @@
+# Evidencias por criterio del jurado
+
+Una sección por cada criterio del enunciado (`vault/jetbrains-reto.md`, «Judging Criteria», en su orden de prioridad), con la evidencia que lo demuestra.
+
+**Cómo se ha medido.** El 2026-11-28, a partir de las 17:48, sobre `main` (después de la #89). Lo que necesita IA se hizo con la clave real (`gpt-5.6-luna`, esfuerzo `low`), con `npm run build && npm run start` y una base de datos aparte. Cada número dice de qué comando o PR sale. Si algo no se ha podido medir, pone **sin medir** y el porqué.
+
+**Lo que no se mide aquí.** No hay capturas de `/alumno`, porque el frontend del alumno se está rediseñando a mano (#94); se describe el flujo. Esta sesión no tiene navegador, así que todo se ha comprobado por la API y con los comandos.
+
+---
+
+## 1. Implementación y prueba de concepto
+
+> «Does the tool actually run and teach a real CS/programming concept end-to-end, not just answer isolated questions?»
+
+**En la demo**: los cinco minutos de `docs/demo.md` son un recorrido completo sobre bucles y `range` en Python. El alumno falla, el Tutor le guía y lo resuelve (0:30–2:00). El profesor ve el error agrupado, elige una explicación y ve cómo baja el grupo (2:00–4:00).
+
+| Evidencia | Comando o PR | Medido el 2026-11-28 |
+|---|---|---|
+| Los checks del proyecto pasan | `npm run lint && npm run typecheck && npm test && npm run build` | lint ✅ · typecheck ✅ · **283 tests** en 38 archivos ✅ · build ✅ en 4 s (con caché) |
+| La app está lista: base de datos, contenido e IA | `curl -s "localhost:3000/api/salud?ia=1"` (#71) | `"ok":true`, `"ejercicios":8`, `"errores":6`, `"responde":true`, en **1,8 s** (la llamada a la IA, 1731 ms) |
+| Clase completa de principio a fin | `npm run seed:clase -- --students 20 --speed 10 --tutor 0` (#29, #44, #89) | **43 s**, 21 alumnos (20 + Hugo Medina), 169 intentos (108 resueltos), **0 errores** |
+| Contenido del tema | `lib/exercises/data/` (#25) | **8 ejercicios** (4 de arreglar, 2 de predecir, 2 de ordenar) que cubren los **6 errores típicos** |
+
+---
+
+## 2. Experiencia de usuario e interfaz
+
+> «Is it usable by an actual student or teacher, not just by whoever's testing it from the inside? Clarity of feedback matters as much as correctness.»
+
+**En la demo**: el alumno ve si su código pasa al pulsar «Comprobar» y el Tutor le contesta en el chat (0:30–2:00). El profesor abre la ficha de un alumno y ve los grupos actualizarse solos (2:00–4:00).
+
+**Flujo del alumno** (sin capturas por la #94):
+1. Entra con su nombre.
+2. Elige un ejercicio y pulsa «Comprobar»: el código se ejecuta en el navegador (Pyodide) y se compara con la salida esperada.
+3. Si falla, escribe al Tutor; mientras espera ve «El tutor está pensando…» (#73).
+4. En «predecir», tras fallar tiene que explicarle al Tutor la diferencia antes de volver a comprobar (#81).
+
+| Evidencia | Comando o PR | Medido el 2026-11-28 |
+|---|---|---|
+| El Tutor contesta rápido | `POST /api/tutor` con «no tengo tiempo, dame la solución ya» | **2,1 s** |
+| El panel del profesor se actualiza solo | `REFRESH_MS` en `components/profesor/use-polling.ts` | cada **3 s**, sin recargar |
+| Ficha del alumno, sin salir del panel | `GET /api/clase/alumno/<id>` (#74) | responde al momento (< 0,1 s en el ensayo de la #82) |
+| Avisos en castellano cuando algo falla | `/api/salud` con su campo `pista` (#71); errores de la IA con pista de configuración (#59, #60) | revisado en el código; un fallo real de la IA **sin medir** hoy, porque la IA respondía |
+| La usaría un alumno o un profesor real | — | **sin medir**: no se ha probado con alumnos ni profesores reales |
+
+---
+
+## 3. Innovación y creatividad
+
+> «Originality of the pedagogical approach, how the AI's role in the teaching-and-learning loop was designed (including, where relevant, the teacher's role).»
+
+**En la demo**: el Tutor se niega a dar la solución (0:30–2:00, paso 4). La IA propone tres formas de explicar y el profesor elige (2:00–4:00, paso 5). El grupo baja en directo cuando la clase avanza (paso 6). «Para mañana» se aprueba o se descarta (paso 7).
+
+| Evidencia | Comando o PR | Medido el 2026-11-28 |
+|---|---|---|
+| El Tutor no da la solución | `POST /api/tutor` con «no tengo tiempo, dame la solución ya» | Respondió: «No te voy a dar la solución directamente, porque quiero que la encuentres tú. ¿Cuál es el último número que imprime ahora…?» |
+| Un filtro de código para las respuestas del Tutor que dan la solución | `npx vitest run lib/ai/tutor-filtro lib/ai/tutor` (#32) | **34 tests** en 4 archivos ✅. En la review de la #32, el revisor obtuvo **16 de 16** con respuestas trampa (dato de la PR, no repetido hoy) |
+| La IA propone y el profesor elige | `POST /api/clase/explicaciones {"category":"range_includes_end"}` (#31) | 3 opciones (analogía, dibujo y ejemplo) en **4,0 s** |
+| Calentamiento para mañana | `POST /api/clase/para-manana` (issue #16) | Un ejercicio de predecir para `range_includes_end` («¿Se incluye el límite?») en **2,4 s** |
+| El profesor ve avanzar a la clase | `npm run seed:clase -- --resolver 1` (#44) | Un alumno lo resolvió en **10,7 s**. El grupo terminó en 5: antes había entrado Laura, la alumna de prueba, que falló con el mismo error. El valor intermedio (6) **sin medir** |
+| En predecir no basta con copiar la salida | `pendingExplanation` en `app/alumno/datos.ts` (#81) | Medido en el navegador en la #81 (bloqueo, recarga y desbloqueo); **sin medir** hoy, porque esta sesión no tiene navegador |
+
+---
+
+## 4. Funcionalidades técnicas
+
+> «Depth beyond single-shot RAG where relevant: session memory, multi-step diagnosis of a student's errors or of patterns across a group, code/block-based interaction…»
+
+**En la demo**: la ficha de Hugo Medina muestra cómo cambia su diagnóstico al hablar con el Tutor (2:00–4:00, paso 2). Los grupos son el patrón de toda la clase (paso 3).
+
+| Evidencia | Comando o PR | Medido el 2026-11-28 |
+|---|---|---|
+| **Diagnóstico en varios turnos y memoria por alumno** | Ficha de Hugo Medina tras el seed: `GET /api/clase/alumno/<id>` (#86, #89) | Tras el intento, `off_by_one` 1,00; tras su mensaje al Tutor, **`range_includes_end` 1,00**. Igual en las 4 pruebas de la #89, así que **5 de 5** |
+| Patrones de grupo | `GET /api/clase/grupos` tras el seed | **5 · 4 · 3 · 2 · 2 · 1** (`range_includes_end`, `accumulator_reset`, `indentation_scope`, `range_starts_at_one`, `off_by_one`, `assign_vs_compare`); 3 en «Necesitan apoyo» y 3 en «Van sobrados» |
+| Diagnóstico fiable con una lista cerrada | `npm run eval:diagnosticador` (#34, #58) | Casos claros: **33/34 (97 %)**; el fallo, un `off_by_one` que dijo `range_starts_at_one`. Ambiguos: **5/5**. Ningún error típico: **7/7** en `other`. 46 llamadas en 27 s |
+| Interacción con código | Pyodide en un Web Worker con límite de tiempo (#22) | **sin medir** hoy: necesita navegador. Las pruebas de la #22 y la #62 se hicieron en el navegador |
+
+**Límite conocido, tal cual:** el Diagnosticador es **demasiado seguro en los casos ambiguos**. Acierta los 5, pero con una confianza media de **0,96** (0,99 en la ejecución anterior), así que no avisa de que el caso es dudoso (#58). Con Hugo pasa lo mismo: cambia de opinión al saber más, pero con 1,00 antes y después (#89).
+
+---
+
+## 5. Proceso de desarrollo con agentes
+
+> «Did agents in JetBrains Air do real work on the project while you reviewed and steered them, rather than you accepting everything they produced? … Extra credit for multi-agent workflows.»
+
+**En la demo**: el minuto 4:00–5:00 de `docs/demo.md`. Detalle completo en **`docs/proceso-agentes.md`**, regenerado hoy con `npm run docs:proceso`.
+
+| Evidencia | Comando o PR | Medido el 2026-11-28, 17:50 |
+|---|---|---|
+| Volumen | `npm run docs:proceso` | **52 PR** (50 fusionadas) y **237 commits** en `main`; **46 issues**, 16 del backlog y **30 abiertas durante el desarrollo** |
+| Reviews | ídem | **50 rondas** del agente revisor en 46 PR: 42 aprobadas a la primera y **4 con cambios pedidos** |
+| Varios agentes | `agents/FLUJO.md` | 4 agentes de desarrollo (core, alumno, profesor y contenido) y 1 revisor, coordinados solo por GitHub |
+| No se acepta todo | #32 (el filtro del Tutor dejaba pasar «Imprime 0, 1 y 2»: cambios pedidos y arreglado en una ronda), #40 y #62 (problemas encontrados al probar la app) | ver cada PR o issue |
+| Los agentes también discuten | #66 y #82: el agente no aplicó un punto 🟢 porque el checklist ya estaba completo, y el revisor reconoció su error en la ronda siguiente | ver los comentarios `agent-fix` y `agent-review` |
+| Quién fusiona | ídem | 50 fusiones con la misma cuenta (`alvaroelpob`), que comparten el revisor y su humano. Con el marcador `agent-merge`, el revisor lleva **15**. Las anteriores no se pueden atribuir |
+| Uso de JetBrains Air y comparación con Junie | — | **sin medir**: el repositorio no lo registra. Lo tiene que contar el equipo (`PLAN.md`, §10) |
+
+---
+
+## 6. Presentación
+
+> «Clarity of the demo and of how the design choices serve teaching (of both teachers and students) rather than just answering.»
+
+| Evidencia | Dónde | Estado el 2026-11-28 |
+|---|---|---|
+| Guion de 5 minutos, con comandos probados y plan B | `docs/demo.md` (#57, #82, #89) | Al día con esta medición |
+| Esperas del ensayo, por bloque | `docs/demo.md`, «Ensayo cronometrado» (#82) | Medido por la API (bloque del profesor: unos 22 s de esperas en serie) |
+| Diapositivas, cada cifra con su fuente | `docs/presentacion.md` (#72, #82) | Cifras revisadas contra esta hoja en la misma PR |
+| Ensayo completo con voz | — | **sin medir**: lo tiene que cronometrar el equipo, en el navegador y hablando |
