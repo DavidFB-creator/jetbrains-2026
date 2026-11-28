@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { ComoEntran } from "@/components/profesor/ComoEntran";
 import { GruposClase } from "@/components/profesor/GruposClase";
 import { GruposServidor } from "@/components/profesor/GruposServidor";
 import { InterruptorProyector } from "@/components/profesor/InterruptorProyector";
@@ -19,6 +20,7 @@ export default function ProfesorPage() {
           <p className="mt-2 text-xl text-zinc-700">Quién va bien, quién está trabajando y quién se ha atascado.</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
+          <ComoEntran />
           <Link
             href="/profesor/resumen"
             className="rounded-full bg-white px-4 py-2 text-lg font-semibold text-sky-900 ring-2 ring-sky-700 hover:bg-sky-50"
