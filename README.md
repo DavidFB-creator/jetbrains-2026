@@ -17,7 +17,7 @@ npm run demo:preparar          # base de datos, build, servidor, comprobación y
 ```
 
 Al acabar enseña las dos direcciones:
-- **Profesor:** http://localhost:3000/profesor
+- **Profesor:** http://localhost:3000/profesor. Pide un **código de profesor** de 6 cifras: lo imprime `demo:preparar` en esa misma línea («código de profesor: …»). Si quieres que sea siempre el mismo, añade `PROFESOR_CODIGO=<6 cifras>` a `.env.local` antes de preparar.
 - **Alumno:** http://localhost:3000/alumno (sin sesión, te lleva a la portada para poner un nombre)
 
 Para pararlo: `npm run demo:parar`. Para una clase de verdad, sin alumnos inventados: `npm run demo:preparar -- --clase` (ver la [guía del profesor](docs/guia-profesor.md)).

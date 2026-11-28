@@ -24,6 +24,8 @@ Para una clase de bucles y `range` en Python. Tú ves a toda la clase; tus alumn
 
 **Cómo entran.** En `/profesor`, el botón **«Cómo entran los alumnos»** enseña la dirección de la red local y un QR. Desde su navegador, en la misma red, la abren, escriben su nombre y pulsan «Entrar como alumno». No hay contraseñas: cada navegador es un alumno.
 
+**Cómo entras tú.** `/profesor` pide un **código de profesor** de 6 cifras: lo escribe `demo:preparar` al arrancar («código de profesor: …»), y puedes fijar el tuyo con `PROFESOR_CODIGO` en `.env.local`. Sirve para que tus alumnos, que están en la misma red, no puedan abrir el panel. La sesión dura 12 horas; «Salir» la cierra.
+
 **Qué hace el alumno.** Elige un ejercicio, cambia lo mínimo, predice o coloca las líneas, y pulsa «Comprobar»: el código se ejecuta en su navegador y se compara con la salida esperada. Si falla, puede escribir al Tutor. En los de predecir, después de fallar tiene que explicarle al Tutor por qué cree que sale lo que sale antes de volver a intentarlo.
 
 ## 2. Durante la clase: qué ves y qué puedes hacer

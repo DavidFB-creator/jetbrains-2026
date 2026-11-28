@@ -9,6 +9,8 @@ Todos los comandos se han probado con `npm run demo:preparar` o con `npm run bui
 **Cuándo.** Unos 15 minutos antes. No vuelvas a lanzar `demo:preparar` después del paso 2: borra la base de datos y, con ella, la reserva guardada.
 
 
+0. **Fija el código de profesor** (#159): añade a `.env.local` una línea `PROFESOR_CODIGO=` con 6 cifras que recordéis (por ejemplo, `PROFESOR_CODIGO=271828`). El panel `/profesor` lo pide para entrar. Si no lo fijas, `demo:preparar` genera uno distinto cada vez, y el resolutor de la terminal 2 (minuto 3:20) fallará con «El servidor pide el código de profesor…» si no le añades `--codigo <código>`.
+
 1. **Un solo comando lo deja todo listo.** Necesita `OPENAI_API_KEY` y `OPENAI_MODEL` en `.env.local`.
 
    ```bash
@@ -37,7 +39,7 @@ Todos los comandos se han probado con `npm run demo:preparar` o con `npm run bui
    ▸ Grupos (/api/clase/grupos)
      ✅ 6 grupos: 5 · 4 · 3 · 2 · 2 · 1
    ✔ Demo lista en 50 s. El servidor sigue corriendo.
-     Profesor: http://localhost:3000/profesor
+     Profesor: http://localhost:3000/profesor   · código de profesor: 271828
      Alumno:   http://localhost:3000/alumno
      Para pararlo: npm run demo:parar
    ```
@@ -49,9 +51,9 @@ Todos los comandos se han probado con `npm run demo:preparar` o con `npm run bui
    - **Si el script falla del todo**, usa la «Preparación a mano» del plan B.
    - **Para parar el servidor** al acabar: `npm run demo:parar` (#118). Funciona igual en macOS, Linux y Windows, y solo para el servidor de la demo. En la prueba, en un Mac con zsh donde el `kill` del shell fallaba, paró el servidor en 0,5 s, dejó libre el puerto y borró `data/demo-server.pid`. Si se lanza otra vez, dice «No hay ninguna demo en marcha».
 
-2. **Reserva por si cae la IA o la wifi.** En `/profesor`, en el grupo «Cree que range(n) incluye n», pulsa «Proponer explicaciones» y elige una. Pulsa también «Proponer calentamiento» en «Para mañana». Las dos cosas se guardan y siguen en pantalla aunque luego falle la IA. En la demo pedirás otras propuestas.
+2. **Entra en el panel y deja la reserva por si cae la IA o la wifi.** Abre `/profesor`: te lleva a «Panel del profesor». Escribe el código de profesor y pulsa «Entrar» (la sesión dura 12 horas). En `/profesor`, en el grupo «Cree que range(n) incluye n», pulsa «Proponer explicaciones» y elige una. Pulsa también «Proponer calentamiento» en «Para mañana». Las dos cosas se guardan y siguen en pantalla aunque luego falle la IA. En la demo pedirás otras propuestas.
 
-3. **Deja abiertas** dos pestañas, `http://localhost:3000` (para el alumno) y `http://localhost:3000/profesor`, con zoom al 125 % para el proyector.
+3. **Deja abiertas** dos pestañas, `http://localhost:3000` (para el alumno) y `http://localhost:3000/profesor` (ya dentro, con el código), con zoom al 125 % para el proyector. No pulses «Salir»: volvería a pedir el código.
 
 ## Durante la demo
 
@@ -89,7 +91,7 @@ Todos los comandos se han probado con `npm run demo:preparar` o con `npm run bui
    npm run seed:clase -- --resolver 2 --grupo range_includes_end --speed 10 --tutor 0
    ```
 
-   En unos 2 s, dos alumnos del grupo lo resuelven. Como mucho 3 s después, sin recargar, la tarjeta dice «**2 de 5** lo han resuelto» y el grupo baja de 5 a 3. Di: «el profesor no solo ve el error: ve si su explicación ha servido». Si quieres rematarlo, abre la ficha de uno de los dos: pone «Lo resolvió después de que explicaras a la clase "Cree que range(n) incluye n" a las …».
+   Con `PROFESOR_CODIGO` en `.env.local` (paso 0) no hace falta nada más; si no, añade `--codigo <código>`. En unos 2 s, dos alumnos del grupo lo resuelven. Como mucho 3 s después, sin recargar, la tarjeta dice «**2 de N** lo han resuelto», donde N es el tamaño del grupo (5 o 6), y el grupo baja en 2. Di: «el profesor no solo ve el error: ve si su explicación ha servido». Si quieres rematarlo, abre la ficha de uno de los dos: pone «Lo resolvió después de que explicaras a la clase "Cree que range(n) incluye n" a las …».
 7. **«Para mañana»**: pulsa «Pedir otra propuesta». En unos 3 s la IA propone un calentamiento para el error más repetido y explica por qué. Pulsa «Aprobar».
 
 ### 4:00–5:00 · Cómo lo hicimos
@@ -107,6 +109,8 @@ Todos los comandos se han probado con `npm run demo:preparar` o con `npm run bui
 | **La wifi** | **Todo funciona sin internet salvo la IA.** Si `demo:preparar` dijo «✅ Pyodide en local», la app sirve Pyodide ella misma y «Arregla el bug» funciona sin red (#165). | Para la IA, usa los datos del móvil. Si no hay red, la IA cae al plan de arriba. |
 | **Pyodide no carga** (solo si `demo:preparar` dijo ⚠ y no hay red) | «Comprobar» no puede ejecutar el código en los ejercicios de arreglar y ordenar. | Usa un ejercicio de **predecir la salida** («¿Desde dónde cuenta range?»): el servidor da el veredicto sin Pyodide (#65). Si la predicción falla, «Comprobar» se bloquea hasta que el alumno le escribe al Tutor por qué cree que sale eso: la pregunta ya viene escrita en el chat, solo hay que enviarla (#81). Aprovéchalo: es otra forma de enseñar que no se puede copiar la respuesta. |
 | **El seed tarda o falla** | Los grupos salen vacíos o pequeños. | Vuelve a lanzarlo sin `--speed` (tarda más, pero carga menos la IA). Si no hay IA, el mapa se llena igual, pero sin grupos. |
+| **El panel pide el código y no lo recuerdas** | «Panel del profesor» pide el «Código de profesor». | Está en la salida de `demo:preparar` (línea «Profesor: … · código de profesor: …») y, si lo fijaste, en `PROFESOR_CODIGO` de `.env.local`. Tras 5 códigos equivocados en un minuto sale «Demasiados intentos…»: espera los segundos que dice. |
+| **El resolutor dice «El servidor pide el código de profesor…»** | La terminal 2 no tiene el código. | Añade `--codigo <código>` al comando, o pon `PROFESOR_CODIGO` en `.env.local` (paso 0). |
 | **El resolutor no encuentra grupo** | `✘ El panel no tiene grupos…` | Comprueba que el seed terminó con «0 errores» y que `/api/salud?ia=1` da `"responde":true`. |
 | **El resolutor falla durante «Lo he explicado»** (por ejemplo, no conecta) | La tarjeta se queda en «0 de N». | Pulsa **«Deshacer»** (probado por la API: borra la marca al momento): la tarjeta vuelve a estar como antes, con el botón «Lo he explicado», y no queda ninguna marca. Cuéntalo de palabra («desde aquí, el profesor verá cuántos lo resuelven después») y sigue con «Para mañana». |
 
@@ -177,6 +181,8 @@ Hecho el 2026-11-28, con la clave real (`gpt-5.6-luna`, esfuerzo `low`), sobre `
 | Profesor: abrir la ficha de Laura | < 0,1 s |
 | Profesor: «Pedir otras propuestas» (explicaciones) | 3,5 s |
 | Profesor: `--resolver 1` hasta que lo resuelve | 12 s (+ hasta 3 s hasta que se refresca el panel). Ya no está en el guion: lo sustituye «Lo he explicado» |
+| Entrar en el panel con el código (`POST /api/profesor/entrar`), 2026-11-28 | 0,01–0,02 s |
+| **Recorrido entero de la chuleta, con la entrada**, 2026-11-28 (por la API, con la #176) | **13,4 s de esperas** en total, más 51 s de `demo:preparar`: comprobar 1,6 s, Tutor 1,7 s y 1,9 s, explicaciones 3,3 s, resolutor 1,9 s y «Para mañana» 3,0 s; el resto, < 0,1 s |
 | Profesor: «Lo he explicado» (`POST /api/clase/explicado`), 2026-11-28 17:58 | < 0,1 s → «0 de 5» |
 | Profesor: `--resolver 2 --grupo range_includes_end --speed 10 --tutor 0`, 2026-11-28 17:58 | 2,2 s y 1,7 s en dos pruebas (+ hasta 3 s de refresco) → «2 de 5» y «2 de 3»; el grupo bajó de 5 a 3 y de 3 a 1 |
 | Profesor: «Deshacer» (`DELETE /api/clase/explicado`) | < 0,1 s → la marca desaparece |

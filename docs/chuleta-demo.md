@@ -1,6 +1,6 @@
 # Chuleta de la demo · Radar de clase
 
-**Antes** (unos 15 min antes): `npm run demo:preparar` → todo ✅, «Pyodide en local», «IA … responde», grupos tipo **5–6 · 4 · 3**, «Demo lista en ~50 s». Abre `/profesor` (zoom 125 %) y la portada. **Al acabar**: `npm run demo:parar`.
+**Antes** (unos 15 min antes): `PROFESOR_CODIGO=<6 cifras>` en `.env.local` → `npm run demo:preparar` → todo ✅, «Pyodide en local», «IA … responde», grupos tipo **5–6 · 4 · 3**, «Demo lista en ~50 s». Abre `/profesor` y **entra con el código** (12 h de sesión), y la portada; zoom 125 %. **Al acabar**: `npm run demo:parar`.
 
 | Min | Pulsa | Di | Esperas ver | Plan B |
 |---|---|---|---|---|
@@ -14,11 +14,11 @@
 | 2:20 | **Hugo Medina** (ficha) | «Al hablar con el Tutor, el diagnóstico cambia». | `off_by_one` → `range_includes_end` (50/51) | Usa la ficha de Laura |
 | 2:45 | Grupo «Cree que range(n) incluye n» → ejemplos | «5 alumnos con el mismo error». | 5 o 6 (di el que veas) | — |
 | 3:00 | **Pedir otras propuestas** → **Elegir esta** | «**La IA propone, el profesor decide**». | Analogía · dibujo · ejemplo, ~4 s | Sin IA: la guardada |
-| 3:20 | **Lo he explicado** + terminal: `npm run seed:clase -- --resolver 2 --grupo range_includes_end --speed 10 --tutor 0` | «Ve si su explicación ha servido». | «0 de 5» → **«2 de 5»** en ~2 s + ≤3 s de refresco | Falla: **Deshacer** y cuéntalo |
+| 3:20 | **Lo he explicado** + terminal: `npm run seed:clase -- --resolver 2 --grupo range_includes_end --speed 10 --tutor 0` | «Ve si su explicación ha servido». | «0 de N» → **«2 de N»** (N = 5 o 6) en ~2 s + ≤3 s de refresco | Pide código: añade `--codigo <código>`. Falla: **Deshacer** y cuéntalo |
 | 3:45 | **Para mañana**: la propuesta guardada → **Aprobar** | «Para empezar mañana». | El calentamiento | — |
 | 4:00 | `docs/proceso-agentes.md` | «4 agentes y 1 revisor; el revisor prueba y pide cambios». | #32 · #40 · #62 | — |
 
-Detalle de cada plan B: `docs/demo.md`, «Plan B».
+¿Código olvidado? Sale en la salida de `demo:preparar` y en `PROFESOR_CODIGO` de `.env.local`. Detalle de cada plan B: `docs/demo.md`, «Plan B».
 
 **5 números para citar**
 1. **Diagnosticador**: 31/32 claros, 7/7 ambiguos, 7/7 «ninguno» (`other`); demasiado seguro en los ambiguos (0,98–0,99). — `docs/eval-diagnosticador.md`, `docs/evidencias.md`
