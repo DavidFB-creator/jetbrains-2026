@@ -1,0 +1,29 @@
+"use client";
+
+import { setProjectorMode, useProjectorMode } from "./modo-proyector";
+
+/** «Modo proyector»: hides the students' names behind stable aliases. */
+export function InterruptorProyector() {
+  const on = useProjectorMode();
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      onClick={() => setProjectorMode(!on)}
+      className={`flex items-center gap-3 rounded-full px-4 py-2 text-lg font-semibold ring-2 focus-visible:outline-none focus-visible:ring-4 ${
+        on ? "bg-violet-700 text-white ring-violet-700" : "bg-white text-zinc-900 ring-zinc-400 hover:bg-zinc-100"
+      }`}
+    >
+      <span
+        aria-hidden
+        className={`relative inline-block h-6 w-11 rounded-full transition-colors ${on ? "bg-white/40" : "bg-zinc-300"}`}
+      >
+        <span
+          className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${on ? "left-[1.375rem]" : "left-0.5"}`}
+        />
+      </span>
+      {on ? "Modo proyector: nombres ocultos" : "Modo proyector: desactivado"}
+    </button>
+  );
+}
