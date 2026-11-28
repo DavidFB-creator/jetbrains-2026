@@ -10,20 +10,20 @@ Cuatro agentes de Claude de desarrollo (uno por persona y rol) y un agente revis
 
 ## En cifras
 
-- **42 PR** (41 fusionadas) y **203 commits** en `main`.
-- **39 issues**: 16 del backlog inicial y **23 abiertas durante el desarrollo**.
-- **42 rondas de review** del agente revisor en 40 PR: 38 aprobadas a la primera y **2 con cambios pedidos**.
-- **3 comentarios humanos** en las PR (además de las reviews y las respuestas de los agentes).
-- **Fusiones**: 41 PR fusionadas. GitHub no distingue si fusionó el agente o el humano: el revisor usa la misma cuenta (`alvaroelpob`). Desde que el revisor deja el marcador `agent-merge` al fusionar, lleva **6**; las anteriores no se pueden atribuir.
+- **52 PR** (50 fusionadas) y **237 commits** en `main`.
+- **46 issues**: 16 del backlog inicial y **30 abiertas durante el desarrollo**.
+- **50 rondas de review** del agente revisor en 46 PR: 42 aprobadas a la primera y **4 con cambios pedidos**.
+- **4 comentarios humanos** en las PR (además de las reviews y las respuestas de los agentes).
+- **Fusiones**: 50 PR fusionadas. GitHub no distingue si fusionó el agente o el humano: el revisor usa la misma cuenta (`alvaroelpob`). Desde que el revisor deja el marcador `agent-merge` al fusionar, lleva **15**; las anteriores no se pueden atribuir.
 
 ## Roles
 
 | Rol | Qué lleva | PR | Issues |
 |---|---|---|---|
-| `core` | Base de datos, API de ejercicios e intentos y Diagnosticador | 10 | 7 |
-| `alumno` | Pantalla del alumno, Pyodide y Tutor | 11 | 11 |
-| `profesor` | Panel del profesor, grupos, explicaciones y «Para mañana» | 10 | 11 |
-| `contenido` | Ejercicios, errores típicos, alumnos simulados y evaluación | 10 | 10 |
+| `core` | Base de datos, API de ejercicios e intentos y Diagnosticador | 14 | 9 |
+| `alumno` | Pantalla del alumno, Pyodide y Tutor | 12 | 13 |
+| `profesor` | Panel del profesor, grupos, explicaciones y «Para mañana» | 12 | 12 |
+| `contenido` | Ejercicios, errores típicos, alumnos simulados y evaluación | 12 | 12 |
 | revisor | Prueba cada PR, pide cambios, abre issues y fusiona las que aprueba | — | — |
 | humanos | Dirigen, deciden contratos, permisos y prioridades, y comentan | — | — |
 
@@ -32,6 +32,8 @@ Cuatro agentes de Claude de desarrollo (uno por persona y rol) y un agente revis
 - **#32** feat(alumno): add tutor chat with graduated hints · 2 rondas · aprobada
   - 🔴 R1-1 `lib/ai/tutor-filtro.ts:73` (`revealsOutput`): en `predict`, la salida esperada solo se bloquea si va en líneas separadas o pegada con espacios. Si va en una frase con comas o con «y», pasa. Resultados con los ejer…
 - **#66** docs(content): describe reviewer merges in process report · 2 rondas · aprobada
+- **#82** docs(content): update demo script and presentation with health check and student file · 2 rondas · aprobada
+- **#83** chore(core): add CI workflow for every PR and push to main · 2 rondas · aprobada
 
 ## Issues abiertas durante el desarrollo
 
@@ -56,10 +58,17 @@ No estaban en el backlog inicial: salieron de las reviews, de probar la app y de
 - **#69** [FEAT] Ficha del alumno con la evolución de sus diagnósticos · role:profesor · cerrada · abierta por `alvaroelpob`
 - **#70** [DOCS] Contenido de la presentación diapositiva a diapositiva · role:contenido · cerrada · abierta por `alvaroelpob`
 - **#75** [TEST] Test de integración del recorrido completo de la demo · role:core · cerrada · abierta por `alvaroelpob`
-- **#76** [DOCS] Guion y presentación al día: /api/salud, ficha del alumno y ensayo cronometrado · role:contenido · abierta · abierta por `alvaroelpob`
-- **#77** [PEDAGOGÍA] Predecir: tras fallar, explicar la diferencia antes de volver a comprobar · role:alumno · abierta · abierta por `alvaroelpob`
-- **#79** [UX] Modo proyector: ocultar los nombres de los alumnos en el panel · role:profesor · abierta · abierta por `alvaroelpob`
-- **#80** [CI] GitHub Actions: lint, typecheck, test y build en cada PR · role:core · abierta · abierta por `alvaroelpob`
+- **#76** [DOCS] Guion y presentación al día: /api/salud, ficha del alumno y ensayo cronometrado · role:contenido · cerrada · abierta por `alvaroelpob`
+- **#77** [PEDAGOGÍA] Predecir: tras fallar, explicar la diferencia antes de volver a comprobar · role:alumno · cerrada · abierta por `alvaroelpob`
+- **#79** [UX] Modo proyector: ocultar los nombres de los alumnos en el panel · role:profesor · cerrada · abierta por `alvaroelpob`
+- **#80** [CI] GitHub Actions: lint, typecheck, test y build en cada PR · role:core · cerrada · abierta por `alvaroelpob`
+- **#85** [A11Y] Pasada de accesibilidad de la pantalla del alumno · role:alumno · cerrada · abierta por `alvaroelpob`
+- **#86** [DEMO] Un alumno guion cuya ficha muestre cómo cambia el diagnóstico al hablar con el Tutor · role:contenido · cerrada · abierta por `alvaroelpob`
+- **#87** [DOCS] FLUJO.md al día: rutas nuevas, carpetas y CI · role:core · cerrada · abierta por `alvaroelpob`
+- **#90** [FEAT] «Lo he explicado»: ver si la explicación del profesor ha funcionado · role:profesor · abierta · abierta por `alvaroelpob`
+- **#94** [DESIGN] Rediseño del frontend del alumno (a mano, Jan) · role:alumno · abierta · abierta por `alvaroelpob`
+- **#97** [DEMO] npm run demo:preparar: la demo lista con un solo comando · role:core · abierta · abierta por `alvaroelpob`
+- **#98** [DOCS] Hoja de evidencias por criterio del jurado, todo medido · role:contenido · abierta · abierta por `alvaroelpob`
 
 ## Todas las PR
 
@@ -106,4 +115,14 @@ No estaban en el backlog inicial: salieron de las reviews, de probar la app y de
 | #73 | feat(alumno): fold the exercise list on phones and polish the tutor wait | alumno | 1 | fusionada |
 | #74 | feat(profesor): student file with diagnosis evolution | profesor | 1 | fusionada |
 | #78 | test(api): add end-to-end demo flow across roles | core | 1 | fusionada |
-| #81 | feat(alumno): ask why before checking a prediction again | alumno | — | abierta |
+| #81 | feat(alumno): ask why before checking a prediction again | alumno | 1 | fusionada |
+| #82 | docs(content): update demo script and presentation with health check and student file | contenido | 2 | fusionada |
+| #83 | chore(core): add CI workflow for every PR and push to main | core | 2 | fusionada |
+| #84 | tmp: el CI tiene que salir en rojo (no fusionar) | — | — | cerrada |
+| #88 | feat(profesor): projector mode that hides student names | profesor | 1 | fusionada |
+| #89 | feat(seed): add scripted student whose diagnosis changes with the tutor | contenido | 1 | fusionada |
+| #91 | docs(core): bring flujo up to date with new routes, folders and ci | core | 1 | fusionada |
+| #92 | fix(alumno): accessibility pass of the student screen | alumno | — | fusionada |
+| #93 | chore(agents): skip manual issues and answer pings on them | core | — | fusionada |
+| #95 | feat(profesor): show if the teacher's explanation worked | profesor | — | abierta |
+| #96 | docs(agents): document the manual label in flujo | core | — | fusionada |
