@@ -1,11 +1,16 @@
 "use client";
 
+import type { SavedExplanation } from "@/lib/clase/explicaciones";
 import { GROUP_MIN_CONFIDENCE, type ClassGroup } from "@/lib/clase/grupos";
+import { Explicaciones } from "./Explicaciones";
 import { usePolling } from "./use-polling";
 
 // This panel shows what happens in the class; it never tells the teacher what to do.
 
-export function GruposClase() {
+type SavedByCategory = Partial<Record<string, SavedExplanation>>;
+
+/** `initialExplanations`: the latest saved proposal of each category, read on the server. */
+export function GruposClase({ initialExplanations = {} }: { initialExplanations?: SavedByCategory }) {
   const status = usePolling<{ groups: ClassGroup[] }>("/api/clase/grupos");
 
   return (
@@ -37,7 +42,7 @@ export function GruposClase() {
         <ul className="grid gap-4 lg:grid-cols-2">
           {status.data.groups.map((group) => (
             <li key={group.category}>
-              <GroupCard group={group} />
+              <GroupCard group={group} saved={initialExplanations[group.category]} />
             </li>
           ))}
         </ul>
@@ -46,7 +51,7 @@ export function GruposClase() {
   );
 }
 
-function GroupCard({ group }: { group: ClassGroup }) {
+function GroupCard({ group, saved }: { group: ClassGroup; saved?: SavedExplanation }) {
   const count = group.students.length;
   return (
     // Uncontrolled <details>: it stays open across refreshes because React keeps the node.
@@ -88,6 +93,7 @@ function GroupCard({ group }: { group: ClassGroup }) {
             ))}
           </ul>
         </div>
+        <Explicaciones category={group.category} initial={saved} />
       </div>
     </details>
   );

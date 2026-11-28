@@ -1,0 +1,203 @@
+"use client";
+
+import { useState } from "react";
+import type { SavedExplanation } from "@/lib/clase/explicaciones";
+import type { ExplanationStyle, MisconceptionId } from "@/lib/types";
+
+const STYLE_LABEL: Record<ExplanationStyle, string> = {
+  analogia: "Analogía",
+  dibujo: "Dibujo",
+  ejemplo: "Ejemplo",
+};
+
+type Request = { kind: "idle" } | { kind: "busy"; what: "propose" | "save" } | { kind: "error"; message: string };
+
+async function send(method: "POST" | "PATCH", body: unknown): Promise<unknown> {
+  const res = await fetch("/api/clase/explicaciones", {
+    method,
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const data: unknown = await res.json().catch(() => null);
+  if (!res.ok) {
+    const message = (data as { error?: unknown } | null)?.error;
+    throw new Error(typeof message === "string" ? message : "No se ha podido conectar con el servidor.");
+  }
+  return data;
+}
+
+/**
+ * Alternative explanations for one group. The AI proposes; nothing is chosen
+ * until the teacher clicks, and the teacher can edit the chosen text.
+ */
+export function Explicaciones({ category, initial }: { category: MisconceptionId; initial?: SavedExplanation }) {
+  const [proposal, setProposal] = useState<SavedExplanation | null>(initial ?? null);
+  const [draft, setDraft] = useState(() => chosenText(initial ?? null));
+  const [request, setRequest] = useState<Request>({ kind: "idle" });
+  const [saved, setSaved] = useState(false);
+  const busy = request.kind === "busy";
+
+  async function propose() {
+    setRequest({ kind: "busy", what: "propose" });
+    setSaved(false);
+    try {
+      const data = (await send("POST", { category })) as Pick<SavedExplanation, "id" | "options">;
+      setProposal({ id: data.id, category, options: data.options, chosenIndex: null, editedText: null });
+      setDraft("");
+      setRequest({ kind: "idle" });
+    } catch (e) {
+      setRequest({ kind: "error", message: (e as Error).message });
+    }
+  }
+
+  async function save(chosenIndex: number, text?: string) {
+    if (!proposal) return;
+    const original = proposal.options[chosenIndex].text;
+    const editedText = text !== undefined && text.trim() && text.trim() !== original ? text.trim() : undefined;
+    setRequest({ kind: "busy", what: "save" });
+    setSaved(false);
+    try {
+      await send("PATCH", { id: proposal.id, chosenIndex, editedText });
+      const next = { ...proposal, chosenIndex, editedText: editedText ?? null };
+      setProposal(next);
+      setDraft(chosenText(next));
+      setRequest({ kind: "idle" });
+      setSaved(true);
+    } catch (e) {
+      setRequest({ kind: "error", message: (e as Error).message });
+    }
+  }
+
+  const chosen = proposal?.chosenIndex ?? null;
+  const dirty = chosen !== null && draft.trim() !== chosenText(proposal).trim();
+
+  return (
+    <div className="flex flex-col gap-3 border-t border-zinc-200 pt-4">
+      <h3 className="text-lg font-semibold text-zinc-950">Formas de volver a explicarlo</h3>
+
+      {proposal === null ? (
+        <p className="text-base text-zinc-700">
+          El Analista de clase puede proponer 2 o 3 explicaciones de estilos distintos. Ninguna queda elegida hasta
+          que la elijas.
+        </p>
+      ) : (
+        <ul className="flex flex-col gap-3">
+          {proposal.options.map((option, i) => {
+            const isChosen = chosen === i;
+            return (
+              <li
+                key={i}
+                className={`rounded-lg p-4 ${isChosen ? "bg-violet-50 ring-2 ring-violet-700" : "bg-zinc-50 ring-1 ring-zinc-200"}`}
+              >
+                <div className="mb-2 flex items-center justify-between gap-3">
+                  <span className="text-base font-bold uppercase tracking-wide text-violet-800">
+                    {STYLE_LABEL[option.style]}
+                  </span>
+                  {isChosen ? (
+                    <span className="rounded-full bg-violet-700 px-3 py-0.5 text-sm font-semibold text-white">
+                      Elegida{proposal.editedText ? " · editada" : ""}
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => save(i)}
+                      className="rounded-md bg-white px-3 py-1 text-base font-semibold text-violet-800 ring-1 ring-violet-700 hover:bg-violet-50 disabled:opacity-50"
+                    >
+                      Elegir esta
+                    </button>
+                  )}
+                </div>
+
+                {isChosen ? (
+                  <form
+                    className="flex flex-col gap-2"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      void save(i, draft);
+                    }}
+                  >
+                    <label className="sr-only" htmlFor={`explicacion-${category}`}>
+                      Texto de la explicación elegida
+                    </label>
+                    <textarea
+                      id={`explicacion-${category}`}
+                      value={draft}
+                      onChange={(e) => {
+                        setDraft(e.target.value);
+                        setSaved(false);
+                      }}
+                      rows={Math.min(14, Math.max(4, draft.split("\n").length + 1))}
+                      className={`w-full rounded-md bg-white p-3 text-lg text-zinc-950 ring-1 ring-zinc-300 focus:outline-none focus:ring-2 focus:ring-violet-700 ${option.style === "dibujo" ? "font-mono" : ""}`}
+                    />
+                    <div className="flex flex-wrap items-center gap-3">
+                      <button
+                        type="submit"
+                        disabled={busy || !dirty || !draft.trim()}
+                        className="rounded-md bg-violet-700 px-4 py-1.5 text-base font-semibold text-white hover:bg-violet-800 disabled:opacity-50"
+                      >
+                        Guardar cambios
+                      </button>
+                      {proposal.editedText && (
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => save(i)}
+                          className="text-base font-medium text-violet-800 underline disabled:opacity-50"
+                        >
+                          Volver al texto original
+                        </button>
+                      )}
+                      <span className="text-base text-zinc-700" role="status">
+                        {dirty ? "Cambios sin guardar" : saved ? "Guardado" : ""}
+                      </span>
+                    </div>
+                  </form>
+                ) : (
+                  <p
+                    className={`whitespace-pre-wrap text-lg text-zinc-900 ${option.style === "dibujo" ? "overflow-x-auto font-mono" : ""}`}
+                  >
+                    {option.text}
+                  </p>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      <div className="flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          disabled={busy}
+          onClick={propose}
+          className={
+            proposal === null
+              ? "rounded-md bg-violet-700 px-4 py-2 text-lg font-semibold text-white hover:bg-violet-800 disabled:opacity-50"
+              : "rounded-md bg-white px-3 py-1.5 text-base font-semibold text-violet-800 ring-1 ring-violet-700 hover:bg-violet-50 disabled:opacity-50"
+          }
+        >
+          {proposal === null ? "Proponer explicaciones" : "Pedir otras propuestas"}
+        </button>
+        {request.kind === "busy" && request.what === "propose" && (
+          <span className="text-base text-zinc-700" role="status">
+            El Analista está preparando las propuestas…
+          </span>
+        )}
+      </div>
+      {proposal !== null && chosen !== null && (
+        <p className="text-sm text-zinc-600">Si pides otras propuestas, sustituyen a estas en pantalla, con la elección y los cambios incluidos.</p>
+      )}
+      {request.kind === "error" && (
+        <p className="rounded-md bg-red-50 p-3 text-base text-red-800 ring-1 ring-red-200" role="alert">
+          {request.message}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function chosenText(proposal: SavedExplanation | null): string {
+  if (!proposal || proposal.chosenIndex === null) return "";
+  return proposal.editedText ?? proposal.options[proposal.chosenIndex]?.text ?? "";
+}
