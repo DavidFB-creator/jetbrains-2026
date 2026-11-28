@@ -6,7 +6,7 @@ Todos los comandos se han probado con `npm run demo:preparar` o con `npm run bui
 
 ## Antes de empezar
 
-**Cuándo.** Unos 15 minutos antes. No vuelvas a lanzar `demo:preparar` después del paso 3: borra la base de datos y, con ella, la reserva guardada.
+**Cuándo.** Unos 15 minutos antes. No vuelvas a lanzar `demo:preparar` después del paso 2: borra la base de datos y, con ella, la reserva guardada.
 
 
 1. **Un solo comando lo deja todo listo.** Necesita `OPENAI_API_KEY` y `OPENAI_MODEL` en `.env.local`.
@@ -25,6 +25,8 @@ Todos los comandos se han probado con `npm run demo:preparar` o con `npm run bui
    **Tarda unos 50 s**: 50 s con la build rehecha y 48 s sin ella (medido el 2026-11-28 en macOS; el revisor midió 73 s en Linux y David, 60 s en Windows). Termina así (salida de la prueba, hecha con `--port 3132`; aquí, con el puerto por defecto):
 
    ```text
+   ▸ Pyodide (para «Arregla el bug»)
+     ✅ Pyodide en local: public/pyodide/v0.29.5/full (12,3 MB, 6 archivos copiados). «Arregla el bug» funciona sin internet.
    ▸ Salud (/api/salud?ia=1)
      ✅ Base de datos
      ✅ Ejercicios: 8
@@ -42,15 +44,14 @@ Todos los comandos se han probado con `npm run demo:preparar` o con `npm run bui
 
    - **Todo ✅**: sigue con el paso 2. Los 24 alumnos son 20 simulados y siempre 4 de guion: **Hugo Medina** (la ficha), **Elena Rubio** y **Óscar Vega** (atascados sin pedir ayuda) y **Marta Soler** (atascada, pero ha preguntado). Hugo y Marta escriben al Tutor aunque se use `--tutor 0`: son 2 llamadas.
    - **Los grupos**: en las pruebas salieron 6 · 4 · 3 · 3, 5 · 4 · 3 · 3, 5 · 4 · 3 · 2 · 2 · 1 y 6 · 4 · 3 · 2 · 1 · 1. El grupo grande tiene 5 o 6: di el número que veas.
+   - **⚠ en Pyodide** («Pyodide se cargará de internet…»): la copia local no está. Ejecuta `npm install` y vuelve a lanzar `demo:preparar`. Mientras no salga ✅, «Arregla el bug» necesita internet.
    - **Algún ❌ en la IA**: el script avisa del plan B y sigue. Mira la pista que imprime, corrígela, para el servidor y vuelve a lanzarlo. Si no hay forma, la demo sigue con el plan B.
    - **Si el script falla del todo**, usa la «Preparación a mano» del plan B.
    - **Para parar el servidor** al acabar: `npm run demo:parar` (#118). Funciona igual en macOS, Linux y Windows, y solo para el servidor de la demo. En la prueba, en un Mac con zsh donde el `kill` del shell fallaba, paró el servidor en 0,5 s, dejó libre el puerto y borró `data/demo-server.pid`. Si se lanza otra vez, dice «No hay ninguna demo en marcha».
 
-2. **Pyodide en caché.** Abre `http://localhost:3000`, entra con un nombre de prueba y abre un ejercicio de «Arregla el bug». Pulsa «Comprobar» una vez: así Pyodide, que se descarga de jsDelivr, queda en la caché del navegador. Después cierra la pestaña.
+2. **Reserva por si cae la IA o la wifi.** En `/profesor`, en el grupo «Cree que range(n) incluye n», pulsa «Proponer explicaciones» y elige una. Pulsa también «Proponer calentamiento» en «Para mañana». Las dos cosas se guardan y siguen en pantalla aunque luego falle la IA. En la demo pedirás otras propuestas.
 
-3. **Reserva por si cae la IA o la wifi.** En `/profesor`, en el grupo «Cree que range(n) incluye n», pulsa «Proponer explicaciones» y elige una. Pulsa también «Proponer calentamiento» en «Para mañana». Las dos cosas se guardan y siguen en pantalla aunque luego falle la IA. En la demo pedirás otras propuestas.
-
-4. **Deja abiertas** dos pestañas, `http://localhost:3000` (para el alumno) y `http://localhost:3000/profesor`, con zoom al 125 % para el proyector.
+3. **Deja abiertas** dos pestañas, `http://localhost:3000` (para el alumno) y `http://localhost:3000/profesor`, con zoom al 125 % para el proyector.
 
 ## Durante la demo
 
@@ -102,9 +103,9 @@ Todos los comandos se han probado con `npm run demo:preparar` o con `npm run bui
 
 | Si falla… | Qué pasa | Qué hacer |
 |---|---|---|
-| **La IA** (clave, cuota, API caída) | `/api/salud?ia=1` da `"responde":false`. El Tutor sigue contestando con las pistas de reserva de cada ejercicio (pregunta → dónde mirar → ejemplo parecido). El mapa, la ficha y los grupos ya diagnosticados en el seed siguen funcionando. «Proponer…» da un error en castellano. | Enseña las explicaciones y el calentamiento que guardaste en el paso 3 de la preparación. No pulses «Pedir otras propuestas». |
-| **La wifi** | La app es local y no necesita red, salvo la IA y la primera carga de Pyodide. | Usa los datos del móvil. Si no hay red: Pyodide ya está en caché (paso 2) y la IA cae al plan de arriba. |
-| **Pyodide no carga** | «Comprobar» no puede ejecutar el código en los ejercicios de arreglar y ordenar. | Usa un ejercicio de **predecir la salida** («¿Desde dónde cuenta range?»): el servidor da el veredicto sin Pyodide (#65). Si la predicción falla, «Comprobar» se bloquea hasta que el alumno le escribe al Tutor por qué cree que sale eso: la pregunta ya viene escrita en el chat, solo hay que enviarla (#81). Aprovéchalo: es otra forma de enseñar que no se puede copiar la respuesta. |
+| **La IA** (clave, cuota, API caída) | `/api/salud?ia=1` da `"responde":false`. El Tutor sigue contestando con las pistas de reserva de cada ejercicio (pregunta → dónde mirar → ejemplo parecido). El mapa, la ficha y los grupos ya diagnosticados en el seed siguen funcionando. «Proponer…» da un error en castellano. | Enseña las explicaciones y el calentamiento que guardaste en el paso 2 de la preparación. No pulses «Pedir otras propuestas». |
+| **La wifi** | **Todo funciona sin internet salvo la IA.** Si `demo:preparar` dijo «✅ Pyodide en local», la app sirve Pyodide ella misma y «Arregla el bug» funciona sin red (#165). | Para la IA, usa los datos del móvil. Si no hay red, la IA cae al plan de arriba. |
+| **Pyodide no carga** (solo si `demo:preparar` dijo ⚠ y no hay red) | «Comprobar» no puede ejecutar el código en los ejercicios de arreglar y ordenar. | Usa un ejercicio de **predecir la salida** («¿Desde dónde cuenta range?»): el servidor da el veredicto sin Pyodide (#65). Si la predicción falla, «Comprobar» se bloquea hasta que el alumno le escribe al Tutor por qué cree que sale eso: la pregunta ya viene escrita en el chat, solo hay que enviarla (#81). Aprovéchalo: es otra forma de enseñar que no se puede copiar la respuesta. |
 | **El seed tarda o falla** | Los grupos salen vacíos o pequeños. | Vuelve a lanzarlo sin `--speed` (tarda más, pero carga menos la IA). Si no hay IA, el mapa se llena igual, pero sin grupos. |
 | **El resolutor no encuentra grupo** | `✘ El panel no tiene grupos…` | Comprueba que el seed terminó con «0 errores» y que `/api/salud?ia=1` da `"responde":true`. |
 | **El resolutor falla durante «Lo he explicado»** (por ejemplo, no conecta) | La tarjeta se queda en «0 de N». | Pulsa **«Deshacer»** (probado por la API: borra la marca al momento): la tarjeta vuelve a estar como antes, con el botón «Lo he explicado», y no queda ninguna marca. Cuéntalo de palabra («desde aquí, el profesor verá cuántos lo resuelven después») y sigue con «Para mañana». |
