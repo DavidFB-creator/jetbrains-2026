@@ -50,12 +50,12 @@ Contenido diapositiva a diapositiva, listo para pasar a slides. Cada diapositiva
 
 ## 5. El profesor: ver la clase y decidir
 
-- **Mapa en directo**: quién va bien, quién trabaja y quién se ha atascado en cada ejercicio, con «Necesitan apoyo» y «Van sobrados». [`PLAN.md`, §5]
-- **Errores agrupados**: «5 alumnos creen que `range(n)` incluye `n`» (5 o 6 según la ejecución: di el número que veas), con el código real de cada alumno y la frase del Diagnosticador que lo justifica. [`docs/evidencias.md`: grupos 5 · 4 · 3 · 2 · 2 · 1 el 2026-11-28; antes, 6 · 4 · 3 · 3]
-- **Explicaciones**: para cada grupo, la IA propone una analogía, un dibujo y un ejemplo; el profesor **elige o edita**. **«Para mañana»**: un calentamiento para la próxima clase según lo que más ha fallado; el profesor lo **aprueba o lo descarta**. [`PLAN.md`, §5] Tras explicar, pulsa **«Lo he explicado»** y la tarjeta le dice cuántos de ese grupo lo han resuelto después («2 de 5» en la prueba del 2026-11-28). [#95; `docs/evidencias.md`]
-- **Ficha del alumno**: al pulsar un nombre se ve, por ejercicio, la lista de sus diagnósticos en orden, cada uno con su evidencia y diciendo si salió de un intento o de un mensaje al Tutor. Es la memoria por alumno, a la vista del profesor. En la demo, la de **Hugo Medina**: su intento en «Cuenta atrás» sale `off_by_one`, y tras su mensaje al Tutor («creía que… llegaba hasta el 1») pasa a `range_includes_end`. Así fue en 5 de 5 pruebas con la clave real. [#69, PR #74; #86; `docs/demo.md`]
+- **Mapa en directo**: quién va bien, quién trabaja y quién se ha atascado, con «Necesitan apoyo», «Van sobrados» y **«Atascados sin pedir ayuda»**: han fallado 3 veces el mismo ejercicio y no han escrito al Tutor en él. En la clase simulada salen 5, y 2 de ellos no están en «Necesitan apoyo». [#130; `docs/demo.md`] Los alumnos entran con la URL de la red local o un QR («Cómo entran los alumnos»). [#121]
+- **Errores agrupados**: «5 alumnos creen que `range(n)` incluye `n`» (5 o 6 según la ejecución: di el número que veas), con su código y la frase del Diagnosticador. Para cada grupo, la IA propone una analogía, un dibujo y un ejemplo; el profesor **elige o edita**. [`docs/evidencias.md`; `PLAN.md`, §5]
+- **¿Ha servido la explicación?** Tras explicarlo, pulsa **«Lo he explicado»** y la tarjeta cuenta cuántos de ese grupo lo resuelven después: «0 de 5» → «2 de 5» en la prueba. Al terminar, el **resumen de la clase** recoge cifras, errores del día, explicaciones marcadas y el calentamiento **«Para mañana»**, que el profesor aprueba o descarta; se imprime o se guarda en PDF. [#95, #106; `docs/evidencias.md`]
+- **Ficha del alumno**: sus diagnósticos en orden, con su evidencia. La de **Hugo Medina** pasa de `off_by_one` a `range_includes_end` tras su mensaje al Tutor (5 de 5 pruebas). [#74, #86; `docs/demo.md`]
 
-**Imagen:** captura de `/profesor` con un grupo desplegado y las tres explicaciones, y otra con la ficha de Laura abierta. Si se puede, un GIF del grupo bajando de tamaño con `--resolver 1`.
+**Imagen:** la tarjeta del grupo con «Lo he explicado» pasando de «0 de 5» a «2 de 5» (captura antes y después, o un GIF), y la ficha de Hugo abierta.
 
 ---
 
@@ -82,23 +82,18 @@ Contenido diapositiva a diapositiva, listo para pasar a slides. Cada diapositiva
 
 ## 8. Cómo lo hicimos: agentes dirigidos por humanos
 
-- **Cuatro agentes de desarrollo** (core, alumno, profesor y contenido) y **un agente revisor**, coordinados solo por GitHub: una issue, una rama y una PR; una review por ronda y un commit por punto. [`agents/FLUJO.md`]
-- **Cifras** (regeneradas el 2026-11-28 a las 18:40; actualizad antes de presentar): 67 PR y 296 commits en `main`; 58 issues, 42 de ellas abiertas durante el desarrollo; 63 rondas de review en 57 PR, 51 aprobadas a la primera y 6 con cambios pedidos. [`docs/proceso-agentes.md`, «En cifras»]
-- **Se prueba, no solo se lee**:
-  - #32: el revisor atacó el filtro del Tutor con respuestas trampa.
-  - #36 → #40: un arreglo correcto en los grupos dejó la demo con grupos de 1 · 1 · 1; al probarlo se abrió la #40 para volver a 6 · 4 · 3.
-  - #62: se probó sin red el plan B del guion y «predecir la salida» no funcionaba sin Pyodide; se arregló en la #65.
+- **Cuatro agentes de desarrollo y un revisor**, coordinados solo por GitHub. A 2026-11-28, 19:03: **73 PR** y **325 commits** en `main`; **71 rondas de review** en 63 PR, 55 aprobadas a la primera y **8 con cambios pedidos**; 48 issues abiertas durante el desarrollo. [`docs/proceso-agentes.md`, «En cifras»; regenerar antes de presentar]
+- **Por agente**: `core` 24 PR (1 con cambios pedidos), `alumno` 12 (1), `profesor` 16 (0) y `contenido` 19 (6). Cuando se piden cambios, el agente responde en unos 2 minutos, según las horas de GitHub. Las diferencias las explica sobre todo el tipo de issues: `contenido` lleva documentos y demo, y `profesor`, sobre todo arreglos. [`docs/proceso-agentes.md`, «Comparativa por agente»]
+- **Problemas con origen confirmado** al revisar o probar: #62 (el plan B no funcionaba sin Pyodide, de la #57), #77 (en predecir se podía copiar la salida, de la #72), #122 (el aviso se llenaba a los 5 minutos, de la #120) y #127 (trazas de pila en los scripts, de la #125). [`docs/proceso-agentes.md`, «Con origen confirmado»]
+- **Cuando dirigieron los humanos**: el agente `core` se bloqueó en la #115 (`needs-human`) y a los 5 minutos se cerró como «no se reproduce»; el rediseño del alumno (#94) se sacó del ciclo de agentes a propósito (`manual`) para hacerlo a mano. [`docs/proceso-agentes.md`, «Cuando los humanos dirigieron»]
 
-  [issues #40 y #62; PR #32 y #65]
-- **Los humanos dirigen**: deciden contratos, permisos y prioridades, abren issues y comentan. [`docs/proceso-agentes.md`]
-
-**Imagen:** captura de una review del revisor en GitHub (la ronda 1 de la #32, con el 🔴) junto a la respuesta `agent-fix` del agente.
+**Imagen:** la tabla «Comparativa por agente» de `docs/proceso-agentes.md`, junto a la ronda 1 de la #32 (con el 🔴) y su `agent-fix`.
 
 ---
 
 ## 9. Límites y siguiente paso
 
-- **Exceso de confianza en lo ambiguo**: en los casos ambiguos el Diagnosticador acierta, pero con una confianza media de 0,96 (0,99 en la ejecución anterior), así que no avisa de que el caso es dudoso. Lo mismo con Hugo: cambia de opinión al saber más, pero con 0,99–1,00 de confianza antes y después. **Subir el esfuerzo de razonamiento no lo arregla**: con `medium`, la confianza media en los ambiguos sigue en 0,94 (igual que con `low`), solo gana 1 acierto (45/46 frente a 44/46) y tarda un 42 % más (p50: 2467 ms frente a 1737 ms). Seguimos en `low`. Siguiente paso: pedirle en el prompt que baje la confianza cuando dos errores encajan. [`docs/eval-diagnosticador.md`; `docs/eval-esfuerzo.md`, #112; #86]
+- **Exceso de confianza en lo ambiguo**: en los casos ambiguos el Diagnosticador acierta, pero con una confianza media de 0,96 (0,99 en la ejecución anterior), así que no avisa de que el caso es dudoso. Lo mismo con Hugo: cambia de opinión al saber más, pero con 0,99–1,00 de confianza antes y después. **Subir el esfuerzo de razonamiento no lo arregla**: con `medium`, la confianza media en los ambiguos sigue en 0,94 (igual que con `low`), solo gana 1 acierto (45/46 frente a 44/46) y tarda un 42 % más (p50: 2467 ms frente a 1737 ms). Seguimos en `low`. Calibrarla desde el prompt está **en estudio (#131)**. [`docs/eval-diagnosticador.md`; `docs/eval-esfuerzo.md`, #112; #86]
 - **No está probado con alumnos reales**: los 20 alumnos de la demo son simulados y los casos de la evaluación los escribió el equipo. Siguiente paso: una clase de verdad.
 - **Un solo tema**: bucles y `range` en Python. Los ejercicios y los errores son datos (JSON), así que añadir un tema es añadir contenido, pero no lo hemos probado. [`PLAN.md`, §7; `lib/exercises/data/`]
 
@@ -122,6 +117,9 @@ En que la unidad es la clase. El profesor ve en directo los errores agrupados de
 
 **¿Cómo os aseguráis de que la IA no da la solución?**
 Con tres capas: el prompt del Tutor lo prohíbe, un filtro en el código revisa cada respuesta antes de enviarla y, si algo se cuela, el alumno recibe la pista de reserva escrita por nosotros. El revisor lo probó con respuestas trampa (16 de 16 en la #32). La solución tampoco llega nunca al navegador.
+
+**¿Y si el profesor quiere usarla mañana con su clase?**
+`npm run demo:preparar -- --clase` la arranca sin alumnos inventados, en `data/clase.db`. La primera vez la crea; las siguientes conserva a los alumnos y su trabajo; `--nueva` empieza de cero, pero pregunta antes de borrar. La guía para el profesor (`docs/guia-profesor.md`) explica cómo entran los alumnos, qué significa cada señal del panel y qué se envía a OpenAI. [#125, #113, #126]
 
 **¿Cómo sabe el profesor si su explicación ha servido?**
 Al pulsar «Lo he explicado», se guarda quién estaba en ese momento en el grupo. Desde entonces, la tarjeta solo cuenta a esos alumnos y solo si resuelven el ejercicio **después** de la explicación («desde entonces, 2 de 5 lo han resuelto»). Los que entran después en el grupo no cuentan. Y en la ficha de cada alumno pone «Lo resolvió después de que explicaras a la clase…». Si se marcó por error, «Deshacer» la borra. [#95; medido el 2026-11-28 en `docs/evidencias.md`]
