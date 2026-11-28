@@ -5,6 +5,7 @@ import { MAX_MESSAGE_LENGTH } from "@/app/api/tutor/limites";
 import { TUTOR_OPENING } from "@/lib/ai/tutor-escalera";
 import { APARECE, BOTON_PRIMARIO, CABECERA_ISLA, CAMPO, ISLA, TITULO_ISLA } from "@/components/ui/estilos";
 import { IconoEnviar } from "@/components/ui/iconos";
+import { Kodee } from "@/components/ui/kodee";
 import { RadarTutor } from "@/components/ui/radar";
 import { onProposal, tutorMessageSent } from "./tutor-enlace";
 
@@ -134,8 +135,9 @@ export function TutorChat({ exerciseId, initialMessages, hasFailed }: Props) {
         ))}
         {sending && (
           <p
-            className={`self-start rounded-lg bg-zinc-100 px-3 py-2 text-sm text-zinc-600 italic dark:bg-white/[0.06] dark:text-zinc-300 ${APARECE}`}
+            className={`flex items-center gap-2 self-start rounded-lg bg-zinc-100 px-3 py-2 text-sm text-zinc-600 italic dark:bg-white/[0.06] dark:text-zinc-300 ${APARECE}`}
           >
+            <Kodee pose="corriendo-1" size="sm" />
             El tutor está pensando…
           </p>
         )}
@@ -157,9 +159,13 @@ export function TutorChat({ exerciseId, initialMessages, hasFailed }: Props) {
           className={`resize-none text-sm ${CAMPO}`}
         />
         {error && (
-          <p role="alert" className="text-sm text-red-600 dark:text-red-400">
-            {error}
-          </p>
+          <div className="flex items-center gap-2">
+            {/* The AI failed, never the student's fault (#197). */}
+            <Kodee pose="triste-1" size="sm" />
+            <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+              {error}
+            </p>
+          </div>
         )}
         <button
           type="submit"

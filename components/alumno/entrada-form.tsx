@@ -5,6 +5,9 @@ import { useId, useState, useTransition, type FormEvent } from "react";
 import { NAME_MAX_LENGTH } from "@/app/api/sesion/limites";
 import { BOTON_PRIMARIO, BOTON_SECUNDARIO, CAMPO } from "@/components/ui/estilos";
 import { IconoFlecha } from "@/components/ui/iconos";
+import { Kodee } from "@/components/ui/kodee";
+
+const SIN_CONEXION = "No hay conexión con el servidor. Inténtalo otra vez.";
 
 /** Home form: the student's name, then enter as student or as teacher. */
 export function EntradaForm() {
@@ -40,7 +43,7 @@ export function EntradaForm() {
       }
       startNavigation(() => router.push("/alumno"));
     } catch {
-      setError("No hay conexión con el servidor. Inténtalo otra vez.");
+      setError(SIN_CONEXION);
     } finally {
       setSending(false);
     }
@@ -68,6 +71,7 @@ export function EntradaForm() {
           placeholder="Por ejemplo, Laura"
           className={`${CAMPO} py-3 text-base aria-invalid:border-red-600 dark:aria-invalid:border-red-400`}
         />
+        {error === SIN_CONEXION && <Kodee pose="patinando" size="sm" className="self-center" />}
         <p id={errorId} role="alert" className="min-h-5 text-sm text-red-600 dark:text-red-400">
           {error}
         </p>
