@@ -12,6 +12,8 @@ import path from "node:path";
 import { renderProceso, type GhIssue, type GhPr } from "./proceso-report";
 
 const OUT = path.join("docs", "proceso-agentes.md");
+/** #56: since this PR, the reviewer merges the PR it approves (with the humans' permission). */
+const REVIEWER_MERGES_FROM = 56;
 
 type Label = { name: string };
 type RawPr = {
@@ -20,6 +22,8 @@ type RawPr = {
   state: GhPr["state"];
   labels: Label[];
   comments: { author: { login: string } | null; body: string }[];
+  mergedAt: string | null;
+  mergedBy: { login: string } | null;
 };
 type RawIssue = { number: number; title: string; state: GhIssue["state"]; labels: Label[]; author: { login: string } | null };
 
@@ -36,12 +40,14 @@ const roles = (labels: Label[]) => labels.map((l) => l.name).filter((n) => n.sta
 
 function main() {
   const prs: GhPr[] = gh<RawPr[]>([
-    "pr", "list", "--state", "all", "--limit", "500", "--json", "number,title,state,labels,comments",
+    "pr", "list", "--state", "all", "--limit", "500", "--json", "number,title,state,labels,comments,mergedAt,mergedBy",
   ]).map((p) => ({
     number: p.number,
     title: p.title,
     state: p.state,
     roles: roles(p.labels),
+    mergedAt: p.mergedAt,
+    mergedBy: p.mergedBy?.login ?? null,
     comments: p.comments.map((c) => ({ author: c.author?.login ?? "", body: c.body })),
   }));
   const issues: GhIssue[] = gh<RawIssue[]>([
@@ -57,7 +63,11 @@ function main() {
   execFileSync("git", ["fetch", "--quiet", "origin", "main"]);
   const commits = Number(execFileSync("git", ["rev-list", "--count", "origin/main"], { encoding: "utf8" }).trim());
 
-  const report = renderProceso(prs, issues, { date: new Date().toISOString().slice(0, 10), commits });
+  const report = renderProceso(prs, issues, {
+    date: new Date().toISOString().slice(0, 10),
+    commits,
+    reviewerMergesFrom: REVIEWER_MERGES_FROM,
+  });
   mkdirSync(path.dirname(OUT), { recursive: true });
   writeFileSync(OUT, report);
   console.log(`✔ ${OUT}: ${prs.length} PR y ${issues.length} issues`);
