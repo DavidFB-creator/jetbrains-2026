@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { MAX_MESSAGE_LENGTH } from "@/app/api/tutor/limites";
 import { TUTOR_OPENING } from "@/lib/ai/tutor-escalera";
+import { onProposal, tutorMessageSent } from "./tutor-enlace";
 
 export type ChatMessage = { role: "student" | "tutor"; text: string };
 
@@ -21,6 +22,7 @@ export function TutorChat({ exerciseId, initialMessages, hasFailed }: Props) {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const logRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const inputId = useId();
 
   const shown: ChatMessage[] =
@@ -29,6 +31,21 @@ export function TutorChat({ exerciseId, initialMessages, hasFailed }: Props) {
   useEffect(() => {
     logRef.current?.scrollTo({ top: logRef.current.scrollHeight });
   }, [shown.length, sending]);
+
+  // A message the exercise proposes (after a wrong prediction): it goes in the
+  // box, editable, unless the student is already writing something.
+  useEffect(
+    () =>
+      onProposal((proposal) => {
+        if (proposal.exerciseId !== exerciseId) return;
+        setDraft((current) => (current.trim() === "" ? proposal.text : current));
+        if (proposal.focus) {
+          inputRef.current?.scrollIntoView({ block: "center" });
+          inputRef.current?.focus({ preventScroll: true });
+        }
+      }),
+    [exerciseId],
+  );
 
   async function send(event?: FormEvent) {
     event?.preventDefault();
@@ -50,6 +67,7 @@ export function TutorChat({ exerciseId, initialMessages, hasFailed }: Props) {
         giveBack(text, body?.error ?? "El tutor no ha podido contestar. Inténtalo otra vez.");
       } else {
         setMessages((current) => [...current, { role: "tutor", text: body.reply! }]);
+        tutorMessageSent(exerciseId);
       }
     } catch {
       giveBack(text, "No hay conexión con el servidor. Inténtalo otra vez.");
@@ -116,6 +134,7 @@ export function TutorChat({ exerciseId, initialMessages, hasFailed }: Props) {
           Mensaje para el tutor
         </label>
         <textarea
+          ref={inputRef}
           id={inputId}
           value={draft}
           onChange={(event) => setDraft(event.target.value)}
