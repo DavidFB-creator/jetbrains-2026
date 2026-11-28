@@ -26,7 +26,7 @@ const input: ExplanationsInput = {
 
 beforeEach(() => {
   create.mockReset();
-  vi.mocked(getAiClient).mockReturnValue({ client: fakeClient, model: "modelo-de-prueba" });
+  vi.mocked(getAiClient).mockReturnValue({ client: fakeClient, model: "modelo-de-prueba", reasoningEffort: "low" });
 });
 
 describe("normalizeExplanations", () => {
@@ -67,9 +67,17 @@ describe("proposeExplanations (cliente de OpenAI simulado)", () => {
     const body = create.mock.calls[0][0];
     expect(body.model).toBe("modelo-de-prueba");
     expect(body.text.format).toMatchObject({ type: "json_schema", name: "explanations", strict: true });
+    expect(body.reasoning).toEqual({ effort: "low" });
     expect(body.input).toContain("Cree que range(n) incluye n");
     expect(body.input).toContain("Espera llegar al 5.");
     expect(body.instructions).toMatch(/decide él/);
+  });
+
+  it("sin esfuerzo de razonamiento configurado no envía reasoning (modelos sin razonamiento)", async () => {
+    vi.mocked(getAiClient).mockReturnValue({ client: fakeClient, model: "modelo-de-prueba" });
+    reply({ analogia: "A", dibujo: "D", ejemplo: "E" });
+    await proposeExplanations(input);
+    expect(create.mock.calls[0][0]).not.toHaveProperty("reasoning");
   });
 
   it("falla si la IA no está configurada, sin llamar a OpenAI", async () => {
