@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import type { TeachingStatus } from "@/lib/clase/explicado-servidor";
 import type { ExplanationStyle, MisconceptionId } from "@/lib/types";
 import { Boton } from "./Boton";
+import { noteSession } from "./sesion";
 
 /** The «Errores repetidos» heading: where the focus goes when a card disappears. */
 export const GROUPS_HEADING_ID = "grupos-titulo";
@@ -68,6 +69,7 @@ export function BotonesExplicado({
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ category }),
       });
+      noteSession(res);
       if (!res.ok) {
         const data: unknown = await res.json().catch(() => null);
         const message = (data as { error?: unknown } | null)?.error;

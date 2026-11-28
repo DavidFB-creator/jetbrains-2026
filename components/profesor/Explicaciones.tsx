@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { SavedExplanation } from "@/lib/clase/explicaciones";
 import type { ExplanationStyle, MisconceptionId } from "@/lib/types";
 import { Boton } from "./Boton";
+import { noteSession } from "./sesion";
 
 const STYLE_LABEL: Record<ExplanationStyle, string> = {
   analogia: "Analogía",
@@ -19,6 +20,7 @@ async function send(method: "POST" | "PATCH", body: unknown): Promise<unknown> {
     headers: { "content-type": "application/json" },
     body: JSON.stringify(body),
   });
+  noteSession(res);
   const data: unknown = await res.json().catch(() => null);
   if (!res.ok) {
     const message = (data as { error?: unknown } | null)?.error;

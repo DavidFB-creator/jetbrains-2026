@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { noteSession } from "./sesion";
 
 /** How often the teacher's panels ask the server for fresh data. */
 export const REFRESH_MS = 3000;
@@ -34,6 +35,7 @@ export function usePolling<T>(url: string, intervalMs: number = REFRESH_MS): Pol
     async function load() {
       try {
         const res = await fetch(url, { cache: "no-store" });
+        noteSession(res); // a 401 shows «La sesión de profesor ha caducado» (#161)
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = (await res.json()) as T;
         if (!cancelled) setState({ kind: "ready", data, updatedAt: new Date(), error: false });
