@@ -1,11 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { NEEDS_SUPPORT_MIN_STUCK, type ClassMap, type MapCell, type MapStudent } from "@/lib/clase/mapa";
 import type { CellState } from "@/lib/types";
-
-/** How often the map asks the server for fresh data. */
-export const REFRESH_MS = 3000;
+import { REFRESH_MS, usePolling } from "./use-polling";
 
 const STATE_STYLE: Record<CellState, { label: string; symbol: string; className: string }> = {
   solved: { label: "Resuelto", symbol: "✓", className: "bg-emerald-700 text-white" },
@@ -15,47 +12,18 @@ const STATE_STYLE: Record<CellState, { label: string; symbol: string; className:
 };
 const LEGEND_ORDER: CellState[] = ["stuck", "in_progress", "solved", "not_started"];
 
-type Status = { kind: "loading" } | { kind: "ready"; map: ClassMap; updatedAt: Date; error: boolean };
-
 export function MapaClase() {
-  const [status, setStatus] = useState<Status>({ kind: "loading" });
-  const [loadError, setLoadError] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-
-    async function refresh() {
-      try {
-        const res = await fetch("/api/clase/mapa", { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const map = (await res.json()) as ClassMap;
-        if (!cancelled) setStatus({ kind: "ready", map, updatedAt: new Date(), error: false });
-      } catch {
-        if (cancelled) return;
-        setStatus((prev) => (prev.kind === "ready" ? { ...prev, error: true } : prev));
-        setLoadError(true);
-      }
-      // Wait for each answer before asking again, so slow requests never pile up.
-      if (!cancelled) timer = setTimeout(refresh, REFRESH_MS);
-    }
-
-    void refresh();
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
-  }, []);
+  const status = usePolling<ClassMap>("/api/clase/mapa");
 
   if (status.kind === "loading") {
     return (
       <p className="text-2xl text-zinc-700" role="status">
-        {loadError ? "No se puede conectar con el servidor. Reintentando…" : "Cargando el mapa de la clase…"}
+        {status.failed ? "No se puede conectar con el servidor. Reintentando…" : "Cargando el mapa de la clase…"}
       </p>
     );
   }
 
-  const { map, updatedAt, error } = status;
+  const { data: map, updatedAt, error } = status;
   return (
     <div className="flex flex-col gap-8">
       <p className="text-lg text-zinc-700" role="status">
