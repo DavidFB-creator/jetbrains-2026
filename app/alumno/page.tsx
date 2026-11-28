@@ -113,6 +113,7 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
                     solved={solvedIds.has(current.id)}
                     nextExerciseId={nextUnsolvedExercise(exercises, solvedIds, current.id)?.id ?? null}
                     pendingPrediction={pendingPrediction}
+                    solvedCount={solvedIds.size}
                   />
                 ) : (
                   <div className={`${ISLA} flex flex-col items-center gap-3 p-10 text-center`}>
