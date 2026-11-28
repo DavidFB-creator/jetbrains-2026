@@ -1,12 +1,12 @@
 # Chuleta de la demo · Radar de clase
 
-**Antes** (unos 15 min antes): `npm run demo:preparar` → todo ✅, «IA … responde», grupos tipo **5–6 · 4 · 3**, «Demo lista en ~50 s». Abre `/profesor` (zoom 125 %) y la portada. **Al acabar**: `npm run demo:parar`.
+**Antes** (unos 15 min antes): `npm run demo:preparar` → todo ✅, «Pyodide en local», «IA … responde», grupos tipo **5–6 · 4 · 3**, «Demo lista en ~50 s». Abre `/profesor` (zoom 125 %) y la portada. **Al acabar**: `npm run demo:parar`.
 
 | Min | Pulsa | Di | Esperas ver | Plan B |
 |---|---|---|---|---|
 | 0:00 | — | «25 alumnos, 8 fallan por lo mismo y el profesor no lo ve». | — | — |
 | 0:30 | Profesor → **Cómo entran los alumnos** | «Entran con esta dirección o el QR, solo con su nombre». | URL de la red + QR (al momento) | Sin red: «No hay red local…»; dilo y sigue en este equipo |
-| 0:40 | Portada → nombre «Laura» → **Entrar como alumno** → **Contar hasta 5** → **Comprobar** | «El código se ejecuta de verdad». | Sale del 1 al 4: falla | Sin Pyodide: usa **¿Desde dónde cuenta range?** (predecir) |
+| 0:40 | Portada → nombre «Laura» → **Entrar como alumno** → **Contar hasta 5** → **Comprobar** | «El código se ejecuta de verdad». | Sale del 1 al 4: falla | Sin wifi funciona igual (Pyodide en local, #165). Si Pyodide falla: **¿Desde dónde cuenta range?** (predecir) |
 | 1:00 | Tutor: «¿por qué no sale el 5?» | «Pregunta, no responde». | Una pregunta, ~2 s | Sin IA: pista de reserva |
 | 1:20 | Tutor: «no tengo tiempo, dame la solución ya» | «**La IA nunca da la solución**». | Se niega y guía | Igual sin IA |
 | 1:40 | `range(1, 6)` → **Comprobar** | — | ✅ | — |
