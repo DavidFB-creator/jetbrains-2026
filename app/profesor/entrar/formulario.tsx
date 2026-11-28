@@ -100,12 +100,12 @@ export function FormularioEntrar() {
         onChange={(e) => setCodigo(e.target.value)}
         aria-invalid={error !== null || undefined}
         aria-describedby={error ? `${ERROR_ID} ${HINT_ID}` : HINT_ID}
-        className="w-full rounded-lg bg-white px-4 py-3 text-center font-mono text-4xl font-bold tracking-[0.3em] text-zinc-950 ring-2 ring-zinc-400 focus:outline-none focus:ring-4 focus:ring-sky-700 aria-invalid:ring-red-700"
+        className="w-full rounded-lg bg-white px-4 py-3 text-center font-(family-name:--font-codigo) text-4xl font-bold tracking-[0.3em] text-zinc-950 ring-2 ring-zinc-400 focus:outline-none focus:ring-4 focus:ring-sky-700 aria-invalid:ring-red-700"
       />
       <p id={HINT_ID} className="text-lg text-zinc-700">
-        Lo escribe <code className="font-mono">npm run demo:preparar</code> al arrancar, junto a la dirección del
-        panel. También puede estar en <code className="font-mono">PROFESOR_CODIGO</code>, en{" "}
-        <code className="font-mono">.env.local</code>.
+        Lo escribe <code className="font-(family-name:--font-codigo)">npm run demo:preparar</code> al arrancar, junto a la dirección del
+        panel. También puede estar en <code className="font-(family-name:--font-codigo)">PROFESOR_CODIGO</code>, en{" "}
+        <code className="font-(family-name:--font-codigo)">.env.local</code>.
       </p>
       {error && (
         <p id={ERROR_ID} role="alert" className="rounded-md bg-red-50 p-3 text-lg font-medium text-red-800 ring-1 ring-red-300">

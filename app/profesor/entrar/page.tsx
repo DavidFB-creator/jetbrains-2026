@@ -1,15 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { FONDO, FOCO, ISLA } from "@/components/ui/estilos";
+import { fuenteCodigo, fuenteTexto } from "@/components/ui/fuentes";
 import { FormularioEntrar } from "./formulario";
 
 export const metadata: Metadata = { title: "Entrar como profesor · Radar de clase" };
 
 // Light, high-contrast and big on purpose: this screen may be projected (#161).
+// Same canvas, panel and fonts as the rest of the app (#173).
 export default function EntrarProfesorPage() {
   return (
-    <main className="flex flex-1 flex-col items-center justify-center bg-zinc-50 px-6 py-12 text-zinc-950">
-      <div className="flex w-full max-w-lg flex-col gap-6 rounded-2xl bg-white p-8 shadow-sm ring-1 ring-zinc-300">
+    <main
+      data-theme="light"
+      className={`flex flex-1 flex-col items-center justify-center px-6 py-12 text-zinc-950 ${FONDO} ${fuenteCodigo.variable} ${fuenteTexto.className}`}
+    >
+      <div className={`flex w-full max-w-lg flex-col gap-6 p-8 ${ISLA}`}>
         <header>
           <h1 className="text-4xl font-bold tracking-tight">Panel del profesor</h1>
           <p className="mt-2 text-xl text-zinc-700">
@@ -21,7 +27,7 @@ export default function EntrarProfesorPage() {
           <FormularioEntrar />
         </Suspense>
       </div>
-      <Link href="/" className="mt-6 text-lg font-medium text-sky-800 underline hover:text-sky-950">
+      <Link href="/" className={`mt-6 rounded text-lg font-medium text-sky-800 underline hover:text-sky-950 ${FOCO}`}>
         ← Volver a la portada
       </Link>
     </main>
