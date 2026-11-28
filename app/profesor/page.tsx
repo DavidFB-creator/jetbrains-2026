@@ -41,6 +41,7 @@ export default function ProfesorPage() {
       >
         {[
           ["#atascados-titulo", "Atascados sin pedir ayuda"],
+          ["#animo-titulo", "¿Cómo os ha ido?"],
           ["#grupos-titulo", "Errores repetidos"],
           ["#manana-titulo", "Para mañana"],
         ].map(([href, label]) => (
