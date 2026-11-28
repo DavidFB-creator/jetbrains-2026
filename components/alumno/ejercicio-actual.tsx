@@ -4,6 +4,7 @@ import { EjercicioParsons } from "./ejercicio-parsons";
 import { EjercicioPredict } from "./ejercicio-predict";
 import { CABECERA_ISLA, CODIGO, ETIQUETA, ISLA } from "@/components/ui/estilos";
 import { IconoCheck } from "@/components/ui/iconos";
+import { poseAcierto } from "./kodee-acierto";
 import { TIPOS } from "./tipos";
 
 type Props = {
@@ -16,11 +17,14 @@ type Props = {
   nextExerciseId: string | null;
   /** Predict: the wrong prediction the student has to explain to the Tutor before checking again. */
   pendingPrediction: string | null;
+  /** How many exercises the student has solved, for Kodee on a correct answer (#197). */
+  solvedCount?: number;
 };
 
 /** The current exercise: what kind it is, its statement and the part the student works on. */
-export function EjercicioActual({ exercise, position, total, solved, nextExerciseId, pendingPrediction }: Props) {
+export function EjercicioActual({ exercise, position, total, solved, nextExerciseId, pendingPrediction, solvedCount = 0 }: Props) {
   const tipo = TIPOS[exercise.type];
+  const kodeeAcierto = poseAcierto({ solvedBefore: solvedCount, total, alreadySolved: solved, othersLeft: nextExerciseId !== null });
   // Coming back to a solved exercise: say so, next to its kind (the list only shows a tick).
   const resuelto = solved && (
     <p className={`${ETIQUETA} bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200 dark:bg-emerald-400/10 dark:text-emerald-300 dark:ring-emerald-400/30`}>
@@ -74,7 +78,7 @@ export function EjercicioActual({ exercise, position, total, solved, nextExercis
         </header>
         {/* `key` resets the exercise state when the student moves to another one. */}
         {exercise.type === "fix" && (
-          <EjercicioFix key={exercise.id} exercise={exercise} nextExerciseId={nextExerciseId} />
+          <EjercicioFix key={exercise.id} exercise={exercise} nextExerciseId={nextExerciseId} kodeeAcierto={kodeeAcierto} />
         )}
         {exercise.type === "predict" && (
           <EjercicioPredict
@@ -82,10 +86,11 @@ export function EjercicioActual({ exercise, position, total, solved, nextExercis
             exercise={exercise}
             nextExerciseId={nextExerciseId}
             pendingPrediction={pendingPrediction}
+            kodeeAcierto={kodeeAcierto}
           />
         )}
         {exercise.type === "parsons" && (
-          <EjercicioParsons key={exercise.id} exercise={exercise} nextExerciseId={nextExerciseId} />
+          <EjercicioParsons key={exercise.id} exercise={exercise} nextExerciseId={nextExerciseId} kodeeAcierto={kodeeAcierto} />
         )}
       </div>
     </article>

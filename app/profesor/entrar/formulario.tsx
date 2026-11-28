@@ -3,6 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import { Boton } from "@/components/profesor/Boton";
+import { Kodee } from "@/components/ui/kodee";
 
 /** A made-up origin to resolve against: only "is it still this origin?" matters. */
 const HERE = "http://radar.invalid";
@@ -47,6 +48,8 @@ export function FormularioEntrar() {
   const [codigo, setCodigo] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
+  // 429: someone tried wrong codes (#197). Only for Kodee: the message already says it.
+  const [bloqueado, setBloqueado] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   function fail(message: string) {
@@ -63,6 +66,7 @@ export function FormularioEntrar() {
     }
     setEnviando(true);
     setError(null);
+    setBloqueado(false);
     try {
       const res = await fetch("/api/profesor/entrar", {
         method: "POST",
@@ -75,6 +79,7 @@ export function FormularioEntrar() {
         return;
       }
       const body = (await res.json().catch(() => null)) as { error?: string } | null;
+      setBloqueado(res.status === 429);
       fail(body?.error ?? "No se ha podido entrar. Prueba otra vez.");
     } catch {
       fail("No se ha podido conectar con el servidor. Prueba otra vez.");
@@ -107,6 +112,7 @@ export function FormularioEntrar() {
         panel. También puede estar en <code className="font-(family-name:--font-codigo)">PROFESOR_CODIGO</code>, en{" "}
         <code className="font-(family-name:--font-codigo)">.env.local</code>.
       </p>
+      {error && bloqueado && <Kodee pose="enfadado" size="sm" className="self-center" />}
       {error && (
         <p id={ERROR_ID} role="alert" className="rounded-md bg-red-50 p-3 text-lg font-medium text-red-800 ring-1 ring-red-300">
           {error}

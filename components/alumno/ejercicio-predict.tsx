@@ -14,9 +14,13 @@ import { BotonComprobar, Caja, Correcto, Salida, Tecla } from "./resultado-panel
 import { onTutorMessageSent, proposeToTutor } from "./tutor-enlace";
 import { useVerAlAparecer } from "./use-ver-al-aparecer";
 
+import type { KodeePose } from "@/components/ui/kodee";
+
 type Props = {
   exercise: Extract<PublicExercise, { type: "predict" }>;
   nextExerciseId: string | null;
+  /** Kodee next to a correct answer (#197). */
+  kodeeAcierto?: KodeePose;
   /** The last prediction failed and the student has not written to the Tutor since (from the server, survives a reload). */
   pendingPrediction: string | null;
 };
@@ -30,7 +34,10 @@ type Checked = { passed: boolean; prediction: string };
  * student tells the Tutor why they think it prints that (#77): copying the real
  * output without thinking teaches nothing.
  */
-export function EjercicioPredict({ exercise, nextExerciseId, pendingPrediction }: Props) {
+export function EjercicioPredict({ exercise, nextExerciseId, pendingPrediction, kodeeAcierto }: Props) {
+  // Frozen at mount (#197): after a correct answer the page refreshes and this exercise already
+  // counts as solved, which would turn «the first one» into an ordinary Happy.
+  const [kodee] = useState(kodeeAcierto);
   const { run } = usePythonRunner(); // also starts loading Pyodide for the real output
   const afterAttempt = useAfterAttempt(exercise.id);
   // Only the first render counts: later refreshes of the page come after this component's own checks.
@@ -165,11 +172,11 @@ export function EjercicioPredict({ exercise, nextExerciseId, pendingPrediction }
       <div ref={resultRef} aria-live="polite" className="flex scroll-mb-6 flex-col gap-3">
         {checked &&
           (checked.passed ? (
-            <Correcto nextExerciseId={nextExerciseId} semilla={exercise.id}>
+            <Correcto nextExerciseId={nextExerciseId} semilla={exercise.id} kodee={kodee}>
               Has acertado lo que imprime el programa.
             </Correcto>
           ) : real?.kind === "failed" ? (
-            <Caja tone="amber" title="No es lo que imprime">
+            <Caja tone="amber" title="No es lo que imprime" kodee="sentado">
               <p className="mt-1 text-sm text-zinc-700 dark:text-zinc-300">
                 No se ha podido ejecutar el programa en tu navegador, así que no puedo enseñarte lo que imprime. Síguelo
                 línea a línea y apunta qué imprime cada vez que pasa por un print.
@@ -180,7 +187,7 @@ export function EjercicioPredict({ exercise, nextExerciseId, pendingPrediction }
               <Explicar mustExplain={mustExplain} onAsk={askTutor} />
             </Caja>
           ) : (
-            <Caja tone="amber" title="No es lo que imprime">
+            <Caja tone="amber" title="No es lo que imprime" kodee="sentado">
               <p className="mt-1 text-sm text-zinc-700 dark:text-zinc-300">
                 Compara tu predicción con lo que ha impreso el programa al ejecutarlo. ¿En qué línea empiezan a
                 diferenciarse?

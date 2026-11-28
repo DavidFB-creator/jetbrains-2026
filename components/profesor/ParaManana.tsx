@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Kodee } from "@/components/ui/kodee";
 import { TESELA_SECCION } from "@/components/ui/estilos";
 import { IconoCalendario } from "@/components/ui/iconos";
 import type { PlanStatus, SavedPlan } from "@/lib/clase/para-manana";
@@ -169,6 +170,7 @@ export function ParaManana({ initial }: { initial: SavedPlan | null }) {
             <span className="text-base text-zinc-700 dark:text-zinc-300" role="status">
               {dirty ? "Cambios sin guardar" : feedback.kind === "saved" ? `Guardado como ${STATUS_STYLE[feedback.status].label.toLowerCase()}` : ""}
             </span>
+            {!dirty && feedback.kind === "saved" && feedback.status === "approved" && <Kodee pose="saltando-2" size="sm" />}
           </div>
         </article>
       )}
@@ -187,7 +189,8 @@ export function ParaManana({ initial }: { initial: SavedPlan | null }) {
           {plan === null ? "Proponer calentamiento" : "Pedir otra propuesta"}
         </Boton>
         {feedback.kind === "busy" && feedback.what === "propose" && (
-          <span className="text-base text-zinc-700 dark:text-zinc-300" role="status">
+          <span className="inline-flex items-center gap-2 text-base text-zinc-700 dark:text-zinc-300" role="status">
+            <Kodee pose="corriendo-2" size="sm" />
             El Analista está preparando la propuesta…
           </span>
         )}

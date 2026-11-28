@@ -10,14 +10,21 @@ import { BotonComprobar, ResultadoPanel, SalidaEsperada, Tecla } from "./resulta
 import { useComprobar } from "./use-comprobar";
 import { useVerAlAparecer } from "./use-ver-al-aparecer";
 
+import type { KodeePose } from "@/components/ui/kodee";
+
 type Props = {
   exercise: Extract<PublicExercise, { type: "fix" }>;
   /** First unsolved exercise after this one, for the «Siguiente» link. */
   nextExerciseId: string | null;
+  /** Kodee next to a correct answer (#197). */
+  kodeeAcierto?: KodeePose;
 };
 
 /** «Arregla el bug»: edit the code, run it with Pyodide and compare with the expected output. */
-export function EjercicioFix({ exercise, nextExerciseId }: Props) {
+export function EjercicioFix({ exercise, nextExerciseId, kodeeAcierto }: Props) {
+  // Frozen at mount (#197): after a correct answer the page refreshes and this exercise already
+  // counts as solved, which would turn «the first one» into an ordinary Happy.
+  const [kodee] = useState(kodeeAcierto);
   const [code, setCode] = useState(exercise.code);
   // A new editor (key) with the original code: «Restaurar».
   const [version, setVersion] = useState(0);
@@ -89,6 +96,7 @@ export function EjercicioFix({ exercise, nextExerciseId }: Props) {
             verdict={verdict}
             expectedOutput={exercise.expectedOutput}
             nextExerciseId={nextExerciseId}
+            kodeeAcierto={kodee}
           />
         )}
         {notice && (

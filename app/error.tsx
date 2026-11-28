@@ -17,6 +17,7 @@ export default function ErrorPantalla({ retry }: { error: unknown; retry: () => 
         codigo="Error"
         titulo="Algo ha fallado al cargar esta pantalla"
         texto="Puede ser un corte momentáneo. Prueba otra vez; si sigue pasando, vuelve al inicio."
+        kodee="asustado"
       >
         <button type="button" onClick={() => retry()} className={`${BOTON_PRIMARIO} px-5 py-2.5`}>
           Probar otra vez
