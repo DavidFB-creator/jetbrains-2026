@@ -52,7 +52,7 @@ Contenido diapositiva a diapositiva, listo para pasar a slides. Cada diapositiva
 
 - **Mapa en directo**: quién va bien, quién trabaja y quién se ha atascado en cada ejercicio, con «Necesitan apoyo» y «Van sobrados». [`PLAN.md`, §5]
 - **Errores agrupados**: «5 alumnos creen que `range(n)` incluye `n`» (5 o 6 según la ejecución: di el número que veas), con el código real de cada alumno y la frase del Diagnosticador que lo justifica. [`docs/evidencias.md`: grupos 5 · 4 · 3 · 2 · 2 · 1 el 2026-11-28; antes, 6 · 4 · 3 · 3]
-- **Explicaciones**: para cada grupo, la IA propone una analogía, un dibujo y un ejemplo; el profesor **elige o edita**. **«Para mañana»**: un calentamiento para la próxima clase según lo que más ha fallado; el profesor lo **aprueba o lo descarta**. [`PLAN.md`, §5]
+- **Explicaciones**: para cada grupo, la IA propone una analogía, un dibujo y un ejemplo; el profesor **elige o edita**. **«Para mañana»**: un calentamiento para la próxima clase según lo que más ha fallado; el profesor lo **aprueba o lo descarta**. [`PLAN.md`, §5] Tras explicar, pulsa **«Lo he explicado»** y la tarjeta le dice cuántos de ese grupo lo han resuelto después («2 de 5» en la prueba del 2026-11-28). [#95; `docs/evidencias.md`]
 - **Ficha del alumno**: al pulsar un nombre se ve, por ejercicio, la lista de sus diagnósticos en orden, cada uno con su evidencia y diciendo si salió de un intento o de un mensaje al Tutor. Es la memoria por alumno, a la vista del profesor. En la demo, la de **Hugo Medina**: su intento en «Cuenta atrás» sale `off_by_one`, y tras su mensaje al Tutor («creía que… llegaba hasta el 1») pasa a `range_includes_end`. Así fue en 5 de 5 pruebas con la clave real. [#69, PR #74; #86; `docs/demo.md`]
 
 **Imagen:** captura de `/profesor` con un grupo desplegado y las tres explicaciones, y otra con la ficha de Laura abierta. Si se puede, un GIF del grupo bajando de tamaño con `--resolver 1`.
@@ -122,6 +122,9 @@ En que la unidad es la clase. El profesor ve en directo los errores agrupados de
 
 **¿Cómo os aseguráis de que la IA no da la solución?**
 Con tres capas: el prompt del Tutor lo prohíbe, un filtro en el código revisa cada respuesta antes de enviarla y, si algo se cuela, el alumno recibe la pista de reserva escrita por nosotros. El revisor lo probó con respuestas trampa (16 de 16 en la #32). La solución tampoco llega nunca al navegador.
+
+**¿Cómo sabe el profesor si su explicación ha servido?**
+Al pulsar «Lo he explicado», se guarda quién estaba en ese momento en el grupo. Desde entonces, la tarjeta solo cuenta a esos alumnos y solo si resuelven el ejercicio **después** de la explicación («desde entonces, 2 de 5 lo han resuelto»). Los que entran después en el grupo no cuentan. Y en la ficha de cada alumno pone «Lo resolvió después de que explicaras a la clase…». Si se marcó por error, «Deshacer» la borra. [#95; medido el 2026-11-28 en `docs/evidencias.md`]
 
 **¿Y si el Diagnosticador se equivoca?**
 Un alumno solo entra en un grupo con confianza ≥ 0,6. El profesor ve, junto a cada grupo, el código del alumno y la frase que justifica el diagnóstico, así que puede no creérselo. En la **ficha del alumno** ve además toda la lista de diagnósticos en orden, con su evidencia y de dónde salió cada uno (#74). Además, el diagnóstico se rehace con cada intento y cada mensaje. Lo hemos medido: 33/34 en casos claros, 5/5 en ambiguos y 7/7 en `other`, con su límite (casos escritos por el equipo). [`docs/eval-diagnosticador.md`]
