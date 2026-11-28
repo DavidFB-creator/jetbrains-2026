@@ -55,6 +55,9 @@ const OPEN = new Set([
   // The whiteboard the teacher shares (#201): the strokes only while it is shared. Drawing on
   // it is PUT /api/clase/pizarra, which is the teacher's.
   "/api/pizarra",
+  // «¿Cómo os ha ido?» (#218): the route itself asks for the studentId cookie and gives each
+  // student only their own answer. The class mood is GET /api/clase/animo, the teacher's.
+  "/api/animo",
 ]);
 /** The teacher's: the panel and its API. */
 const isTeacher = (route: string) => route === "/profesor" || route.startsWith("/profesor/") || route.startsWith("/api/clase/");
