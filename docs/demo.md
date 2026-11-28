@@ -2,7 +2,7 @@
 
 Basado en `PLAN.md`, sección 11. Hacen falta dos personas: una habla y otra lleva el teclado. Hay dos pestañas del navegador, **Alumno** (`/alumno`) y **Profesor** (`/profesor`), y dos terminales.
 
-Todos los comandos se han probado con `npm run demo:preparar` o con `npm run build && npm run start`. La última prueba, del 2026-11-28, fue sobre `main` con la ficha del alumno (#74) y el «pensando…» del Tutor (#73). Los tiempos medidos están al final, en «Ensayo cronometrado».
+Todos los comandos se han probado con `npm run demo:preparar` o con `npm run build && npm run start`. La última prueba, del 2026-11-28, fue sobre `main` con la ficha del alumno (#74) y el «pensando…» del Tutor (#73). Lo de las familias y las tutorías (#202) se probó el 2026-11-28 a las 23:24, sobre `main` con las pantallas del profesor (#207) y las PR #209 y #202 encima. Los tiempos medidos están al final, en «Ensayo cronometrado».
 
 ## Antes de empezar
 
@@ -22,9 +22,10 @@ Todos los comandos se han probado con `npm run demo:preparar` o con `npm run bui
    - rehace la build si hace falta;
    - arranca `next start` en segundo plano, en el puerto 3000 (otro con `-- --port 3001`; si el puerto está ocupado, para y lo dice sin matar nada);
    - comprueba `/api/salud?ia=1`;
-   - lanza la clase simulada (`seed:clase -- --students 20 --speed 10 --tutor 0`) y enseña los grupos.
+   - lanza la clase simulada (`seed:clase -- --students 20 --speed 10 --tutor 0`) y enseña los grupos;
+   - deja un **horario de tutorías abierto a esa hora**, **dos mensajes** en la bandeja del profesor y un **código de familia para Hugo Medina**, y comprueba que `/api/familia/resumen` responde sin diagnósticos ni soluciones (#202).
 
-   **Tarda unos 50 s**: 50 s con la build rehecha y 48 s sin ella (medido el 2026-11-28 en macOS; el revisor midió 73 s en Linux y David, 60 s en Windows). Termina así (salida de la prueba, hecha con `--port 3132`; aquí, con el puerto por defecto):
+   **Tarda unos 50 s**: 50 s con la build rehecha y 48 s sin ella (medido el 2026-11-28 en macOS; el revisor midió 73 s en Linux y David, 60 s en Windows). Con las familias (#202), en Windows: **49 s** sin rehacer la build y **65 s** rehaciéndola (2026-11-28, 23:20). Termina así (salida de la prueba, hecha con `--port 3132`; aquí, con el puerto por defecto):
 
    ```text
    ▸ Pyodide (para «Arregla el bug»)
@@ -38,13 +39,19 @@ Todos los comandos se han probado con `npm run demo:preparar` o con `npm run bui
      Hecho en 49 s: 24 alumnos, 181 intentos (111 resueltos), 2 mensajes al Tutor, 0 errores.
    ▸ Grupos (/api/clase/grupos)
      ✅ 6 grupos: 5 · 4 · 3 · 2 · 2 · 1
+   ▸ Familias y tutorías (#202)
+     ✅ Horario de tutorías: lunes de 16:00 a 17:00, miércoles de 16:00 a 17:00 y sábado de 22:00 a 23:59 (abierto ahora)
+     ✅ Mensajes al profe: uno de Marta Soler, sin leer, y uno de la familia de Hugo Medina, contestado
+     ✅ Resumen de la familia de Hugo Medina (/api/familia/resumen): 3 entendidos y 0 en marcha, en 19 ms, sin diagnósticos ni soluciones
    ✔ Demo lista en 50 s. El servidor sigue corriendo.
      Profesor: http://localhost:3000/profesor   · código de profesor: 271828
      Alumno:   http://localhost:3000/alumno
+     Familia:  http://localhost:3000/familia/entrar?codigo=…   · código de familia (Hugo Medina): …
      Para pararlo: npm run demo:parar
    ```
 
    - **Todo ✅**: sigue con el paso 2. Los 24 alumnos son 20 simulados y siempre 4 de guion: **Hugo Medina** (la ficha), **Elena Rubio** y **Óscar Vega** (atascados sin pedir ayuda) y **Marta Soler** (atascada, pero ha preguntado). Hugo y Marta escriben al Tutor aunque se use `--tutor 0`: son 2 llamadas.
+   - **Familias y tutorías** (#202): el horario va de una hora antes a tres horas después del momento en que lo lanzas (hasta las 23:59, porque un tramo no cruza la medianoche), más lunes y miércoles de 16:00 a 17:00 para que parezca uno de verdad. Por eso **lánzalo el mismo día y como mucho 2 h antes de la demo**. En la bandeja quedan un mensaje de **Marta Soler sin leer** («me sale la palabra «total» en vez del número») y uno de **la familia de Hugo**, ya contestado. La línea «Familia:» da un código para Hugo, pero en la demo harás uno nuevo desde su ficha (el de la línea queda sin valor): sirve de reserva si no lo haces. Con `--clase` no se hace nada de esto: la clase de verdad conserva tu horario y tus mensajes.
    - **Los grupos**: los tres primeros suelen ser **5–6 · 4–5 · 3–4**. El 2026-11-28 salieron 6 · 4 · 3 (#179), 5 · 4 · 4 (#184) y 5 · 5 · 4, con empate en cabeza (#187); y en 3 `demo:preparar` seguidos para la #189, 5 · 4 · 4, 6 · 4 · 3 y 6 · 4 · 3. El grande, «Cree que range(n) incluye n», tiene 5 o 6: di el número que veas.
    - **⚠ en Pyodide** («Pyodide se cargará de internet…»): la copia local no está. Ejecuta `npm install` y vuelve a lanzar `demo:preparar`. Mientras no salga ✅, «Arregla el bug» necesita internet.
    - **Algún ❌ en la IA**: el script avisa del plan B y sigue. Mira la pista que imprime, corrígela, para el servidor y vuelve a lanzarlo. Si no hay forma, la demo sigue con el plan B.
@@ -54,6 +61,7 @@ Todos los comandos se han probado con `npm run demo:preparar` o con `npm run bui
 2. **Entra en el panel y deja la reserva por si cae la IA o la wifi.** Abre `/profesor`: te lleva a «Panel del profesor». Escribe el código de profesor y pulsa «Entrar» (la sesión dura 12 horas). En `/profesor`, en el grupo «Cree que range(n) incluye n», pulsa «Proponer explicaciones» y elige una. Pulsa también «Proponer calentamiento» en «Para mañana». Las dos cosas se guardan y siguen en pantalla aunque luego falle la IA. En la demo pedirás otras propuestas.
 
 3. **Deja abiertas** dos pestañas, `http://localhost:3000` (para el alumno) y `http://localhost:3000/profesor` (ya dentro, con el código), con zoom al 125 % para el proyector. No pulses «Salir»: volvería a pedir el código.
+4. **Un móvil en la misma wifi que el portátil**, con la cámara a mano, para el minuto de las familias. Comprueba antes que abre la dirección de «Cómo entran los alumnos». Si no la abre, usarás el plan B (una ventana privada en el portátil).
 
 ## Durante la demo
 
@@ -97,12 +105,18 @@ Todos los comandos se han probado con `npm run demo:preparar` o con `npm run bui
    Con `PROFESOR_CODIGO` en `.env.local` (paso 0) no hace falta nada más; si no, añade `--codigo <código>`. En unos 2 s, dos alumnos del grupo lo resuelven. Como mucho 3 s después, sin recargar, la tarjeta dice «**2 de N** lo han resuelto», donde N es el tamaño del grupo (5 o 6), y el grupo baja en 2. Di: «el profesor no solo ve el error: ve si su explicación ha servido». Si quieres rematarlo, abre la ficha de uno de los dos: pone «Lo resolvió después de que explicaras a la clase "Cree que range(n) incluye n" a las …».
 7. **«Para mañana»**: pulsa **«Proponer calentamiento»** (o «Pedir otra propuesta» si hiciste la reserva del paso 2 de la preparación: `demo:preparar` no deja ninguna guardada). Mientras la IA trabaja (unos 2,5 s), di: «mira el error más repetido y prepara un calentamiento para empezar mañana». Sale un ejercicio para ese error, con el porqué; pulsa **«Aprobar»**. Sin IA sale «La IA no ha podido proponer el calentamiento. Puedes volver a intentarlo.»: cuéntalo de palabra, o enseña la reserva si la hiciste.
 
-### 4:00–5:00 · Cómo lo hicimos
+### 4:00–4:25 · Las familias (#202)
+
+1. **El enlace de la familia** (unos 15 s). En el mapa, abre la ficha de **Hugo Medina** y, en el bloque «Familia», pulsa **«Generar un enlace nuevo»** (`demo:preparar` ya le hizo uno: este lo sustituye). Sale el código, la dirección de la red y un QR. Escanéalo con el móvil y pulsa **«Entrar»**: «Hola, familia de Hugo Medina» y **«Lo que ya ha entendido»**, con 3 frases como «Sabe hacer que un programa cuente justo hasta el número que se le pide». Di: «la familia ve qué ha entendido su hijo, no una nota: ni puntos, ni medias, ni a otros alumnos». Enseña el móvil a la cámara o al público.
+2. **Las tutorías** (unos 10 s). Cierra la ficha y pulsa **«Tutorías»** en la barra de arriba. En la bandeja están el mensaje de **Marta Soler, sin leer**, y el de **la familia de Hugo, ya contestado**. Di: «alumnos y familias le escriben en su horario de tutorías; fuera de él no se puede, y el profesor decide cuándo contesta».
+
+### 4:25–5:00 · Cómo lo hicimos
+
+Para hacerle sitio a las familias, este bloque pasa de 60 a 35 s: se quita el punto de las issues abiertas al probar la app (#40 y #62), que está en `docs/proceso-agentes.md` si preguntan.
 
 1. Cuatro agentes de Claude de desarrollo y un agente revisor, coordinados solo por GitHub. Enseña `docs/proceso-agentes.md`, actualizado justo antes con `npm run docs:proceso`.
 2. Un ejemplo concreto: la **#32**. El revisor probó el filtro del Tutor con respuestas trampa y encontró que dejaba pasar la salida escrita en una frase («Imprime 0, 1 y 2»). El agente lo arregló en una ronda.
-3. Las issues que se abrieron por el camino al probar la app, no solo al leer el código: #40 (la demo se quedó sin grupos grandes) y #62 (el plan B de este guion no funcionaba sin Pyodide).
-4. El dato del Diagnosticador, de `docs/eval-diagnosticador.md`: 31 de 32 en casos claros, 7 de 7 en ambiguos y 7 de 7 en los que no son ningún error típico. Dilo con su matiz: son casos escritos por el equipo, no alumnos reales.
+3. El dato del Diagnosticador, de `docs/eval-diagnosticador.md`: 31 de 32 en casos claros, 7 de 7 en ambiguos y 7 de 7 en los que no son ningún error típico. Dilo con su matiz: son casos escritos por el equipo, no alumnos reales.
 
 ## Plan B
 
@@ -115,6 +129,8 @@ Todos los comandos se han probado con `npm run demo:preparar` o con `npm run bui
 | **El panel pide el código y no lo recuerdas** | «Panel del profesor» pide el «Código de profesor». | Está en la salida de `demo:preparar` (línea «Profesor: … · código de profesor: …») y, si lo fijaste, en `PROFESOR_CODIGO` de `.env.local`. Tras 5 códigos equivocados en un minuto sale «Demasiados intentos…»: espera los segundos que dice. |
 | **El resolutor dice «El servidor pide el código de profesor…»** | La terminal 2 no tiene el código. | Añade `--codigo <código>` al comando, o pon `PROFESOR_CODIGO` en `.env.local` (paso 0). |
 | **El resolutor no encuentra grupo** | `✘ El panel no tiene grupos…` | Comprueba que el seed terminó con «0 errores» y que `/api/salud?ia=1` da `"responde":true`. |
+| **El móvil no abre la dirección de la familia** (no está en la misma red, o la red no deja verse a los equipos) | El QR de la ficha no carga en el móvil. | En el portátil, abre una **ventana privada** (si no, la cookie de la familia se queda en ese navegador y «Escribe al profe» de la pestaña de Laura escribiría como la familia de Hugo), ve a `http://localhost:3000/familia/entrar` y escribe el código que enseña la ficha. Se ve lo mismo. Sin IA no cambia nada: esta parte no usa la IA. |
+| **La línea «Familias y tutorías» de `demo:preparar` sale con ❌** | Puede faltar el horario, los mensajes o el código de Hugo. | La demo sigue igual hasta el minuto 4:00. Haz el enlace de la familia desde la ficha, que no depende de esto, y salta la bandeja. Si el horario salió «¡cerrado ahora!», lanzaste `demo:preparar` hace más de 2 h: pon un tramo que incluya ahora en «Tutorías» → «Añadir tramo» → «Guardar horario». |
 | **El resolutor falla durante «Lo he explicado»** (por ejemplo, no conecta) | La tarjeta se queda en «0 de N». | Pulsa **«Deshacer»** (probado por la API: borra la marca al momento): la tarjeta vuelve a estar como antes, con el botón «Lo he explicado», y no queda ninguna marca. Cuéntalo de palabra («desde aquí, el profesor verá cuántos lo resuelven después») y sigue con «Para mañana». |
 
 ### Preparación a mano (si `npm run demo:preparar` falla)
@@ -191,10 +207,20 @@ Hecho el 2026-11-28, con la clave real (`gpt-5.6-luna`, esfuerzo `low`), sobre `
 | Profesor: `--resolver 2 --grupo range_includes_end --speed 10 --tutor 0`, 2026-11-28 17:58 | 2,2 s y 1,7 s en dos pruebas (+ hasta 3 s de refresco) → «2 de 5» y «2 de 3»; el grupo bajó de 5 a 3 y de 3 a 1 |
 | Profesor: «Deshacer» (`DELETE /api/clase/explicado`) | < 0,1 s → la marca desaparece |
 | Profesor: «Pedir otra propuesta» (para mañana) | 2,9 s |
+| `npm run demo:preparar` con familias y tutorías (#202), 2026-11-28 23:20–23:24, Windows | **49 s** sin rehacer la build y **65 s** rehaciéndola; seed 43 s, 0 errores; «Familias y tutorías» todo ✅; `/api/familia/resumen` en 19–25 ms |
+| Profesor: «Generar un enlace nuevo» en la ficha de Hugo (`POST /api/clase/familias/<id>`), 23:31 | 0,01 s → código, dirección de la red (`http://172.25.0.193:3000/familia/entrar?codigo=…`) y QR; el enlace de `demo:preparar` deja de valer |
+| Familia: entrar con el código (`POST /api/familia/entrar`), 23:25 | 0,01 s |
+| Familia: abrir `/familia` (la página entera, 38 KB) | 0,20 s |
+| Familia: `GET /api/familia/resumen` | 0,01 s → 3 entendidos, 0 en marcha |
+| Profesor: «Tutorías» (página y bandeja) | 0,05 s → Marta Soler sin leer y la familia de Hugo contestado |
+| Profesor: contestar un mensaje | 0,01 s |
+| **Recorrido entero de la chuleta con las familias**, 2026-11-28 23:25, por la API (`main` con la #207, y la #209 y la #202 encima) | **15,6 s de esperas** en total: comprobar 1,85 s, Tutor 2,09 s y 1,95 s, explicaciones 3,71 s, resolutor 2,72 s, «Para mañana» 2,72 s y **las familias 0,28 s**; el resto, < 0,1 s cada paso |
 
 **Por bloques:**
 - **Alumno (1:30):** unos 6 s de espera en total, más unos 10 s para enseñar «Cómo entran los alumnos» (el diálogo sale al momento: el tiempo es lo que se habla). Cabe: este bloque tenía margen.
 - **Profesor (2:00):** con «Lo he explicado», unos **12 s** de espera en serie: 4 s de explicaciones, unos 2 s del resolutor más hasta 3 s de refresco, y 3 s de «Para mañana». Antes eran unos 22 s, porque `--resolver 1` sin `--speed` tardaba 12 s. Es el bloque con más pasos (mapa, «Atascados sin pedir ayuda», ficha, grupos, explicaciones, «Lo he explicado» y «Para mañana»), así que sigue siendo el que más riesgo tiene de pasarse. «Para mañana» se pide en directo (unos 2,5 s), porque `demo:preparar` no deja ninguna propuesta guardada; si hace falta tiempo, usad el recorte 3 de abajo.
+
+- **Familias (0:25, #202):** **0,3 s** de espera. El resto es hablar, escanear el QR y pulsar «Entrar» en el móvil: **sin medir**, porque depende del móvil y de la cámara. Cronometradlo en el ensayo con voz. Para hacerle sitio, «Cómo lo hicimos» pasa de 60 a 35 s (sin las issues #40 y #62).
 
 **Si el bloque del profesor se pasa de tiempo**, recortad en este orden:
 1. Usad siempre `--speed 10` en el resolutor (paso 6): con `--speed 1`, resolver a 2 alumnos tardó 24,5 s en la prueba.

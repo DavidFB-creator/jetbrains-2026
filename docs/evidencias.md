@@ -2,7 +2,7 @@
 
 Una sección por cada criterio del enunciado (`vault/jetbrains-reto.md`, «Judging Criteria», en su orden de prioridad), con la evidencia que lo demuestra.
 
-**Cómo se ha medido.** El 2026-11-28, de 21:00 a 21:05, sobre `main` en `68e6790` (después de las #172, #176, #179, #182, #185 y #186), con `npm run demo:preparar` (build de producción y base de datos de la demo). Lo que necesita IA se hizo con la clave real (`gpt-5.6-luna`, esfuerzo `low`). Las pantallas se ven en las capturas del rediseño (`docs/capturas/rediseno-94/`, #173 y #185). Lo demás se ha medido por la API y con los comandos que se citan. Cada número dice de qué comando o PR sale. Si algo no se ha podido medir, pone **sin medir** y el porqué. El código de profesor no aparece en este documento.
+**Cómo se ha medido.** El 2026-11-28, de 21:00 a 21:05, sobre `main` en `68e6790` (después de las #172, #176, #179, #182, #185 y #186), con `npm run demo:preparar` (build de producción y base de datos de la demo). Lo que necesita IA se hizo con la clave real (`gpt-5.6-luna`, esfuerzo `low`). Las pantallas se ven en las capturas del rediseño (`docs/capturas/rediseno-94/`, #173 y #185). Lo demás se ha medido por la API y con los comandos que se citan. Cada número dice de qué comando o PR sale. Si algo no se ha podido medir, pone **sin medir** y el porqué. El código de profesor no aparece en este documento. Las filas de **familias y tutorías** (#202) se midieron el mismo día de 23:20 a 23:25, sobre `main` con las pantallas del profesor (#207) y las PR #209 y #202 encima, también con `npm run demo:preparar`.
 
 ---
 
@@ -55,6 +55,18 @@ Una sección por cada criterio del enunciado (`vault/jetbrains-reto.md`, «Judgi
 | Sin código, ni el panel ni su API | Código de profesor (#159, #171, #176) | `/profesor` → **307** a `/profesor/entrar`. `/api/clase/mapa` → **401** («Hace falta el código de profesor. Entra en /profesor/entrar.»), **también con la cookie de un alumno** |
 | Con el código | `POST /api/profesor/entrar`, o la cabecera `x-profesor-codigo` en los scripts | Entrar: **200** en < 0,1 s, y `/api/clase/mapa` → **200**. Con la cabecera, **200** |
 | Límite de fallos, **global** | 5 códigos equivocados por minuto | 6 códigos equivocados seguidos: `401 401 401 401 401` y el 6.º **`429`**. Al ser global, **el código bueno también da `429`** hasta que pasa el minuto: si alguien prueba códigos en la demo, el profesor espera un minuto |
+
+### Familias y tutorías: ven lo que ha entendido, y nada más
+
+| Evidencia | Comando o PR | Medido el 2026-11-28, 23:20–23:25 |
+|---|---|---|
+| La familia ve lo que ha entendido, al momento | `GET /api/familia/resumen` con la cookie de la familia de Hugo Medina (#198, #200) | **19–25 ms** en dos `demo:preparar`; **0,01 s** en el ensayo. La página `/familia` entera, **0,20 s** (38 KB): 3 frases en «Lo que ya ha entendido» |
+| **No le llega nada que no deba** | `demo:preparar` lo comprueba en cada ejecución (#202); en la PR #209, sobre el JSON y el HTML de `/familia` | Ni `category`, `solution`, `hints` o `targetMisconception`, ni ids de error, ni «Cree que», ni el nombre de **ninguno de los otros 23 alumnos**. Un mensaje con `<b>gracias</b>` se ve como texto |
+| Los textos para familias no dan la solución ni el diagnóstico | `npx vitest run lib/exercises/data/familias.test.ts` (#200) | **4 tests** ✅: sin la solución ni la línea corregida, sin el id, el nombre ni la descripción de un error típico, sin `=` ni paréntesis, y sin la salida de un ejercicio de predecir |
+| Fuera de horario no se puede escribir | `POST /api/tutorias/mensajes` con el horario sin el tramo de hoy (#198) | **409**: «El profe atiende mensajes en su horario: lunes de 16:00 a 17:00.» En pantalla, el formulario sale cerrado con «Próxima tutoría: lunes 16:00» (PR #209) |
+| Límite de mensajes | 6 mensajes seguidos de un mismo alumno | `200 200 200 200 200` y el 6.º **429**: «Ya has mandado 5 mensajes en la última hora. Espera un poco antes de escribir otro.» |
+| Límite de códigos de familia, **global** | 11 códigos de familia equivocados seguidos (`POST /api/familia/entrar`) | 10 veces **401** y el 11.º **429** («… Espera 60 s y vuelve a probar.»). Durante ese minuto, **el código bueno también da 429**. El contador es aparte del del profesor: `/api/clase/mapa` con su código siguió en **200** |
+| Quién escribe, siempre a la vista | Alumno y familia en el mismo navegador (PR #209) | «Escribes como: la familia de Hugo Medina», con el aviso de que el mensaje irá en su nombre |
 
 ---
 
@@ -120,5 +132,6 @@ Una sección por cada criterio del enunciado (`vault/jetbrains-reto.md`, «Judgi
 | Guion de 5 minutos, con comandos probados y plan B | `docs/demo.md` (#57, #82, #89, #105, #179, #186) | Al día con esta medición |
 | La demo se prepara con un comando | `npm run demo:preparar` (#102) | **51 s** a las 21:00, con la build al día: ✅ en Pyodide, base de datos, 8 ejercicios, 6 errores e IA (1466 ms); seed sin errores; grupos 5 · 5 · 4 · 2 · 1 · 1. Se para con `npm run demo:parar` |
 | Recorrido entero de la chuleta, con la entrada del profesor | `docs/chuleta-demo.md` (#179) | **13,4 s de esperas** en total, por la API (#179) |
+| Recorrido entero de la chuleta **con las familias** | `docs/chuleta-demo.md` (#202), por la API, 2026-11-28 23:25 | **15,6 s de esperas**; el minuto nuevo de las familias, **0,28 s**. Sigue en 5 min porque «Cómo lo hicimos» pasa de 60 a 35 s. `demo:preparar`: 49 s (65 s rehaciendo la build) |
 | Diapositivas, cada cifra con su fuente | `docs/presentacion.md` (#72, #137, #148) | Cifras revisadas contra esta hoja |
 | Ensayo completo con voz | — | **sin medir**: lo tiene que cronometrar el equipo, en el navegador y hablando |

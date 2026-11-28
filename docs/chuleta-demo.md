@@ -1,6 +1,6 @@
 # Chuleta de la demo · Radar de clase
 
-**Antes** (unos 15 min antes): `PROFESOR_CODIGO=<6 cifras>` en `.env.local` → `npm run demo:preparar` → todo ✅, «Pyodide en local», «IA … responde», grupos tipo **5–6 · 4–5 · 3–4**, con «range(n) incluye n» primero, «Demo lista en ~50 s». Abre `/profesor` y **entra con el código** (12 h de sesión), y la portada; zoom 125 %. **Al acabar**: `npm run demo:parar`.
+**Antes** (unos 15 min antes): `PROFESOR_CODIGO=<6 cifras>` en `.env.local` → `npm run demo:preparar` → todo ✅, «Pyodide en local», «IA … responde», grupos tipo **5–6 · 4–5 · 3–4**, con «range(n) incluye n» primero, «Familias y tutorías» todo ✅ (horario «abierto ahora»), «Demo lista en ~50 s». **Lánzalo como mucho 2 h antes**: el horario de tutorías de la demo cubre de una hora antes a tres después. Abre `/profesor` y **entra con el código** (12 h de sesión), y la portada; zoom 125 %. **Un móvil en la misma wifi**, con la cámara a mano. **Al acabar**: `npm run demo:parar`.
 
 | Min | Pulsa | Di | Esperas ver | Plan B |
 |---|---|---|---|---|
@@ -16,7 +16,9 @@
 | 3:00 | **Pedir otras propuestas** → **Elegir esta** | «**La IA propone, el profesor decide**». | Analogía · dibujo · ejemplo, ~4 s | Sin IA: la guardada |
 | 3:20 | **Lo he explicado** + terminal: `npm run seed:clase -- --resolver 2 --grupo range_includes_end --speed 10 --tutor 0` | «Ve si su explicación ha servido». | «0 de N» → **«2 de N»** (N = 5 o 6) en ~2 s + ≤3 s de refresco | Pide código: añade `--codigo <código>`. Falla: **Deshacer** y cuéntalo |
 | 3:45 | **Para mañana** → **Proponer calentamiento** → **Aprobar** | Mientras propone: «mira el error más repetido y prepara un calentamiento para empezar mañana». | Un ejercicio para el error más repetido, en ~2,5 s | Sin IA: «La IA no ha podido proponer el calentamiento…»; cuéntalo de palabra |
-| 4:00 | `docs/proceso-agentes.md` | «4 agentes y 1 revisor; el revisor prueba y pide cambios». | #32 · #40 · #62 | — |
+| 4:00 | Mapa → ficha de **Hugo Medina** → «Familia» → **Generar un enlace nuevo** → escanea el QR con el móvil → **Entrar** | «La familia ve qué ha entendido su hijo, no una nota: ni puntos ni comparaciones». | QR al momento · en el móvil, «Lo que ya ha entendido» con 3 frases (0,2 s) | El móvil no abre la dirección: ventana privada del portátil → `localhost:3000/familia/entrar` + el código de la ficha |
+| 4:15 | **Tutorías** (barra de arriba) | «Le escriben en su horario de tutorías, y él decide cuándo contesta». | Marta Soler **sin leer** · familia de Hugo **contestado** | Si `demo:preparar` dio ❌ en familias: salta este paso |
+| 4:25 | `docs/proceso-agentes.md` | «4 agentes y 1 revisor; el revisor prueba y pide cambios». | #32 (las #40 y #62 se recortan por tiempo) | — |
 
 ¿Código olvidado? Sale en la salida de `demo:preparar` y en `PROFESOR_CODIGO` de `.env.local`. Detalle de cada plan B: `docs/demo.md`, «Plan B».
 

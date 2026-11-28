@@ -10,7 +10,10 @@
  *    If the port is busy it stops and says so, without killing anything.
  * 4. Checks /api/salud?ia=1. If the AI doesn't answer it warns about plan B and carries on.
  * 5. Runs `seed:clase -- --students 20 --speed 10 --tutor 0` and shows the size of the groups.
- * 6. Prints the URLs to open. The server stays running: `npm run demo:parar` stops it.
+ * 6. Families and office hours (#202, scripts/demo-familias.ts): a timetable open at the time of
+ *    the demo, two messages to the teacher and a family code for Hugo Medina, and checks
+ *    /api/familia/resumen. Not with --clase.
+ * 7. Prints the URLs to open. The server stays running: `npm run demo:parar` stops it.
  *
  * For a real class, without simulated students:
  *
@@ -38,6 +41,7 @@ import {
   seedSummary,
   type DbPlan,
 } from "./demo-report";
+import { familiesSummary, prepareFamilies } from "./demo-familias";
 import { generateCode } from "../lib/profesor/acceso";
 import { portBusy } from "./demo-puerto";
 import { runScript, UserError } from "./errores";
@@ -287,6 +291,7 @@ async function main() {
   }
 
   let seedOk = true;
+  let familyLine: string | null = null;
   if (plan.seed) {
     step(`Clase simulada: seed:clase -- ${SEED_ARGS} (unos 45 s)`);
     const seed = await runSeed(port);
@@ -297,6 +302,19 @@ async function main() {
     step("Grupos (/api/clase/grupos)");
     const { groups } = await getJson<{ groups: ApiGroup[] }>(`${base}/api/clase/grupos`);
     for (const line of groupsSummary(groups)) console.log(`  ${line}`);
+
+    // Only in the demo: a real class (--clase) keeps the teacher's own timetable and messages.
+    step("Familias y tutorías (#202)");
+    try {
+      const { lines, ok } = familiesSummary(await prepareFamilies(base, profesorHeaders(process.env.PROFESOR_CODIGO ?? null)), base);
+      for (const line of lines.slice(0, -1)) console.log(`  ${line}`);
+      familyLine = lines.at(-1) ?? null;
+      if (!ok) seedOk = false;
+    } catch (error) {
+      seedOk = false;
+      console.log(`  ❌ ${(error as Error).message}`);
+      console.log("  La demo sigue sin la parte de familias: mira «Plan B» en docs/demo.md.");
+    }
   } else {
     step("Alumnos (/api/clase/mapa)");
     const { students } = await getJson<{ students: unknown[] }>(`${base}/api/clase/mapa`);
@@ -307,6 +325,7 @@ async function main() {
   console.log(`\n✔ ${args.clase ? "Clase" : "Demo"} lista en ${seconds} s. El servidor sigue corriendo.`);
   console.log(`  Profesor: ${base}/profesor   · código de profesor: ${process.env.PROFESOR_CODIGO}`);
   console.log(`  Alumno:   ${base}/alumno   (sin sesión te lleva a la portada para poner un nombre)`);
+  if (familyLine) console.log(familyLine.replace(/^ {3}/, "  "));
   console.log("  Para pararlo: npm run demo:parar");
   if (!seedOk) process.exitCode = 1;
 }

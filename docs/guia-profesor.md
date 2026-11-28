@@ -7,7 +7,7 @@ Para una clase de bucles y `range` en Python. Tú ves a toda la clase; tus alumn
 **Arrancarla.** En el ordenador del profesor, dentro de la carpeta del proyecto, con la clave de OpenAI en `.env.local` (`OPENAI_API_KEY` y `OPENAI_MODEL`; mira `.env.example`):
 
 - **Para una clase de verdad**, sin alumnos inventados: `npm run demo:preparar -- --clase` (6 s la primera vez). Usa `data/clase.db` y **conserva** a tus alumnos de una clase a otra. Para empezar de cero, añade `--nueva`: te pregunta antes de borrar. Si el comando falla, la preparación a mano está en `docs/demo.md` («Preparación a mano»).
-- **Para probarla o enseñarla**: `npm run demo:preparar`. Hace lo mismo y, además, **llena la clase con 24 alumnos inventados** (unos 50 s). No lo uses con tus alumnos. Para parar cualquiera de las dos: `npm run demo:parar`.
+- **Para probarla o enseñarla**: `npm run demo:preparar`. Hace lo mismo y, además, **llena la clase con 24 alumnos inventados** (unos 50 s), y deja un horario de tutorías abierto a esa hora, dos mensajes en la bandeja y un código de familia para Hugo Medina. No lo uses con tus alumnos. Para parar cualquiera de las dos: `npm run demo:parar`.
 
 **Qué van a hacer tus alumnos.** Hay 8 ejercicios. Cada uno trabaja un error típico:
 
@@ -41,20 +41,31 @@ El panel se actualiza solo cada 3 segundos. Nada de lo que ves te obliga a nada:
 - **Explicaciones**: en cada grupo, «Proponer explicaciones» te da 2 o 3 formas de explicarlo (analogía, dibujo o ejemplo). Ninguna se usa hasta que pulsas «Elegir esta», y puedes editarla. Tras explicarlo, pulsa **«Lo he explicado»** y la tarjeta contará cuántos de los que estaban en el grupo lo resuelven después («2 de 5»). «Deshacer» quita la marca.
 - **Ficha del alumno**: pulsa un nombre y verás, por ejercicio, su estado, su última respuesta, su conversación con el Tutor y **cómo ha cambiado su diagnóstico**. Se cierra con Esc.
 - **Modo proyector**: el interruptor de arriba cambia los nombres por «Alumno 1», «Alumno 2»… en todo el panel. Úsalo antes de proyectar. Se recuerda en ese navegador.
+- **Pizarra** (enlace **«Pizarra»** en la barra de arriba, o **«Explicarla en la pizarra»** en la explicación elegida): para dibujar mientras explicas, con ratón, dedo o lápiz. Tiene lápiz de 3 grosores, 5 colores, goma, **Deshacer** y **Rehacer** (Ctrl+Z y Ctrl+Y), **Borrar todo** (pide confirmación y también se puede deshacer) y **Descargar PNG**. Con **«Compartir con la clase»** activado, tus alumnos ven un aviso, «El profe está usando la pizarra», y la pueden abrir solo para mirar: se les actualiza en 2 s como mucho. Al desactivarlo, dejan de verla. Se guarda sola: sigue ahí si recargas o vuelves al panel. (#201)
 
-## 3. Al terminar
+## 3. Familias y tutorías
+
+Las familias pueden ver **lo que ya ha entendido** su hijo o hija y escribirte en tu horario de tutorías. Los alumnos también pueden escribirte desde su pantalla («Escribe al profe»). Para las familias hay una guía aparte: `docs/guia-familias.md`.
+
+- **Horario de tutorías** (enlace **«Tutorías»** en la barra de arriba): «Añadir tramo» con el día y las horas, y **«Guardar horario»**. Los alumnos y las familias **solo pueden escribirte dentro de esos tramos**. Fuera, ven el formulario cerrado y cuándo es la próxima tutoría. Sin ningún tramo, nadie puede escribirte.
+- **Bandeja** (en la misma página): los mensajes de alumnos y familias, los **sin leer** primero. **«Contestar»** guarda tu respuesta y lo marca como leído, y **«Marcar como leído»** solo lo marca. El enlace «Tutorías» enseña cuántos tienes sin leer. Cada alumno o familia puede mandarte 5 mensajes por hora como mucho.
+- **Enlace para la familia** (en la **ficha del alumno**, bloque «Familia»): **«Generar enlace para la familia»** crea un código de 10 letras y números, con su dirección y un QR. **Es la única vez que se ve el código**: imprímelo con **«Imprimir la hoja para la familia»** o apúntalo. **«Generar un enlace nuevo»** deja sin valor el anterior, y **«Revocar»** lo anula del todo: la familia ya no puede entrar, ni con el código ni desde el móvil donde ya había entrado.
+- **Qué ve la familia**: lo que ha entendido en cada ejercicio resuelto, en qué está trabajando con una idea para casa, y sus mensajes contigo. **Nunca** ve el código del alumno, sus diagnósticos, las soluciones ni a otros alumnos, y no hay puntos, medias ni rankings.
+
+## 4. Al terminar
 
 - **Resumen de la clase** (enlace arriba en `/profesor`): cifras, errores del día con las explicaciones que marcaste, cómo le ha ido a cada alumno y el calentamiento aprobado. **«Imprimir o guardar como PDF»**, y **«Descargar CSV»** para una hoja de cálculo; con el modo proyector activo, te pregunta si la quieres «Con los nombres reales» (para la hoja del centro) o «Con los alias».
 - **Para mañana**: «Proponer calentamiento» te sugiere un ejercicio para empezar la próxima clase, según el error más repetido, y explica por qué. Puedes añadirle tus notas y aprobarlo o descartarlo. Hace falta que **al menos 2 alumnos** compartan un error; si no, te lo dice.
 
-## 4. Lo que hace la IA y lo que no
+## 5. Lo que hace la IA y lo que no
 
 - **El Tutor nunca da la solución.** Contesta con preguntas y pistas que van de lo general a lo concreto, y solo sube de nivel si el alumno vuelve a fallar. Si su respuesta revela la solución, el programa la cambia por una pista escrita por nosotros. Si la IA no responde, también usa esas pistas.
 - **El Diagnosticador propone, tú decides.** Elige entre los 6 errores típicos o «ninguno» (`other`). En nuestras pruebas acertó **31 de 32** casos claros, **7 de 7** ambiguos y **7 de 7** que no eran ningún error típico (`docs/eval-diagnosticador.md`, 2026-11-28). **Límite**: en los casos ambiguos se muestra **demasiado seguro** (confianza media de 0,98–0,99): no te avisa de que dudaba. Son casos escritos por el equipo, no alumnos reales. Antes de actuar, mira su código y la frase que lo justifica.
 - La IA **propone** explicaciones y calentamientos; no se aplica nada que no elijas tú.
 
-## 5. Privacidad
+## 6. Privacidad
 
-- **Qué se guarda**: el nombre que escribe cada alumno, sus intentos (código o predicción y la salida), sus mensajes con el Tutor, los diagnósticos y lo que tú eliges. Todo va en un archivo de tu ordenador (`data/*.db`), no en la nube. Para borrarlo todo, borra ese archivo.
+- **Qué se guarda**: el nombre que escribe cada alumno, sus intentos (código o predicción y la salida), sus mensajes con el Tutor, los diagnósticos, lo que tú eliges, tu horario de tutorías, los mensajes de alumnos y familias con tus respuestas, y la pizarra. De los códigos de familia solo se guarda una huella (no el código). Todo va en un archivo de tu ordenador (`data/*.db`), no en la nube. Para borrarlo todo, borra ese archivo.
+- **Las familias** solo ven lo de su hijo o hija, y solo mientras su código siga activo. Los mensajes de las tutorías **no se envían a OpenAI**: los lees tú.
 - **Qué se envía a OpenAI** para que funcione la IA: el ejercicio, el código o la predicción del alumno con su salida, lo que escribe al Tutor y los diagnósticos anteriores. Para las explicaciones, el código y la frase de algunos alumnos del grupo. **No se envían los nombres de los alumnos**, pero si un alumno escribe datos personales en el chat, sí saldrán.
 - El modo proyector solo afecta a la pantalla: los nombres reales siguen guardados.
