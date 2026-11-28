@@ -1,10 +1,14 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useMemo, useState } from "react";
+import { usePythonRunner } from "@/lib/pyodide/use-python-runner";
 import type { PublicExercise } from "@/lib/types";
+import { compararCodigo, resumenCambios } from "./cambios";
 import { EditorCodigo } from "./editor-codigo";
-import { BotonComprobar, ResultadoPanel, SalidaEsperada } from "./resultado-panel";
+import { FOCO } from "@/components/ui/estilos";
+import { BotonComprobar, ResultadoPanel, SalidaEsperada, Tecla } from "./resultado-panel";
 import { useComprobar } from "./use-comprobar";
+import { useVerAlAparecer } from "./use-ver-al-aparecer";
 
 type Props = {
   exercise: Extract<PublicExercise, { type: "fix" }>;
@@ -15,30 +19,77 @@ type Props = {
 /** «Arregla el bug»: edit the code, run it with Pyodide and compare with the expected output. */
 export function EjercicioFix({ exercise, nextExerciseId }: Props) {
   const [code, setCode] = useState(exercise.code);
+  // A new editor (key) with the original code: «Restaurar».
+  const [version, setVersion] = useState(0);
   const { check, checking, loading, verdict, notice } = useComprobar(exercise);
+  const { status } = usePythonRunner(); // the same runner useComprobar uses
+  const resultRef = useVerAlAparecer<HTMLDivElement>(verdict);
   const helpId = useId();
+  // «Cambia lo mínimo»: how many lines the student has touched, like an IDE's changes.
+  const resumen = useMemo(() => resumenCambios(compararCodigo(exercise.code, code).total), [exercise.code, code]);
+
+  function restaurar() {
+    setCode(exercise.code);
+    setVersion((current) => current + 1);
+  }
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4 sm:gap-5">
       <div className="flex flex-col gap-2">
         <EditorCodigo
+          key={version}
           initialCode={exercise.code}
           onChange={setCode}
           label="Código del ejercicio"
           describedBy={helpId}
+          estadoPython={status}
+          enfocar={version > 0}
+          onRun={() => {
+            if (!checking && !loading) void check(code);
+          }}
         />
-        <p id={helpId} className="text-xs text-zinc-500 dark:text-zinc-400">
-          Cambia lo mínimo para arreglarlo. Tab sangra la línea; para salir del editor con el teclado, pulsa Esc y
-          luego Tab.
-        </p>
+        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
+          <p id={helpId} className="text-xs text-zinc-600 dark:text-zinc-400">
+            Cambia lo mínimo para arreglarlo.
+            {/* Keyboard keys: not on touch screens. */}
+            <span className="hidden sm:inline">
+              {" "}
+              <Tecla>Tab</Tecla> sangra; <Tecla>Esc</Tecla> y luego <Tecla>Tab</Tecla> sale del editor;{" "}
+              <Tecla>Ctrl</Tecla> + <Tecla>Enter</Tecla> comprueba.
+            </span>
+          </p>
+          {resumen && (
+            <p className="flex shrink-0 items-center gap-2 text-xs text-zinc-700 dark:text-zinc-300">
+              <span className="flex items-center gap-1.5">
+                <span aria-hidden className="h-3 w-0.5 rounded-full bg-blue-600 dark:bg-blue-400" />
+                {resumen}
+              </span>
+              <span aria-hidden className="text-zinc-500 dark:text-zinc-400">
+                ·
+              </span>
+              <button
+                type="button"
+                onClick={restaurar}
+                className={`rounded font-semibold text-sky-800 underline-offset-2 hover:underline dark:text-sky-300 ${FOCO}`}
+              >
+                Restaurar el original
+              </button>
+            </p>
+          )}
+        </div>
       </div>
 
       <SalidaEsperada text={exercise.expectedOutput} />
-      <BotonComprobar onClick={() => check(code)} checking={checking} loading={loading} />
+      <BotonComprobar onClick={() => check(code)} checking={checking} loading={loading} atajo />
 
-      <div aria-live="polite" className="flex flex-col gap-3">
+      <div ref={resultRef} aria-live="polite" className="flex scroll-mb-6 flex-col gap-3">
         {verdict && (
-          <ResultadoPanel verdict={verdict} expectedOutput={exercise.expectedOutput} nextExerciseId={nextExerciseId} />
+          <ResultadoPanel
+            exerciseId={exercise.id}
+            verdict={verdict}
+            expectedOutput={exercise.expectedOutput}
+            nextExerciseId={nextExerciseId}
+          />
         )}
         {notice && (
           <p role="alert" className="text-sm text-red-600 dark:text-red-400">

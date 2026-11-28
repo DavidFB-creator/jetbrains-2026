@@ -7,18 +7,33 @@ import { GruposServidor } from "@/components/profesor/GruposServidor";
 import { InterruptorProyector } from "@/components/profesor/InterruptorProyector";
 import { MapaClase } from "@/components/profesor/MapaClase";
 import { ParaMananaServidor } from "@/components/profesor/ParaMananaServidor";
+import { BARRA, FOCO, FONDO } from "@/components/ui/estilos";
+import { fuenteCodigo, fuenteTexto } from "@/components/ui/fuentes";
+import { LogoRadar } from "@/components/ui/iconos";
+import { RadarIlustracion } from "@/components/ui/radar";
+import { BotonTema } from "@/components/ui/tema";
+import { ScriptTema } from "@/components/ui/tema-script";
 
 export const metadata: Metadata = { title: "Profesor · Radar de clase" };
 
-// Light, high-contrast colours on purpose: this screen is usually projected.
+// Same look as the student screens (canvas, title bar, panels, fonts). Light by
+// default whatever the system says: this screen is usually projected, and light
+// with high contrast reads best on a projector. The switch can still choose dark.
 export default function ProfesorPage() {
   return (
-    <main className="flex flex-1 flex-col gap-10 bg-zinc-50 px-6 py-8 text-zinc-950 sm:px-10">
+    // data-theme: light unless the teacher chose otherwise (ScriptTema, before React hydrates).
+    <main
+      data-tema-raiz
+      data-theme="light"
+      suppressHydrationWarning
+      className={`flex flex-1 flex-col ${FONDO} ${fuenteCodigo.variable} ${fuenteTexto.className}`}
+    >
+      <ScriptTema />
       {/* With the keyboard, the map has one stop per student: these links jump past it (#134).
           Hidden until they get the focus with the first Tab. */}
       <nav
         aria-label="Saltar a una sección"
-        className="sr-only focus-within:not-sr-only focus-within:flex focus-within:flex-wrap focus-within:gap-3"
+        className="sr-only focus-within:not-sr-only focus-within:flex focus-within:flex-wrap focus-within:gap-3 focus-within:p-3"
       >
         {[
           ["#atascados-titulo", "Atascados sin pedir ayuda"],
@@ -28,37 +43,65 @@ export default function ProfesorPage() {
           <a
             key={href}
             href={href}
-            className="rounded-md bg-white px-3 py-1.5 text-lg font-semibold text-sky-900 underline ring-2 ring-sky-700"
+            className="rounded-md bg-white px-3 py-1.5 text-lg font-semibold text-sky-900 underline ring-2 ring-sky-700 dark:bg-[#1b1c20] dark:text-sky-200 dark:ring-sky-400"
           >
             Ir a «{label}»
           </a>
         ))}
       </nav>
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-4xl font-bold tracking-tight">Mapa de la clase</h1>
-          <p className="mt-2 text-xl text-zinc-700">Quién va bien, quién está trabajando y quién se ha atascado.</p>
+
+      <header className={BARRA}>
+        <div className="mx-auto flex w-full max-w-[100rem] items-center gap-3 px-6 py-2.5 sm:px-10 md:py-3">
+          <LogoRadar className="size-7 shrink-0" />
+          <p className="text-sm font-semibold whitespace-nowrap text-zinc-300">Radar de clase</p>
+          <span aria-hidden className="h-4 w-px bg-white/15" />
+          <p className="flex-1 truncate text-sm font-semibold">Profesor</p>
+          <BotonTema />
         </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <ComoEntran />
-          <Link
-            href="/profesor/resumen"
-            className="rounded-full bg-white px-4 py-2 text-lg font-semibold text-sky-900 ring-2 ring-sky-700 hover:bg-sky-50"
-          >
-            Resumen de la clase
-          </Link>
-          {/* Projecting in class: hide the names (also with ?proyector=1). */}
-          <InterruptorProyector />
-        </div>
+        <div aria-hidden className="h-0.5 bg-linear-to-r from-sky-700 via-sky-400 to-cyan-300" />
       </header>
-      <MapaClase />
-      {/* While the saved explanations load, the groups already show (without them). */}
-      <Suspense fallback={<GruposClase />}>
-        <GruposServidor />
-      </Suspense>
-      <Suspense fallback={<p className="text-xl text-zinc-700">Cargando «Para mañana»…</p>}>
-        <ParaMananaServidor />
-      </Suspense>
+
+      <div className="mx-auto flex w-full max-w-[100rem] flex-1 flex-col gap-10 px-6 py-8 sm:px-10">
+        <div className="flex flex-wrap items-start justify-between gap-6">
+          <div className="flex items-center gap-5">
+            {/* The class on the radar: this screen is what gives the app its name. */}
+            <RadarIlustracion
+              className="hidden size-20 shrink-0 sm:block"
+              blips={[
+                { angulo: 35, distancia: 0.6, color: "#10b981" },
+                { angulo: 120, distancia: 0.8, color: "#f59e0b" },
+                { angulo: 200, distancia: 0.45, color: "#dc2626" },
+                { angulo: 290, distancia: 0.7, color: "#10b981" },
+              ]}
+            />
+            <div>
+              <h1 className="text-4xl font-bold tracking-tight">Mapa de la clase</h1>
+              <p className="mt-2 text-xl text-zinc-700 dark:text-zinc-300">
+                Quién va bien, quién está trabajando y quién se ha atascado.
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <ComoEntran />
+            <Link
+              href="/profesor/resumen"
+              className={`rounded-full bg-white px-4 py-2 text-lg font-semibold text-sky-900 ring-2 ring-sky-700 hover:bg-sky-50 dark:bg-[#1b1c20] dark:text-sky-200 dark:ring-sky-400 dark:hover:bg-sky-400/10 ${FOCO}`}
+            >
+              Resumen de la clase
+            </Link>
+            {/* Projecting in class: hide the names (also with ?proyector=1). */}
+            <InterruptorProyector />
+          </div>
+        </div>
+        <MapaClase />
+        {/* While the saved explanations load, the groups already show (without them). */}
+        <Suspense fallback={<GruposClase />}>
+          <GruposServidor />
+        </Suspense>
+        <Suspense fallback={<p className="text-xl text-zinc-700 dark:text-zinc-300">Cargando «Para mañana»…</p>}>
+          <ParaMananaServidor />
+        </Suspense>
+      </div>
     </main>
   );
 }

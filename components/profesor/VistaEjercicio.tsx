@@ -43,10 +43,10 @@ export function VistaEjercicio({
       }}
       className="m-0 ml-auto h-dvh max-h-dvh w-full max-w-3xl bg-transparent p-0 backdrop:bg-zinc-950/50"
     >
-      <div className="flex h-full flex-col bg-zinc-50 text-zinc-950 shadow-2xl">
-        <header className="flex items-start justify-between gap-4 border-b border-zinc-300 bg-white px-6 py-5">
+      <div className="flex h-full flex-col bg-zinc-50 text-zinc-950 shadow-2xl dark:bg-[#131417] dark:text-zinc-50">
+        <header className="flex items-start justify-between gap-4 border-b border-zinc-300 bg-white px-6 py-5 dark:border-white/10 dark:bg-[#1b1c20]">
           <div>
-            <p className="text-base font-medium text-zinc-600">Lo que ha respondido la clase</p>
+            <p className="text-base font-medium text-zinc-600 dark:text-zinc-400">Lo que ha respondido la clase</p>
             <h2 id="ejercicio-titulo" className="text-3xl font-bold tracking-tight">
               {exercise.title}
             </h2>
@@ -54,15 +54,15 @@ export function VistaEjercicio({
           <button
             type="button"
             onClick={() => dialogRef.current?.close()}
-            className="rounded-md bg-white px-4 py-2 text-lg font-semibold text-zinc-900 ring-1 ring-zinc-400 hover:bg-zinc-100"
+            className="rounded-md bg-white px-4 py-2 text-lg font-semibold text-zinc-900 ring-1 ring-zinc-400 hover:bg-zinc-100 dark:bg-[#1b1c20] dark:text-zinc-100 dark:ring-white/20 dark:hover:bg-white/[0.06]"
           >
-            Cerrar <span className="text-zinc-500">(Esc)</span>
+            Cerrar <span className="text-zinc-500 dark:text-zinc-400">(Esc)</span>
           </button>
         </header>
 
         <div className="flex-1 overflow-y-auto px-6 py-5">
           {status.kind === "loading" ? (
-            <p className="text-xl text-zinc-700" role="status">
+            <p className="text-xl text-zinc-700 dark:text-zinc-300" role="status">
               {status.failed ? "No se ha podido cargar el ejercicio. Reintentando…" : "Cargando el ejercicio…"}
             </p>
           ) : (
@@ -96,13 +96,13 @@ function Body({
     <div className="flex flex-col gap-6">
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-5">
         {figures.map(([label, value]) => (
-          <div key={label} className="flex flex-col rounded-lg bg-white p-3 ring-1 ring-zinc-300">
-            <dt className="order-2 text-base text-zinc-700">{label}</dt>
+          <div key={label} className="flex flex-col rounded-lg bg-white p-3 ring-1 ring-zinc-300 dark:bg-[#1b1c20] dark:ring-white/10">
+            <dt className="order-2 text-base text-zinc-700 dark:text-zinc-300">{label}</dt>
             <dd className="order-1 text-3xl font-bold tabular-nums">{value}</dd>
           </div>
         ))}
-        <div className="flex flex-col rounded-lg bg-white p-3 ring-1 ring-zinc-300">
-          <dt className="order-2 text-base text-zinc-700">intentos de media hasta resolverlo</dt>
+        <div className="flex flex-col rounded-lg bg-white p-3 ring-1 ring-zinc-300 dark:bg-[#1b1c20] dark:ring-white/10">
+          <dt className="order-2 text-base text-zinc-700 dark:text-zinc-300">intentos de media hasta resolverlo</dt>
           <dd className="order-1 text-3xl font-bold tabular-nums">
             {view.meanAttemptsToSolve === null ? "—" : String(view.meanAttemptsToSolve).replace(".", ",")}
           </dd>
@@ -114,7 +114,7 @@ function Body({
           {view.exercise.type === "predict" ? "Qué predijeron" : "Qué imprimió su última respuesta"}
         </h3>
         {view.groups.length === 0 ? (
-          <p className="text-lg text-zinc-700">Nadie lo ha intentado todavía.</p>
+          <p className="text-lg text-zinc-700 dark:text-zinc-300">Nadie lo ha intentado todavía.</p>
         ) : (
           <ul className="flex flex-col gap-4">
             {view.groups.map((group) => (
@@ -153,41 +153,41 @@ function Group({
   const hideCorrect = projector && group.correct;
   return (
     <article
-      className={`flex flex-col gap-3 rounded-xl bg-white p-5 ring-1 ${group.correct ? "ring-2 ring-emerald-700" : "ring-zinc-300"}`}
+      className={`flex flex-col gap-3 rounded-xl bg-white p-5 ring-1 dark:bg-[#1b1c20] ${group.correct ? "ring-2 ring-emerald-700 dark:ring-emerald-400" : "ring-zinc-300 dark:ring-white/10"}`}
     >
       <header className="flex flex-wrap items-center gap-3">
         <span className="text-3xl font-bold tabular-nums">{n}</span>
-        <span className="text-lg text-zinc-700">{n === 1 ? "alumno" : "alumnos"}</span>
+        <span className="text-lg text-zinc-700 dark:text-zinc-300">{n === 1 ? "alumno" : "alumnos"}</span>
         {group.correct && (
           <span className="rounded-full bg-emerald-700 px-3 py-0.5 text-base font-semibold text-white">
             <span aria-hidden>✓ </span>Salida correcta
           </span>
         )}
-        {group.label && <span className="text-lg font-semibold text-zinc-900">{group.label}</span>}
+        {group.label && <span className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">{group.label}</span>}
       </header>
 
       {group.output !== null &&
         (hideCorrect && predict ? (
-          <p className="text-base italic text-zinc-700">La predicción correcta no se muestra en modo proyector.</p>
+          <p className="text-base italic text-zinc-700 dark:text-zinc-300">La predicción correcta no se muestra en modo proyector.</p>
         ) : (
-          <pre className="overflow-x-auto rounded-md bg-zinc-100 p-3 font-mono text-base text-zinc-900 ring-1 ring-zinc-200">
+          <pre className="overflow-x-auto rounded-md bg-zinc-100 p-3 font-(family-name:--font-codigo) [font-variant-ligatures:none] text-base text-zinc-900 ring-1 ring-zinc-200 dark:bg-white/[0.06] dark:text-zinc-100 dark:ring-white/[0.07]">
             {group.output}
           </pre>
         ))}
 
       {group.diagnosis && (
-        <p className="text-base text-zinc-800">
+        <p className="text-base text-zinc-800 dark:text-zinc-200">
           <span className="font-semibold">Diagnóstico más frecuente:</span> {group.diagnosis}
         </p>
       )}
 
       {group.example !== null &&
         (hideCorrect ? (
-          <p className="text-base italic text-zinc-700">El código correcto no se muestra en modo proyector.</p>
+          <p className="text-base italic text-zinc-700 dark:text-zinc-300">El código correcto no se muestra en modo proyector.</p>
         ) : (
           <details>
-            <summary className="cursor-pointer text-base font-semibold text-zinc-900">Un ejemplo de código</summary>
-            <pre className="mt-2 overflow-x-auto rounded-md bg-zinc-900 p-3 font-mono text-base text-zinc-50">
+            <summary className="cursor-pointer text-base font-semibold text-zinc-900 dark:text-zinc-100">Un ejemplo de código</summary>
+            <pre className="mt-2 overflow-x-auto rounded-md bg-zinc-900 p-3 font-(family-name:--font-codigo) [font-variant-ligatures:none] text-base text-zinc-50 dark:bg-[#131417] dark:ring-1 dark:ring-white/10">
               {group.example}
             </pre>
           </details>
@@ -203,7 +203,7 @@ function Group({
                 type="button"
                 onClick={() => onOpenStudent(student)}
                 title="Ver su ficha"
-                className="rounded px-1 underline decoration-zinc-400 underline-offset-4 hover:bg-violet-50 hover:decoration-violet-700"
+                className="rounded px-1 underline decoration-zinc-400 underline-offset-4 hover:bg-violet-50 hover:decoration-violet-700 dark:decoration-zinc-500 dark:hover:bg-violet-400/10 dark:hover:decoration-violet-400"
               >
                 {nameOf(student)}
               </button>

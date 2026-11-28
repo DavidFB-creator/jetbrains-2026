@@ -1,5 +1,8 @@
 "use client";
 
+import { CabeceraPanel } from "@/components/ui/cabecera-panel";
+import { ISLA } from "@/components/ui/estilos";
+import { IconoTutor } from "@/components/ui/iconos";
 import type { StuckWithoutHelp } from "@/lib/clase/atascados";
 import type { MapStudent } from "@/lib/clase/mapa";
 import { Anuncio, useAnuncio } from "./Anuncio";
@@ -36,21 +39,24 @@ export function AtascadosSinAyuda({
   return (
     <section
       aria-labelledby="atascados-titulo"
-      className="rounded-xl border-l-8 border-orange-600 bg-white p-5 ring-1 ring-zinc-300"
+      className={`${ISLA} border-t-[3px] border-t-orange-600 p-5 dark:border-t-orange-400`}
     >
       <Anuncio text={news} />
-      <h2 id="atascados-titulo" tabIndex={-1} className="text-2xl font-bold text-zinc-950">
-        Atascados sin pedir ayuda {list && <span className="tabular-nums text-zinc-600">({list.length})</span>}
-      </h2>
-      <p className="mb-3 text-base text-zinc-700">
-        Han fallado 3 veces el mismo ejercicio y no han escrito al Tutor en él
-      </p>
+      <CabeceraPanel
+        icono={<IconoTutor />}
+        tesela="bg-orange-100 text-orange-700 dark:bg-orange-400/15 dark:text-orange-300"
+        descripcion="Han fallado 3 veces el mismo ejercicio y no han escrito al Tutor en él"
+      >
+        <h2 id="atascados-titulo" tabIndex={-1} className="text-2xl font-bold text-zinc-950 dark:text-zinc-50">
+          Atascados sin pedir ayuda {list && <span className="tabular-nums text-zinc-600 dark:text-zinc-400">({list.length})</span>}
+        </h2>
+      </CabeceraPanel>
       {!list || !now ? (
-        <p className="text-lg text-zinc-700">
+        <p className="text-lg text-zinc-700 dark:text-zinc-300">
           {status.kind === "loading" && status.failed ? "No se puede conectar. Reintentando…" : "Cargando…"}
         </p>
       ) : list.length === 0 ? (
-        <p className="text-lg text-zinc-700">Nadie está atascado sin haber pedido ayuda.</p>
+        <p className="text-lg text-zinc-700 dark:text-zinc-300">Nadie está atascado sin haber pedido ayuda.</p>
       ) : (
         <ul className="flex flex-col gap-3">
           {list.map(({ student, exercises }) => (
@@ -59,15 +65,15 @@ export function AtascadosSinAyuda({
                 type="button"
                 onClick={() => onOpen(student)}
                 title={`Ver la ficha de ${nameOf(student)}`}
-                className="rounded-md px-2 py-1 text-left text-xl font-semibold text-zinc-950 underline decoration-zinc-400 decoration-2 underline-offset-4 hover:bg-violet-50 hover:decoration-violet-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700"
+                className="rounded-md px-2 py-1 text-left text-xl font-semibold text-zinc-950 underline decoration-zinc-400 decoration-2 underline-offset-4 hover:bg-violet-50 hover:decoration-violet-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 dark:text-zinc-50 dark:decoration-zinc-500 dark:hover:bg-violet-400/10 dark:hover:decoration-violet-400 dark:focus-visible:ring-violet-400"
               >
                 {nameOf(student)}
               </button>
-              <ul className="mt-0.5 flex px-2 flex-col gap-0.5 text-base text-zinc-800">
+              <ul className="mt-0.5 flex px-2 flex-col gap-0.5 text-base text-zinc-800 dark:text-zinc-200">
                 {exercises.map((e) => (
                   <li key={e.exerciseId}>
                     <span className="font-medium">{e.title}</span> · {since(e.stuckSince, now)}
-                    {e.diagnosis && <span className="block text-zinc-700">Último diagnóstico: {e.diagnosis}</span>}
+                    {e.diagnosis && <span className="block text-zinc-700 dark:text-zinc-300">Último diagnóstico: {e.diagnosis}</span>}
                   </li>
                 ))}
               </ul>

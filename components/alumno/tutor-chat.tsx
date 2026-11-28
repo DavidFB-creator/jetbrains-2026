@@ -3,7 +3,9 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { MAX_MESSAGE_LENGTH } from "@/app/api/tutor/limites";
 import { TUTOR_OPENING } from "@/lib/ai/tutor-escalera";
-import { FOCO } from "./estilos";
+import { APARECE, BOTON_PRIMARIO, CABECERA_ISLA, CAMPO, ISLA, TITULO_ISLA } from "@/components/ui/estilos";
+import { IconoEnviar } from "@/components/ui/iconos";
+import { RadarTutor } from "@/components/ui/radar";
 import { onProposal, tutorMessageSent } from "./tutor-enlace";
 
 export type ChatMessage = { role: "student" | "tutor"; text: string };
@@ -95,28 +97,35 @@ export function TutorChat({ exerciseId, initialMessages, hasFailed }: Props) {
   return (
     <section
       aria-labelledby={`${inputId}-title`}
-      className="flex h-full max-h-[36rem] min-h-80 flex-col rounded-lg border border-zinc-200 dark:border-zinc-800"
+      className={`flex h-full max-h-[38rem] min-h-96 flex-col overflow-hidden ${ISLA}`}
     >
-      <header className="border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
-        <h2 id={`${inputId}-title`} className="font-medium">
-          Tutor
-        </h2>
-        <p className="text-xs text-zinc-500 dark:text-zinc-400">Te ayuda con preguntas y pistas, no con la solución.</p>
+      <header className={CABECERA_ISLA}>
+        <div className="flex items-center gap-2.5">
+          {/* The Tutor's face is the app's radar: it sweeps while the Tutor thinks. */}
+          <RadarTutor pensando={sending} className="size-6" />
+          <h2 id={`${inputId}-title`} className={TITULO_ISLA}>
+            Tutor
+          </h2>
+        </div>
+        <p className="text-xs text-zinc-600 dark:text-zinc-400">Pistas, nunca la solución</p>
       </header>
 
-      <div ref={logRef} role="log" aria-live="polite" className="flex flex-1 flex-col gap-2 overflow-y-auto p-4">
+      <div ref={logRef} role="log" aria-live="polite" className="flex flex-1 flex-col gap-2.5 overflow-y-auto p-4">
         {shown.length === 0 && (
-          <p className="m-auto max-w-56 text-center text-sm text-zinc-500 dark:text-zinc-400">
-            Si te atascas, escríbeme qué crees que pasa y lo pensamos juntos.
-          </p>
+          <div className="m-auto flex max-w-60 flex-col items-center gap-3 text-center">
+            <RadarTutor className="size-10" />
+            <p className="text-sm text-zinc-600 dark:text-zinc-400">
+              Soy tu tutor. Si te atascas, cuéntame qué crees que pasa y lo pensamos juntos. La solución la pones tú.
+            </p>
+          </div>
         )}
         {shown.map((message, index) => (
           <p
             key={index}
-            className={`max-w-[85%] rounded-lg px-3 py-2 text-sm whitespace-pre-wrap ${
+            className={`max-w-[85%] rounded-lg px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap ${APARECE} ${
               message.role === "student"
-                ? "self-end bg-indigo-600 text-white"
-                : "self-start bg-zinc-100 text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100"
+                ? "self-end bg-sky-700 text-white"
+                : "self-start bg-zinc-100 text-zinc-900 dark:bg-white/[0.06] dark:text-zinc-100"
             }`}
           >
             <span className="sr-only">{message.role === "student" ? "Tú: " : "Tutor: "}</span>
@@ -124,16 +133,15 @@ export function TutorChat({ exerciseId, initialMessages, hasFailed }: Props) {
           </p>
         ))}
         {sending && (
-          <p className="self-start rounded-lg bg-zinc-100 px-3 py-2 text-sm text-zinc-600 italic dark:bg-zinc-800 dark:text-zinc-300">
-            El tutor está pensando
-            <span aria-hidden className="motion-safe:animate-pulse">
-              …
-            </span>
+          <p
+            className={`self-start rounded-lg bg-zinc-100 px-3 py-2 text-sm text-zinc-600 italic dark:bg-white/[0.06] dark:text-zinc-300 ${APARECE}`}
+          >
+            El tutor está pensando…
           </p>
         )}
       </div>
 
-      <form onSubmit={send} className="flex flex-col gap-2 border-t border-zinc-200 p-3 dark:border-zinc-800">
+      <form onSubmit={send} className="flex flex-col gap-2 border-t border-zinc-200 p-3 dark:border-white/[0.07]">
         <label htmlFor={inputId} className="sr-only">
           Mensaje para el tutor
         </label>
@@ -146,7 +154,7 @@ export function TutorChat({ exerciseId, initialMessages, hasFailed }: Props) {
           rows={2}
           maxLength={MAX_MESSAGE_LENGTH}
           placeholder="Escribe aquí. Enter envía; Mayús + Enter, salto de línea."
-          className="resize-none rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+          className={`resize-none text-sm ${CAMPO}`}
         />
         {error && (
           <p role="alert" className="text-sm text-red-600 dark:text-red-400">
@@ -156,8 +164,9 @@ export function TutorChat({ exerciseId, initialMessages, hasFailed }: Props) {
         <button
           type="submit"
           aria-disabled={sending || draft.trim() === ""}
-          className={`self-end rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-indigo-600 ${FOCO}`}
+          className={`${BOTON_PRIMARIO} self-end px-4 py-2 text-sm`}
         >
+          <IconoEnviar className="size-4" />
           Enviar
         </button>
       </form>

@@ -11,9 +11,10 @@ import {
   moveLine,
   type ParsonsLine,
 } from "./parsons";
-import { FOCO } from "./estilos";
-import { BotonComprobar, ResultadoPanel, SalidaEsperada } from "./resultado-panel";
+import { CODIGO, FOCO } from "@/components/ui/estilos";
+import { BotonComprobar, ResultadoPanel, SalidaEsperada, Tecla } from "./resultado-panel";
 import { useComprobar } from "./use-comprobar";
+import { useVerAlAparecer } from "./use-ver-al-aparecer";
 
 type Props = {
   exercise: Extract<PublicExercise, { type: "parsons" }>;
@@ -28,6 +29,7 @@ export function EjercicioParsons({ exercise, nextExerciseId }: Props) {
   const [dragFrom, setDragFrom] = useState<number | null>(null);
   const [dropAt, setDropAt] = useState<number | null>(null);
   const { check, checking, loading, verdict, notice } = useComprobar(exercise);
+  const resultRef = useVerAlAparecer<HTMLDivElement>(verdict);
   const helpId = useId();
   // What the last button did, for screen readers: the focus stays on the same button, so nothing else is said.
   const [announcement, setAnnouncement] = useState("");
@@ -74,12 +76,27 @@ export function EjercicioParsons({ exercise, nextExerciseId }: Props) {
   }
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-col gap-2">
-        <p id={helpId} className="text-xs text-zinc-500 dark:text-zinc-400">
-          Arrastra las líneas para ordenarlas, o usa ↑ ↓ para moverlas y ← → para la sangría.
+    // Ctrl + Enter (⌘ + Enter) on any line button checks, like in the other exercises.
+    <div
+      className="flex flex-col gap-4 sm:gap-5"
+      onKeyDown={(event) => {
+        if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+          event.preventDefault();
+          if (!checking && !loading) void check(buildProgram(lines));
+        }
+      }}
+    >
+      <div className="flex flex-col gap-1.5 sm:gap-2">
+        <p id={helpId} className="text-xs text-zinc-600 dark:text-zinc-400">
+          {/* On touch screens lines cannot be dragged: only the buttons. */}
+          <span className="hidden sm:inline">Arrastra las líneas para ordenarlas, o usa</span>
+          <span className="sm:hidden">Usa</span> ↑ ↓ para moverlas y ← → para la sangría.
+          <span className="hidden sm:inline">
+            {" "}
+            <Tecla>Ctrl</Tecla> + <Tecla>Enter</Tecla> comprueba.
+          </span>
         </p>
-        <ol aria-label="Líneas del programa" aria-describedby={helpId} className="flex flex-col gap-1">
+        <ol aria-label="Líneas del programa" aria-describedby={helpId} className="flex flex-col gap-1.5 sm:gap-2">
           {lines.map((line, index) => (
             <li
               key={line.id}
@@ -99,24 +116,24 @@ export function EjercicioParsons({ exercise, nextExerciseId }: Props) {
                 setDropAt(null);
               }}
               // Code first, whole: when it and the buttons do not fit on one line, the buttons wrap below.
-              className={`flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border bg-white px-2 py-1.5 dark:bg-zinc-900 ${
+              className={`flex flex-nowrap items-center gap-x-2 gap-y-1 rounded-lg border sm:flex-wrap bg-zinc-50 px-2 py-1.5 transition-colors sm:px-2.5 sm:py-2 dark:bg-[#131417] ${
                 dropAt === index && dragFrom !== index
-                  ? "border-indigo-500"
-                  : "border-zinc-200 dark:border-zinc-800"
+                  ? "border-sky-500 ring-3 ring-sky-500/20"
+                  : "border-zinc-200 hover:border-zinc-300 dark:border-white/[0.07] dark:hover:border-white/15"
               } ${dragFrom === index ? "opacity-50" : ""}`}
             >
-              <span className="flex max-w-full grow items-center gap-2">
-                <span aria-hidden className="shrink-0 cursor-grab select-none px-1 text-zinc-400">
+              <span className="flex min-w-0 max-w-full grow items-center gap-2">
+                <span aria-hidden className="shrink-0 cursor-grab select-none px-1 text-zinc-500 max-sm:hidden dark:text-zinc-400">
                   ⠿
                 </span>
-                <code className="overflow-x-auto font-mono text-sm whitespace-pre">
+                <code className={`overflow-x-auto text-[13px] whitespace-pre sm:text-sm ${CODIGO}`}>
                   {/* Screen readers skip the spaces: say the indentation in words. */}
                   {line.indent > 0 && <span className="sr-only">({indentText(line.indent)}) </span>}
                   <span aria-hidden>{INDENT.repeat(line.indent)}</span>
                   {line.text}
                 </code>
               </span>
-              <span className="ml-auto flex shrink-0 gap-1">
+              <span className="ml-auto flex shrink-0 gap-0.5 sm:gap-1">
                 <BotonLinea
                   line={line}
                   action="outdent"
@@ -155,11 +172,18 @@ export function EjercicioParsons({ exercise, nextExerciseId }: Props) {
       </div>
 
       <SalidaEsperada text={exercise.expectedOutput} />
-      <BotonComprobar onClick={() => check(buildProgram(lines))} checking={checking} loading={loading} />
+      <BotonComprobar onClick={() => check(buildProgram(lines))} checking={checking} loading={loading} atajo />
 
-      <div aria-live="polite" className="flex flex-col gap-3">
-        {/* A wrong order shows what the program printed; the expected output is already above. */}
-        {verdict && <ResultadoPanel verdict={verdict} nextExerciseId={nextExerciseId} />}
+      <div ref={resultRef} aria-live="polite" className="flex scroll-mb-6 flex-col gap-3">
+        {/* A wrong order is compared line by line with the expected output, which is already above. */}
+        {verdict && (
+          <ResultadoPanel
+            exerciseId={exercise.id}
+            verdict={verdict}
+            expectedOutput={exercise.expectedOutput}
+            nextExerciseId={nextExerciseId}
+          />
+        )}
         {notice && (
           <p role="alert" className="text-sm text-red-600 dark:text-red-400">
             {notice}
@@ -206,7 +230,7 @@ function BotonLinea({
       disabled={disabled}
       aria-label={`${BUTTON[action].label} «${line.text}»`}
       title={`${BUTTON[action].label} la línea`}
-      className={`h-8 w-8 rounded-md text-zinc-600 hover:bg-zinc-100 disabled:opacity-30 dark:text-zinc-300 dark:hover:bg-zinc-800 ${FOCO}`}
+      className={`size-6 rounded-md text-sm font-semibold sm:size-8 sm:rounded-lg sm:text-base text-zinc-700 transition-colors hover:bg-sky-50 hover:text-sky-800 disabled:opacity-30 disabled:hover:bg-transparent dark:text-zinc-300 dark:hover:bg-sky-400/10 dark:hover:text-sky-200 ${FOCO}`}
     >
       {BUTTON[action].symbol}
     </button>

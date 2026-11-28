@@ -118,13 +118,13 @@ export function useMapRows(map: ClassMap | null, nameOf: (s: MapStudent) => stri
 export function ControlesMapa({ state }: { state: MapRows }) {
   const { view, moved, rows, total } = state;
   return (
-    <div className="mb-4 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl bg-white p-4 text-lg ring-1 ring-zinc-300">
+    <div className="mb-4 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl bg-white p-4 text-lg ring-1 ring-zinc-300 dark:bg-[#1b1c20] dark:ring-white/10">
       <label className="flex items-center gap-2">
-        <span className="font-semibold text-zinc-950">Ordenar por</span>
+        <span className="font-semibold text-zinc-950 dark:text-zinc-50">Ordenar por</span>
         <select
           value={view.sort}
           onChange={(e) => state.choose(e.target.value as MapSort)}
-          className="rounded-md bg-white px-3 py-1.5 text-lg text-zinc-950 ring-1 ring-zinc-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700"
+          className="rounded-md bg-white px-3 py-1.5 text-lg text-zinc-950 ring-1 ring-zinc-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 dark:bg-[#1b1c20] dark:text-zinc-50 dark:ring-white/20 dark:focus-visible:ring-violet-400"
         >
           {MAP_SORTS.map((sort) => (
             <option key={sort} value={sort}>
@@ -138,9 +138,9 @@ export function ControlesMapa({ state }: { state: MapRows }) {
           type="checkbox"
           checked={view.onlyStuck}
           onChange={(e) => state.setOnlyStuck(e.target.checked)}
-          className="h-5 w-5 accent-violet-700"
+          className="h-5 w-5 accent-violet-700 dark:accent-violet-400"
         />
-        <span className="text-zinc-950">Solo con algún atascado</span>
+        <span className="text-zinc-950 dark:text-zinc-50">Solo con algún atascado</span>
       </label>
       <div className="flex flex-wrap items-center gap-3">
         <Boton
@@ -148,18 +148,18 @@ export function ControlesMapa({ state }: { state: MapRows }) {
           inactive={moved === 0}
           onClick={state.reorder}
           aria-describedby="mapa-reordenar"
-          className="rounded-md bg-white px-3 py-1.5 text-base font-semibold text-violet-800 ring-1 ring-violet-700 hover:bg-violet-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+          className="rounded-md bg-white px-3 py-1.5 text-base font-semibold text-violet-800 ring-1 ring-violet-700 hover:bg-violet-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 dark:bg-[#1b1c20] dark:text-violet-300 dark:ring-violet-400 dark:hover:bg-violet-400/10"
         >
           Reordenar
         </Boton>
-        <span id="mapa-reordenar" className="text-base text-zinc-700">
+        <span id="mapa-reordenar" className="text-base text-zinc-700 dark:text-zinc-300">
           {moved === 0
             ? "El orden está al día"
             : `${moved} ${moved === 1 ? "fila cambiaría" : "filas cambiarían"} de sitio`}
         </span>
       </div>
       {view.onlyStuck && (
-        <p className="w-full text-base text-zinc-700">
+        <p className="w-full text-base text-zinc-700 dark:text-zinc-300">
           Se muestran {rows.length} de {total} alumnos.
         </p>
       )}

@@ -7,9 +7,12 @@ import { usePythonRunner } from "@/lib/pyodide/use-python-runner";
 import type { PublicExercise } from "@/lib/types";
 import { saveAttempt, useAfterAttempt } from "./intento";
 import { checkPrediction, explanationMessage, type RealOutput } from "./prediccion";
-import { FOCO } from "./estilos";
-import { BotonComprobar, Caja, Correcto, Salida } from "./resultado-panel";
+import { PestanaArchivo } from "./archivo";
+import { CAMPO, CODIGO, FOCO, HUECO } from "@/components/ui/estilos";
+import { IconoTutor } from "@/components/ui/iconos";
+import { BotonComprobar, Caja, Correcto, Salida, Tecla } from "./resultado-panel";
 import { onTutorMessageSent, proposeToTutor } from "./tutor-enlace";
+import { useVerAlAparecer } from "./use-ver-al-aparecer";
 
 type Props = {
   exercise: Extract<PublicExercise, { type: "predict" }>;
@@ -44,6 +47,7 @@ export function EjercicioPredict({ exercise, nextExerciseId, pendingPrediction }
   const proposedFor = useRef(-1);
   const inputId = useId();
   const lockId = useId();
+  const resultRef = useVerAlAparecer<HTMLDivElement>(checked);
 
   // Back after a reload with a wrong prediction to explain: show its real output again.
   useEffect(() => {
@@ -107,13 +111,16 @@ export function EjercicioPredict({ exercise, nextExerciseId, pendingPrediction }
   }
 
   return (
-    <div className="flex flex-col gap-5">
-      <pre className="overflow-x-auto rounded-lg bg-zinc-100 p-4 font-mono text-sm dark:bg-zinc-900">
-        <code>{exercise.code}</code>
-      </pre>
+    <div className="flex flex-col gap-4 sm:gap-5">
+      <div className={`overflow-hidden ${HUECO}`}>
+        <PestanaArchivo detalle="Solo lectura" />
+        <pre className={`overflow-x-auto p-3 text-sm sm:p-4 ${CODIGO}`}>
+          <code>{exercise.code}</code>
+        </pre>
+      </div>
 
       <div className="flex flex-col gap-2">
-        <label htmlFor={inputId} className="text-sm font-medium">
+        <label htmlFor={inputId} className="text-sm font-semibold">
           ¿Qué imprimirá? Escribe cada línea de la salida en una línea.
         </label>
         <textarea
@@ -123,10 +130,21 @@ export function EjercicioPredict({ exercise, nextExerciseId, pendingPrediction }
             setPrediction(event.target.value);
             if (notice) setNotice(null);
           }}
+          onKeyDown={(event) => {
+            // Ctrl + Enter (⌘ + Enter): check, like Run in an IDE. Enter alone is a new line.
+            if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+              event.preventDefault();
+              if (!checking && !mustExplain) void check();
+            }
+          }}
+          aria-describedby={`${inputId}-atajo`}
           rows={Math.min(10, Math.max(3, prediction.split("\n").length + 1))}
           spellCheck={false}
-          className="rounded-lg border border-zinc-300 bg-white p-3 font-mono text-sm text-zinc-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100"
+          className={`${CAMPO} p-3 text-sm ${CODIGO}`}
         />
+        <p id={`${inputId}-atajo`} className="hidden text-xs text-zinc-600 sm:block dark:text-zinc-400">
+          <Tecla>Ctrl</Tecla> + <Tecla>Enter</Tecla> comprueba.
+        </p>
       </div>
 
       {/* The server checks the prediction: Comprobar never waits for Pyodide. */}
@@ -136,6 +154,7 @@ export function EjercicioPredict({ exercise, nextExerciseId, pendingPrediction }
         loading={false}
         disabled={mustExplain}
         describedBy={mustExplain ? lockId : undefined}
+        atajo
       />
       {mustExplain && (
         <p id={lockId} className="-mt-3 text-sm text-zinc-600 dark:text-zinc-400">
@@ -143,10 +162,12 @@ export function EjercicioPredict({ exercise, nextExerciseId, pendingPrediction }
         </p>
       )}
 
-      <div aria-live="polite" className="flex flex-col gap-3">
+      <div ref={resultRef} aria-live="polite" className="flex scroll-mb-6 flex-col gap-3">
         {checked &&
           (checked.passed ? (
-            <Correcto nextExerciseId={nextExerciseId}>Has acertado lo que imprime el programa.</Correcto>
+            <Correcto nextExerciseId={nextExerciseId} semilla={exercise.id}>
+              Has acertado lo que imprime el programa.
+            </Correcto>
           ) : real?.kind === "failed" ? (
             <Caja tone="amber" title="No es lo que imprime">
               <p className="mt-1 text-sm text-zinc-700 dark:text-zinc-300">
@@ -197,8 +218,8 @@ function Explicar({ mustExplain, onAsk }: { mustExplain: boolean; onAsk: () => v
     );
   }
   return (
-    <div className="mt-3 flex flex-col gap-2 border-t border-amber-200 pt-3 dark:border-amber-900">
-      <p className="font-medium text-amber-900 dark:text-amber-200">¿Por qué crees que sale esto?</p>
+    <div className="mt-3 flex flex-col gap-2 border-t border-amber-300/70 pt-3 dark:border-amber-400/25">
+      <p className="font-semibold text-amber-900 dark:text-amber-200">¿Por qué crees que sale esto?</p>
       <p className="text-sm text-zinc-700 dark:text-zinc-300">
         Cuéntaselo al Tutor. En el chat tienes una pregunta preparada con lo que esperabas y lo que sale: cámbiala si
         quieres y envíala. Después podrás volver a comprobar.
@@ -206,8 +227,9 @@ function Explicar({ mustExplain, onAsk }: { mustExplain: boolean; onAsk: () => v
       <button
         type="button"
         onClick={onAsk}
-        className={`self-start rounded-lg border border-amber-300 px-3 py-1.5 text-sm font-medium text-amber-900 hover:bg-amber-100 dark:border-amber-800 dark:text-amber-200 dark:hover:bg-amber-900 ${FOCO}`}
+        className={`inline-flex items-center gap-2 self-start rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-sm font-semibold text-amber-900 transition-colors hover:bg-amber-100 dark:border-amber-400/40 dark:bg-transparent dark:text-amber-200 dark:hover:bg-amber-400/15 ${FOCO}`}
       >
+        <IconoTutor className="size-4" />
         Escribir al Tutor
       </button>
     </div>
