@@ -64,6 +64,7 @@ describe("POST /api/tutor", () => {
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toEqual({ reply: hints[0], hintLevel: 1 });
 
+    // No failed attempt yet: no opening question is saved.
     const rows = await db.select().from(schema.tutorMessages);
     expect(rows.map((row) => [row.role, row.text])).toEqual([
       ["student", "¿por qué no sale el 5?"],

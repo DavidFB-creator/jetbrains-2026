@@ -4,7 +4,7 @@ import { db, schema } from "@/lib/db";
 import { getMisconceptions } from "@/lib/exercises";
 import type { Diagnosis, Exercise } from "@/lib/types";
 import { generateTutorReply, type TutorModel, type TutorReply } from "./tutor";
-import { nextHintLevel, type HintLevel } from "./tutor-escalera";
+import { nextHintLevel, TUTOR_OPENING, type HintLevel } from "./tutor-escalera";
 
 export type TutorDeps = {
   model: TutorModel;
@@ -91,16 +91,25 @@ export async function answerStudent(
   deps: TutorDeps,
 ): Promise<TutorReply> {
   const { studentId, exercise, message } = input;
-  const level = await hintLevelFor(studentId, exercise.id);
+  const [level, previous, before] = await Promise.all([
+    hintLevelFor(studentId, exercise.id),
+    getConversation(studentId, exercise.id),
+    lastAttempt(studentId, exercise.id),
+  ]);
 
+  // The student is answering the opening question the chat showed after a failure: keep it.
+  if (previous.length === 0 && before && !before.passed) {
+    await db
+      .insert(schema.tutorMessages)
+      .values({ studentId, exerciseId: exercise.id, role: "tutor", text: TUTOR_OPENING });
+  }
   await db.insert(schema.tutorMessages).values({ studentId, exerciseId: exercise.id, role: "student", text: message });
 
   // Without AI, or if it fails, the latest stored diagnosis is still the student's memory.
   const diagnosis =
     (await deps.diagnose(studentId, exercise.id).catch(() => null)) ?? (await latestDiagnosis(studentId, exercise.id));
-  const [conversation, attempt, misconceptions] = await Promise.all([
+  const [conversation, misconceptions] = await Promise.all([
     getConversation(studentId, exercise.id),
-    lastAttempt(studentId, exercise.id),
     getMisconceptions(),
   ]);
 
@@ -110,7 +119,7 @@ export async function answerStudent(
       hintLevel: level,
       diagnosis,
       misconceptionName: misconceptions.find((m) => m.id === diagnosis?.category)?.name ?? null,
-      lastAttempt: attempt,
+      lastAttempt: before,
       conversation,
     },
     deps.model,

@@ -2,6 +2,9 @@
 
 export type HintLevel = 1 | 2 | 3;
 
+/** After a failure the Tutor asks before it hints. Saved (without level) when the student answers it. */
+export const TUTOR_OPENING = "Parece que todavía no sale. ¿Qué crees que está pasando?";
+
 /**
  * Level for the Tutor's next reply. It starts at 1 and only goes up, one step
  * at a time, when the student is still stuck: they have checked again and

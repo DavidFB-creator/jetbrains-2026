@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { pushTestSchema } from "@/lib/db/testing";
 import { parseExercise } from "@/lib/exercises";
 import { fixRaw, hints } from "@/lib/exercises/test-fixtures";
+import { TUTOR_OPENING } from "./tutor-escalera";
 import { answerStudent, getConversation } from "./tutor-servicio";
 
 const exercise = parseExercise(fixRaw);
@@ -39,6 +40,8 @@ describe("answerStudent", () => {
     );
     expect(reply).toEqual({ reply: "¿Qué número esperabas ver al final?", hintLevel: 1, source: "model" });
     await expect(getConversation(STUDENT, exercise.id)).resolves.toEqual([
+      // The opening question the chat showed after the failure is kept too.
+      { role: "tutor", text: TUTOR_OPENING, hintLevel: null },
       { role: "student", text: "¿Por qué no sale el 5?", hintLevel: null },
       { role: "tutor", text: "¿Qué número esperabas ver al final?", hintLevel: 1 },
     ]);

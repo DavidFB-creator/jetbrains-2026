@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { MAX_MESSAGE_LENGTH } from "@/app/api/tutor/limites";
+import { TUTOR_OPENING } from "@/lib/ai/tutor-escalera";
 
 export type ChatMessage = { role: "student" | "tutor"; text: string };
 
@@ -13,9 +14,6 @@ type Props = {
   hasFailed: boolean;
 };
 
-/** Opening of the Tutor after a failure: it asks before it hints. Not saved, it is the same for everyone. */
-export const OPENING = "Parece que todavía no sale. ¿Qué crees que está pasando?";
-
 /** Chat with the Tutor, next to the exercise. Questions and hints, never the solution. */
 export function TutorChat({ exerciseId, initialMessages, hasFailed }: Props) {
   const [messages, setMessages] = useState<ChatMessage[]>(initialMessages);
@@ -26,7 +24,7 @@ export function TutorChat({ exerciseId, initialMessages, hasFailed }: Props) {
   const inputId = useId();
 
   const shown: ChatMessage[] =
-    messages.length === 0 && hasFailed ? [{ role: "tutor", text: OPENING }] : messages;
+    messages.length === 0 && hasFailed ? [{ role: "tutor", text: TUTOR_OPENING }] : messages;
 
   useEffect(() => {
     logRef.current?.scrollTo({ top: logRef.current.scrollHeight });
