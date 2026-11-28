@@ -77,15 +77,16 @@ Todos los comandos se han probado con `npm run build && npm run start`. La últi
    Di: «con el código solo, parecía un despiste de uno; al hablar con el Tutor, el Diagnosticador entiende el error de fondo y lo cambia. No es un diagnóstico de un solo disparo». Cierra la ficha.
 
    En las 5 pruebas con la clave real (#86 y `docs/evidencias.md`) cambió siempre de `off_by_one` a `range_includes_end`, pero con confianza 0,99–1,00 en los dos: **no digas que «gana confianza»**, porque ya la tenía alta. Si un día no cambia, la ficha de Laura sirve igual: enseña la lista de diagnósticos de cada intento y cada mensaje.
-3. **Errores agrupados**: «6 alumnos creen que `range(n)` incluye `n`». Abre los ejemplos: el código real de cada alumno y la frase del Diagnosticador que lo justifica.
-4. Lanza en la terminal 2, **antes** de pedir explicaciones, para que las dos esperas coincidan:
+3. **Errores agrupados**: «5 alumnos creen que `range(n)` incluye `n`» (di el número que veas: 5 o 6 según la ejecución). Abre los ejemplos: el código real de cada alumno y la frase del Diagnosticador que lo justifica.
+4. Pulsa **«Pedir otras propuestas»** (o «Proponer explicaciones» si no lo hiciste antes). En unos 4 s salen tres opciones: analogía, dibujo y ejemplo. Elige una y guárdala. Remarca la regla: **la IA propone, el profesor decide**.
+5. **«Lo he explicado».** Di: «ahora el profesor lo explica a la clase con esta analogía». Pulsa **«Lo he explicado»** en la tarjeta del grupo (#95). Debajo sale «Explicado a las … · desde entonces, **0 de 5** lo han resuelto»: se guarda quién estaba en el grupo en ese momento.
+6. Lanza en la terminal 2:
 
    ```bash
-   npm run seed:clase -- --resolver 1
+   npm run seed:clase -- --resolver 2 --grupo range_includes_end --speed 10 --tutor 0
    ```
 
-5. Pulsa **«Pedir otras propuestas»** (o «Proponer explicaciones» si no lo hiciste antes). En unos 4 s salen tres opciones: analogía, dibujo y ejemplo. Elige una y guárdala. Remarca la regla: **la IA propone, el profesor decide**.
-6. Mientras tanto, a los 6–12 s del resolutor, un alumno del grupo lo resuelve y el número baja en pantalla sin recargar (el panel se refresca cada 3 s). Di: «el profesor explica, la clase avanza, y lo ve en directo».
+   En unos 2 s, dos alumnos del grupo lo resuelven. Como mucho 3 s después, sin recargar, la tarjeta dice «**2 de 5** lo han resuelto» y el grupo baja de 5 a 3. Di: «el profesor no solo ve el error: ve si su explicación ha servido». Si quieres rematarlo, abre la ficha de uno de los dos: pone «Lo resolvió después de que explicaras a la clase "Cree que range(n) incluye n" a las …».
 7. **«Para mañana»**: pulsa «Pedir otra propuesta». En unos 3 s la IA propone un calentamiento para el error más repetido y explica por qué. Pulsa «Aprobar».
 
 ### 4:00–5:00 · Cómo lo hicimos
@@ -104,6 +105,7 @@ Todos los comandos se han probado con `npm run build && npm run start`. La últi
 | **Pyodide no carga** | «Comprobar» no puede ejecutar el código en los ejercicios de arreglar y ordenar. | Usa un ejercicio de **predecir la salida** («¿Desde dónde cuenta range?»): el servidor da el veredicto sin Pyodide (#65). Si la predicción falla, «Comprobar» se bloquea hasta que el alumno le escribe al Tutor por qué cree que sale eso: la pregunta ya viene escrita en el chat, solo hay que enviarla (#81). Aprovéchalo: es otra forma de enseñar que no se puede copiar la respuesta. |
 | **El seed tarda o falla** | Los grupos salen vacíos o pequeños. | Vuelve a lanzarlo sin `--speed` (tarda más, pero carga menos la IA). Si no hay IA, el mapa se llena igual, pero sin grupos. |
 | **El resolutor no encuentra grupo** | `✘ El panel no tiene grupos…` | Comprueba que el seed terminó con «0 errores» y que `/api/salud?ia=1` da `"responde":true`. |
+| **El resolutor falla durante «Lo he explicado»** (por ejemplo, no conecta) | La tarjeta se queda en «0 de N». | Pulsa **«Deshacer»** (probado por la API: borra la marca al momento): la tarjeta vuelve a estar como antes, con el botón «Lo he explicado», y no queda ninguna marca. Cuéntalo de palabra («desde aquí, el profesor verá cuántos lo resuelven después») y sigue con «Para mañana». |
 
 ## Ensayo cronometrado
 
@@ -122,15 +124,18 @@ Hecho el 2026-11-28, con la clave real (`gpt-5.6-luna`, esfuerzo `low`), sobre `
 | Alumno: «Comprobar» que aprueba | < 0,1 s |
 | Profesor: abrir la ficha de Laura | < 0,1 s |
 | Profesor: «Pedir otras propuestas» (explicaciones) | 3,5 s |
-| Profesor: `--resolver 1` hasta que lo resuelve | 12 s (+ hasta 3 s hasta que se refresca el panel) |
+| Profesor: `--resolver 1` hasta que lo resuelve | 12 s (+ hasta 3 s hasta que se refresca el panel). Ya no está en el guion: lo sustituye «Lo he explicado» |
+| Profesor: «Lo he explicado» (`POST /api/clase/explicado`), 2026-11-28 17:58 | < 0,1 s → «0 de 5» |
+| Profesor: `--resolver 2 --grupo range_includes_end --speed 10 --tutor 0`, 2026-11-28 17:58 | 2,2 s y 1,7 s en dos pruebas (+ hasta 3 s de refresco) → «2 de 5» y «2 de 3»; el grupo bajó de 5 a 3 y de 3 a 1 |
+| Profesor: «Deshacer» (`DELETE /api/clase/explicado`) | < 0,1 s → la marca desaparece |
 | Profesor: «Pedir otra propuesta» (para mañana) | 2,9 s |
 
 **Por bloques:**
 - **Alumno (1:30):** unos 6 s de espera en total. Cabe de sobra.
-- **Profesor (2:00):** unos 22 s de espera si se hace todo en serie. Es el bloque con más pasos (mapa, ficha, grupos, explicaciones, resolutor y «Para mañana»), así que es el que más riesgo tiene de pasarse.
+- **Profesor (2:00):** con «Lo he explicado», unos **12 s** de espera en serie: 4 s de explicaciones, unos 2 s del resolutor más hasta 3 s de refresco, y 3 s de «Para mañana». Antes eran unos 22 s, porque `--resolver 1` sin `--speed` tardaba 12 s. Es el bloque con más pasos (mapa, ficha, grupos, explicaciones, «Lo he explicado» y «Para mañana»), así que sigue siendo el que más riesgo tiene de pasarse.
 
 **Si el bloque del profesor se pasa de tiempo**, recortad en este orden:
-1. Lanzad el resolutor justo antes de pedir explicaciones, como dice el paso 4, para que los 12 s coincidan con los 4 s de las explicaciones. Así se ahorran unos 10 s.
+1. Usad siempre `--speed 10` en el resolutor (paso 6): con `--speed 1`, resolver a 2 alumnos tardó 24,5 s en la prueba.
 2. No editéis la explicación: elegid una y guardadla.
 3. En «Para mañana», enseñad la propuesta que guardasteis en la preparación en vez de pedir otra. Se ahorran 3 s y un clic.
 4. Si aun así no da, quitad el mapa como paso aparte: «Necesitan apoyo» y «Van sobrados» se ven mientras se abre la ficha.
