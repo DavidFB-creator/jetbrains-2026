@@ -251,6 +251,7 @@ Lo hace el **revisor** (con permiso de los humanos) en cuanto aprueba una PR, o 
 
 - `.agent-tmp/rol` dice qué rol tiene la sesión, y `.agent-tmp/pausa` que está parada a propósito, con el motivo. Los hooks de `.claude/settings.json` los usan para no dejar parar a un agente en silencio y para avisar al humano (`agents/avisar.sh`, notificación de escritorio).
 - Si un agente necesita a un humano, además de avisar, pone el label `needs-human` en la PR o issue afectada. Buscad ese label de vez en cuando: `gh issue list --label needs-human` y `gh pr list --label needs-human`.
+- El label `manual` marca issues y PR que hace una persona a mano (por ejemplo, el rediseño del alumno, #94). `next.mjs` las salta para los agentes de desarrollo, y el revisor solo actúa cuando esa persona escribe @alvaroelpob en ellas: revisa si se lo pide, sin tocar su código, o contesta su pregunta con un comentario `<!-- agent-reply -->`.
 
 ### Llamadas a la IA
 
