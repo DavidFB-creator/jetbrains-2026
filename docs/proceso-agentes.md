@@ -10,11 +10,11 @@ Cuatro agentes de Claude de desarrollo (uno por persona y rol) y un agente revis
 
 ## En cifras
 
-- **73 PR** (70 fusionadas) y **318 commits** en `main`.
-- **63 issues**: 16 del backlog inicial y **47 abiertas durante el desarrollo**.
-- **70 rondas de review** del agente revisor en 63 PR: 55 aprobadas a la primera y **8 con cambios pedidos**.
+- **73 PR** (72 fusionadas) y **325 commits** en `main`.
+- **64 issues**: 16 del backlog inicial y **48 abiertas durante el desarrollo**.
+- **71 rondas de review** del agente revisor en 63 PR: 55 aprobadas a la primera y **8 con cambios pedidos**.
 - **4 comentarios humanos** en las PR (además de las reviews y las respuestas de los agentes).
-- **Fusiones**: 70 PR fusionadas. GitHub no distingue si fusionó el agente o el humano: el revisor usa la misma cuenta (`alvaroelpob`). Desde que el revisor deja el marcador `agent-merge` al fusionar, lleva **35**; las anteriores no se pueden atribuir.
+- **Fusiones**: 72 PR fusionadas. GitHub no distingue si fusionó el agente o el humano: el revisor usa la misma cuenta (`alvaroelpob`). Desde que el revisor deja el marcador `agent-merge` al fusionar, lleva **37**; las anteriores no se pueden atribuir.
 
 ## Roles
 
@@ -23,7 +23,7 @@ Cuatro agentes de Claude de desarrollo (uno por persona y rol) y un agente revis
 | `core` | Base de datos, API de ejercicios e intentos y Diagnosticador | 24 | 15 |
 | `alumno` | Pantalla del alumno, Pyodide y Tutor | 12 | 13 |
 | `profesor` | Panel del profesor, grupos, explicaciones y «Para mañana» | 16 | 17 |
-| `contenido` | Ejercicios, errores típicos, alumnos simulados y evaluación | 19 | 18 |
+| `contenido` | Ejercicios, errores típicos, alumnos simulados y evaluación | 19 | 19 |
 | revisor | Prueba cada PR, pide cambios, abre issues y fusiona las que aprueba | — | — |
 | humanos | Dirigen, deciden contratos, permisos y prioridades, y comentan | — | — |
 
@@ -37,7 +37,7 @@ Cuatro agentes de Claude de desarrollo (uno por persona y rol) y un agente revis
 - **#105** docs(content): show «Lo he explicado» in demo, slides and evidence · 2 rondas · aprobada
 - **#120** feat(seed): add students stuck in one exercise, with and without asking · 2 rondas · aprobada
 - **#126** docs(content): add one-page demo cheat sheet · 2 rondas · aprobada
-- **#132** feat(content): add per-agent comparison, findings and human decisions to process report · 1 ronda
+- **#132** feat(content): add per-agent comparison, findings and human decisions to process report · 2 rondas · aprobada
 
 ## Issues abiertas durante el desarrollo
 
@@ -86,10 +86,11 @@ No estaban en el backlog inicial: salieron de las reviews, de probar la app y de
 - **#122** [FIX] «Atascados sin pedir ayuda» se llena a los 5 minutos: criterio solo para el aviso · role:profesor · cerrada · abierta por `alvaroelpob`
 - **#124** [DEMO] Chuleta de una página para el escenario, con «Cómo entran los alumnos» · role:contenido · cerrada · abierta por `alvaroelpob`
 - **#127** [UX] Los scripts no enseñan la traza de pila en los errores esperados · role:core · cerrada · abierta por `alvaroelpob`
-- **#128** [DOCS] Proceso con agentes: comparativa por agente, hallazgos del revisor y decisiones humanas · role:contenido · abierta · abierta por `alvaroelpob`
+- **#128** [DOCS] Proceso con agentes: comparativa por agente, hallazgos del revisor y decisiones humanas · role:contenido · cerrada · abierta por `alvaroelpob`
 - **#131** [EVAL] ¿Se puede calibrar la confianza del Diagnosticador con el prompt? Medirlo sin cambiar la app · role:core · abierta · abierta por `alvaroelpob`
 - **#134** [A11Y] Pasada de accesibilidad del panel del profesor y del resumen · role:profesor · abierta · abierta por `alvaroelpob`
-- **#135** [DEMO] Guion y chuleta al día con el criterio nuevo de «Atascados sin pedir ayuda» · role:contenido · abierta · abierta por `alvaroelpob`
+- **#135** [DEMO] Guion y chuleta al día con el criterio nuevo de «Atascados sin pedir ayuda» · role:contenido · cerrada · abierta por `alvaroelpob`
+- **#137** [DOCS] Presentación al día: lo nuevo del profesor, el proceso con datos y los límites · role:contenido · abierta · abierta por `alvaroelpob`
 
 ## Comparativa por agente
 
@@ -100,7 +101,7 @@ Cada rol lo lleva un agente de desarrollo. «Respuesta»: tiempo medio desde una
 | `core` | 24 (24) | 18 | 1 | 2 min (1) | 3,9 | backlog 4, DEMO 2, EVAL 2, FEAT 2, CI 1, DOCS 1, FIX 1, TEST 1, UX 1 |
 | `alumno` | 12 (12) | 12 | 1 | 2 min (1) | 4,3 | FIX 5, backlog 4, A11Y 1, DESIGN 1, PEDAGOGÍA 1, UX 1 |
 | `profesor` | 16 (16) | 16 | 0 | — | 3,8 | FIX 6, backlog 4, FEAT 4, UX 2, A11Y 1 |
-| `contenido` | 19 (17) | 24 | 6 | 2 min (5) | 4,1 | DOCS 7, DEMO 5, backlog 4, EVAL 1, FIX 1 |
+| `contenido` | 19 (19) | 25 | 6 | 2 min (6) | 4,2 | DOCS 8, DEMO 5, backlog 4, EVAL 1, FIX 1 |
 
 ## Problemas encontrados al revisar o probar
 
@@ -221,6 +222,6 @@ Lo que GitHub registra: los labels `needs-human` (un agente se bloquea y pide a 
 | #126 | docs(content): add one-page demo cheat sheet | contenido | 2 | fusionada |
 | #129 | fix(core): hide stack traces on expected errors in scripts | core | 1 | fusionada |
 | #130 | fix(profesor): count only repeated failures without asking in the stuck notice | profesor | 1 | fusionada |
-| #132 | feat(content): add per-agent comparison, findings and human decisions to process report | contenido | 1 | abierta |
+| #132 | feat(content): add per-agent comparison, findings and human decisions to process report | contenido | 2 | fusionada |
 | #133 | docs(agents): describe the stuck notice criterion in flujo | core | — | fusionada |
-| #136 | docs(content): update demo docs for the new stuck-without-help criterion | contenido | 1 | abierta |
+| #136 | docs(content): update demo docs for the new stuck-without-help criterion | contenido | 1 | fusionada |

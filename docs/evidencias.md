@@ -87,14 +87,14 @@ Una sección por cada criterio del enunciado (`vault/jetbrains-reto.md`, «Judgi
 
 **En la demo**: el minuto 4:00–5:00 de `docs/demo.md`. Detalle completo en **`docs/proceso-agentes.md`**, regenerado hoy con `npm run docs:proceso`.
 
-| Evidencia | Comando o PR | Medido el 2026-11-28, 18:40 |
+| Evidencia | Comando o PR | Medido el 2026-11-28, 19:03 |
 |---|---|---|
-| Volumen | `npm run docs:proceso` | **67 PR** (65 fusionadas) y **296 commits** en `main`; **58 issues**, 16 del backlog y **42 abiertas durante el desarrollo** |
-| Reviews | ídem | **63 rondas** del agente revisor en 57 PR: 51 aprobadas a la primera y **6 con cambios pedidos** |
+| Volumen | `npm run docs:proceso` | **73 PR** (72 fusionadas) y **325 commits** en `main`; **64 issues**, 16 del backlog y **48 abiertas durante el desarrollo** |
+| Reviews | ídem | **71 rondas** del agente revisor en 63 PR: 55 aprobadas a la primera y **8 con cambios pedidos** |
 | Varios agentes | `agents/FLUJO.md` | 4 agentes de desarrollo (core, alumno, profesor y contenido) y 1 revisor, coordinados solo por GitHub |
 | No se acepta todo | #32 (el filtro del Tutor dejaba pasar «Imprime 0, 1 y 2»: cambios pedidos y arreglado en una ronda), #40 y #62 (problemas encontrados al probar la app) | ver cada PR o issue |
 | Los agentes también discuten | #66 y #82: el agente no aplicó un punto 🟢 porque el checklist ya estaba completo, y el revisor reconoció su error en la ronda siguiente | ver los comentarios `agent-fix` y `agent-review` |
-| Quién fusiona | ídem | 65 fusiones con la misma cuenta (`alvaroelpob`), que comparten el revisor y su humano. Con el marcador `agent-merge`, el revisor lleva **30**. Las anteriores no se pueden atribuir |
+| Quién fusiona | ídem | 72 fusiones con la misma cuenta (`alvaroelpob`), que comparten el revisor y su humano. Con el marcador `agent-merge`, el revisor lleva **37**. Las anteriores no se pueden atribuir |
 | Uso de JetBrains Air y comparación con Junie | — | **sin medir**: el repositorio no lo registra. Lo tiene que contar el equipo (`PLAN.md`, §10) |
 
 ---
