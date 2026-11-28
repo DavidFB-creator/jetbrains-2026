@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { FOCO } from "./estilos";
 import type { Verdict } from "./resultado";
 
 type Props = {
@@ -57,7 +58,7 @@ export function Correcto({ children, nextExerciseId }: { children: ReactNode; ne
       {nextExerciseId && (
         <Link
           href={`/alumno?ejercicio=${encodeURIComponent(nextExerciseId)}`}
-          className="mt-3 inline-block text-sm font-medium text-indigo-700 underline-offset-4 hover:underline dark:text-indigo-300"
+          className={`mt-3 inline-block rounded text-sm font-medium text-indigo-700 underline-offset-4 hover:underline dark:text-indigo-300 ${FOCO}`}
         >
           Siguiente ejercicio →
         </Link>
@@ -86,23 +87,38 @@ export function Salida({ title, text }: { title: string; text: string }) {
     <div className="flex min-w-0 flex-col gap-1">
       <h4 className="text-xs font-medium text-zinc-500 dark:text-zinc-400">{title}</h4>
       <pre className="overflow-x-auto rounded bg-white/70 p-2 font-mono text-sm dark:bg-black/30">
-        {text === "" ? <span className="text-zinc-400 italic">(nada)</span> : text}
+        {text === "" ? <span className="text-zinc-500 italic dark:text-zinc-400">(nada)</span> : text}
       </pre>
     </div>
   );
 }
 
-type BotonProps = { onClick: () => void; checking: boolean; loading: boolean; disabled?: boolean };
+type BotonProps = {
+  onClick: () => void;
+  checking: boolean;
+  loading: boolean;
+  disabled?: boolean;
+  /** Id of the text that says why the button is not available. */
+  describedBy?: string;
+};
 
-/** «Comprobar», with the Pyodide loading state next to it. */
-export function BotonComprobar({ onClick, checking, loading, disabled = false }: BotonProps) {
+/**
+ * «Comprobar», with the Pyodide loading state next to it. While it is not
+ * available it uses `aria-disabled`, not `disabled`: a disabled button loses
+ * the keyboard focus, and the student would be sent back to the top of the page.
+ */
+export function BotonComprobar({ onClick, checking, loading, disabled = false, describedBy }: BotonProps) {
+  const unavailable = checking || loading || disabled;
   return (
     <div className="flex flex-wrap items-center gap-3">
       <button
         type="button"
-        onClick={onClick}
-        disabled={checking || loading || disabled}
-        className="rounded-lg bg-indigo-600 px-5 py-2.5 font-medium text-white hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-60"
+        onClick={() => {
+          if (!unavailable) onClick();
+        }}
+        aria-disabled={unavailable}
+        aria-describedby={describedBy}
+        className={`rounded-lg bg-indigo-600 px-5 py-2.5 font-medium text-white hover:bg-indigo-500 aria-disabled:cursor-not-allowed aria-disabled:opacity-60 aria-disabled:hover:bg-indigo-600 ${FOCO}`}
       >
         {checking ? "Comprobando…" : loading ? "Cargando Python…" : "Comprobar"}
       </button>

@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { MAX_MESSAGE_LENGTH } from "@/app/api/tutor/limites";
 import { TUTOR_OPENING } from "@/lib/ai/tutor-escalera";
+import { FOCO } from "./estilos";
 import { onProposal, tutorMessageSent } from "./tutor-enlace";
 
 export type ChatMessage = { role: "student" | "tutor"; text: string };
@@ -123,8 +124,11 @@ export function TutorChat({ exerciseId, initialMessages, hasFailed }: Props) {
           </p>
         ))}
         {sending && (
-          <p className="self-start rounded-lg bg-zinc-100 px-3 py-2 text-sm text-zinc-500 italic motion-safe:animate-pulse dark:bg-zinc-800 dark:text-zinc-400">
-            El tutor está pensando…
+          <p className="self-start rounded-lg bg-zinc-100 px-3 py-2 text-sm text-zinc-600 italic dark:bg-zinc-800 dark:text-zinc-300">
+            El tutor está pensando
+            <span aria-hidden className="motion-safe:animate-pulse">
+              …
+            </span>
           </p>
         )}
       </div>
@@ -151,8 +155,8 @@ export function TutorChat({ exerciseId, initialMessages, hasFailed }: Props) {
         )}
         <button
           type="submit"
-          disabled={sending || draft.trim() === ""}
-          className="self-end rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-50"
+          aria-disabled={sending || draft.trim() === ""}
+          className={`self-end rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-indigo-600 ${FOCO}`}
         >
           Enviar
         </button>

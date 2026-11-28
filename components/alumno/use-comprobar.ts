@@ -22,6 +22,8 @@ export function useComprobar(exercise: { id: string; expectedOutput: string }) {
 
   async function check(program: string) {
     setChecking(true);
+    // Clear the last result: the same verdict twice in a row is announced again.
+    setVerdict(null);
     setNotice(null);
     let result: RunResult;
     try {

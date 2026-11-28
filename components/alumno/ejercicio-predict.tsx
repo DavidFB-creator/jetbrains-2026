@@ -7,6 +7,7 @@ import { usePythonRunner } from "@/lib/pyodide/use-python-runner";
 import type { PublicExercise } from "@/lib/types";
 import { saveAttempt, useAfterAttempt } from "./intento";
 import { checkPrediction, explanationMessage, type RealOutput } from "./prediccion";
+import { FOCO } from "./estilos";
 import { BotonComprobar, Caja, Correcto, Salida } from "./resultado-panel";
 import { onTutorMessageSent, proposeToTutor } from "./tutor-enlace";
 
@@ -42,6 +43,7 @@ export function EjercicioPredict({ exercise, nextExerciseId, pendingPrediction }
   const lastCheck = useRef(0);
   const proposedFor = useRef(-1);
   const inputId = useId();
+  const lockId = useId();
 
   // Back after a reload with a wrong prediction to explain: show its real output again.
   useEffect(() => {
@@ -82,6 +84,7 @@ export function EjercicioPredict({ exercise, nextExerciseId, pendingPrediction }
     const id = ++lastCheck.current;
     setChecking(true);
     setNotice(null);
+    setChecked(null);
     const saved = await checkPrediction(
       { exerciseId: exercise.id, prediction },
       {
@@ -127,9 +130,15 @@ export function EjercicioPredict({ exercise, nextExerciseId, pendingPrediction }
       </div>
 
       {/* The server checks the prediction: Comprobar never waits for Pyodide. */}
-      <BotonComprobar onClick={check} checking={checking} loading={false} disabled={mustExplain} />
+      <BotonComprobar
+        onClick={check}
+        checking={checking}
+        loading={false}
+        disabled={mustExplain}
+        describedBy={mustExplain ? lockId : undefined}
+      />
       {mustExplain && (
-        <p className="-mt-3 text-sm text-zinc-600 dark:text-zinc-400">
+        <p id={lockId} className="-mt-3 text-sm text-zinc-600 dark:text-zinc-400">
           Para volver a comprobar, primero cuéntale al Tutor por qué crees que sale esto.
         </p>
       )}
@@ -197,7 +206,7 @@ function Explicar({ mustExplain, onAsk }: { mustExplain: boolean; onAsk: () => v
       <button
         type="button"
         onClick={onAsk}
-        className="self-start rounded-lg border border-amber-300 px-3 py-1.5 text-sm font-medium text-amber-900 hover:bg-amber-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 dark:border-amber-800 dark:text-amber-200 dark:hover:bg-amber-900"
+        className={`self-start rounded-lg border border-amber-300 px-3 py-1.5 text-sm font-medium text-amber-900 hover:bg-amber-100 dark:border-amber-800 dark:text-amber-200 dark:hover:bg-amber-900 ${FOCO}`}
       >
         Escribir al Tutor
       </button>
