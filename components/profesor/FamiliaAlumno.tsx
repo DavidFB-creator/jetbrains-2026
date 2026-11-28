@@ -117,7 +117,10 @@ async function classAddress(): Promise<string> {
 
 /** Prints only the family's sheet, from a hidden frame: the panel stays as it is. */
 function printSheet(html: string) {
+  // The previous sheet's frame, if «afterprint» never came: at most one at a time.
+  for (const old of document.querySelectorAll("iframe[data-hoja-familia]")) old.remove();
   const frame = document.createElement("iframe");
+  frame.dataset.hojaFamilia = "";
   frame.setAttribute("aria-hidden", "true");
   frame.tabIndex = -1;
   frame.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0";
