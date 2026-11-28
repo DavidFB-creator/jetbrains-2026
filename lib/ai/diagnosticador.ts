@@ -41,28 +41,67 @@ const rawSchema = z.object({
   evidence: z.string(),
 });
 
-const INSTRUCTIONS = `Eres el Diagnosticador de Radar de clase, una herramienta para clases de programación en Python (bucles y range).
+/** Rule 2 of the prompt the app uses. */
+const CONFIDENCE_RULE = `2. confidence: de 0 a 1. Con poca evidencia, sé prudente. Si los diagnósticos anteriores del alumno apuntan al mismo error, puedes subirla. Si la nueva evidencia los contradice, cambia de categoría y bájala.`;
+
+/**
+ * Rule 2 of the «calibrado» variant (#131), only for the evaluation: explicit criteria for
+ * the confidence. Its examples are not cases of the evaluation (lib/seed/attempts*.json).
+ */
+const CALIBRATED_CONFIDENCE_RULE = `2. confidence: de 0 a 1, y calibrada: si dices 0.9, de cada 10 casos como este tendrías que acertar 9.
+   - 0.85 o más solo si la respuesta muestra un único error típico y nada apunta a otro: por ejemplo, el alumno lo explica en su mensaje, o la salida solo se explica por ese error.
+   - Entre 0.5 y 0.65 si el caso es ambiguo, es decir, si se cumple alguna de estas: la misma respuesta encaja con dos errores típicos; no hay ningún mensaje del alumno que aclare qué pensaba; la salida no distingue entre las explicaciones posibles. Elige igualmente la categoría más probable.
+   - Menos de 0.5 si casi no hay evidencia (respuesta vacía, una errata, un cambio que no tiene que ver con bucles ni range); entonces suele ser "other".
+   - Si los diagnósticos anteriores del alumno apuntan al mismo error, puedes subirla un poco. Si la nueva evidencia los contradice, cambia de categoría y bájala.
+   Ejemplos:
+   - Ejercicio «imprime los múltiplos de 3 del 3 al 30», respuesta for i in range(3, 30, 3): print(i), sin mensaje. Encaja con range_includes_end y con off_by_one, y la salida no los distingue: la categoría que veas más probable, con confidence 0.55.
+   - Ejercicio «escribe 7 líneas», respuesta for i in range(1, 7), y el alumno dice «creía que range(1, 7) llegaba hasta el 7»: range_includes_end con confidence 0.9.`;
+
+const instructions = (confidenceRule: string) => `Eres el Diagnosticador de Radar de clase, una herramienta para clases de programación en Python (bucles y range).
 No hablas con el alumno: tu diagnóstico lo usan el sistema y el profesor.
 
 Tu tarea: identificar la idea equivocada de fondo que explica el error del alumno, no solo el síntoma. Usa el ejercicio, la respuesta del alumno, la salida de su código, su conversación con el Tutor y sus diagnósticos anteriores.
 
 Reglas:
 1. category: uno de los ids de la lista de errores típicos. Si ninguno encaja con claridad, usa "other".
-2. confidence: de 0 a 1. Con poca evidencia, sé prudente. Si los diagnósticos anteriores del alumno apuntan al mismo error, puedes subirla. Si la nueva evidencia los contradice, cambia de categoría y bájala.
+${confidenceRule}
 3. evidence: una sola frase en castellano, en tercera persona («El alumno…»), que cite su código o algo que haya dicho y describa lo que hace o cree. No digas cuál es el resultado o el comportamiento correcto (nada de «en vez de…» ni valores esperados), ni la solución, ni cómo arreglarlo: esta frase puede llegar al alumno.
 4. El error típico que trabaja el ejercicio es una pista, no una respuesta: decide por lo que ha hecho el alumno.`;
 
+/** The Diagnosticador's prompts. The app uses `actual`; `calibrado` is the experiment of #131. */
+export const DIAGNOSE_PROMPTS = {
+  actual: instructions(CONFIDENCE_RULE),
+  calibrado: instructions(CALIBRATED_CONFIDENCE_RULE),
+} as const;
+export type DiagnosePrompt = keyof typeof DIAGNOSE_PROMPTS;
+
+export const isDiagnosePrompt = (value: string): value is DiagnosePrompt => Object.hasOwn(DIAGNOSE_PROMPTS, value);
+
+/**
+ * `actual`, unless DIAGNOSTICADOR_PROMPT=calibrado. Only to measure the variant with a server
+ * (`demo:preparar`, #131); it is not in .env.example and nobody needs to set it.
+ */
+export function promptFromEnv(): DiagnosePrompt {
+  const value = process.env.DIAGNOSTICADOR_PROMPT?.trim() ?? "";
+  return isDiagnosePrompt(value) ? value : "actual";
+}
+
 /**
  * Diagnoses one attempt with the model. Throws if the AI is not configured or the call fails.
- * `ai` is only for the evaluation (scripts/eval-diagnosticador.ts), to try other efforts.
+ * `ai` and `prompt` are only for the evaluation (scripts/eval-diagnosticador.ts), to try other
+ * efforts and prompts.
  */
-export async function diagnose(input: DiagnoseInput, ai: AiClient | null = getAiClient()): Promise<Diagnosis> {
+export async function diagnose(
+  input: DiagnoseInput,
+  ai: AiClient | null = getAiClient(),
+  prompt: DiagnosePrompt = promptFromEnv(),
+): Promise<Diagnosis> {
   if (!ai) throw new AiUnavailableError();
 
   const response = await ai.client.responses.create({
     model: ai.model,
     ...reasoningParams(ai),
-    instructions: INSTRUCTIONS,
+    instructions: DIAGNOSE_PROMPTS[prompt],
     input: buildPrompt(input),
     text: { format: zodTextFormat(modelSchema, "diagnosis") },
   }, DIAGNOSE_REQUEST);
