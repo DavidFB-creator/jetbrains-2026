@@ -26,6 +26,7 @@
  */
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { aparienciaDesde } from "../alumnitos/apariencia";
 import { correctAnswer, planClass, type Action, type SeedAttempt, type SeedExercise } from "./plan";
 import { runPython } from "./python";
 import { runScript, UserError } from "../../scripts/errores";
@@ -65,9 +66,9 @@ function loadExercises(): SeedExercise[] {
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function post(url: string, body: unknown, cookie?: string): Promise<Response> {
+async function post(url: string, body: unknown, cookie?: string, method: "POST" | "PUT" = "POST"): Promise<Response> {
   return fetch(url, {
-    method: "POST",
+    method,
     headers: { "content-type": "application/json", ...(cookie ? { cookie } : {}) },
     body: JSON.stringify(body),
   });
@@ -91,6 +92,19 @@ async function main() {
   const stats = { students: 0, attempts: 0, solved: 0, tutor: 0, errors: 0 };
   const start = Date.now();
   console.log(`Clase simulada: ${plans.length} alumnos contra ${args.url} (velocidad ×${args.speed}, Tutor ≤ ${args.tutor})`);
+
+  // Each simulated student picks an alumnito (#214): varied, and always the same for the same name.
+  let alumnitosAvailable = true;
+  async function chooseAlumnito(cookie: string, name: string) {
+    if (!alumnitosAvailable) return;
+    const res = await post(`${args.url}/api/alumno/apariencia`, { appearance: aparienciaDesde(name) }, cookie, "PUT");
+    if (res.status === 404) {
+      alumnitosAvailable = false;
+      console.warn("⚠ /api/alumno/apariencia aún no existe: los alumnos se quedan con su alumnito por defecto.");
+      return;
+    }
+    if (!res.ok) throw new Error(`/api/alumno/apariencia respondió ${res.status}: ${await res.text()}`);
+  }
 
   async function act(cookie: string, action: Action, name: string) {
     await sleep(action.delayMs);
@@ -130,6 +144,7 @@ async function main() {
         const studentId = ((await res.json()) as { studentId: string }).studentId;
         const cookie = `studentId=${studentId}`;
         stats.students++;
+        await chooseAlumnito(cookie, plan.name);
         for (const action of plan.actions) await act(cookie, action, plan.name);
       } catch (error) {
         stats.errors++;
