@@ -1,0 +1,63 @@
+# Radar de clase
+
+Una herramienta para una clase de programación (bucles y `range` en Python). **El alumno** arregla, predice u ordena código, nunca lo escribe desde cero, y un Tutor de IA le guía con preguntas y pistas **sin darle la solución**. **El profesor** ve los errores de toda la clase agrupados por su causa de fondo, recibe propuestas de la IA para explicarlos y **decide él**.
+
+Reto **JetBrains «No code / Low code»**, HackEPS 2026.
+
+<!-- Imagen: poned aquí una captura del panel del profesor (/profesor con la clase simulada). En el repositorio no hay ninguna todavía. -->
+
+## Probarlo
+
+Hace falta Node 20.9 o superior (mejor una versión LTS) y una clave de OpenAI.
+
+```bash
+npm ci
+cp .env.example .env.local     # y rellena OPENAI_API_KEY y OPENAI_MODEL
+npm run demo:preparar          # base de datos, build, servidor, comprobación y una clase simulada
+```
+
+Al acabar enseña las dos direcciones:
+- **Profesor:** http://localhost:3000/profesor
+- **Alumno:** http://localhost:3000/alumno (sin sesión, te lleva a la portada para poner un nombre)
+
+Para pararlo: `npm run demo:parar`. Para una clase de verdad, sin alumnos inventados: `npm run demo:preparar -- --clase` (ver la [guía del profesor](docs/guia-profesor.md)).
+
+## Cómo encaja con el reto
+
+Una fila por cada criterio del jurado. Las cifras están en los documentos enlazados, con su fecha: aquí no se copian, para que no se queden viejas.
+
+| Criterio | Dónde está la evidencia |
+|---|---|
+| 1. Implementación y prueba de concepto | [Evidencias, criterio 1](docs/evidencias.md#1-implementación-y-prueba-de-concepto) · [guion de la demo](docs/demo.md) |
+| 2. Experiencia de usuario e interfaz | [Evidencias, criterio 2](docs/evidencias.md#2-experiencia-de-usuario-e-interfaz) · [guía para el profesor](docs/guia-profesor.md) |
+| 3. Innovación y creatividad | [Evidencias, criterio 3](docs/evidencias.md#3-innovación-y-creatividad) · [presentación](docs/presentacion.md) |
+| 4. Funcionalidades técnicas | [Evidencias, criterio 4](docs/evidencias.md#4-funcionalidades-técnicas) · [evaluación del Diagnosticador](docs/eval-diagnosticador.md) · [auditoría de los casos](docs/auditoria-casos.md) · [esfuerzo de razonamiento](docs/eval-esfuerzo.md) · [calibración](docs/eval-calibracion.md) · [carga](docs/carga.md) |
+| 5. Proceso de desarrollo con agentes | [Evidencias, criterio 5](docs/evidencias.md#5-proceso-de-desarrollo-con-agentes) · [proceso con agentes](docs/proceso-agentes.md) |
+| 6. Presentación | [Evidencias, criterio 6](docs/evidencias.md#6-presentación) · [presentación](docs/presentacion.md) · [chuleta de la demo](docs/chuleta-demo.md) |
+
+## Cómo se hizo
+
+Cuatro agentes de desarrollo (`core`, `alumno`, `profesor` y `contenido`) y un agente revisor, coordinados solo por GitHub: una issue, una rama y una PR por tarea, y una review por ronda. Los humanos dirigen: deciden los contratos, los permisos y las prioridades. El flujo está en [`agents/FLUJO.md`](agents/FLUJO.md), y lo que pasó, con datos de GitHub, en [`docs/proceso-agentes.md`](docs/proceso-agentes.md).
+
+### Desarrollo en JetBrains Air
+
+<!-- completar por los humanos -->
+
+## Límites conocidos
+
+Están contados, con sus cifras, en la [diapositiva de límites](docs/presentacion.md#9-límites-y-siguiente-paso) de la presentación.
+
+## Estructura
+
+```text
+app/          pantallas (/alumno, /profesor) y API (app/api/)
+components/   componentes del alumno y del profesor
+lib/ai/       Tutor, Diagnosticador y Analista de clase (OpenAI, solo en el servidor)
+lib/db/       SQLite
+lib/exercises/data/   ejercicios y lista de errores típicos (JSON)
+lib/seed/     clase simulada para la demo y casos de evaluación
+scripts/      demo:preparar, evaluaciones e informe del proceso
+docs/         guion, guía, evidencias, evaluaciones y presentación
+```
+
+El plan completo del producto está en [`PLAN.md`](PLAN.md).
