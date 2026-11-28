@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { firstBlocking, renderProceso, summarizePr, type GhIssue, type GhPr } from "./proceso-report";
+import { firstBlocking, mergeSplit, renderProceso, summarizePr, type GhIssue, type GhPr } from "./proceso-report";
 
 const changes = `<!-- agent-review round=1 sha=abc verdict=changes -->
 ## 🤖 Review · ronda 1 · Cambios necesarios
@@ -61,5 +61,41 @@ describe("renderProceso", () => {
     expect(md).toContain("  - 🔴 R1-1 `lib/ai/tutor-filtro.ts:30`: deja pasar «Imprime 0, 1 y 2».");
     expect(md).toContain("- **#33** [FIX] Grupos · role:profesor · cerrada · abierta por `rev`");
     expect(md).not.toContain("#3 [T03]");
+  });
+});
+
+describe("mergeSplit y el reparto de papeles", () => {
+  const merged = (number: number, mergedAt: string, mergedBy = "alvaro"): GhPr => ({
+    number,
+    title: `pr ${number}`,
+    state: "MERGED",
+    roles: [],
+    comments: [],
+    mergedAt,
+    mergedBy,
+  });
+  const list = [
+    merged(17, "2026-11-28T13:00:00Z"),
+    merged(56, "2026-11-28T15:00:00Z"),
+    merged(57, "2026-11-28T15:30:00Z"),
+    merged(58, "2026-11-28T16:00:00Z"),
+  ];
+
+  it("separa las fusiones de antes y de después de que el revisor pudiera fusionar", () => {
+    expect(mergeSplit(list, 56)).toEqual({ from: "2026-11-28T15:00:00Z", before: 2, after: 2, logins: ["alvaro"] });
+  });
+
+  it("sin la PR de referencia no inventa nada", () => {
+    expect(mergeSplit(list, 99)).toMatchObject({ from: null, after: 0 });
+  });
+
+  it("la introducción describe a agentes, revisor y humanos, y dice que GitHub no distingue quién fusionó", () => {
+    const md = renderProceso(list, [], { date: "2026-11-28", commits: 1, reviewerMergesFrom: 56 });
+    expect(md).toContain("- **Agentes de desarrollo**");
+    expect(md).toContain("desde la #56, fusiona las PR que aprueba, con permiso de los humanos.");
+    expect(md).toContain("- **Humanos**: dirigen y deciden lo importante");
+    expect(md).not.toContain("Los humanos dirigen, comentan y fusionan");
+    expect(md).toContain("**Fusiones**: 2 antes de que el revisor pudiera fusionar (#56) y **2 desde entonces**.");
+    expect(md).toContain("el revisor usa la misma cuenta (`alvaro`)");
   });
 });

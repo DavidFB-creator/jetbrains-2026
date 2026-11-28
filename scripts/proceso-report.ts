@@ -10,6 +10,10 @@ export type GhPr = {
   state: "OPEN" | "MERGED" | "CLOSED";
   roles: string[]; // from `role:*` labels
   comments: GhComment[];
+  /** ISO date, only for merged PR. */
+  mergedAt?: string | null;
+  /** Login of whoever merged it. */
+  mergedBy?: string | null;
 };
 export type GhIssue = { number: number; title: string; state: "OPEN" | "CLOSED"; author: string; roles: string[] };
 
@@ -69,7 +73,21 @@ const ROLES: [string, string][] = [
   ["contenido", "Ejercicios, errores típicos, alumnos simulados y evaluación"],
 ];
 
-export type ProcesoMeta = { date: string; commits: number };
+export type ProcesoMeta = {
+  date: string;
+  commits: number;
+  /** PR that let the reviewer merge the PR it approves (#56). Merges after it count as «since the reviewer merges». */
+  reviewerMergesFrom?: number;
+};
+
+/** Merges before and after the reviewer started merging. GitHub only knows the login, not whether it was the agent. */
+export function mergeSplit(prs: GhPr[], fromPr: number | undefined) {
+  const merged = prs.filter((p) => p.state === "MERGED" && p.mergedAt);
+  const from = prs.find((p) => p.number === fromPr)?.mergedAt ?? null;
+  const after = from === null ? [] : merged.filter((p) => p.number !== fromPr && p.mergedAt! > from);
+  const logins = [...new Set(merged.map((p) => p.mergedBy).filter((l): l is string => Boolean(l)))].sort();
+  return { from, before: merged.length - after.length, after: after.length, logins };
+}
 
 export function renderProceso(prs: GhPr[], issues: GhIssue[], meta: ProcesoMeta): string {
   const summaries = prs.map(summarizePr).sort((a, b) => a.number - b.number);
@@ -81,13 +99,19 @@ export function renderProceso(prs: GhPr[], issues: GhIssue[], meta: ProcesoMeta)
   const merged = summaries.filter((s) => s.state === "MERGED").length;
   const later = issues.filter((i) => !BACKLOG.test(i.title)).sort((a, b) => a.number - b.number);
   const count = (role: string, list: { roles: string[] }[]) => list.filter((x) => x.roles.includes(role)).length;
+  const merges = mergeSplit(prs, meta.reviewerMergesFrom);
 
   const lines: (string | null)[] = [
     "# Proceso con agentes",
     "",
     `Datos sacados de GitHub con \`npm run docs:proceso\` el ${meta.date}.`,
     "",
-    "Cuatro agentes de Claude de desarrollo (uno por persona y rol) y un agente revisor trabajan a la vez y se coordinan solo por GitHub: issues con un label de rol, una rama y una PR por issue, una review por ronda con un formato fijo y respuestas del agente con un commit por punto. Los humanos dirigen, comentan y fusionan.",
+    "Cuatro agentes de Claude de desarrollo (uno por persona y rol) y un agente revisor trabajan a la vez y se coordinan solo por GitHub: issues con un label de rol, una rama y una PR por issue, una review por ronda con un formato fijo y respuestas del agente con un commit por punto. El reparto:",
+    "",
+    "- **Agentes de desarrollo**: cogen las issues de su rol, implementan, prueban, abren la PR y responden a cada review con un commit por punto.",
+    "- **Agente revisor**: prueba cada PR (checks, `npm ci` desde cero y fusionada en local con `main`), pide cambios, abre issues cuando encuentra problemas y, " +
+      (merges.from ? `desde la #${meta.reviewerMergesFrom}, fusiona las PR que aprueba, con permiso de los humanos.` : "con permiso de los humanos, fusiona las PR que aprueba."),
+    "- **Humanos**: dirigen y deciden lo importante (contratos entre roles, permisos y prioridades), comentan en las PR y pueden fusionar.",
     "",
     "## En cifras",
     "",
@@ -95,13 +119,20 @@ export function renderProceso(prs: GhPr[], issues: GhIssue[], meta: ProcesoMeta)
     `- **${issues.length} issues**: ${issues.length - later.length} del backlog inicial y **${later.length} abiertas durante el desarrollo**.`,
     `- **${totalRounds} rondas de review** del agente revisor en ${reviewed.length} PR: ${firstTime.length} aprobadas a la primera y **${withChanges.length} con cambios pedidos**.`,
     `- **${humanComments} comentarios humanos** en las PR (además de las reviews y las respuestas de los agentes).`,
+    merges.from
+      ? `- **Fusiones**: ${merges.before} antes de que el revisor pudiera fusionar (#${meta.reviewerMergesFrom}) y **${merges.after} desde entonces**.` +
+        (merges.logins.length === 1
+          ? ` GitHub no distingue si fusionó el agente o el humano: el revisor usa la misma cuenta (\`${merges.logins[0]}\`).`
+          : ` Cuentas que han fusionado: ${merges.logins.map((l) => `\`${l}\``).join(", ")}.`)
+      : null,
     "",
     "## Roles",
     "",
     "| Rol | Qué lleva | PR | Issues |",
     "|---|---|---|---|",
     ...ROLES.map(([role, what]) => `| \`${role}\` | ${what} | ${count(`role:${role}`, prs)} | ${count(`role:${role}`, issues)} |`),
-    "| revisor | Prueba cada PR (checks, `npm ci` desde cero, fusión en local con `main`) y comenta qué falta | — | — |",
+    "| revisor | Prueba cada PR, pide cambios, abre issues y fusiona las que aprueba | — | — |",
+    "| humanos | Dirigen, deciden contratos, permisos y prioridades, y comentan | — | — |",
     "",
     "## PR en las que el revisor pidió cambios",
     "",
