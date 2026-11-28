@@ -2,7 +2,7 @@
 
 Una sección por cada criterio del enunciado (`vault/jetbrains-reto.md`, «Judging Criteria», en su orden de prioridad), con la evidencia que lo demuestra.
 
-**Cómo se ha medido.** El 2026-11-28, a partir de las 17:48, sobre `main` (después de la #89). Lo que necesita IA se hizo con la clave real (`gpt-5.6-luna`, esfuerzo `low`), con `npm run build && npm run start` y una base de datos aparte. Cada número dice de qué comando o PR sale. Si algo no se ha podido medir, pone **sin medir** y el porqué.
+**Cómo se ha medido.** El 2026-11-28, a partir de las 17:48, sobre `main` (después de la #89). «Lo he explicado» (#95) y el número de tests, a las 17:58, sobre `main` después de la #99. Lo que necesita IA se hizo con la clave real (`gpt-5.6-luna`, esfuerzo `low`), con `npm run build && npm run start` y una base de datos aparte. Cada número dice de qué comando o PR sale. Si algo no se ha podido medir, pone **sin medir** y el porqué.
 
 **Lo que no se mide aquí.** No hay capturas de `/alumno`, porque el frontend del alumno se está rediseñando a mano (#94); se describe el flujo. Esta sesión no tiene navegador, así que todo se ha comprobado por la API y con los comandos.
 
@@ -16,7 +16,7 @@ Una sección por cada criterio del enunciado (`vault/jetbrains-reto.md`, «Judgi
 
 | Evidencia | Comando o PR | Medido el 2026-11-28 |
 |---|---|---|
-| Los checks del proyecto pasan | `npm run lint && npm run typecheck && npm test && npm run build` | lint ✅ · typecheck ✅ · **283 tests** en 38 archivos ✅ · build ✅ en 4 s (con caché) |
+| Los checks del proyecto pasan | `npm run lint && npm run typecheck && npm test && npm run build` | lint ✅ · typecheck ✅ · **298 tests** en 40 archivos ✅ (17:59; eran 283 a las 17:48, antes de la #95) · build ✅ en 4 s (con caché) |
 | La app está lista: base de datos, contenido e IA | `curl -s "localhost:3000/api/salud?ia=1"` (#71) | `"ok":true`, `"ejercicios":8`, `"errores":6`, `"responde":true`, en **1,8 s** (la llamada a la IA, 1731 ms) |
 | Clase completa de principio a fin | `npm run seed:clase -- --students 20 --speed 10 --tutor 0` (#29, #44, #89) | **43 s**, 21 alumnos (20 + Hugo Medina), 169 intentos (108 resueltos), **0 errores** |
 | Contenido del tema | `lib/exercises/data/` (#25) | **8 ejercicios** (4 de arreglar, 2 de predecir, 2 de ordenar) que cubren los **6 errores típicos** |
@@ -57,6 +57,7 @@ Una sección por cada criterio del enunciado (`vault/jetbrains-reto.md`, «Judgi
 | Un filtro de código para las respuestas del Tutor que dan la solución | `npx vitest run lib/ai/tutor-filtro lib/ai/tutor` (#32) | **34 tests** en 4 archivos ✅. En la review de la #32, el revisor obtuvo **16 de 16** con respuestas trampa (dato de la PR, no repetido hoy) |
 | La IA propone y el profesor elige | `POST /api/clase/explicaciones {"category":"range_includes_end"}` (#31) | 3 opciones (analogía, dibujo y ejemplo) en **4,0 s** |
 | Calentamiento para mañana | `POST /api/clase/para-manana` (issue #16) | Un ejercicio de predecir para `range_includes_end` («¿Se incluye el límite?») en **2,4 s** |
+| **El profesor ve si su explicación ha servido** | «Lo he explicado» (`POST /api/clase/explicado {"category":"range_includes_end"}`) y luego `npm run seed:clase -- --resolver 2 --grupo range_includes_end --speed 10 --tutor 0` (#95) | Marcar: < 0,1 s → «**0 de 5**». Resolutor: **2,2 s** → «**2 de 5**», y el grupo bajó de 5 a 3. «Deshacer» (`DELETE`) borra la marca; al volver a marcar salió «0 de 3» y, tras resolver otros 2 (1,7 s), «**2 de 3**». La ficha de Lucía Martín decía «Lo resolvió después de que explicaras a la clase "Cree que range(n) incluye n"». La tarjeta en el navegador, **sin medir**: esta sesión no tiene navegador |
 | El profesor ve avanzar a la clase | `npm run seed:clase -- --resolver 1` (#44) | Un alumno lo resolvió en **10,7 s**. El grupo terminó en 5: antes había entrado Laura, la alumna de prueba, que falló con el mismo error. El valor intermedio (6) **sin medir** |
 | En predecir no basta con copiar la salida | `pendingExplanation` en `app/alumno/datos.ts` (#81) | Medido en el navegador en la #81 (bloqueo, recarga y desbloqueo); **sin medir** hoy, porque esta sesión no tiene navegador |
 
@@ -71,6 +72,7 @@ Una sección por cada criterio del enunciado (`vault/jetbrains-reto.md`, «Judgi
 | Evidencia | Comando o PR | Medido el 2026-11-28 |
 |---|---|---|
 | **Diagnóstico en varios turnos y memoria por alumno** | Ficha de Hugo Medina tras el seed: `GET /api/clase/alumno/<id>` (#86, #89) | Tras el intento, `off_by_one` 1,00; tras su mensaje al Tutor, **`range_includes_end` 1,00**. Igual en las 4 pruebas de la #89, así que **5 de 5** |
+| Memoria de lo que hizo el profesor | `GET /api/clase/explicado` y la ficha del alumno (#95) | La marca guarda quién estaba en el grupo al explicar y cuenta solo a esos alumnos y solo si lo resuelven después: «2 de 5» y luego «2 de 3» (ver criterio 3). **23 tests** en `lib/clase/explicado` y `components/profesor` ✅ |
 | Patrones de grupo | `GET /api/clase/grupos` tras el seed | **5 · 4 · 3 · 2 · 2 · 1** (`range_includes_end`, `accumulator_reset`, `indentation_scope`, `range_starts_at_one`, `off_by_one`, `assign_vs_compare`); 3 en «Necesitan apoyo» y 3 en «Van sobrados» |
 | Diagnóstico fiable con una lista cerrada | `npm run eval:diagnosticador` (#34, #58) | Casos claros: **33/34 (97 %)**; el fallo, un `off_by_one` que dijo `range_starts_at_one`. Ambiguos: **5/5**. Ningún error típico: **7/7** en `other`. 46 llamadas en 27 s |
 | Interacción con código | Pyodide en un Web Worker con límite de tiempo (#22) | **sin medir** hoy: necesita navegador. Las pruebas de la #22 y la #62 se hicieron en el navegador |
@@ -103,7 +105,8 @@ Una sección por cada criterio del enunciado (`vault/jetbrains-reto.md`, «Judgi
 
 | Evidencia | Dónde | Estado el 2026-11-28 |
 |---|---|---|
-| Guion de 5 minutos, con comandos probados y plan B | `docs/demo.md` (#57, #82, #89) | Al día con esta medición |
+| Guion de 5 minutos, con comandos probados y plan B | `docs/demo.md` (#57, #82, #89, #105) | Al día con esta medición |
+| La demo se prepara con un comando | `npm run demo:preparar` (#102) | **50 s** con la build rehecha y **48 s** sin ella (macOS, 2026-11-28 18:10): ✅ en base de datos, 8 ejercicios, 6 errores e IA (1307 ms); seed sin errores; grupos 5 · 4 · 3 · 2 · 2 · 1 y luego 6 · 4 · 3 · 2 · 1 · 1. Parado con el PID de `data/demo-server.pid` |
 | Esperas del ensayo, por bloque | `docs/demo.md`, «Ensayo cronometrado» (#82) | Medido por la API (bloque del profesor: unos 22 s de esperas en serie) |
 | Diapositivas, cada cifra con su fuente | `docs/presentacion.md` (#72, #82) | Cifras revisadas contra esta hoja en la misma PR |
 | Ensayo completo con voz | — | **sin medir**: lo tiene que cronometrar el equipo, en el navegador y hablando |

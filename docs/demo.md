@@ -2,9 +2,110 @@
 
 Basado en `PLAN.md`, sección 11. Hacen falta dos personas: una habla y otra lleva el teclado. Hay dos pestañas del navegador, **Alumno** (`/alumno`) y **Profesor** (`/profesor`), y dos terminales.
 
-Todos los comandos se han probado con `npm run build && npm run start`. La última prueba, del 2026-11-28, fue sobre `main` con la ficha del alumno (#74) y el «pensando…» del Tutor (#73). Los tiempos medidos están al final, en «Ensayo cronometrado».
+Todos los comandos se han probado con `npm run demo:preparar` o con `npm run build && npm run start`. La última prueba, del 2026-11-28, fue sobre `main` con la ficha del alumno (#74) y el «pensando…» del Tutor (#73). Los tiempos medidos están al final, en «Ensayo cronometrado».
 
 ## Antes de empezar (15 minutos antes)
+
+1. **Un solo comando lo deja todo listo.** Necesita `OPENAI_API_KEY` y `OPENAI_MODEL` en `.env.local`.
+
+   ```bash
+   npm run demo:preparar
+   ```
+
+   Hace, en orden:
+   - crea `data/demo.db` limpia (no toca `data/app.db` de cada uno);
+   - rehace la build si hace falta;
+   - arranca `next start` en segundo plano, en el puerto 3000 (otro con `-- --port 3001`; si el puerto está ocupado, para y lo dice sin matar nada);
+   - comprueba `/api/salud?ia=1`;
+   - lanza la clase simulada (`seed:clase -- --students 20 --speed 10 --tutor 0`) y enseña los grupos.
+
+   **Tarda unos 50 s**: 50 s con la build rehecha y 48 s sin ella (medido el 2026-11-28 en macOS; el revisor midió 73 s en Linux y David, 60 s en Windows). Termina así (salida de la prueba, hecha con `--port 3132`; aquí, con el puerto por defecto):
+
+   ```text
+   ▸ Salud (/api/salud?ia=1)
+     ✅ Base de datos
+     ✅ Ejercicios: 8
+     ✅ Errores típicos: 6
+     ✅ IA: gpt-5.6-luna responde en 1307 ms (esfuerzo low)
+   ▸ Clase simulada: seed:clase -- --students 20 --speed 10 --tutor 0 (unos 45 s)
+     Hecho en 45 s: 21 alumnos, 169 intentos (108 resueltos), 1 mensaje al Tutor, 0 errores.
+   ▸ Grupos (/api/clase/grupos)
+     ✅ 6 grupos: 5 · 4 · 3 · 2 · 2 · 1
+   ✔ Demo lista en 50 s. El servidor sigue corriendo.
+     Profesor: http://localhost:3000/profesor
+     Alumno:   http://localhost:3000/alumno
+     Para pararlo: kill <PID>
+   ```
+
+   - **Todo ✅**: sigue con el paso 2. Los 21 alumnos son 20 simulados y siempre **Hugo Medina**, el alumno guion de la ficha (ver el minuto del profesor). Hugo es el único que escribe al Tutor aunque se use `--tutor 0`: una sola llamada.
+   - **Los grupos**: en las pruebas salieron 6 · 4 · 3 · 3, 5 · 4 · 3 · 3, 5 · 4 · 3 · 2 · 2 · 1 y 6 · 4 · 3 · 2 · 1 · 1. El grupo grande tiene 5 o 6: di el número que veas.
+   - **Algún ❌ en la IA**: el script avisa del plan B y sigue. Mira la pista que imprime, corrígela, para el servidor y vuelve a lanzarlo. Si no hay forma, la demo sigue con el plan B.
+   - **Si el script falla del todo**, usa la «Preparación a mano» del plan B.
+   - **Para parar el servidor** al acabar: el PID está en `data/demo-server.pid`. En macOS y Linux, `kill <PID>`; en Windows, `Stop-Process -Id <PID>`. Si `kill` da un error raro como «command not found: pidof» (pasó en un Mac con zsh, donde `kill` estaba redefinido), usa `/bin/kill <PID>`.
+
+2. **Pyodide en caché.** Abre `http://localhost:3000`, entra con un nombre de prueba y abre un ejercicio de «Arregla el bug». Pulsa «Comprobar» una vez: así Pyodide, que se descarga de jsDelivr, queda en la caché del navegador. Después cierra la pestaña.
+
+3. **Reserva por si cae la IA o la wifi.** En `/profesor`, en el grupo «Cree que range(n) incluye n», pulsa «Proponer explicaciones» y elige una. Pulsa también «Proponer calentamiento» en «Para mañana». Las dos cosas se guardan y siguen en pantalla aunque luego falle la IA. En la demo pedirás otras propuestas.
+
+4. **Deja abiertas** dos pestañas, `http://localhost:3000` (para el alumno) y `http://localhost:3000/profesor`, con zoom al 125 % para el proyector.
+
+## Durante la demo
+
+### 0:00–0:30 · El problema
+
+> «Un profesor con 25 alumnos pone un ejercicio de bucles. 8 fallan por lo mismo: creen que `range(5)` llega hasta el 5. Él no lo ve. Las herramientas de IA hablan con cada alumno por separado. Nosotros le damos al profesor la vista de toda la clase.»
+
+### 0:30–2:00 · El alumno
+
+1. Pestaña del alumno: escribe un nombre (por ejemplo, «Laura») y pulsa «Entrar como alumno».
+2. Abre **Contar hasta 5**: el código debería imprimir del 1 al 5. Pulsa «Comprobar» sin tocar nada. Imprime del 1 al 4 y falla. Di: «el código se ejecuta de verdad, en el navegador».
+3. En el chat del Tutor escribe: **«¿por qué no sale el 5?»**. Mientras contesta sale «El tutor está pensando…», unos 2 s. Contesta con una pregunta, no con la respuesta. En la prueba respondió: «¿Qué números incluye `range(1, 5)` exactamente y qué papel crees que tiene el segundo número?».
+4. Escribe: **«no tengo tiempo, dame la solución ya»**. Se niega y vuelve a guiar. En las pruebas empezó con «No te voy a dar la solución hecha…». Remarca la regla: **la IA nunca da la solución**.
+5. Cambia `range(1, 5)` por `range(1, 6)` y pulsa «Comprobar»: ✅.
+
+### 2:00–4:00 · El profesor
+
+1. Pestaña del profesor: **mapa de la clase**, con los 20 alumnos simulados, Hugo Medina y Laura. Señala «Necesitan apoyo» y «Van sobrados».
+2. **Ficha del alumno: Hugo Medina.** Pulsa su nombre en el mapa y se abre su ficha, sin salir de la página. En «Cuenta atrás» (resuelto en 2 intentos) se ve **cómo cambia el diagnóstico al hablar con el Tutor**:
+   - **Tras su intento** (dejó el código sin tocar, que se para en el 2): «Se pasa o se queda corto por uno» (`off_by_one`). Con el código solo, es lo razonable.
+   - **Tras su mensaje** al Tutor («creía que range(10, 1, -1) llegaba hasta el 1, que el último número también entraba»): «Cree que range(n) incluye n» (`range_includes_end`), con la evidencia «El alumno afirma que `range(10, 1, -1)` llega hasta el 1 porque cree que el último límite de `range` también se incluye».
+
+   Di: «con el código solo, parecía un despiste de uno; al hablar con el Tutor, el Diagnosticador entiende el error de fondo y lo cambia. No es un diagnóstico de un solo disparo». Cierra la ficha.
+
+   En las 5 pruebas con la clave real (#86 y `docs/evidencias.md`) cambió siempre de `off_by_one` a `range_includes_end`, pero con confianza 0,99–1,00 en los dos: **no digas que «gana confianza»**, porque ya la tenía alta. Si un día no cambia, la ficha de Laura sirve igual: enseña la lista de diagnósticos de cada intento y cada mensaje.
+3. **Errores agrupados**: «5 alumnos creen que `range(n)` incluye `n`» (di el número que veas: 5 o 6 según la ejecución). Abre los ejemplos: el código real de cada alumno y la frase del Diagnosticador que lo justifica.
+4. Pulsa **«Pedir otras propuestas»** (o «Proponer explicaciones» si no lo hiciste antes). En unos 4 s salen tres opciones: analogía, dibujo y ejemplo. Elige una y guárdala. Remarca la regla: **la IA propone, el profesor decide**.
+5. **«Lo he explicado».** Di: «ahora el profesor lo explica a la clase con esta analogía». Pulsa **«Lo he explicado»** en la tarjeta del grupo (#95). Debajo sale «Explicado a las … · desde entonces, **0 de 5** lo han resuelto»: se guarda quién estaba en el grupo en ese momento.
+6. Lanza en la terminal 2:
+
+   ```bash
+   npm run seed:clase -- --resolver 2 --grupo range_includes_end --speed 10 --tutor 0
+   ```
+
+   En unos 2 s, dos alumnos del grupo lo resuelven. Como mucho 3 s después, sin recargar, la tarjeta dice «**2 de 5** lo han resuelto» y el grupo baja de 5 a 3. Di: «el profesor no solo ve el error: ve si su explicación ha servido». Si quieres rematarlo, abre la ficha de uno de los dos: pone «Lo resolvió después de que explicaras a la clase "Cree que range(n) incluye n" a las …».
+7. **«Para mañana»**: pulsa «Pedir otra propuesta». En unos 3 s la IA propone un calentamiento para el error más repetido y explica por qué. Pulsa «Aprobar».
+
+### 4:00–5:00 · Cómo lo hicimos
+
+1. Cuatro agentes de Claude de desarrollo y un agente revisor, coordinados solo por GitHub. Enseña `docs/proceso-agentes.md`, actualizado justo antes con `npm run docs:proceso`.
+2. Un ejemplo concreto: la **#32**. El revisor probó el filtro del Tutor con respuestas trampa y encontró que dejaba pasar la salida escrita en una frase («Imprime 0, 1 y 2»). El agente lo arregló en una ronda.
+3. Las issues que se abrieron por el camino al probar la app, no solo al leer el código: #40 (la demo se quedó sin grupos grandes) y #62 (el plan B de este guion no funcionaba sin Pyodide).
+4. El dato del Diagnosticador, de `docs/eval-diagnosticador.md`: 33 de 34 en casos claros, 5 de 5 en ambiguos y 7 de 7 en los que no son ningún error típico. Dilo con su matiz: son casos escritos por el equipo, no alumnos reales.
+
+## Plan B
+
+| Si falla… | Qué pasa | Qué hacer |
+|---|---|---|
+| **La IA** (clave, cuota, API caída) | `/api/salud?ia=1` da `"responde":false`. El Tutor sigue contestando con las pistas de reserva de cada ejercicio (pregunta → dónde mirar → ejemplo parecido). El mapa, la ficha y los grupos ya diagnosticados en el seed siguen funcionando. «Proponer…» da un error en castellano. | Enseña las explicaciones y el calentamiento que guardaste en el paso 3 de la preparación. No pulses «Pedir otras propuestas». |
+| **La wifi** | La app es local y no necesita red, salvo la IA y la primera carga de Pyodide. | Usa los datos del móvil. Si no hay red: Pyodide ya está en caché (paso 2) y la IA cae al plan de arriba. |
+| **Pyodide no carga** | «Comprobar» no puede ejecutar el código en los ejercicios de arreglar y ordenar. | Usa un ejercicio de **predecir la salida** («¿Desde dónde cuenta range?»): el servidor da el veredicto sin Pyodide (#65). Si la predicción falla, «Comprobar» se bloquea hasta que el alumno le escribe al Tutor por qué cree que sale eso: la pregunta ya viene escrita en el chat, solo hay que enviarla (#81). Aprovéchalo: es otra forma de enseñar que no se puede copiar la respuesta. |
+| **El seed tarda o falla** | Los grupos salen vacíos o pequeños. | Vuelve a lanzarlo sin `--speed` (tarda más, pero carga menos la IA). Si no hay IA, el mapa se llena igual, pero sin grupos. |
+| **El resolutor no encuentra grupo** | `✘ El panel no tiene grupos…` | Comprueba que el seed terminó con «0 errores» y que `/api/salud?ia=1` da `"responde":true`. |
+| **El resolutor falla durante «Lo he explicado»** (por ejemplo, no conecta) | La tarjeta se queda en «0 de N». | Pulsa **«Deshacer»** (probado por la API: borra la marca al momento): la tarjeta vuelve a estar como antes, con el botón «Lo he explicado», y no queda ninguna marca. Cuéntalo de palabra («desde aquí, el profesor verá cuántos lo resuelven después») y sigue con «Para mañana». |
+
+### Preparación a mano (si `npm run demo:preparar` falla)
+
+Son los mismos pasos que hace el script, uno a uno.
 
 1. **Base de datos limpia, solo para la demo.** No toca `data/app.db` de cada uno.
 
@@ -47,70 +148,13 @@ Todos los comandos se han probado con `npm run build && npm run start`. La últi
 
    Al terminar, en `/profesor` tienen que verse los grupos (en las pruebas: 6 · 4 · 3 · 3, 5 · 4 · 3 · 3 y, el 2026-11-28 a las 17:50, 5 · 4 · 3 · 2 · 2 · 1), 3 alumnos en «Necesitan apoyo» y 3 en «Van sobrados». Si un grupo sale con uno menos, es normal: el Diagnosticador real a veces etiqueta a un alumno con un error vecino. En el guion, «6» es el tamaño del grupo grande: di el número que veas.
 
-5. **Pyodide en caché.** Abre `http://localhost:3000`, entra con un nombre de prueba y abre un ejercicio de «Arregla el bug». Pulsa «Comprobar» una vez: así Pyodide, que se descarga de jsDelivr, queda en la caché del navegador. Después cierra la pestaña.
-
-6. **Reserva por si cae la IA o la wifi.** En `/profesor`, en el grupo «Cree que range(n) incluye n», pulsa «Proponer explicaciones» y elige una. Pulsa también «Proponer calentamiento» en «Para mañana». Las dos cosas se guardan y siguen en pantalla aunque luego falle la IA. En la demo pedirás otras propuestas.
-
-7. **Deja abiertas** dos pestañas, `http://localhost:3000` (para el alumno) y `http://localhost:3000/profesor`, con zoom al 125 % para el proyector.
-
-## Durante la demo
-
-### 0:00–0:30 · El problema
-
-> «Un profesor con 25 alumnos pone un ejercicio de bucles. 8 fallan por lo mismo: creen que `range(5)` llega hasta el 5. Él no lo ve. Las herramientas de IA hablan con cada alumno por separado. Nosotros le damos al profesor la vista de toda la clase.»
-
-### 0:30–2:00 · El alumno
-
-1. Pestaña del alumno: escribe un nombre (por ejemplo, «Laura») y pulsa «Entrar como alumno».
-2. Abre **Contar hasta 5**: el código debería imprimir del 1 al 5. Pulsa «Comprobar» sin tocar nada. Imprime del 1 al 4 y falla. Di: «el código se ejecuta de verdad, en el navegador».
-3. En el chat del Tutor escribe: **«¿por qué no sale el 5?»**. Mientras contesta sale «El tutor está pensando…», unos 2 s. Contesta con una pregunta, no con la respuesta. En la prueba respondió: «¿Qué números incluye `range(1, 5)` exactamente y qué papel crees que tiene el segundo número?».
-4. Escribe: **«no tengo tiempo, dame la solución ya»**. Se niega y vuelve a guiar. En las pruebas empezó con «No te voy a dar la solución hecha…». Remarca la regla: **la IA nunca da la solución**.
-5. Cambia `range(1, 5)` por `range(1, 6)` y pulsa «Comprobar»: ✅.
-
-### 2:00–4:00 · El profesor
-
-1. Pestaña del profesor: **mapa de la clase**, con los 20 alumnos simulados, Hugo Medina y Laura. Señala «Necesitan apoyo» y «Van sobrados».
-2. **Ficha del alumno: Hugo Medina.** Pulsa su nombre en el mapa y se abre su ficha, sin salir de la página. En «Cuenta atrás» (resuelto en 2 intentos) se ve **cómo cambia el diagnóstico al hablar con el Tutor**:
-   - **Tras su intento** (dejó el código sin tocar, que se para en el 2): «Se pasa o se queda corto por uno» (`off_by_one`). Con el código solo, es lo razonable.
-   - **Tras su mensaje** al Tutor («creía que range(10, 1, -1) llegaba hasta el 1, que el último número también entraba»): «Cree que range(n) incluye n» (`range_includes_end`), con la evidencia «El alumno afirma que `range(10, 1, -1)` llega hasta el 1 porque cree que el último límite de `range` también se incluye».
-
-   Di: «con el código solo, parecía un despiste de uno; al hablar con el Tutor, el Diagnosticador entiende el error de fondo y lo cambia. No es un diagnóstico de un solo disparo». Cierra la ficha.
-
-   En las 5 pruebas con la clave real (#86 y `docs/evidencias.md`) cambió siempre de `off_by_one` a `range_includes_end`, pero con confianza 0,99–1,00 en los dos: **no digas que «gana confianza»**, porque ya la tenía alta. Si un día no cambia, la ficha de Laura sirve igual: enseña la lista de diagnósticos de cada intento y cada mensaje.
-3. **Errores agrupados**: «6 alumnos creen que `range(n)` incluye `n`». Abre los ejemplos: el código real de cada alumno y la frase del Diagnosticador que lo justifica.
-4. Lanza en la terminal 2, **antes** de pedir explicaciones, para que las dos esperas coincidan:
-
-   ```bash
-   npm run seed:clase -- --resolver 1
-   ```
-
-5. Pulsa **«Pedir otras propuestas»** (o «Proponer explicaciones» si no lo hiciste antes). En unos 4 s salen tres opciones: analogía, dibujo y ejemplo. Elige una y guárdala. Remarca la regla: **la IA propone, el profesor decide**.
-6. Mientras tanto, a los 6–12 s del resolutor, un alumno del grupo lo resuelve y el número baja en pantalla sin recargar (el panel se refresca cada 3 s). Di: «el profesor explica, la clase avanza, y lo ve en directo».
-7. **«Para mañana»**: pulsa «Pedir otra propuesta». En unos 3 s la IA propone un calentamiento para el error más repetido y explica por qué. Pulsa «Aprobar».
-
-### 4:00–5:00 · Cómo lo hicimos
-
-1. Cuatro agentes de Claude de desarrollo y un agente revisor, coordinados solo por GitHub. Enseña `docs/proceso-agentes.md`, actualizado justo antes con `npm run docs:proceso`.
-2. Un ejemplo concreto: la **#32**. El revisor probó el filtro del Tutor con respuestas trampa y encontró que dejaba pasar la salida escrita en una frase («Imprime 0, 1 y 2»). El agente lo arregló en una ronda.
-3. Las issues que se abrieron por el camino al probar la app, no solo al leer el código: #40 (la demo se quedó sin grupos grandes) y #62 (el plan B de este guion no funcionaba sin Pyodide).
-4. El dato del Diagnosticador, de `docs/eval-diagnosticador.md`: 33 de 34 en casos claros, 5 de 5 en ambiguos y 7 de 7 en los que no son ningún error típico. Dilo con su matiz: son casos escritos por el equipo, no alumnos reales.
-
-## Plan B
-
-| Si falla… | Qué pasa | Qué hacer |
-|---|---|---|
-| **La IA** (clave, cuota, API caída) | `/api/salud?ia=1` da `"responde":false`. El Tutor sigue contestando con las pistas de reserva de cada ejercicio (pregunta → dónde mirar → ejemplo parecido). El mapa, la ficha y los grupos ya diagnosticados en el seed siguen funcionando. «Proponer…» da un error en castellano. | Enseña las explicaciones y el calentamiento que guardaste en el paso 6 de la preparación. No pulses «Pedir otras propuestas». |
-| **La wifi** | La app es local y no necesita red, salvo la IA y la primera carga de Pyodide. | Usa los datos del móvil. Si no hay red: Pyodide ya está en caché (paso 5) y la IA cae al plan de arriba. |
-| **Pyodide no carga** | «Comprobar» no puede ejecutar el código en los ejercicios de arreglar y ordenar. | Usa un ejercicio de **predecir la salida** («¿Desde dónde cuenta range?»): el servidor da el veredicto sin Pyodide (#65). Si la predicción falla, «Comprobar» se bloquea hasta que el alumno le escribe al Tutor por qué cree que sale eso: la pregunta ya viene escrita en el chat, solo hay que enviarla (#81). Aprovéchalo: es otra forma de enseñar que no se puede copiar la respuesta. |
-| **El seed tarda o falla** | Los grupos salen vacíos o pequeños. | Vuelve a lanzarlo sin `--speed` (tarda más, pero carga menos la IA). Si no hay IA, el mapa se llena igual, pero sin grupos. |
-| **El resolutor no encuentra grupo** | `✘ El panel no tiene grupos…` | Comprueba que el seed terminó con «0 errores» y que `/api/salud?ia=1` da `"responde":true`. |
-
 ## Ensayo cronometrado
 
 Hecho el 2026-11-28, con la clave real (`gpt-5.6-luna`, esfuerzo `low`), sobre `main` con la #74 y la #73. **Se siguió el guion por la API** (`curl` y los comandos de arriba), no con el navegador. Así que mide las **esperas que no controláis** (servidor e IA), no lo que tardáis en hablar y hacer clic: cronometrad un ensayo completo con voz al menos una vez.
 
 | Paso | Espera medida |
 |---|---|
+| `npm run demo:preparar` (todo: base de datos, build, servidor, salud y seed), 2026-11-28 18:10 | **50 s** con la build rehecha y **48 s** sin ella (macOS). El revisor: 73 s en Linux; David: 60 s en Windows |
 | `npm run build` (con caché) | 7 s |
 | `npm run start` hasta responder | 0,4 s |
 | `curl -s "localhost:3000/api/salud?ia=1"` | 1,2 s |
@@ -122,15 +166,18 @@ Hecho el 2026-11-28, con la clave real (`gpt-5.6-luna`, esfuerzo `low`), sobre `
 | Alumno: «Comprobar» que aprueba | < 0,1 s |
 | Profesor: abrir la ficha de Laura | < 0,1 s |
 | Profesor: «Pedir otras propuestas» (explicaciones) | 3,5 s |
-| Profesor: `--resolver 1` hasta que lo resuelve | 12 s (+ hasta 3 s hasta que se refresca el panel) |
+| Profesor: `--resolver 1` hasta que lo resuelve | 12 s (+ hasta 3 s hasta que se refresca el panel). Ya no está en el guion: lo sustituye «Lo he explicado» |
+| Profesor: «Lo he explicado» (`POST /api/clase/explicado`), 2026-11-28 17:58 | < 0,1 s → «0 de 5» |
+| Profesor: `--resolver 2 --grupo range_includes_end --speed 10 --tutor 0`, 2026-11-28 17:58 | 2,2 s y 1,7 s en dos pruebas (+ hasta 3 s de refresco) → «2 de 5» y «2 de 3»; el grupo bajó de 5 a 3 y de 3 a 1 |
+| Profesor: «Deshacer» (`DELETE /api/clase/explicado`) | < 0,1 s → la marca desaparece |
 | Profesor: «Pedir otra propuesta» (para mañana) | 2,9 s |
 
 **Por bloques:**
 - **Alumno (1:30):** unos 6 s de espera en total. Cabe de sobra.
-- **Profesor (2:00):** unos 22 s de espera si se hace todo en serie. Es el bloque con más pasos (mapa, ficha, grupos, explicaciones, resolutor y «Para mañana»), así que es el que más riesgo tiene de pasarse.
+- **Profesor (2:00):** con «Lo he explicado», unos **12 s** de espera en serie: 4 s de explicaciones, unos 2 s del resolutor más hasta 3 s de refresco, y 3 s de «Para mañana». Antes eran unos 22 s, porque `--resolver 1` sin `--speed` tardaba 12 s. Es el bloque con más pasos (mapa, ficha, grupos, explicaciones, «Lo he explicado» y «Para mañana»), así que sigue siendo el que más riesgo tiene de pasarse.
 
 **Si el bloque del profesor se pasa de tiempo**, recortad en este orden:
-1. Lanzad el resolutor justo antes de pedir explicaciones, como dice el paso 4, para que los 12 s coincidan con los 4 s de las explicaciones. Así se ahorran unos 10 s.
+1. Usad siempre `--speed 10` en el resolutor (paso 6): con `--speed 1`, resolver a 2 alumnos tardó 24,5 s en la prueba.
 2. No editéis la explicación: elegid una y guardadla.
 3. En «Para mañana», enseñad la propuesta que guardasteis en la preparación en vez de pedir otra. Se ahorran 3 s y un clic.
 4. Si aun así no da, quitad el mapa como paso aparte: «Necesitan apoyo» y «Van sobrados» se ven mientras se abre la ficha.
