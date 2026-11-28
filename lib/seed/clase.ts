@@ -13,10 +13,10 @@
  * The output of each wrong try is computed with the local python3 (as Pyodide would do in
  * the browser). Without python3 the output is sent empty.
  */
-import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { planClass, type Action, type SeedAttempt, type SeedExercise } from "./plan";
+import { runPython } from "./python";
 
 // `npm run seed:clase` always runs from the repository root.
 const ROOT = process.cwd();
@@ -45,23 +45,6 @@ function loadExercises(): SeedExercise[] {
   return readdirSync(DATA_DIR)
     .filter((f) => f.endsWith(".json") && f !== "errores.json")
     .map((f) => JSON.parse(readFileSync(path.join(DATA_DIR, f), "utf8")) as SeedExercise);
-}
-
-let pythonMissing = false;
-/** What the code prints (stdout + errors), like the Pyodide worker in the browser. */
-function runPython(code: string): string {
-  if (pythonMissing) return "";
-  try {
-    return execFileSync("python3", ["-I", "-c", code], { encoding: "utf8", timeout: 5_000, stdio: "pipe" });
-  } catch (error) {
-    const e = error as NodeJS.ErrnoException & { stdout?: string; stderr?: string };
-    if (e.code === "ENOENT") {
-      pythonMissing = true;
-      console.warn("⚠ No encuentro python3: los intentos se envían con la salida vacía.");
-      return "";
-    }
-    return `${e.stdout ?? ""}${e.stderr ?? ""}`;
-  }
 }
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
