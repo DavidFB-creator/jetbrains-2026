@@ -15,6 +15,7 @@
     "demo:parar": "tsx scripts/demo-parar.ts",
     "eval:diagnosticador": "tsx --conditions=react-server scripts/eval-diagnosticador.ts",
     "eval:comparar": "tsx --conditions=react-server scripts/eval-diagnosticador.ts --comparar low,medium,minimal",
+    "eval:calibracion": "tsx --conditions=react-server scripts/eval-diagnosticador.ts --calibracion",
     "docs:proceso": "tsx scripts/proceso-agentes.ts"
   },
   "dependencies": {
