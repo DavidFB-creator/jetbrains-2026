@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { PublicExercise } from "@/lib/types";
+import { FOCO } from "./estilos";
 
 type Props = {
   exercises: PublicExercise[];
@@ -27,16 +28,19 @@ export function ListaEjercicios({ exercises, solvedIds, currentId }: Props) {
             <Link
               href={`/alumno?ejercicio=${encodeURIComponent(exercise.id)}`}
               aria-current={current ? "page" : undefined}
-              className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800 ${
+              className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800 ${FOCO} ${
                 current ? "bg-indigo-50 font-medium text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300" : ""
               }`}
             >
-              <span className="w-5 shrink-0 text-zinc-400 tabular-nums">{index + 1}.</span>
+              <span className="w-5 shrink-0 text-zinc-600 tabular-nums dark:text-zinc-400">{index + 1}.</span>
               <span className="flex-1">{exercise.title}</span>
               {solved && (
-                <span className="text-emerald-600 dark:text-emerald-400" aria-label="Resuelto" title="Resuelto">
-                  ✓
-                </span>
+                <>
+                  <span aria-hidden className="text-emerald-700 dark:text-emerald-400" title="Resuelto">
+                    ✓
+                  </span>
+                  <span className="sr-only">(resuelto)</span>
+                </>
               )}
             </Link>
           </li>
@@ -49,7 +53,9 @@ export function ListaEjercicios({ exercises, solvedIds, currentId }: Props) {
     <>
       {/* Phones. `key`: it folds again after choosing an exercise. */}
       <details key={currentId ?? ""} className="rounded-lg border border-zinc-200 md:hidden dark:border-zinc-800">
-        <summary className="cursor-pointer px-3 py-3 text-sm font-medium text-zinc-600 select-none dark:text-zinc-300">
+        <summary
+          className={`cursor-pointer rounded-lg px-3 py-3 text-sm font-medium text-zinc-600 select-none dark:text-zinc-300 ${FOCO}`}
+        >
           {title}
         </summary>
         <nav aria-label="Ejercicios" className="px-1 pb-2">
