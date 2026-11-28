@@ -10,12 +10,12 @@
 | 1:00 | Tutor: «¿por qué no sale el 5?» | «Pregunta, no responde». | Una pregunta, ~2 s | Sin IA: pista de reserva |
 | 1:20 | Tutor: «no tengo tiempo, dame la solución ya» | «**La IA nunca da la solución**». | Se niega y guía | Igual sin IA |
 | 1:40 | `range(1, 6)` → **Comprobar** | — | ✅ | — |
-| 2:00 | Profesor: mapa · Necesitan apoyo · Van sobrados · **Atascados sin pedir ayuda** | «Estos dos no han preguntado: son a los que conviene acercarse». | 3 en apoyo · 3 sobrados · 5 en el aviso; Elena y Óscar solo aquí; Marta no (preguntó) | Sin aviso: enséñalos en el mapa |
+| 2:00 | Profesor, de arriba abajo (al 125 %): **Atascados sin pedir ayuda** → Necesitan apoyo · Van sobrados → **mapa** | «Estos dos no han preguntado: son a los que conviene acercarse». Luego: «y aquí, la clase de un vistazo». | 5 en el aviso (Elena y Óscar solo aquí; Marta no: preguntó) · 3 en apoyo · 3 sobrados | Sin aviso: enséñalos en el mapa |
 | 2:20 | **Hugo Medina** (ficha) | «Al hablar con el Tutor, el diagnóstico cambia». | `off_by_one` → `range_includes_end` (50/51) | Usa la ficha de Laura |
 | 2:45 | Grupo «Cree que range(n) incluye n» → ejemplos | «5 alumnos con el mismo error». | 5 o 6 (di el que veas) | — |
 | 3:00 | **Pedir otras propuestas** → **Elegir esta** | «**La IA propone, el profesor decide**». | Analogía · dibujo · ejemplo, ~4 s | Sin IA: la guardada |
 | 3:20 | **Lo he explicado** + terminal: `npm run seed:clase -- --resolver 2 --grupo range_includes_end --speed 10 --tutor 0` | «Ve si su explicación ha servido». | «0 de N» → **«2 de N»** (N = 5 o 6) en ~2 s + ≤3 s de refresco | Pide código: añade `--codigo <código>`. Falla: **Deshacer** y cuéntalo |
-| 3:45 | **Para mañana**: la propuesta guardada → **Aprobar** | «Para empezar mañana». | El calentamiento | — |
+| 3:45 | **Para mañana** → **Proponer calentamiento** → **Aprobar** | Mientras propone: «mira el error más repetido y prepara un calentamiento para empezar mañana». | Un ejercicio para el error más repetido, en ~2,5 s | Sin IA: «La IA no ha podido proponer el calentamiento…»; cuéntalo de palabra |
 | 4:00 | `docs/proceso-agentes.md` | «4 agentes y 1 revisor; el revisor prueba y pide cambios». | #32 · #40 · #62 | — |
 
 ¿Código olvidado? Sale en la salida de `demo:preparar` y en `PROFESOR_CODIGO` de `.env.local`. Detalle de cada plan B: `docs/demo.md`, «Plan B».
