@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { CargandoEnlace } from "@/components/ui/cargando-enlace";
 import { APARECE, BOTON_PRIMARIO, CODIGO, FOCO, HUECO } from "@/components/ui/estilos";
 import { IconoAviso, IconoCheck, IconoError, IconoFlecha, IconoPlay, IconoReloj } from "@/components/ui/iconos";
+import { Kodee, type KodeePose } from "@/components/ui/kodee";
 import { compararLineas, type Verdict } from "./resultado";
 
 type Props = {
@@ -11,20 +12,22 @@ type Props = {
   /** Compared line by line with the student's output when it does not match. */
   expectedOutput: string;
   nextExerciseId: string | null;
+  /** Kodee next to a correct answer (#197): Happy, or the first one, half of them, all of them. */
+  kodeeAcierto?: KodeePose;
 };
 
 /** What a «Comprobar» produced, for fix and parsons. */
-export function ResultadoPanel({ exerciseId, verdict, expectedOutput, nextExerciseId }: Props) {
+export function ResultadoPanel({ exerciseId, verdict, expectedOutput, nextExerciseId, kodeeAcierto }: Props) {
   switch (verdict.kind) {
     case "passed":
       return (
-        <Correcto nextExerciseId={nextExerciseId} semilla={exerciseId}>
+        <Correcto nextExerciseId={nextExerciseId} semilla={exerciseId} kodee={kodeeAcierto}>
           Tu programa imprime justo lo que se esperaba.
         </Correcto>
       );
     case "wrong":
       return (
-        <Caja tone="amber" title="Todavía no coincide">
+        <Caja tone="amber" title="Todavía no coincide" kodee="sentado">
           <p className="mt-1 text-sm text-zinc-700 dark:text-zinc-300">
             Mira la primera línea marcada: ahí empiezan a ser distintas. ¿Por qué crees que pasa?
           </p>
@@ -33,7 +36,7 @@ export function ResultadoPanel({ exerciseId, verdict, expectedOutput, nextExerci
       );
     case "error":
       return (
-        <Caja tone="red" title="Python ha dado un error">
+        <Caja tone="red" title="Python ha dado un error" kodee="sentado">
           <pre className={`mt-2 overflow-x-auto text-sm whitespace-pre-wrap ${CODIGO}`}>{verdict.error}</pre>
           {verdict.output && (
             <div className="mt-3">
@@ -44,7 +47,7 @@ export function ResultadoPanel({ exerciseId, verdict, expectedOutput, nextExerci
       );
     case "timeout":
       return (
-        <Caja tone="amber" title="Tu programa no termina" icon={IconoReloj}>
+        <Caja tone="amber" title="Tu programa no termina" icon={IconoReloj} kodee="sentado">
           <p className="mt-1 text-sm text-zinc-700 dark:text-zinc-300">
             Ha tardado más de 3 segundos y lo hemos parado. ¿Hay algún bucle que no acabe nunca?
           </p>
@@ -135,14 +138,17 @@ export function Correcto({
   children,
   nextExerciseId,
   semilla,
+  kodee = "contento",
 }: {
   children: ReactNode;
   nextExerciseId: string | null;
   /** The exercise id: picks the celebration phrase. */
   semilla: string;
+  /** Kodee keeps the student company (#197): Happy unless it is the first one, half or all of them. */
+  kodee?: KodeePose;
 }) {
   return (
-    <Caja tone="green" title={fraseAcierto(semilla)} ping>
+    <Caja tone="green" title={fraseAcierto(semilla)} ping kodee={kodee}>
       <p className="mt-1 text-sm text-zinc-700 dark:text-zinc-300">{children}</p>
       {nextExerciseId && (
         <Link
@@ -187,6 +193,7 @@ export function Caja({
   title,
   icon,
   ping = false,
+  kodee,
   children,
 }: {
   tone: keyof typeof TONES;
@@ -194,6 +201,8 @@ export function Caja({
   icon?: Icon;
   /** A radar ping (one ring that grows and fades, once) from the icon. Not with reduced motion. */
   ping?: boolean;
+  /** Kodee on the right (#197): decorative, the title already says what happened. */
+  kodee?: KodeePose;
   children: ReactNode;
 }) {
   const Icon = icon ?? TONES[tone].Icon;
@@ -213,6 +222,7 @@ export function Caja({
           <h3 className={`font-semibold ${TONES[tone].title}`}>{title}</h3>
           {children}
         </div>
+        {kodee && <Kodee pose={kodee} size="sm" className="-my-1" />}
       </div>
     </section>
   );

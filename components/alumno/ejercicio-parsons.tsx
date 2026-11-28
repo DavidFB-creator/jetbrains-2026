@@ -16,15 +16,22 @@ import { BotonComprobar, ResultadoPanel, SalidaEsperada, Tecla } from "./resulta
 import { useComprobar } from "./use-comprobar";
 import { useVerAlAparecer } from "./use-ver-al-aparecer";
 
+import type { KodeePose } from "@/components/ui/kodee";
+
 type Props = {
   exercise: Extract<PublicExercise, { type: "parsons" }>;
   nextExerciseId: string | null;
+  /** Kodee next to a correct answer (#197). */
+  kodeeAcierto?: KodeePose;
 };
 
 type Action = "up" | "down" | "outdent" | "indent";
 
 /** «Ordena las líneas»: put the lines in order and indent them, by dragging or with the buttons. */
-export function EjercicioParsons({ exercise, nextExerciseId }: Props) {
+export function EjercicioParsons({ exercise, nextExerciseId, kodeeAcierto }: Props) {
+  // Frozen at mount (#197): after a correct answer the page refreshes and this exercise already
+  // counts as solved, which would turn «the first one» into an ordinary Happy.
+  const [kodee] = useState(kodeeAcierto);
   const [lines, setLines] = useState(() => initialLines(exercise.lines));
   const [dragFrom, setDragFrom] = useState<number | null>(null);
   const [dropAt, setDropAt] = useState<number | null>(null);
@@ -182,6 +189,7 @@ export function EjercicioParsons({ exercise, nextExerciseId }: Props) {
             verdict={verdict}
             expectedOutput={exercise.expectedOutput}
             nextExerciseId={nextExerciseId}
+            kodeeAcierto={kodee}
           />
         )}
         {notice && (
