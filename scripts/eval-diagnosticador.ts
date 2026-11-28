@@ -32,7 +32,9 @@ import type { ApiGroup } from "@/lib/seed/resolver";
 import { runPython } from "@/lib/seed/python";
 import { MISCONCEPTION_IDS, type Exercise, type Misconception } from "@/lib/types";
 import { parsePidFile } from "./demo-report";
+import { generateCode } from "@/lib/profesor/acceso";
 import { runScript, UserError } from "./errores";
+import { profesorHeaders, scriptProfesorCode } from "./profesor";
 import {
   groupStats,
   latencyStats,
@@ -240,7 +242,11 @@ async function getJsonWithRetries<T>(url: string, tries = 5): Promise<T> {
   let last: unknown;
   for (let i = 0; i < tries; i++) {
     try {
-      const res = await fetch(url, { signal: AbortSignal.timeout(15_000) });
+      // /api/clase/* needs the teacher code (#159): measureGroups() leaves it in PROFESOR_CODIGO.
+      const res = await fetch(url, {
+        signal: AbortSignal.timeout(15_000),
+        headers: profesorHeaders(process.env.PROFESOR_CODIGO ?? null),
+      });
       if (res.ok) return (await res.json()) as T;
       last = new Error(`respondió ${res.status}`);
     } catch (error) {
@@ -258,6 +264,8 @@ async function getJsonWithRetries<T>(url: string, tries = 5): Promise<T> {
  */
 async function measureGroups(variant: DiagnosePrompt, pass: number): Promise<GroupRun> {
   console.log(`\nGrupos de la demo · prompt ${variant} · pasada ${pass}: npm run demo:preparar -- --port ${DEMO_PORT} (≈1 min)…`);
+  // The same teacher code for demo:preparar's server and for reading its groups here (#159).
+  process.env.PROFESOR_CODIGO ??= scriptProfesorCode() ?? generateCode();
   const prep = spawnSync(`npm run demo:preparar -- --port ${DEMO_PORT}`, {
     shell: true,
     encoding: "utf8",

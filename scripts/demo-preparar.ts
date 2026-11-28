@@ -38,8 +38,10 @@ import {
   seedSummary,
   type DbPlan,
 } from "./demo-report";
+import { generateCode } from "../lib/profesor/acceso";
 import { portBusy } from "./demo-puerto";
 import { runScript, UserError } from "./errores";
+import { profesorHeaders, scriptProfesorCode } from "./profesor";
 import { ensureLocalPyodide } from "./pyodide";
 
 // `npm run demo:preparar` always runs from the repository root.
@@ -183,7 +185,8 @@ async function waitForServer(base: string, child: ChildProcess) {
 }
 
 async function getJson<T>(url: string): Promise<T> {
-  const res = await fetch(url);
+  // /api/clase/* needs the teacher code (#159); main() leaves it in PROFESOR_CODIGO.
+  const res = await fetch(url, { headers: profesorHeaders(process.env.PROFESOR_CODIGO ?? null) });
   if (!res.ok) throw new UserError(`${url} respondió ${res.status}`);
   return (await res.json()) as T;
 }
@@ -217,6 +220,9 @@ async function main() {
   const start = Date.now();
   const args = parseDemoArgs(process.argv.slice(2));
   const { port } = args;
+  // The teacher code (#159): the one in .env.local, or a new one for this server. In the
+  // environment, the server, the build and the seed all get the same one.
+  process.env.PROFESOR_CODIGO = scriptProfesorCode() ?? generateCode();
   const base = `http://localhost:${port}`;
 
   // First, before wiping or building anything: if the port is taken, nothing else makes sense.
@@ -299,7 +305,7 @@ async function main() {
 
   const seconds = Math.round((Date.now() - start) / 1000);
   console.log(`\n✔ ${args.clase ? "Clase" : "Demo"} lista en ${seconds} s. El servidor sigue corriendo.`);
-  console.log(`  Profesor: ${base}/profesor`);
+  console.log(`  Profesor: ${base}/profesor   · código de profesor: ${process.env.PROFESOR_CODIGO}`);
   console.log(`  Alumno:   ${base}/alumno   (sin sesión te lleva a la portada para poner un nombre)`);
   console.log("  Para pararlo: npm run demo:parar");
   if (!seedOk) process.exitCode = 1;

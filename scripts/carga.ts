@@ -9,6 +9,8 @@
  *        (429 from OpenAI, SQLITE_BUSY, timeouts of the Diagnosticador). Without it, only
  *        what the client sees.
  * --informe: writes docs/carga.md.
+ * --codigo X: teacher code for the student files (/api/clase/*, #159). By default,
+ *        PROFESOR_CODIGO from the environment or .env.local.
  *
  * It calls OpenAI through the server: about 3 calls per student (diagnosis, Tutor and its
  * re-diagnosis). Never run it against the demo that is on: start a server with its own port
@@ -20,6 +22,10 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "no
 import path from "node:path";
 import { latency, parseCargaArgs, renderCargaReport, serverErrors, type CargaRun, type Sample } from "./carga-report";
 import { runScript, UserError } from "./errores";
+import { MISSING_CODE_HELP, profesorHeaders, scriptProfesorCode } from "./profesor";
+
+/** The teacher code header (#159), for the student files: set by main(). */
+let teacher: Record<string, string> = {};
 
 const EXERCISE = "contar-hasta-5";
 const WRONG = { answer: "for i in range(1, 5):\n    print(i)\n", output: "1\n2\n3\n4\n" };
@@ -69,7 +75,9 @@ async function round(base: string, n: number, log: string | null): Promise<Carga
   // POST /api/intento waits for the diagnosis: whoever has none now, lost it.
   const files = await Promise.all(
     created.map(async (id) => {
-      const res = await fetch(`${base}/api/clase/alumno/${id}`);
+      // The student file is the teacher's (#159): without the code, «sin diagnóstico» would be a lie.
+      const res = await fetch(`${base}/api/clase/alumno/${id}`, { headers: teacher });
+      if (res.status === 401) throw new UserError(`/api/clase/alumno: ${MISSING_CODE_HELP}`);
       const file = (await res.json()) as { exercises?: { id: string; diagnoses: unknown[] }[] };
       return file.exercises?.find((e) => e.id === EXERCISE)?.diagnoses.length ?? 0;
     }),
@@ -91,6 +99,7 @@ async function round(base: string, n: number, log: string | null): Promise<Carga
 
 async function main() {
   const args = parseCargaArgs(process.argv.slice(2));
+  teacher = profesorHeaders(scriptProfesorCode(process.argv.slice(2)));
   if (args.log && !existsSync(args.log)) throw new UserError(`No existe el log ${args.log}. Pasa el fichero donde escribe el servidor, o quita --log.`);
 
   let salud: { ia?: { configurada?: boolean; modelo?: string | null; esfuerzo?: string | null } };
