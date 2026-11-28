@@ -1,30 +1,14 @@
-// What an alumnito looks like (#214): a body colour, eyes, an antenna and, maybe, an item per slot.
+// What a student's Kodee looks like (#214): a body colour and, maybe, one item per slot.
 // Only ids from the catalogue: no free text anywhere.
 import { z } from "zod";
-import {
-  ANTENA_IDS,
-  ANTENAS,
-  COLOR_IDS,
-  COLORES,
-  OBJETOS,
-  OJOS,
-  OJOS_IDS,
-  RANURAS,
-  colorDe,
-  objetoDe,
-  type AntenaId,
-  type ColorId,
-  type OjosId,
-  type Ranura,
-} from "./catalogo";
+import { COLOR_IDS, COLORES, OBJETOS, RANURAS, colorDe, objetoDe, type ColorId, type Ranura } from "./catalogo";
 
 export type Apariencia = {
   color: ColorId;
-  ojos: OjosId;
-  antena: AntenaId;
   sombrero: string | null;
-  traje: string | null;
+  cuello: string | null;
   zapatos: string | null;
+  mano: string | null;
 };
 
 const NO_ESTA = "No está en el catálogo de los alumnitos.";
@@ -39,17 +23,16 @@ const ranura = (r: Ranura) =>
 export const aparienciaSchema = z.strictObject(
   {
     color: z.enum(COLOR_IDS, { error: "Ese color no está en el catálogo de los alumnitos." }),
-    ojos: z.enum(OJOS_IDS, { error: "Esos ojos no están en el catálogo de los alumnitos." }),
-    antena: z.enum(ANTENA_IDS, { error: "Esa antena no está en el catálogo de los alumnitos." }),
     sombrero: ranura("sombrero"),
-    traje: ranura("traje"),
+    cuello: ranura("cuello"),
     zapatos: ranura("zapatos"),
+    mano: ranura("mano"),
   },
   {
     error: (issue) =>
       issue.code === "unrecognized_keys"
-        ? "La apariencia solo lleva color, ojos, antena, sombrero, traje y zapatos."
-        : "La apariencia tiene que ser { color, ojos, antena, sombrero, traje, zapatos }.",
+        ? "La apariencia solo lleva color, sombrero, cuello, zapatos y mano."
+        : "La apariencia tiene que ser { color, sombrero, cuello, zapatos, mano }.",
   },
 );
 
@@ -65,17 +48,22 @@ function hash(text: string): number {
 
 /**
  * An appearance taken from any text, always the same for the same text: from the student's id
- * when they haven't chosen one yet, and from the name for the demo's simulated students.
+ * when they haven't chosen one yet, and from the name for the demo's simulated students. With the
+ * costumes, it also picks (or not) one item of each slot.
  */
 export function aparienciaDesde(semilla: string): Apariencia {
   const h = hash(semilla);
+  const pick = (r: Ranura, k: number) => {
+    const items = OBJETOS[r];
+    const n = Math.floor(h / (COLORES.length * 7 ** k)) % (items.length + 1); // + 1: none
+    return n < items.length ? items[n].id : null;
+  };
   return {
     color: COLORES[h % COLORES.length].id,
-    ojos: OJOS[Math.floor(h / COLORES.length) % OJOS.length].id,
-    antena: ANTENAS[Math.floor(h / (COLORES.length * OJOS.length)) % ANTENAS.length].id,
-    sombrero: null,
-    traje: null,
-    zapatos: null,
+    sombrero: pick("sombrero", 0),
+    cuello: pick("cuello", 1),
+    zapatos: pick("zapatos", 2),
+    mano: pick("mano", 3),
   };
 }
 
@@ -85,10 +73,10 @@ export function resolverApariencia(guardada: unknown, studentId: string): Aparie
   return parsed.success ? parsed.data : aparienciaDesde(studentId);
 }
 
-/** «Alumnito verde con gorra y botas de agua», for screen readers when it is not decorative. */
+/** «Kodee verde con gorra de béisbol, pajarita y botas de agua», for screen readers when it is not decorative. */
 export function describirApariencia(a: Apariencia): string {
   const cosas = RANURAS.map((r) => objetoDe(r, a[r])?.nombre).filter((n): n is string => Boolean(n));
-  const base = `Alumnito ${colorDe(a.color).nombre}`;
+  const base = `Kodee ${colorDe(a.color).nombre}`;
   if (cosas.length === 0) return base;
   const lista = cosas.length === 1 ? cosas[0] : `${cosas.slice(0, -1).join(", ")} y ${cosas.at(-1)}`;
   return `${base} con ${lista}`;

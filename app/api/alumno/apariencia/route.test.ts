@@ -18,7 +18,7 @@ const as = (id: string | null) => vi.mocked(getStudentId).mockResolvedValue(id);
 const put = (body: unknown) =>
   PUT(new Request("http://localhost/api/alumno/apariencia", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }));
 const mine = async () => ((await (await GET()).json()) as { appearance: unknown }).appearance;
-const elegida = { color: "rosa", ojos: "pestanas", antena: "bola", sombrero: null, traje: null, zapatos: null };
+const elegida = { color: "rosa", sombrero: null, cuello: null, zapatos: null, mano: null };
 
 beforeAll(async () => {
   const { db, schema } = await pushTestSchema();
@@ -50,7 +50,7 @@ describe("GET/PUT /api/alumno/apariencia (#214)", () => {
     as(ANA);
     const conId = await put({ appearance: { ...elegida, color: "azul" }, studentId: BRUNO });
     expect(conId.status).toBe(400);
-    await put({ appearance: { ...elegida, color: "amarillo" } }); // Ana changes hers
+    expect((await put({ appearance: { ...elegida, color: "naranja" } })).status).toBe(200); // Ana changes hers
     as(BRUNO);
     expect(await mine()).toEqual(antes);
     expect(antes).toEqual(aparienciaDesde(BRUNO));
@@ -58,9 +58,9 @@ describe("GET/PUT /api/alumno/apariencia (#214)", () => {
 
   it("un id fuera del catálogo, texto libre o una clave de más → 400 con el motivo", async () => {
     for (const appearance of [
-      { ...elegida, color: "dorado" },
+      { ...elegida, color: "plateado" },
       { ...elegida, sombrero: "corona" },
-      { ...elegida, ojos: "<script>" },
+      { ...elegida, color: "<script>" },
       { ...elegida, puntos: 100 },
     ]) {
       const res = await put({ appearance });
