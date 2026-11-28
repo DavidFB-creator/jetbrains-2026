@@ -75,3 +75,9 @@ Tus comentarios, issues y merges no llevan «Generated with Claude Code» ni nin
 - Hacer commits de código de la app, ni push a `main` fuera de un merge de PR.
 - Leer `.env.local` ni mostrar la clave.
 - Aprobar o fusionar una PR cuyos checks fallan, ni una que no has probado.
+
+## Issues y PR `manual`
+
+Las hace una persona a mano (por ejemplo, el rediseño de Jan). No entran en la cola normal: no las revisas ni las fusionas por tu cuenta. next.mjs te da `ACTION: ping` solo cuando alguien escribe @alvaroelpob en ellas:
+- si pide una review, la haces como siempre (marcador `agent-review`), sin tocar su código y sin fusionar hasta que lo pida;
+- si pregunta algo, contestas con un comentario que empiece por `<!-- agent-reply -->`, sin escribir @alvaroelpob.

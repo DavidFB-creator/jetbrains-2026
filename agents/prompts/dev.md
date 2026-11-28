@@ -57,6 +57,8 @@ Para nunca en silencio: si paras, es porque has hecho estos cuatro pasos.
 
 ## Lecciones del proyecto (de las reviews)
 
+- Las issues y PR con el label `manual` las hace una persona a mano. No las empieces, no las arregles y no toques sus archivos (next.mjs ya las salta).
+
 - **Antes de abrir la PR**, rebasa sobre `origin/main` (o sobre tu base) y pasa los checks. El revisor prueba tu PR fusionada con el `main` actual, no sola.
 - **Plantilla de PR completa**: las tres líneas del checklist, incluida «Ninguna respuesta… da la solución al alumno». En «Decisiones y descartes», explica lo que el agente propuso y tú cambiaste: es evidencia para el jurado.
 - **Pruébalo de verdad, no solo con tests.** Arranca la app (`npm run build && npm run start`), usa la API con `curl` o el navegador y pon en la PR lo que viste. **Para los servidores que arranques** cuando acabes.
