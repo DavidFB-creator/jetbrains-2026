@@ -9,7 +9,7 @@ export type AiClient = {
   reasoningEffort?: Exclude<ReasoningEffort, null>;
 };
 
-const EFFORTS = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] as const;
+export const EFFORTS = ["none", "minimal", "low", "medium", "high", "xhigh", "max"] as const;
 
 /**
  * OPENAI_REASONING_EFFORT (optional). Default `low`: short classifications and
