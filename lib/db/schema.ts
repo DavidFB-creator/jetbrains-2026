@@ -87,3 +87,19 @@ export const plans = sqliteTable("plans", {
   teacherNotes: text("teacher_notes"),
   createdAt: createdAt(),
 });
+
+/** A student who was in a group when the teacher explained it, and the exercises where they had that error. */
+export type TeachingMarkMember = { studentId: string; exerciseIds: string[] };
+
+/**
+ * «Lo he explicado» (#90): when the teacher explained a typical error to the class.
+ * `members` is the group at that moment, so the progress counts only those students.
+ * One active mark per category; undoing it deletes the row.
+ */
+export const teachingMarks = sqliteTable("teaching_marks", {
+  id: id(),
+  category: text("category", { enum: [...MISCONCEPTION_IDS, "other"] }).notNull(),
+  explanationId: integer("explanation_id").references(() => explanations.id), // the chosen explanation, if any
+  members: text("members", { mode: "json" }).$type<TeachingMarkMember[]>().notNull(),
+  createdAt: createdAt(),
+});
