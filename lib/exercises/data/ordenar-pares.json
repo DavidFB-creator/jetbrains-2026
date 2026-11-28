@@ -1,0 +1,14 @@
+{
+  "id": "ordenar-pares",
+  "type": "parsons",
+  "title": "Ordena el contador de pares",
+  "statement": "Ordena las líneas y ponles la sangría correcta para que el programa cuente cuántos números pares hay del 1 al 10 e imprima el resultado.",
+  "targetMisconception": "accumulator_reset",
+  "code": "pares = 0\nfor n in range(1, 11):\n    if n % 2 == 0:\n        pares = pares + 1\nprint(pares)\n",
+  "expectedOutput": "5\n",
+  "hints": [
+    "¿Dónde tiene que empezar a cero el contador para no perder la cuenta?",
+    "Si la línea que pone el contador a cero se repite en cada vuelta, ¿qué pasa con lo que llevabas contado?",
+    "Ejemplo parecido: si pones el marcador a cero antes de cada gol, al final del partido solo verás un 1."
+  ]
+}

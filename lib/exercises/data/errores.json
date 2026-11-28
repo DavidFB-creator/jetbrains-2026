@@ -1,0 +1,38 @@
+[
+  {
+    "id": "range_includes_end",
+    "name": "Cree que range(n) incluye n",
+    "description": "Piensa que el último número de range también se recorre, cuando range se para justo antes.",
+    "example": "Espera que for i in range(1, 5) imprima del 1 al 5, pero imprime del 1 al 4."
+  },
+  {
+    "id": "range_starts_at_one",
+    "name": "Cree que range empieza en 1",
+    "description": "Piensa que range(n) empieza a contar en 1, cuando sin otro inicio empieza en 0.",
+    "example": "Predice que for i in range(3) imprime 1, 2 y 3, pero imprime 0, 1 y 2."
+  },
+  {
+    "id": "off_by_one",
+    "name": "Se pasa o se queda corto por uno",
+    "description": "Pone mal un límite del bucle y hace una vuelta de más o de menos.",
+    "example": "Para una cuenta atrás del 10 al 1 escribe range(10, 1, -1), que se para en el 2."
+  },
+  {
+    "id": "indentation_scope",
+    "name": "Sangría que mete o saca una línea del bucle",
+    "description": "No ve que la sangría decide qué líneas se repiten dentro del bucle y cuáles van después.",
+    "example": "Pone print(total) con sangría y el total sale en cada vuelta en lugar de una sola vez al final."
+  },
+  {
+    "id": "accumulator_reset",
+    "name": "Reinicia el acumulador dentro del bucle",
+    "description": "Inicializa la variable que acumula dentro del bucle, así que se vuelve a poner a cero en cada vuelta.",
+    "example": "Escribe total = 0 dentro del for y al final total solo vale el último número."
+  },
+  {
+    "id": "assign_vs_compare",
+    "name": "Confunde = con ==",
+    "description": "Mezcla = (guardar un valor) con == (preguntar si dos cosas son iguales), en un sentido o en el otro.",
+    "example": "Escribe x == x * 2 para cambiar x, pero eso solo compara y x se queda igual."
+  }
+]

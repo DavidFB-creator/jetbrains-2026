@@ -1,0 +1,15 @@
+{
+  "id": "suma-del-1-al-10",
+  "type": "fix",
+  "title": "Sumar del 1 al 10",
+  "statement": "El programa debería sumar los números del 1 al 10 e imprimir el resultado: 55.",
+  "targetMisconception": "accumulator_reset",
+  "code": "for n in range(1, 11):\n    total = 0\n    total = total + n\nprint(total)\n",
+  "solution": "total = 0\nfor n in range(1, 11):\n    total = total + n\nprint(total)\n",
+  "expectedOutput": "55\n",
+  "hints": [
+    "Imprime 10 en lugar de 55. ¿Qué valor tiene total al empezar cada vuelta del bucle?",
+    "Fíjate en qué líneas se repiten en cada vuelta y cuáles solo deberían ocurrir una vez.",
+    "Ejemplo parecido: si en cada vuelta vacías la hucha antes de meter una moneda, al final solo tendrás la última moneda."
+  ]
+}

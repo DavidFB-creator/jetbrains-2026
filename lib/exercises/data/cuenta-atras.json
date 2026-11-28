@@ -1,0 +1,15 @@
+{
+  "id": "cuenta-atras",
+  "type": "fix",
+  "title": "Cuenta atrás",
+  "statement": "El programa debería hacer una cuenta atrás del 10 al 1, un número por línea, y al final imprimir «¡Despegue!».",
+  "targetMisconception": "off_by_one",
+  "code": "for i in range(10, 1, -1):\n    print(i)\nprint(\"¡Despegue!\")\n",
+  "solution": "for i in range(10, 0, -1):\n    print(i)\nprint(\"¡Despegue!\")\n",
+  "expectedOutput": "10\n9\n8\n7\n6\n5\n4\n3\n2\n1\n¡Despegue!\n",
+  "hints": [
+    "Ejecútalo y mira el último número antes de «¡Despegue!». ¿Es el que esperabas?",
+    "Cuando range cuenta hacia atrás, el límite tampoco se incluye. Revisa el valor en el que se para.",
+    "Ejemplo parecido: range(5, 2, -1) da 5, 4 y 3. Se para justo antes de llegar al 2."
+  ]
+}
