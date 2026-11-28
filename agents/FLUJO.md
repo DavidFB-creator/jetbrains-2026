@@ -128,16 +128,19 @@ Pantallas: `/` (nombre y elegir alumno o profesor), `/alumno` y `/profesor`. No 
 |---|---|---|---|
 | `GET /api/ejercicios` | (nada) | `{ exercises }` (públicos) | core |
 | `POST /api/intento` | `{ exerciseId, answer, output, passed, timedOut }` | `{ attemptId, passed }` | core |
+| `GET /api/salud` | (nada; con `?ia=1` hace también una llamada mínima al modelo) | `{ ok, db, ejercicios, errores, ia: { configurada, modelo, esfuerzo, responde?, ms?, pista? } }` (siempre `200`) | core |
 | `POST /api/sesion` | `{ name }` | `{ studentId }` + cookie `studentId` | alumno |
 | `POST /api/tutor` | `{ exerciseId, message }` | `{ reply, hintLevel }` | alumno |
 | `GET /api/clase/mapa` | (nada) | `{ students, exercises, cells: [{ studentId, exerciseId, state, attempts }], needsSupport, ahead }` | profesor |
 | `GET /api/clase/grupos` | (nada) | `{ groups: [{ category, name, students, examples: [{ studentName, answer, evidence }] }] }` | profesor |
+| `GET /api/clase/alumno/[id]` | (nada) | `{ student: { id, name }, exercises: [{ id, title, state, attempts, lastAnswer, diagnoses: [{ category, name, confidence, evidence, source, createdAt }], messages: [{ role, text }] }] }`; `400` si el id no es un uuid y `404` si el alumno no existe | profesor |
 | `POST /api/clase/explicaciones` | `{ category }` | `{ id, options: [{ style: "analogia" \| "dibujo" \| "ejemplo", text }] }` | profesor |
 | `PATCH /api/clase/explicaciones` | `{ id, chosenIndex, editedText? }` | `{ ok: true }` | profesor |
 | `POST /api/clase/para-manana` | (nada) | `{ id, proposal }` | profesor |
 | `PATCH /api/clase/para-manana` | `{ id, status, teacherNotes? }` | `{ ok: true }` | profesor |
 
 - **El diagnóstico nunca va al navegador del alumno**, porque nombrar su error es media solución. `POST /api/intento` lo calcula y lo guarda en `diagnoses` cuando el intento falla, y lo leen el profesor (`/api/clase/grupos`) y el Tutor, en el servidor.
+- `GET /api/salud` es un informe para preparar la demo: responde siempre `200`, y `ok: false` dice qué pieza falla. Nunca incluye la clave; `ia.responde`, `ia.ms` e `ia.pista` solo salen con `?ia=1`.
 - `400` si el cuerpo no es válido (se valida con Zod).
 - `401` si falta la cookie cuando hace falta.
 - El cuerpo de un error es `{ error: "mensaje en castellano" }`.
