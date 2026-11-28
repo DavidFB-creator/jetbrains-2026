@@ -73,11 +73,11 @@ describe("POST /api/intento", () => {
     expect(await res.json()).toEqual({ error: expect.any(String) });
   });
 
-  it("fix: guarda el intento con el passed del cliente y devuelve diagnosis null", async () => {
+  it("fix: guarda el intento con el passed del cliente y responde { attemptId, passed }", async () => {
     const res = await post(attempt({ passed: false }));
     expect(res.status).toBe(200);
     const json = await res.json();
-    expect(json).toEqual({ attemptId: expect.any(Number), passed: false, diagnosis: null });
+    expect(json).toEqual({ attemptId: expect.any(Number), passed: false });
 
     const [row] = await db.select().from(schema.attempts).where(eq(schema.attempts.id, json.attemptId));
     expect(row).toMatchObject({ studentId: STUDENT_ID, exerciseId: fixRaw.id, passed: false, timedOut: false });
@@ -96,24 +96,38 @@ describe("POST /api/intento", () => {
     expect(ko.passed).toBe(false);
   });
 
-  it("un intento fallido llama al Diagnosticador con su attemptId y devuelve el diagnóstico", async () => {
+  it("un intento fallido se diagnostica con su attemptId, pero el diagnóstico no va al navegador", async () => {
     const diagnosis = { category: "range_includes_end", confidence: 0.8, evidence: "Usa range(1, 5)." } as const;
     vi.mocked(diagnoseStudent).mockResolvedValueOnce(diagnosis);
 
-    const json = await (await post(attempt({ passed: false }))).json();
+    const res = await post(attempt({ passed: false }));
+    const text = await res.text();
+    const json = JSON.parse(text);
     expect(diagnoseStudent).toHaveBeenCalledWith(STUDENT_ID, fixRaw.id, json.attemptId);
-    expect(json.diagnosis).toEqual(diagnosis);
+    expect(json).toEqual({ attemptId: expect.any(Number), passed: false });
+    for (const leak of ["diagnosis", "range_includes_end", "Usa range(1, 5)."]) expect(text).not.toContain(leak);
+  });
+
+  it("espera al Diagnosticador antes de responder (el Tutor lo lee justo después)", async () => {
+    let saved = false;
+    vi.mocked(diagnoseStudent).mockImplementationOnce(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      saved = true;
+      return null;
+    });
+    await post(attempt({ passed: false }));
+    expect(saved).toBe(true);
   });
 
   it("un intento correcto no llama al Diagnosticador", async () => {
     const json = await (await post(attempt({ passed: true, output: "1\n2\n3\n4\n5\n" }))).json();
-    expect(json).toMatchObject({ passed: true, diagnosis: null });
+    expect(json).toEqual({ attemptId: expect.any(Number), passed: true });
     expect(diagnoseStudent).not.toHaveBeenCalled();
   });
 
   it("sin diagnóstico (sin IA o si OpenAI falla) el intento se guarda igual", async () => {
     const json = await (await post(attempt({ passed: false }))).json();
-    expect(json.diagnosis).toBeNull();
+    expect(json).toEqual({ attemptId: expect.any(Number), passed: false });
     const [row] = await db.select().from(schema.attempts).where(eq(schema.attempts.id, json.attemptId));
     expect(row).toBeDefined();
   });
