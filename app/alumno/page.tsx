@@ -6,7 +6,7 @@ import { ListaEjercicios } from "@/components/alumno/lista-ejercicios";
 import { getExercises, toPublic } from "@/lib/exercises";
 import { getStudentId } from "@/lib/session";
 import { findStudent, getSolvedExerciseIds } from "./datos";
-import { pickCurrentExercise } from "./progreso";
+import { nextUnsolvedExercise, pickCurrentExercise } from "./progreso";
 
 export default function AlumnoPage({ searchParams }: PageProps<"/alumno">) {
   return (
@@ -56,7 +56,10 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
           </aside>
           <section className="min-w-0 flex-1">
             {current ? (
-              <EjercicioActual exercise={toPublic(current)} />
+              <EjercicioActual
+                exercise={toPublic(current)}
+                nextExerciseId={nextUnsolvedExercise(exercises, solvedIds, current.id)?.id ?? null}
+              />
             ) : (
               <div className="rounded-lg bg-emerald-50 p-8 text-center dark:bg-emerald-950">
                 <h2 className="text-lg font-medium">¡Has resuelto todos los ejercicios!</h2>
