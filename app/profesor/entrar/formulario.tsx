@@ -4,10 +4,26 @@ import { useSearchParams } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import { Boton } from "@/components/profesor/Boton";
 
-/** Only a path of this app: never send the teacher to another site after entering. */
+/** A made-up origin to resolve against: only "is it still this origin?" matters. */
+const HERE = "http://radar.invalid";
+
+/**
+ * Only a teacher page of this app: never send the teacher to another site after entering.
+ * The path is resolved the way the browser will resolve it (it drops tabs and line breaks,
+ * and reads «\» as «/»), so «/\t/evil.com» or «/\evil.com» end up on another origin and
+ * are refused. What is returned is the resolved path, not the raw text.
+ */
 export function nextPath(next: string | null): string {
-  const path = next ?? "";
-  return path.startsWith("/") && !path.startsWith("//") && !path.startsWith("/\\") ? path : "/profesor";
+  if (!next?.startsWith("/")) return "/profesor";
+  let url: URL;
+  try {
+    url = new URL(next, HERE);
+  } catch {
+    return "/profesor";
+  }
+  if (url.origin !== HERE) return "/profesor";
+  if (url.pathname !== "/profesor" && !url.pathname.startsWith("/profesor/")) return "/profesor";
+  return `${url.pathname}${url.search}${url.hash}`;
 }
 
 /** Where the teacher goes after entering, in words («al resumen de la clase»). */

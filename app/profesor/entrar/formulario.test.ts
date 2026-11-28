@@ -12,6 +12,21 @@ describe("nextPath", () => {
       expect(nextPath(bad)).toBe("/profesor");
     }
   });
+
+  it("tampoco con tabuladores o saltos de línea, que el navegador quita de la URL (R1-1)", () => {
+    // ?siguiente=/%09/x and /%0a/x arrive decoded: "/\t/x", "/\n/x".
+    for (const bad of ["/\t/malo.example", "/\n/malo.example", "/\r\n/malo.example", "/\\\\malo.example", "/ \t/malo.example"]) {
+      expect(nextPath(bad)).toBe("/profesor");
+    }
+  });
+
+  it("solo páginas del profesor de esta app", () => {
+    expect(nextPath("/alumno")).toBe("/profesor");
+    expect(nextPath("/api/clase/mapa")).toBe("/profesor");
+    expect(nextPath("/profesorado")).toBe("/profesor");
+    expect(nextPath("/profesor/../alumno")).toBe("/profesor");
+    expect(nextPath("/profesor/resumen#cifras")).toBe("/profesor/resumen#cifras");
+  });
 });
 
 describe("describePath", () => {
