@@ -1,5 +1,21 @@
 @import "tailwindcss";
 
+/*
+ * `dark:` follows the system, as before, unless an element forces a theme with
+ * data-theme="light" or data-theme="dark" (the theme switch of the student
+ * screens). Without data-theme, nothing changes for any page.
+ */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:not([data-theme="light"], [data-theme="light"] *)) {
+      @slot;
+    }
+  }
+}
+
 :root {
   --background: #ffffff;
   --foreground: #171717;
