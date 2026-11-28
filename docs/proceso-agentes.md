@@ -5,25 +5,25 @@ Datos sacados de GitHub con `npm run docs:proceso` el 2026-11-28.
 Cuatro agentes de Claude de desarrollo (uno por persona y rol) y un agente revisor trabajan a la vez y se coordinan solo por GitHub: issues con un label de rol, una rama y una PR por issue, una review por ronda con un formato fijo y respuestas del agente con un commit por punto. El reparto:
 
 - **Agentes de desarrollo**: cogen las issues de su rol, implementan, prueban, abren la PR y responden a cada review con un commit por punto.
-- **Agente revisor**: prueba cada PR (checks, `npm ci` desde cero y fusionada en local con `main`), pide cambios, abre issues cuando encuentra problemas y, desde la #56, fusiona las PR que aprueba, con permiso de los humanos.
+- **Agente revisor**: prueba cada PR (checks, `npm ci` desde cero y fusionada en local con `main`), pide cambios, abre issues cuando encuentra problemas y fusiona las PR que aprueba, con el permiso que le dieron los humanos en el chat al empezar a fusionar.
 - **Humanos**: dirigen y deciden lo importante (contratos entre roles, permisos y prioridades), comentan en las PR y pueden fusionar.
 
 ## En cifras
 
-- **35 PR** (35 fusionadas) y **183 commits** en `main`.
-- **30 issues**: 16 del backlog inicial y **14 abiertas durante el desarrollo**.
-- **35 rondas de review** del agente revisor en 34 PR: 33 aprobadas a la primera y **1 con cambios pedidos**.
+- **36 PR** (35 fusionadas) y **183 commits** en `main`.
+- **34 issues**: 16 del backlog inicial y **18 abiertas durante el desarrollo**.
+- **36 rondas de review** del agente revisor en 35 PR: 33 aprobadas a la primera y **2 con cambios pedidos**.
 - **3 comentarios humanos** en las PR (además de las reviews y las respuestas de los agentes).
-- **Fusiones**: 28 antes de que el revisor pudiera fusionar (#56) y **7 desde entonces**. GitHub no distingue si fusionó el agente o el humano: el revisor usa la misma cuenta (`alvaroelpob`).
+- **Fusiones**: 35 PR fusionadas. GitHub no distingue si fusionó el agente o el humano: el revisor usa la misma cuenta (`alvaroelpob`). Desde que el revisor deja el marcador `agent-merge` al fusionar, lleva **0**; las anteriores no se pueden atribuir.
 
 ## Roles
 
 | Rol | Qué lleva | PR | Issues |
 |---|---|---|---|
-| `core` | Base de datos, API de ejercicios e intentos y Diagnosticador | 8 | 4 |
-| `alumno` | Pantalla del alumno, Pyodide y Tutor | 9 | 9 |
-| `profesor` | Panel del profesor, grupos, explicaciones y «Para mañana» | 9 | 9 |
-| `contenido` | Ejercicios, errores típicos, alumnos simulados y evaluación | 8 | 8 |
+| `core` | Base de datos, API de ejercicios e intentos y Diagnosticador | 8 | 5 |
+| `alumno` | Pantalla del alumno, Pyodide y Tutor | 9 | 10 |
+| `profesor` | Panel del profesor, grupos, explicaciones y «Para mañana» | 9 | 10 |
+| `contenido` | Ejercicios, errores típicos, alumnos simulados y evaluación | 9 | 9 |
 | revisor | Prueba cada PR, pide cambios, abre issues y fusiona las que aprueba | — | — |
 | humanos | Dirigen, deciden contratos, permisos y prioridades, y comentan | — | — |
 
@@ -31,6 +31,7 @@ Cuatro agentes de Claude de desarrollo (uno por persona y rol) y un agente revis
 
 - **#32** feat(alumno): add tutor chat with graduated hints · 2 rondas · aprobada
   - 🔴 R1-1 `lib/ai/tutor-filtro.ts:73` (`revealsOutput`): en `predict`, la salida esperada solo se bloquea si va en líneas separadas o pegada con espacios. Si va en una frase con comas o con «y», pasa. Resultados con los ejer…
+- **#66** docs(content): describe reviewer merges in process report · 1 ronda
 
 ## Issues abiertas durante el desarrollo
 
@@ -50,6 +51,10 @@ No estaban en el backlog inicial: salieron de las reviews, de probar la app y de
 - **#60** [FIX] Pista de configuración en los errores de IA del Analista · role:profesor · cerrada · abierta por `alvaroelpob`
 - **#61** [DOCS] El informe del proceso debe contar que el revisor también fusiona · role:contenido · abierta · abierta por `alvaroelpob`
 - **#62** [FIX] Predecir la salida no funciona sin Pyodide (plan B de la demo) · role:alumno · cerrada · abierta por `JanIluminati`
+- **#67** [FEAT] GET /api/salud para comprobar en 2 s que la demo está lista · role:core · abierta · abierta por `alvaroelpob`
+- **#68** [UX] Tutor «escribiendo…» y lista de ejercicios plegable en el móvil · role:alumno · abierta · abierta por `alvaroelpob`
+- **#69** [FEAT] Ficha del alumno con la evolución de sus diagnósticos · role:profesor · abierta · abierta por `alvaroelpob`
+- **#70** [DOCS] Contenido de la presentación diapositiva a diapositiva · role:contenido · abierta · abierta por `alvaroelpob`
 
 ## Todas las PR
 
@@ -90,3 +95,4 @@ No estaban en el backlog inicial: salieron de las reviews, de probar la app y de
 | #63 | fix(api): log config hint when the class analyst fails | profesor | 1 | fusionada |
 | #64 | fix(ai): log the configuration hint when the tutor model fails | alumno | 1 | fusionada |
 | #65 | fix(alumno): check predictions without waiting for Pyodide | alumno | 1 | fusionada |
+| #66 | docs(content): describe reviewer merges in process report | contenido | 1 | abierta |
