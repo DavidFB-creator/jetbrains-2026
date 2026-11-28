@@ -138,7 +138,7 @@ export function Explicaciones({ category, initial }: { category: MisconceptionId
                         setDraft(e.target.value);
                         setSaved(false);
                       }}
-                      rows={Math.min(14, Math.max(4, draft.split("\n").length + 1))}
+                      rows={editorRows(draft)}
                       className={`w-full rounded-md bg-white p-3 text-lg text-zinc-950 ring-1 ring-zinc-300 focus:outline-none focus:ring-2 focus:ring-violet-700 dark:focus:ring-violet-400 dark:bg-[#1b1c20] dark:text-zinc-50 dark:ring-white/10 ${option.style === "dibujo" ? "font-(family-name:--font-codigo) [font-variant-ligatures:none]" : ""}`}
                     />
                     <div className="flex flex-wrap items-center gap-3">
@@ -206,6 +206,15 @@ export function Explicaciones({ category, initial }: { category: MisconceptionId
       )}
     </div>
   );
+}
+
+/**
+ * Enough rows to read the whole chosen text without scrolling inside the box (#160): the
+ * wrapped lines too, not only the line breaks (about 60 characters fit in a row).
+ */
+function editorRows(text: string): number {
+  const lines = text.split("\n").reduce((n, line) => n + Math.max(1, Math.ceil(line.length / 60)), 0);
+  return Math.min(14, Math.max(4, lines + 1));
 }
 
 function chosenText(proposal: SavedExplanation | null): string {
