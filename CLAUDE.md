@@ -34,5 +34,7 @@ Web con dos pantallas para una clase de programación:
 
 - Trabaja **por fases** (PLAN.md, sección 9). Al acabar cada fase tiene que haber algo que funcione y se pueda enseñar.
 - Antes de un cambio grande, explica el plan y espera el visto bueno.
-- Commits pequeños y frecuentes con mensajes claros: forman parte de la evaluación.
+- Commits pequeños y frecuentes: forman parte de la evaluación.
+- Mensajes de commit **en inglés y de una sola línea corta** (por ejemplo `Add teacher dashboard`, `Fix hint ladder`). Sin cuerpo largo.
+- **Nunca** añadas `Co-Authored-By` ni ninguna atribución a Claude o a la IA en commits ni en PR.
 - No añadas funcionalidades fuera del plan sin preguntar.
