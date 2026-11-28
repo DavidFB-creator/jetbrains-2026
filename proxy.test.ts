@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { FAMILIA_COOKIE, FAMILY_SESSION_MS, familyToken } from "@/lib/familia/acceso";
 import { attemptLimiter, PROFESOR_COOKIE, PROFESOR_HEADER, sessionToken } from "@/lib/profesor/acceso";
 import { config, proxy } from "./proxy";
 
@@ -21,8 +22,15 @@ const req = (path: string, init: { header?: string; cookie?: string } = {}) =>
 const passes = (res: Response) => res.headers.get("x-middleware-next") === "1";
 
 describe("proxy (#159)", () => {
-  it("solo vigila el panel y /api/clase: las rutas del alumno y /api/salud ni pasan por aquí", () => {
-    expect(config.matcher).toEqual(["/profesor", "/profesor/:path*", "/api/clase/:path*"]);
+  it("solo vigila el panel, /api/clase y lo de las familias: las rutas del alumno y /api/salud ni pasan por aquí", () => {
+    expect(config.matcher).toEqual([
+      "/profesor",
+      "/profesor/:path*",
+      "/api/clase/:path*",
+      "/familia",
+      "/familia/:path*",
+      "/api/familia/:path*",
+    ]);
   });
 
   it("sin código: /api/clase/* responde 401 con JSON en castellano", async () => {
@@ -68,5 +76,48 @@ describe("límite de intentos por la cabecera (R1-1 de #171)", () => {
   it("la cookie del profesor no se ve afectada por el bloqueo", () => {
     for (let i = 0; i < 5; i++) proxy(req("/api/clase/mapa", { header: "000000" }));
     expect(passes(proxy(req("/profesor", { cookie: sessionToken("424242", Date.now()) })))).toBe(true);
+  });
+});
+
+describe("familias (#198)", () => {
+  const STUDENT = "0b0e7c1e-6a3f-4c55-9d2e-5f1a2b3c4d5e";
+  const familyReq = (path: string, cookie?: string, method = "GET") =>
+    new NextRequest(`http://localhost:3000${path}`, { method, headers: cookie ? { cookie: `${FAMILIA_COOKIE}=${cookie}` } : {} });
+  const token = (now = Date.now()) => familyToken({ id: 7, studentId: STUDENT, codeHash: "hash" }, now);
+
+  it("sin la cookie de la familia: la API da 401 y las páginas llevan a /familia/entrar, recordando adónde iba", async () => {
+    const api = proxy(familyReq("/api/familia/resumen"));
+    expect(api.status).toBe(401);
+    expect(await api.json()).toEqual({ error: expect.stringContaining("código de la familia") });
+    const page = proxy(familyReq("/familia/hoy?x=1"));
+    expect(page.status).toBe(307);
+    const location = new URL(page.headers.get("location")!);
+    expect(location.pathname).toBe("/familia/entrar");
+    expect(location.searchParams.get("siguiente")).toBe("/familia/hoy?x=1");
+  });
+
+  it("la página y la puerta para entrar siempre están abiertas", () => {
+    expect(passes(proxy(familyReq("/familia/entrar")))).toBe(true);
+    expect(passes(proxy(familyReq("/api/familia/entrar", undefined, "POST")))).toBe(true);
+  });
+
+  it("con una cookie bien formada y sin caducar, pasa (la firma y si está revocada las mira cada ruta)", () => {
+    expect(passes(proxy(familyReq("/api/familia/resumen", token())))).toBe(true);
+    expect(passes(proxy(familyReq("/familia", token())))).toBe(true);
+  });
+
+  it("una cookie caducada, rota o la del profesor no abren lo de las familias", () => {
+    const old = token(Date.now() - FAMILY_SESSION_MS - 1000);
+    expect(proxy(familyReq("/api/familia/resumen", old)).status).toBe(401);
+    expect(proxy(familyReq("/api/familia/resumen", "basura")).status).toBe(401);
+    const teacher = new NextRequest("http://localhost:3000/api/familia/resumen", {
+      headers: { cookie: `${PROFESOR_COOKIE}=${sessionToken("424242", Date.now())}` },
+    });
+    expect(proxy(teacher).status).toBe(401);
+  });
+
+  it("y la cookie de una familia no abre el panel del profesor", () => {
+    const res = proxy(new NextRequest("http://localhost:3000/api/clase/mapa", { headers: { cookie: `${FAMILIA_COOKIE}=${token()}` } }));
+    expect(res.status).toBe(401);
   });
 });

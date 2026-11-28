@@ -56,6 +56,10 @@ export type Misconception = {
   name: string; // readable text the teacher sees
   description: string;
   example: string;
+  /** For the families (#198): the general topic, never the error itself («bucles con range»). Optional. */
+  temaFamilia?: string;
+  /** For the families (#198): something to try at home. Optional. */
+  consejoFamilia?: string;
 };
 
 export type ExplanationStyle = "analogia" | "dibujo" | "ejemplo";
