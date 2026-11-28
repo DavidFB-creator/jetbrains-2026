@@ -3,11 +3,13 @@
  * because they call the route handlers without a server: proxy.ts, the fonts, public/pyodide,
  * a missing environment variable or a page that breaks when it renders.
  *
- *   npm run smoke -- --url http://localhost:3000 [--codigo 424242] [--sin-ia]
+ *   npm run smoke -- --url http://localhost:3000 [--codigo 424242] [--sin-ia] [--si]
  *
  * --codigo: teacher code for /api/clase/* (by default PROFESOR_CODIGO from the environment or .env.local).
  * --sin-ia: the server has no OpenAI key (the CI): /api/salud must say so and the Tutor must
  *           answer with a fallback hint. Without it, it works with or without the AI.
+ * --si:     run even if the class already has students. The smoke adds a student «Smoke HH:MM:SS»
+ *           with a failed attempt, so by default it refuses: it would show up in the demo's map.
  *
  * It only uses the public API, and reads the expected exercises and the solution of
  * «Contar hasta 5» from lib/exercises/data, to check they never reach the student.
@@ -16,7 +18,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { PYODIDE_LOCAL_PATH } from "../lib/pyodide/protocol";
 import { runScript, UserError } from "./errores";
-import { profesorHeaders, scriptProfesorCode } from "./profesor";
+import { MISSING_CODE_HELP, profesorHeaders, scriptProfesorCode } from "./profesor";
 import { formatResult, smokeSummary, type SmokeResult } from "./smoke-report";
 
 const EXERCISE = "contar-hasta-5";
@@ -28,7 +30,7 @@ function readArgs(argv: string[]) {
   const i = argv.indexOf("--url");
   const url = (i >= 0 ? argv[i + 1] ?? "" : "http://localhost:3000").replace(/\/$/, "");
   if (!/^https?:\/\/.+/.test(url)) throw new UserError("--url tiene que empezar por http:// (por ejemplo, --url http://localhost:3000).");
-  return { url, code: scriptProfesorCode(argv), noAi: argv.includes("--sin-ia") };
+  return { url, code: scriptProfesorCode(argv), noAi: argv.includes("--sin-ia"), force: argv.includes("--si") };
 }
 
 class CheckFailed extends Error {}
@@ -37,7 +39,7 @@ const expect = (ok: boolean, message: string) => {
 };
 
 async function main() {
-  const { url, code, noAi } = readArgs(process.argv.slice(2));
+  const { url, code, noAi, force } = readArgs(process.argv.slice(2));
   const exerciseFiles = readdirSync(DATA).filter((f) => f.endsWith(".json") && f !== "errores.json");
   const exercise = JSON.parse(readFileSync(path.join(DATA, `${EXERCISE}.json`), "utf8")) as FixExercise;
   const solutionLine = exercise.solution.split("\n").find((l) => l.trim()) ?? exercise.solution;
@@ -48,6 +50,20 @@ async function main() {
     await fetch(`${url}/api/salud`);
   } catch {
     throw new UserError(`No hay servidor en ${url}. Arranca la app (npm run build y npm run start, o npm run demo:preparar) y vuelve a probar.`);
+  }
+
+  // The smoke leaves a student «Smoke …» with a failed attempt (R1-1 of #182): never in a class
+  // with students (the demo's, or a real one) unless asked to. The CI's database is empty.
+  if (!force) {
+    const res = await fetch(`${url}/api/clase/mapa`, { headers: teacher });
+    if (res.status === 401) throw new UserError(`No puedo ver si la clase ya tiene alumnos. ${MISSING_CODE_HELP}`);
+    const students = res.ok ? ((await res.json()) as { students?: unknown[] }).students?.length ?? 0 : 0;
+    if (students > 0) {
+      throw new UserError(
+        `El servidor ya tiene ${students} ${students === 1 ? "alumno" : "alumnos"}: el smoke añadiría a «Smoke …» a la clase. ` +
+          "Úsalo con una base de datos vacía (como en la CI) o pasa --si.",
+      );
+    }
   }
 
   const results: SmokeResult[] = [];
