@@ -2,16 +2,17 @@
 // PythonRunner terminates it when a program runs too long (e.g. an infinite loop).
 
 import { parsePythonError } from "./errors";
+import { loadFirstAvailable, pyodideSources, type PyodideSource } from "./fuentes";
 import {
   MAX_OUTPUT_CHARS,
-  PYODIDE_INDEX_URL,
   STUDENT_FILENAME,
   type PythonErrorInfo,
   type WorkerRequest,
   type WorkerResponse,
 } from "./protocol";
 
-// The part of the Pyodide API we use. Pyodide is loaded from its CDN, not from npm.
+// The part of the Pyodide API we use. Pyodide is loaded at runtime (the app's own copy or
+// its CDN), not bundled from npm.
 type Writer = { write(buffer: Uint8Array): number };
 type PyDict = { destroy(): void };
 type Pyodide = {
@@ -28,6 +29,7 @@ const ctx = self as unknown as {
   onmessage: ((event: MessageEvent<WorkerRequest>) => void) | null;
   importScripts?: (...urls: string[]) => void;
   loadPyodide?: LoadPyodide;
+  location: { origin: string };
 };
 
 let output = "";
@@ -42,23 +44,36 @@ function capture(buffer: Uint8Array): number {
 }
 
 /** Classic worker (what Turbopack builds): importScripts. Module worker: dynamic import. */
-async function importLoadPyodide(): Promise<LoadPyodide> {
+async function importLoadPyodide(indexURL: string): Promise<LoadPyodide> {
+  // A previous source may have left its loadPyodide: never mix one source's script with another's files.
+  delete ctx.loadPyodide;
+  let scriptError: unknown = null;
   try {
-    ctx.importScripts?.(`${PYODIDE_INDEX_URL}pyodide.js`);
+    ctx.importScripts?.(`${indexURL}pyodide.js`);
     if (ctx.loadPyodide) return ctx.loadPyodide;
-  } catch {
-    // Module workers throw on importScripts.
+  } catch (error) {
+    // A missing file (404, no network) or a module worker, which throws on importScripts.
+    scriptError = error;
   }
-  const url = `${PYODIDE_INDEX_URL}pyodide.mjs`;
-  const pyodideModule = (await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ url)) as {
-    loadPyodide: LoadPyodide;
-  };
-  return pyodideModule.loadPyodide;
+  try {
+    const url = `${indexURL}pyodide.mjs`;
+    const pyodideModule = (await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ url)) as {
+      loadPyodide: LoadPyodide;
+    };
+    return pyodideModule.loadPyodide;
+  } catch (error) {
+    // In a classic worker the useful error is importScripts' one (for example, the 404).
+    throw scriptError ?? error;
+  }
+}
+
+async function loadFrom(source: PyodideSource): Promise<Pyodide> {
+  const loadPyodide = await importLoadPyodide(source.indexURL);
+  return loadPyodide({ indexURL: source.indexURL });
 }
 
 async function load(): Promise<Pyodide> {
-  const loadPyodide = await importLoadPyodide();
-  const pyodide = await loadPyodide({ indexURL: PYODIDE_INDEX_URL });
+  const { value: pyodide } = await loadFirstAvailable(pyodideSources(ctx.location.origin), loadFrom);
   pyodide.setStdout({ write: capture });
   pyodide.setStderr({ write: (buffer) => buffer.length });
   pyodide.setStdin({ error: true });

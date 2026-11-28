@@ -5,6 +5,22 @@
 export const PYODIDE_VERSION = "0.29.5";
 export const PYODIDE_INDEX_URL = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`;
 
+/**
+ * The copy the app serves itself (`npm run pyodide:local` puts it in public/), tried before
+ * the CDN so «Arregla el bug» works without internet (#157).
+ */
+export const PYODIDE_LOCAL_PATH = `/pyodide/v${PYODIDE_VERSION}/full/`;
+
+/** The core of Pyodide, all our exercises need: no extra packages. */
+export const PYODIDE_CORE_FILES = [
+  "pyodide.js",
+  "pyodide.mjs",
+  "pyodide.asm.js",
+  "pyodide.asm.wasm",
+  "python_stdlib.zip",
+  "pyodide-lock.json",
+] as const;
+
 /** Name Python shows in tracebacks for the student's program. */
 export const STUDENT_FILENAME = "<alumno>";
 
