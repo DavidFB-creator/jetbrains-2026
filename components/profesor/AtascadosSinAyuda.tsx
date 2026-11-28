@@ -39,7 +39,7 @@ export function AtascadosSinAyuda({
       className="rounded-xl border-l-8 border-orange-600 bg-white p-5 ring-1 ring-zinc-300"
     >
       <Anuncio text={news} />
-      <h2 id="atascados-titulo" className="text-2xl font-bold text-zinc-950">
+      <h2 id="atascados-titulo" tabIndex={-1} className="text-2xl font-bold text-zinc-950">
         Atascados sin pedir ayuda {list && <span className="tabular-nums text-zinc-600">({list.length})</span>}
       </h2>
       <p className="mb-3 text-base text-zinc-700">

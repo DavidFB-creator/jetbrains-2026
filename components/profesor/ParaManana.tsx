@@ -85,7 +85,7 @@ export function ParaManana({ initial }: { initial: SavedPlan | null }) {
   return (
     <section aria-labelledby="manana-titulo" className="flex flex-col gap-4">
       <header>
-        <h2 id="manana-titulo" className="text-3xl font-bold tracking-tight text-zinc-950">
+        <h2 id="manana-titulo" tabIndex={-1} className="text-3xl font-bold tracking-tight text-zinc-950">
           Para mañana
         </h2>
         <p className="mt-1 text-lg text-zinc-700">
