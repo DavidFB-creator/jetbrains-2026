@@ -10,13 +10,22 @@
  *   --tutor N      maximum calls to the Tutor in the whole run, to save the OpenAI key (default 3; 0 = none)
  *   --seed N       same seed, same class (default 1)
  *
+ * During the demo, on a class already seeded:
+ *
+ *   npm run seed:clase -- --resolver 3 [--grupo range_includes_end] [--speed 1]
+ *
+ *   --resolver N   N students of the group (by default the biggest one) solve their pending
+ *                  exercises one by one, every 6–12 s (÷ speed): the teacher sees the group shrink.
+ *   --grupo ID     typical error of the group to shrink
+ *
  * The output of each wrong try is computed with the local python3 (as Pyodide would do in
  * the browser). Without python3 the output is sent empty.
  */
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { planClass, type Action, type SeedAttempt, type SeedExercise } from "./plan";
+import { correctAnswer, planClass, type Action, type SeedAttempt, type SeedExercise } from "./plan";
 import { runPython } from "./python";
+import { pickToResolve, type ApiCell, type ApiGroup } from "./resolver";
 
 // `npm run seed:clase` always runs from the repository root.
 const ROOT = process.cwd();
@@ -38,6 +47,8 @@ function readArgs(argv: string[]) {
     url: get("--url", "http://localhost:3000").replace(/\/$/, ""),
     tutor: Math.floor(num("--tutor", 3, 0)),
     seed: Math.floor(num("--seed", 1, 0)),
+    resolver: argv.includes("--resolver") ? Math.floor(num("--resolver", 3, 1)) : null,
+    grupo: argv.includes("--grupo") ? get("--grupo", "") : undefined,
   };
 }
 
@@ -67,6 +78,8 @@ async function main() {
   // Fail once and clearly if the app is not running, instead of once per student.
   const ping = await fetch(`${args.url}/api/ejercicios`);
   if (!ping.ok) throw new Error(`${args.url}/api/ejercicios respondió ${ping.status}`);
+
+  if (args.resolver !== null) return resolve(args, byId);
 
   let tutorBudget = args.tutor;
   let tutorAvailable = true;
@@ -126,6 +139,41 @@ async function main() {
       `${stats.tutor} mensajes al Tutor, ${stats.errors} errores.`,
   );
   if (stats.errors > 0) process.exitCode = 1;
+}
+
+/** --resolver: some students of a group solve what they had pending, little by little. */
+async function resolve(args: ReturnType<typeof readArgs>, byId: Map<string, SeedExercise>) {
+  const getJson = async <T>(route: string): Promise<T> => {
+    const res = await fetch(`${args.url}${route}`);
+    if (!res.ok) throw new Error(`${route} respondió ${res.status}`);
+    return (await res.json()) as T;
+  };
+  const { groups } = await getJson<{ groups: ApiGroup[] }>("/api/clase/grupos");
+  const { cells } = await getJson<{ cells: ApiCell[] }>("/api/clase/mapa");
+  const plan = pickToResolve(groups, cells, args.resolver ?? 0, args.grupo);
+  if (!plan) {
+    throw new Error(
+      args.grupo
+        ? `No hay ningún grupo ${args.grupo} en el panel.`
+        : "El panel no tiene grupos: lanza antes npm run seed:clase (y comprueba que hay clave de OpenAI para los diagnósticos).",
+    );
+  }
+  console.log(`Resolviendo: ${plan.students.length} alumnos del grupo «${plan.name}»`);
+  for (const student of plan.students) {
+    for (const exerciseId of student.exerciseIds) {
+      const exercise = byId.get(exerciseId);
+      if (!exercise) continue;
+      await sleep(Math.round((6_000 + Math.random() * 6_000) / args.speed));
+      const res = await post(
+        `${args.url}/api/intento`,
+        { exerciseId, answer: correctAnswer(exercise), output: exercise.expectedOutput, passed: true, timedOut: false },
+        `studentId=${student.id}`,
+      );
+      if (!res.ok) throw new Error(`/api/intento respondió ${res.status}: ${await res.text()}`);
+      console.log(`  ✅ ${student.name} resuelve ${exerciseId}`);
+    }
+  }
+  console.log("Hecho.");
 }
 
 main().catch((error) => {
