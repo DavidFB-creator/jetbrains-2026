@@ -13,6 +13,7 @@
     "seed:clase": "tsx lib/seed/clase.ts",
     "demo:preparar": "tsx scripts/demo-preparar.ts",
     "eval:diagnosticador": "tsx --conditions=react-server scripts/eval-diagnosticador.ts",
+    "eval:comparar": "tsx --conditions=react-server scripts/eval-diagnosticador.ts --comparar low,medium,minimal",
     "docs:proceso": "tsx scripts/proceso-agentes.ts"
   },
   "dependencies": {
