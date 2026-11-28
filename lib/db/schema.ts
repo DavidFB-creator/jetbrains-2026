@@ -1,6 +1,7 @@
 // Database schema: the contract in agents/FLUJO.md («Base de datos»).
 // Only ADD columns or tables here; never rename or delete them.
 import { index, integer, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import type { Apariencia } from "../alumnitos/apariencia"; // relative, like ../types: drizzle-kit loads this file too
 import { MISCONCEPTION_IDS, type ExplanationOption } from "../types"; // relative: drizzle-kit loads this file too
 import { MOOD_IDS } from "../clase/animo"; // relative too: that file imports nothing
 
@@ -17,6 +18,9 @@ export const students = sqliteTable("students", {
     .$defaultFn(() => crypto.randomUUID()),
   name: text("name").notNull(),
   createdAt: createdAt(),
+  // The student's alumnito (#214): catalogue ids only. Null until they choose one: then there is
+  // a stable default taken from their id (lib/alumnitos/apariencia.ts).
+  appearance: text("appearance", { mode: "json" }).$type<Apariencia>(),
 });
 
 export const attempts = sqliteTable(

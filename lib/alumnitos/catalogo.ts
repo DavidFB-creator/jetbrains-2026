@@ -1,0 +1,64 @@
+// «Alumnitos» (#214): each student's own Kodee. The official standing Kodee of JetBrains
+// (public/alumnitos/kodee-de-pie.svg, unchanged), adapted with JetBrains' permission: the student
+// chooses the body colour and, with the costumes issue, a hat, something round the neck, shoes and
+// something in the raised hand. Everything is free to choose from day one: it never earns, levels
+// up or unlocks anything. No points, levels, rankings or comparisons.
+
+/**
+ * Body colours: the official purple (#7F52FF) is replaced by this one; the visor stays black and
+ * the eyes and mouth white. Kodee has no outline, so each colour has at least 3:1 against the
+ * light and the dark backgrounds of the app (checked in catalogo.test.ts).
+ */
+export const COLORES = [
+  { id: "morado", nombre: "morado", cuerpo: "#7F52FF" }, // Kodee's own
+  { id: "azul", nombre: "azul", cuerpo: "#3b6cf5" },
+  { id: "cian", nombre: "cian", cuerpo: "#0891b2" },
+  { id: "turquesa", nombre: "turquesa", cuerpo: "#0f8a80" },
+  { id: "verde", nombre: "verde", cuerpo: "#15803d" },
+  { id: "lima", nombre: "lima", cuerpo: "#4d7c0f" },
+  { id: "dorado", nombre: "dorado", cuerpo: "#b7791f" },
+  { id: "naranja", nombre: "naranja", cuerpo: "#e1550c" },
+  { id: "rojo", nombre: "rojo", cuerpo: "#dc2626" },
+  { id: "rosa", nombre: "rosa", cuerpo: "#db2777" },
+  { id: "fucsia", nombre: "fucsia", cuerpo: "#c026d3" },
+  { id: "gris", nombre: "gris", cuerpo: "#64748b" },
+] as const;
+
+/** A costume item: an image of the same 256 × 256 canvas, drawn inside its anchor (see ANCLAS). */
+export type Objeto = { id: string; nombre: string; archivo: string; ranura: Ranura };
+
+export const RANURAS = ["sombrero", "cuello", "zapatos", "mano"] as const;
+export type Ranura = (typeof RANURAS)[number];
+
+/** The items of each slot: empty until the costumes issue (#215). `nombre` reads after «con». */
+export const OBJETOS: Record<Ranura, readonly Objeto[]> = {
+  sombrero: [],
+  cuello: [],
+  zapatos: [],
+  mano: [],
+};
+
+type Rect = { x0: number; x1: number; y0: number; y1: number; nota: string };
+
+/**
+ * Fixed anchors on the 256 × 256 canvas (x from the left, y from the top), measured on the
+ * official figure: each slot's items are drawn only inside their rectangle. The face (the visor,
+ * with the eyes and the mouth) is never covered. public/alumnitos/plantilla-anclas.svg shows them.
+ */
+export const ANCLAS = {
+  sombrero: { x0: 0, x1: 256, y0: 0, y1: 70, nota: "la cabeza, entre y sobre las orejas, hasta el borde de arriba del visor" },
+  cara: { x0: 53, x1: 189, y0: 70, y1: 142, nota: "el visor con los ojos (desde y 76) y la boca: ningún objeto la tapa" },
+  cuello: { x0: 30, x1: 210, y0: 142, y1: 204, nota: "debajo del visor, sobre el borde del cuerpo" },
+  zapatos: { x0: 0, x1: 256, y0: 206, y1: 256, nota: "los pies (el izquierdo apunta a la izquierda y el derecho a la derecha)" },
+  mano: { x0: 190, x1: 256, y0: 0, y1: 112, nota: "lo que sujeta con la mano levantada (su punta, hacia x 246, y 40)" },
+} as const satisfies Record<Ranura | "cara", Rect>;
+
+/** Drawing order, from the back to the front: the official Kodee (in its own order), then the items. */
+export const CAPAS = ["kodee", "zapatos", "cuello", "sombrero", "mano"] as const;
+
+export type ColorId = (typeof COLORES)[number]["id"];
+export const COLOR_IDS = COLORES.map((c) => c.id) as [ColorId, ...ColorId[]];
+
+export const colorDe = (id: ColorId) => COLORES.find((c) => c.id === id)!;
+export const objetoDe = (ranura: Ranura, id: string | null | undefined) =>
+  id ? OBJETOS[ranura].find((o) => o.id === id) : undefined;
