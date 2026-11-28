@@ -19,13 +19,15 @@ type Pyodide = {
   setStderr(options: Writer): void;
   setStdin(options: { error: boolean }): void;
   toPy(value: Record<string, unknown>): PyDict;
-  runPythonAsync(code: string, options: { globals: PyDict; filename: string; dedent: boolean }): Promise<unknown>;
+  runPythonAsync(code: string, options: { globals: PyDict; filename: string }): Promise<unknown>;
 };
-type PyodideModule = { loadPyodide(options: { indexURL: string }): Promise<Pyodide> };
+type LoadPyodide = (options: { indexURL: string }) => Promise<Pyodide>;
 
 const ctx = self as unknown as {
   postMessage(message: WorkerResponse): void;
   onmessage: ((event: MessageEvent<WorkerRequest>) => void) | null;
+  importScripts?: (...urls: string[]) => void;
+  loadPyodide?: LoadPyodide;
 };
 
 let output = "";
@@ -39,9 +41,23 @@ function capture(buffer: Uint8Array): number {
   return buffer.length;
 }
 
-async function load(): Promise<Pyodide> {
+/** Classic worker (what Turbopack builds): importScripts. Module worker: dynamic import. */
+async function importLoadPyodide(): Promise<LoadPyodide> {
+  try {
+    ctx.importScripts?.(`${PYODIDE_INDEX_URL}pyodide.js`);
+    if (ctx.loadPyodide) return ctx.loadPyodide;
+  } catch {
+    // Module workers throw on importScripts.
+  }
   const url = `${PYODIDE_INDEX_URL}pyodide.mjs`;
-  const { loadPyodide } = (await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ url)) as PyodideModule;
+  const pyodideModule = (await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ url)) as {
+    loadPyodide: LoadPyodide;
+  };
+  return pyodideModule.loadPyodide;
+}
+
+async function load(): Promise<Pyodide> {
+  const loadPyodide = await importLoadPyodide();
   const pyodide = await loadPyodide({ indexURL: PYODIDE_INDEX_URL });
   pyodide.setStdout({ write: capture });
   pyodide.setStderr({ write: (buffer) => buffer.length });
@@ -62,7 +78,7 @@ async function run(pyodide: Pyodide, code: string): Promise<{ output: string; er
   // Each run gets fresh globals, so variables from a previous attempt never leak in.
   const globals = pyodide.toPy({ __name__: "__main__" });
   try {
-    await pyodide.runPythonAsync(code, { globals, filename: STUDENT_FILENAME, dedent: false });
+    await pyodide.runPythonAsync(code, { globals, filename: STUDENT_FILENAME });
     return { output: output + decoder.decode(), error: null };
   } catch (error) {
     return { output: output + decoder.decode(), error: toErrorInfo(error) };

@@ -1,6 +1,8 @@
 // Messages between the main thread (PythonRunner) and the Pyodide worker.
 
-export const PYODIDE_VERSION = "314.0.8";
+// Last stable 0.x release. Pyodide 314+ refuses to start in classic workers,
+// and Turbopack always bundles `new Worker(...)` as a classic worker.
+export const PYODIDE_VERSION = "0.29.5";
 export const PYODIDE_INDEX_URL = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`;
 
 /** Name Python shows in tracebacks for the student's program. */
