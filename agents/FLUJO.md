@@ -176,7 +176,8 @@ Responde con una `ACTION` y los pasos exactos. Prioridad: `fix` > `label` > `syn
 - La base es `main`, o la rama de otra PR aún abierta si tu issue depende de ella (PR apilada). El script te dice cuál.
 - El cuerpo de la PR sigue `.github/pull_request_template.md` e incluye `Closes #<issue>`. Escríbelo en `.agent-tmp/` y pásalo con `--body-file`.
 - Antes de abrir la PR, todo esto tiene que pasar: `npm run lint && npm run typecheck && npm test && npm run build`.
-- La CI (`.github/workflows/ci.yml`, #83) repite esos cuatro checks en GitHub Actions en cada PR y en cada push a `main`, sin secretos. El revisor no aprueba una PR con la CI en rojo.
+- La CI (`.github/workflows/ci.yml`, #83) repite esos cuatro checks en GitHub Actions en cada PR y en cada push a `main`, sin secretos, y además arranca la app compilada y le pasa `npm run smoke -- --sin-ia` (#182): 12 comprobaciones contra el servidor (páginas, `proxy.ts`, el código de profesor, que no salga la solución, Pyodide local). El revisor no aprueba una PR con la CI en rojo.
+- `npm run smoke -- --url … --codigo …` también sirve en local contra una base de datos vacía; con alumnos se niega a ejecutarse si no se le pasa `--si`, para no meter alumnos «Smoke» en la clase de la demo.
 
 ### Commits
 
