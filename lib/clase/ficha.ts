@@ -1,6 +1,7 @@
 // One student's file (#69): state of each exercise and how their diagnosis
 // evolved turn by turn. Pure calculation; GET /api/clase/alumno/[id] loads the data.
 import type { CellState, Diagnosis, Misconception } from "@/lib/types";
+import type { MoodId } from "./animo";
 import { explainedBeforeSolving, type TeachingMark } from "./explicado";
 import { cellState, type MapAttempt, type MapExercise } from "./mapa";
 
@@ -37,7 +38,13 @@ export type FileExercise = {
   solvedAfterExplanation: { name: string; explainedAt: string } | null;
 };
 
-export type StudentFile = { student: { id: string; name: string }; exercises: FileExercise[] };
+export type StudentFile = {
+  student: { id: string; name: string };
+  exercises: FileExercise[];
+  /** «¿Cómo os ha ido?» (#218): their latest answers, the newest first. Added by getStudentFile. */
+  moods?: FileMood[];
+};
+export type FileMood = { mood: MoodId; note: string | null; createdAt: Date };
 
 export const OTHER_NAME = "Otro error (fuera de la lista)";
 

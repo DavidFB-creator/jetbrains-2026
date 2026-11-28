@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import type { FileExercise, StudentFile } from "@/lib/clase/ficha";
+import { Kodee } from "@/components/ui/kodee";
+import { MOODS } from "@/lib/clase/animo";
+import type { FileExercise, FileMood, StudentFile } from "@/lib/clase/ficha";
 import type { CellState } from "@/lib/types";
 import { hideName } from "./alias";
 import { FamiliaAlumno } from "./FamiliaAlumno";
@@ -86,6 +88,7 @@ function FileBody({ file, clean }: { file: StudentFile; clean: Clean }) {
   const untouched = file.exercises.filter((e) => !active.includes(e));
   return (
     <div className="flex flex-col gap-5">
+      {file.moods && file.moods.length > 0 && <MoodHistory moods={file.moods} clean={clean} />}
       {active.length === 0 && (
         <p className="text-xl text-zinc-700 dark:text-zinc-300">Todavía no ha empezado ningún ejercicio.</p>
       )}
@@ -173,5 +176,38 @@ function ExerciseCard({ exercise, clean }: { exercise: FileExercise; clean: Clea
         </details>
       )}
     </article>
+  );
+}
+
+/** «Hoy, 10:42» or «lun 30/11, 10:42». */
+function moodWhen(iso: string): string {
+  const date = new Date(iso);
+  const time = formatClock(iso);
+  if (date.toDateString() === new Date().toDateString()) return `Hoy, ${time}`;
+  return `${date.toLocaleDateString("es-ES", { weekday: "short", day: "2-digit", month: "2-digit" })}, ${time}`;
+}
+
+/** «¿Cómo os ha ido?» (#218): their latest answers, to know whether to go to them. Never a score. */
+function MoodHistory({ moods, clean }: { moods: FileMood[]; clean: Clean }) {
+  return (
+    <section aria-labelledby="ficha-animo-titulo" className="rounded-xl bg-white p-5 ring-1 ring-zinc-300 dark:bg-[#1b1c20] dark:ring-white/10">
+      <h3 id="ficha-animo-titulo" className="mb-3 text-2xl font-bold">
+        Cómo dice que le ha ido
+      </h3>
+      <ul className="flex flex-col gap-3">
+        {moods.map((m, i) => (
+          <li key={i} className="flex items-center gap-3">
+            <Kodee pose={MOODS[m.mood].pose} size="sm" />
+            <div className="min-w-0">
+              <p className="text-lg">
+                <span className="font-semibold">{MOODS[m.mood].label}</span>{" "}
+                <span className="text-base text-zinc-600 dark:text-zinc-400">· {moodWhen(String(m.createdAt))}</span>
+              </p>
+              {m.note && <p className="text-base text-zinc-800 dark:text-zinc-200">«{clean(m.note)}»</p>}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
