@@ -51,6 +51,9 @@ const OPEN = new Set([
   "/api/familia/entrar",
   "/api/tutorias/horario",
   "/api/tutorias/mensajes",
+  // The whiteboard the teacher shares (#201): the strokes only while it is shared. Drawing on
+  // it is PUT /api/clase/pizarra, which is the teacher's.
+  "/api/pizarra",
 ]);
 /** The teacher's: the panel and its API. */
 const isTeacher = (route: string) => route === "/profesor" || route.startsWith("/profesor/") || route.startsWith("/api/clase/");
