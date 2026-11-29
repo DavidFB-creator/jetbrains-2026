@@ -580,8 +580,6 @@ export const en: Diccionario = {
       sinLeer: " unread messages",
       sinServidor: "Can't reach the server. Retrying…",
       sinConexionServidor: "Couldn't reach the server.",
-      srAlumnoUno: " student",
-      srAlumnos: " students",
       alias: "Student {n}",
       cerrar: "Close",
       sinConexionOtraVez: "There's no connection to the server. Try again.",
@@ -698,6 +696,36 @@ export const en: Diccionario = {
       quien: "Who said what ({n})",
     },
     grupos: {
+      quien: {
+        uno: "{n} student",
+        varios: "{n} students",
+      },
+      frase: {
+        range_includes_end: {
+          uno: "thinks that `range(n)` includes `n`",
+          varios: "think that `range(n)` includes `n`",
+        },
+        range_starts_at_one: {
+          uno: "thinks that `range` starts at 1",
+          varios: "think that `range` starts at 1",
+        },
+        off_by_one: {
+          uno: "goes one too far or stops one short",
+          varios: "go one too far or stop one short",
+        },
+        indentation_scope: {
+          uno: "puts a line in or out of the loop with the indentation",
+          varios: "put a line in or out of the loop with the indentation",
+        },
+        accumulator_reset: {
+          uno: "resets the running total inside the loop",
+          varios: "reset the running total inside the loop",
+        },
+        assign_vs_compare: {
+          uno: "mixes up `=` and `==`",
+          varios: "mix up `=` and `==`",
+        },
+      },
       ayuda: "Each group brings together students with the same wrong idea, according to the Diagnostician, when it's at least {pct}% sure.",
       caducada: "Your session has expired: this is the latest data received.",
       sinConexion: "No connection: this is the latest data received.",
