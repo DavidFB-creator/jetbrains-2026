@@ -665,13 +665,13 @@ export const ca = {
       verFicha: "Veure la fitxa de {nombre}",
     },
     atascados: {
-      falloMenos: "3r intent fallit fa menys d'1 min",
-      falloMin: "3r intent fallit fa {min} min",
-      falloHoras: "3r intent fallit fa {h} h {min} min",
+      falloMenos: "3r intent fallit fa menys d'1 min.",
+      falloMin: "3r intent fallit fa {min} min.",
+      falloHoras: "3r intent fallit fa {h} h {min} min.",
       ayuda: "Han fallat 3 vegades el mateix exercici i no n'han escrit res al tutor. Amb el darrer diagnòstic.",
       cargando: "S'estan carregant els encallats…",
       vacio: "Ningú encallat sense demanar ajuda.",
-      ultimoDiagnostico: "darrer diagnòstic: ",
+      ultimoDiagnostico: "Darrer diagnòstic: {diagnostico}.",
     },
     manos: {
       haSalido: "Ha sortit {nombre}.",

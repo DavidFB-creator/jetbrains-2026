@@ -664,13 +664,13 @@ export const es: Diccionario = {
       verFicha: "Ver la ficha de {nombre}",
     },
     atascados: {
-      falloMenos: "3.er fallo hace menos de 1 min",
-      falloMin: "3.er fallo hace {min} min",
-      falloHoras: "3.er fallo hace {h} h {min} min",
+      falloMenos: "3.er fallo hace menos de 1 min.",
+      falloMin: "3.er fallo hace {min} min.",
+      falloHoras: "3.er fallo hace {h} h {min} min.",
       ayuda: "Han fallado 3 veces el mismo ejercicio y no han escrito al Tutor en él. Con su último diagnóstico.",
       cargando: "Cargando los atascados…",
       vacio: "Nadie atascado sin pedir ayuda.",
-      ultimoDiagnostico: "último diagnóstico: ",
+      ultimoDiagnostico: "Último diagnóstico: {diagnostico}.",
     },
     manos: {
       haSalido: "Ha salido {nombre}.",

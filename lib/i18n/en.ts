@@ -664,13 +664,13 @@ export const en: Diccionario = {
       verFicha: "See {nombre}'s file",
     },
     atascados: {
-      falloMenos: "3rd failed try less than 1 min ago",
-      falloMin: "3rd failed try {min} min ago",
-      falloHoras: "3rd failed try {h} h {min} min ago",
+      falloMenos: "3rd failed try less than 1 min ago.",
+      falloMin: "3rd failed try {min} min ago.",
+      falloHoras: "3rd failed try {h} h {min} min ago.",
       ayuda: "They've failed the same exercise 3 times and haven't written to the Tutor about it. With their latest diagnosis.",
       cargando: "Loading the stuck students…",
       vacio: "Nobody stuck without asking for help.",
-      ultimoDiagnostico: "latest diagnosis: ",
+      ultimoDiagnostico: "Latest diagnosis: {diagnostico}.",
     },
     manos: {
       haSalido: "{nombre} it is.",
