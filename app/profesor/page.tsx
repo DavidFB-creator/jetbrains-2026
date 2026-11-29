@@ -12,8 +12,6 @@ import { LineaClase } from "@/components/profesor/LineaClase";
 import { MapaClase } from "@/components/profesor/MapaClase";
 import { ParaMananaServidor } from "@/components/profesor/ParaMananaServidor";
 import { SesionCaducada } from "@/components/profesor/SesionCaducada";
-import { IconoPizarra } from "@/components/pizarra/iconos";
-import { IconoReloj } from "@/components/ui/iconos";
 import { BARRA, BOTON_SECUNDARIO, FOCO, FONDO } from "@/components/ui/estilos";
 import { SelectorIdioma } from "@/components/ui/selector-idioma";
 import { fuenteCodigo, fuenteTexto } from "@/components/ui/fuentes";
@@ -71,16 +69,14 @@ export default async function ProfesorPage() {
           {/* The timer and the whiteboard: two separate tools, each with its own page. */}
           <Link
             href="/profesor/temporizador"
-            className={`inline-flex items-center gap-2 rounded-md px-2 py-1 text-sm font-semibold text-zinc-800 hover:bg-zinc-100 hover:text-zinc-950 ${FOCO}`}
+            className={`inline-flex items-center rounded-md px-2 py-1 text-sm font-semibold text-zinc-800 hover:bg-zinc-100 hover:text-zinc-950 ${FOCO}`}
           >
-            <IconoReloj className="size-4" />
             {t("profesor.secciones.temporizador")}
           </Link>
           <Link
             href="/profesor/pizarra"
-            className={`inline-flex items-center gap-2 rounded-md px-2 py-1 text-sm font-semibold text-zinc-800 hover:bg-zinc-100 hover:text-zinc-950 ${FOCO}`}
+            className={`inline-flex items-center rounded-md px-2 py-1 text-sm font-semibold text-zinc-800 hover:bg-zinc-100 hover:text-zinc-950 ${FOCO}`}
           >
-            <IconoPizarra className="size-4" />
             {t("profesor.comun.pizarra")}
           </Link>
           <EnlaceTutorias />
