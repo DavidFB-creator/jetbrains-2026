@@ -222,7 +222,7 @@ export const ca = {
     resultado: {
       correcto: "El teu programa mostra just el que s'esperava.",
       noCoincide: "Encara no coincideix",
-      mira: "Mira la primera línia marcada: és on comencen a ser diferents. Per què creus que passa?",
+      mira: "Mira la primera línia marcada amb {x}: és on comencen a ser diferents. Per què creus que passa?",
       error: "Python ha donat un error",
       antesDelError: "Abans de l'error ha mostrat",
       noTermina: "El teu programa no acaba",

@@ -32,7 +32,12 @@ export function ResultadoPanel({ exerciseId, verdict, expectedOutput, nextExerci
     case "wrong":
       return (
         <Caja tone="amber" title={t("alumno.resultado.noCoincide")} kodee="sentado">
-          <p className="mt-1 text-sm text-zinc-700">{t("alumno.resultado.mira")}</p>
+          <p className="mt-1 text-sm text-zinc-700">
+            {/* {x} is the same red cross the table puts on the lines that differ. */}
+            {t("alumno.resultado.mira")
+              .split("{x}")
+              .flatMap((trozo, i) => (i === 0 ? [trozo] : [<IconoCerrar key={i} className="inline size-3.5 align-[-2px] text-red-700" />, trozo]))}
+          </p>
           <Comparacion output={verdict.output} expected={expectedOutput} />
         </Caja>
       );

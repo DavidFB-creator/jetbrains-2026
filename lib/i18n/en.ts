@@ -220,7 +220,7 @@ export const en: Diccionario = {
     resultado: {
       correcto: "Your program prints exactly what was expected.",
       noCoincide: "It doesn't match yet",
-      mira: "Look at the first marked line: that's where they start to differ. Why do you think that happens?",
+      mira: "Look at the first line marked with {x}: that's where they start to differ. Why do you think that happens?",
       error: "Python gave an error",
       antesDelError: "Before the error it printed",
       noTermina: "Your program doesn't finish",
