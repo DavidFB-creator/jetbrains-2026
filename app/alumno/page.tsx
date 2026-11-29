@@ -134,9 +134,11 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
           </section>
         ) : (
           <div className="flex flex-col gap-3 sm:gap-4 md:flex-row">
-            {/* #301: in view while the student scrolls down the exercise, like the Tutor. On a phone it
+            {/* #301: in view while the student scrolls down the exercise, like the Tutor. Its top matches the
+                page's top padding (sm:pt-6 = 1.5rem), so it never moves before sticking; it scrolls inside
+                only when it does not fit. On a phone it
                 stays folded on top, as before. Taller than the screen (projector), it scrolls inside. */}
-            <aside className="md:sticky md:top-[calc(var(--alto-barra,0px)+1rem)] md:max-h-[calc(100dvh-var(--alto-barra,0px)-2rem)] md:w-60 md:shrink-0 md:self-start md:overflow-y-auto">
+            <aside className="md:sticky md:top-[calc(var(--alto-barra,0px)+1.5rem)] md:max-h-[calc(100dvh-var(--alto-barra,0px)-3rem)] md:w-60 md:shrink-0 md:self-start md:overflow-y-auto">
               <ListaEjercicios exercises={publicExercises} solvedIds={solvedIds} currentId={current?.id ?? null} t={t} />
             </aside>
             {/* The Tutor is a third column only when it fits; below that it goes under the exercise. */}
@@ -170,7 +172,7 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
                 )}
               </section>
               {current && (
-                <aside className="xl:sticky xl:top-[calc(var(--alto-barra,0px)+1rem)] xl:w-[22rem] xl:shrink-0 xl:self-start xl:[&>*]:max-h-[min(38rem,calc(100dvh-var(--alto-barra,0px)-7.5rem))]">
+                <aside className="xl:sticky xl:top-[calc(var(--alto-barra,0px)+1.5rem)] xl:w-[22rem] xl:shrink-0 xl:self-start xl:[&>*]:max-h-[min(38rem,calc(100dvh-var(--alto-barra,0px)-7.5rem))]">
                   {/* The Tutor never reaches the floating hand (bottom right, #301): at most the screen
                       minus the hand's 7.5rem, so «Escriu aquí» and «Envia» stay clear of it. */}
                   {/* `key`: a new conversation for each exercise. */}
