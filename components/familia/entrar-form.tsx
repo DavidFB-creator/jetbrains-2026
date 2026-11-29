@@ -109,7 +109,6 @@ export function FormularioFamilia() {
 }
 
 const NOMBRE_ERROR_ID = "nombre-familia-error";
-const NOMBRE_AYUDA_ID = "nombre-familia-ayuda";
 
 /**
  * MODO_DEMO (#285): the family types the student's name instead of a code, with the class's
@@ -168,7 +167,7 @@ export function FormularioFamiliaNombre({ nombres }: { nombres: readonly string[
         value={nombre}
         onChange={(e) => setNombre(e.target.value)}
         aria-invalid={error !== null || undefined}
-        aria-describedby={error ? `${NOMBRE_ERROR_ID} ${NOMBRE_AYUDA_ID}` : NOMBRE_AYUDA_ID}
+        aria-describedby={error ? NOMBRE_ERROR_ID : undefined}
         className={`${CAMPO} text-xl aria-invalid:border-red-700`}
       />
       <datalist id={listaId}>
@@ -176,9 +175,6 @@ export function FormularioFamiliaNombre({ nombres }: { nombres: readonly string[
           <option key={n} value={n} />
         ))}
       </datalist>
-      <p id={NOMBRE_AYUDA_ID} className="text-sm text-zinc-700">
-        {t("familia.entrar.ayudaNombre")}
-      </p>
       {error && (
         <p
           id={NOMBRE_ERROR_ID}
