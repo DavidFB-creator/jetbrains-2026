@@ -38,7 +38,12 @@ export function Seccion({ id, titulo, ayuda, acciones, plegable = false, abierta
           </h2>
         </summary>
         <div className="mt-4 flex flex-col gap-3">
-          {ayuda && <p className="text-base text-zinc-600 dark:text-zinc-400">{ayuda}</p>}
+          {/* #257: behind its «?», as in the other blocks: open, the block itself is what matters. */}
+          {ayuda && (
+            <div className="-mt-1 flex flex-wrap items-center gap-2 pl-[1.3rem]">
+              <Ayuda texto={ayuda} />
+            </div>
+          )}
           {children}
         </div>
       </details>

@@ -51,9 +51,6 @@ export default function TutoriasPage() {
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
             <h1 className="text-4xl font-bold tracking-tight">Tutorías</h1>
-            <p className="mt-2 text-xl text-zinc-700 dark:text-zinc-300">
-              Cuándo te pueden escribir los alumnos y las familias, y lo que te han escrito.
-            </p>
           </div>
           <BotonSalir />
         </div>

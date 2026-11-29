@@ -25,11 +25,11 @@ const useMiAlumnito = () => {
 };
 
 const mayuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-const NOMBRE_RANURA: Record<Ranura, { titulo: string; ayuda: string; vacia: string }> = {
-  sombrero: { titulo: "Sombrero", ayuda: "En la cabeza", vacia: "Todavía no hay sombreros para elegir." },
-  cuello: { titulo: "Cuello", ayuda: "Bufandas, collares…", vacia: "Todavía no hay nada para el cuello." },
-  zapatos: { titulo: "Zapatos", ayuda: "En los pies", vacia: "Todavía no hay zapatos para elegir." },
-  mano: { titulo: "En la mano", ayuda: "Algo que llevar", vacia: "Todavía no hay nada para la mano." },
+const NOMBRE_RANURA: Record<Ranura, { titulo: string; vacia: string }> = {
+  sombrero: { titulo: "Sombrero", vacia: "Todavía no hay sombreros para elegir." },
+  cuello: { titulo: "Cuello", vacia: "Todavía no hay nada para el cuello." },
+  zapatos: { titulo: "Zapatos", vacia: "Todavía no hay zapatos para elegir." },
+  mano: { titulo: "En la mano", vacia: "Todavía no hay nada para la mano." },
 };
 
 /** While the panel is open, the page behind doesn't scroll (#239). */
@@ -131,15 +131,17 @@ export function MiAlumnito({ inicial, elegido: elegidoAlEntrar, children }: { in
           {/* #239: the preview stays in view while the options scroll. It is outside the scrolling
               area: a column on the left from 640 px, a strip on top (smaller) on a phone. */}
           <div className="flex min-h-0 flex-1 flex-col sm:flex-row">
-            <div className="flex shrink-0 items-center gap-4 border-b border-zinc-300/70 bg-white px-4 py-3 sm:w-60 sm:flex-col sm:justify-center sm:border-r sm:border-b-0 sm:py-6 dark:border-white/[0.07] dark:bg-[#1b1c20]">
-              <Alumnito apariencia={estado.borrador} size="lg" etiqueta className="max-sm:size-24 sm:size-44" />
-              <p aria-live="polite" className="text-sm font-semibold text-zinc-700 sm:text-center dark:text-zinc-300">
+            <div className="flex shrink-0 items-center justify-center border-b border-zinc-300/70 bg-white px-4 py-2 sm:w-52 sm:border-r sm:border-b-0 sm:py-6 dark:border-white/[0.07] dark:bg-[#1b1c20]">
+              <Alumnito apariencia={estado.borrador} size="lg" etiqueta className="max-sm:size-20 sm:size-44" />
+              {/* #257: what it wears is already in the drawing (and in its label). Only screen
+                  readers hear the change when an option is picked. */}
+              <p aria-live="polite" className="sr-only">
                 {describirApariencia(estado.borrador)}
               </p>
             </div>
 
             <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto overscroll-contain p-4">
-              <Grupo legend="Color" ayuda="El de su cuerpo" redondas>
+              <Grupo legend="Color" redondas>
                 {COLORES.map((c) => (
                   <Opcion
                     key={c.id}
@@ -158,7 +160,7 @@ export function MiAlumnito({ inicial, elegido: elegidoAlEntrar, children }: { in
               </Grupo>
 
               {RANURAS.map((ranura) => (
-                <Grupo key={ranura} legend={NOMBRE_RANURA[ranura].titulo} ayuda={NOMBRE_RANURA[ranura].ayuda}>
+                <Grupo key={ranura} legend={NOMBRE_RANURA[ranura].titulo}>
                   {/* «Nada» first, the same size as the rest, with its own icon. */}
                   <Ficha
                     pulsada={estado.borrador[ranura] === null}
@@ -183,10 +185,6 @@ export function MiAlumnito({ inicial, elegido: elegidoAlEntrar, children }: { in
                   )}
                 </Grupo>
               ))}
-
-              <p className="text-sm text-zinc-600 dark:text-zinc-400">
-                Todo se puede elegir desde el principio, y cambiarlo cuando quieras.
-              </p>
             </div>
           </div>
 
@@ -264,13 +262,10 @@ export function InvitacionAlumnito() {
   );
 }
 
-function Grupo({ legend, ayuda, redondas = false, children }: { legend: string; ayuda: string; redondas?: boolean; children: ReactNode }) {
+function Grupo({ legend, redondas = false, children }: { legend: string; redondas?: boolean; children: ReactNode }) {
   return (
     <fieldset>
-      <legend className="mb-2 flex items-baseline gap-2">
-        <span className="text-base font-bold text-zinc-950 dark:text-zinc-50">{legend}</span>
-        <span className="text-xs text-zinc-600 dark:text-zinc-400">{ayuda}</span>
-      </legend>
+      <legend className="mb-2 text-base font-bold text-zinc-950 dark:text-zinc-50">{legend}</legend>
       {/* Every thumbnail the same size, in a grid: easier to compare. */}
       <div className={redondas ? "flex flex-wrap gap-2.5" : "grid grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-2"}>{children}</div>
     </fieldset>

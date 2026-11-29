@@ -149,9 +149,6 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
                       }))}
                     />
                     <h2 className="text-xl font-bold">Has resuelto todos los ejercicios</h2>
-                    <p className="max-w-md text-zinc-600 dark:text-zinc-400">
-                      Puedes volver a cualquiera desde la lista para repasarlo.
-                    </p>
                   </div>
                 )}
               </section>
@@ -216,9 +213,6 @@ function Progreso({
       <span className="shrink-0 text-sm font-semibold tabular-nums">
         {solved}/{total}
         <span className="sr-only"> ejercicios resueltos</span>
-      </span>
-      <span className="hidden shrink-0 text-sm text-zinc-400 2xl:inline">
-        {solved === total ? "¡Clase completada!" : total - solved === 1 ? "Te queda 1" : `Te quedan ${total - solved}`}
       </span>
     </div>
   );

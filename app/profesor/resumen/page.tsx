@@ -60,9 +60,6 @@ export default function ResumenPage() {
             />
             <div>
               <h1 className="text-4xl font-bold tracking-tight">Resumen de la clase</h1>
-              <p className="mt-2 text-xl text-zinc-700">
-                Lo que ha pasado hoy: cifras, errores, lo previsto para mañana y cada alumno.
-              </p>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-3 print:hidden">
