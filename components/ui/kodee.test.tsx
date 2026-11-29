@@ -125,7 +125,9 @@ describe("los Kodees de «¿Cómo te ha ido?» (#244)", () => {
             const p = pila.pop()!;
             mancha.push(p);
             for (const q of [p % LADO ? p - 1 : -1, (p + 1) % LADO ? p + 1 : -1, p - LADO, p + LADO]) {
-              if (q >= 0 && q < LADO * LADO && negro[q] && !visto[q]) (visto[q] = 1), pila.push(q);
+              if (q < 0 || q >= LADO * LADO || !negro[q] || visto[q]) continue;
+              visto[q] = 1;
+              pila.push(q);
             }
           }
           if (mancha.length > cara.length) cara = mancha;
