@@ -6,6 +6,8 @@ Todos los comandos se han probado con `npm run demo:preparar` o con `npm run bui
 
 ## Antes de empezar
 
+> **Ahora (desde `feat/scripts-simples`)**: `npm run build` y `npm start` (o `npm run dev`). Si `data/app.db` está vacía, se carga al azar una de las 5 clases ya simuladas de `lib/seed/clases/` (hechas con lo que hacía `demo:preparar`: los mismos 24 alumnos de guion, familias, tutorías, ánimo, mano y diario), con las fechas movidas a ahora y el horario de tutorías abierto. Tarda unos segundos y no gasta IA. Otra clase: `npm run clase:nueva`. Modo demo activo por defecto. Para parar, Ctrl+C. Lo de abajo describe `scripts/demo-preparar.ts`, que ahora solo usa `npm run clases:generar` para crear las clases; sus mediciones se quedan como historia.
+
 **Cuándo.** Unos 15 minutos antes. No vuelvas a lanzar `demo:preparar` después del paso 2: borra la base de datos y, con ella, la reserva guardada.
 
 

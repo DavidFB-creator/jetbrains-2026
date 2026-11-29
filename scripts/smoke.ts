@@ -6,7 +6,7 @@
  *   npm run smoke -- --url http://localhost:3000 [--codigo 424242] [--sin-ia] [--si]
  *
  * --codigo: teacher code for /api/clase/* (by default PROFESOR_CODIGO from the environment or .env.local).
- *           Against `demo:preparar`, pass the one it prints: --codigo <the one after «código de profesor:»>.
+ *           Against scripts/demo-preparar.ts, pass the one it prints: --codigo <the one after «código de profesor:»>.
  * --sin-ia: the server has no OpenAI key (the CI): /api/salud must say so and the Tutor must
  *           answer with a fallback hint. Without it, it works with or without the AI.
  * --si:     run even if the class already has students. The smoke adds a student «Smoke HH:MM:SS»
@@ -51,7 +51,7 @@ async function main() {
   try {
     await fetch(`${url}/api/salud`);
   } catch {
-    throw new UserError(`No hay servidor en ${url}. Arranca la app (npm run build y npm run start, o npm run demo:preparar) y vuelve a probar.`);
+    throw new UserError(`No hay servidor en ${url}. Arranca la app (npm run build y npm start) y vuelve a probar.`);
   }
 
   // The smoke leaves a student «Smoke …» with a failed attempt (R1-1 of #182): never in a class

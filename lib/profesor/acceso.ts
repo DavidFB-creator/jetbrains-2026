@@ -153,11 +153,12 @@ export function isProfesor(request: TeacherRequest, now: number, limiter: Attemp
 // ── Demo access (#285) ────────────────────────────────────────────────────────────────
 
 /**
- * MODO_DEMO=1: the teacher enters without the code and the families by the student's name.
+ * Demo mode, ON unless MODO_DEMO=0 (the app is a demo): the teacher enters without the code and
+ * the families by the student's name.
  * The cookies are the same signed ones as always; only how they are obtained changes. Read on
  * every request, so turning it off is changing the variable and restarting.
  */
-export const modoDemo = (): boolean => process.env.MODO_DEMO?.trim() === "1";
+export const modoDemo = (): boolean => process.env.MODO_DEMO?.trim() !== "0";
 
 const HERE = "http://radar.invalid";
 

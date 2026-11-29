@@ -6,8 +6,8 @@ Para una clase de bucles y `range` en Python. Tú ves a toda la clase; tus alumn
 
 **Arrancarla.** En el ordenador del profesor, dentro de la carpeta del proyecto, con la clave de OpenAI en `.env.local` (`OPENAI_API_KEY` y `OPENAI_MODEL`; mira `.env.example`):
 
-- **Para una clase de verdad**, sin alumnos inventados: `npm run demo:preparar -- --clase` (6 s la primera vez). Usa `data/clase.db` y **conserva** a tus alumnos de una clase a otra. Para empezar de cero, añade `--nueva`: te pregunta antes de borrar. Si el comando falla, la preparación a mano está en `docs/demo.md` («Preparación a mano»).
-- **Para probarla o enseñarla**: `npm run demo:preparar`. Hace lo mismo y, además, **llena la clase con 24 alumnos inventados** (unos 60 s), y deja un horario de tutorías abierto a esa hora, dos mensajes en la bandeja, un código de familia para Hugo Medina, 3 respuestas a «¿Cómo os ha ido?», una mano levantada y una entrada en el diario de clase. No lo uses con tus alumnos. Para parar cualquiera de las dos: `npm run demo:parar`.
+- **Para una clase de verdad**, sin alumnos inventados: `npm run build` y `CLASE_DEMO=0 MODO_DEMO=0 npm start`. Usa `data/app.db` y **conserva** a tus alumnos de una clase a otra (para usar otro fichero, `DATABASE_URL=file:data/clase.db`). Con `MODO_DEMO=0` el panel pide el código de profesor.
+- **Para probarla o enseñarla**: `npm start` (o `npm run dev`). Si la base de datos está vacía, **carga una clase ya simulada de 24 alumnos inventados** (unos segundos), con un horario de tutorías abierto a esa hora, dos mensajes en la bandeja, un código de familia para Hugo Medina, 3 respuestas a «¿Cómo os ha ido?», una mano levantada y una entrada en el diario de clase. No lo uses con tus alumnos. `npm run clase:nueva` carga otra. Para pararla, Ctrl+C.
 
 **Qué van a hacer tus alumnos.** Hay 8 ejercicios. Cada uno trabaja un error típico:
 
@@ -24,7 +24,7 @@ Para una clase de bucles y `range` en Python. Tú ves a toda la clase; tus alumn
 
 **Cómo entran.** En `/profesor`, el botón **«Cómo entran los alumnos»** enseña la dirección de la red local y un QR. Desde su navegador, en la misma red, la abren, escriben su nombre y pulsan «Entrar como alumno». No hay contraseñas: cada navegador es un alumno. Cada uno tiene su **alumnito**, un Kodee de su color y con los disfraces que quiera («Elige tu alumnito»): no se gana con nada, todo es de libre elección. Lo verás junto a su nombre en el mapa y en los grupos de trabajo.
 
-**Cómo entras tú.** `/profesor` pide un **código de profesor** de 6 cifras: lo escribe `demo:preparar` al arrancar («código de profesor: …»), y puedes fijar el tuyo con `PROFESOR_CODIGO` en `.env.local`. Sirve para que tus alumnos, que están en la misma red, no puedan abrir el panel. La sesión dura 12 horas; «Salir» la cierra.
+**Cómo entras tú.** `/profesor` pide un **código de profesor** de 6 cifras: fija el tuyo con `PROFESOR_CODIGO` en `.env.local`. Sirve para que tus alumnos, que están en la misma red, no puedan abrir el panel. La sesión dura 12 horas; «Salir» la cierra.
 
 **Qué hace el alumno.** Elige un ejercicio, cambia lo mínimo, predice o coloca las líneas, y pulsa «Comprobar»: el código se ejecuta en su navegador y se compara con la salida esperada. Si falla, puede escribir al Tutor. En los de predecir, después de fallar tiene que explicarle al Tutor por qué cree que sale lo que sale antes de volver a intentarlo.
 
