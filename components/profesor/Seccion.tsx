@@ -110,8 +110,8 @@ function BotonAyuda({ id, abierta, onToggle }: { id: string; abierta: boolean; o
         e.preventDefault();
         onToggle();
       }}
-      // Inline, in the heading's line, and centred on it: the same height as the text's x-height band.
-      className={`relative -top-0.5 inline-grid size-6 place-items-center rounded-full border border-zinc-300 align-middle text-xs font-bold text-zinc-600 hover:border-zinc-500 hover:text-zinc-900 aria-expanded:border-sky-700 aria-expanded:text-sky-800 ${FOCO}`}
+      // Inline, in the heading's line, and centred on it. ml-2: a clear gap after «(3)» (#302).
+      className={`relative -top-0.5 ml-2 inline-grid size-6 place-items-center rounded-full border border-zinc-300 align-middle text-xs font-bold text-zinc-600 hover:border-zinc-500 hover:text-zinc-900 aria-expanded:border-sky-700 aria-expanded:text-sky-800 ${FOCO}`}
     >
       ?
     </button>
