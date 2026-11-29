@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { IconoCerrar, IconoPizarra } from "@/components/pizarra/iconos";
 import { Lienzo } from "@/components/pizarra/lienzo";
 import { strokesSchema, type WhiteboardResponse } from "@/components/pizarra/trazos";
-import { APARECE, BOTON_SECUNDARIO, FOCO, ISLA } from "@/components/ui/estilos";
+import { APARECE, FOCO, ISLA } from "@/components/ui/estilos";
 
 /** How often the student's screen asks whether the teacher is sharing the whiteboard. */
 export const CADA_MS = 2000;
@@ -99,9 +99,12 @@ export function AvisoPizarra() {
             {t("alumno.pizarra.titulo")}
           </h2>
           <form method="dialog">
-            <button className={`${BOTON_SECUNDARIO} px-3 py-1.5 text-sm`}>
-              <IconoCerrar className="size-4" />
-              {t("alumno.cerrar")}
+            <button
+              aria-label={t("alumno.cerrar")}
+              title={t("alumno.cerrar")}
+              className={`-mr-1 shrink-0 rounded-md p-2 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 ${FOCO}`}
+            >
+              <IconoCerrar className="size-6" />
             </button>
           </form>
         </div>
