@@ -268,9 +268,8 @@ function hardestText(student: SummaryStudent, t: T): string {
   const h = student.hardest;
   if (!h) return t("profesor.ficha.sinEmpezarNinguno");
   if (h.solved && h.attempts <= 1) return t("profesor.resumen.primera");
-  const intentos = `${h.attempts} ${t(h.attempts === 1 ? "profesor.mapa.intentoUno" : "profesor.mapa.intentos")}`;
-  const estado = h.solved ? t("profesor.resumen.resuelto") : t("profesor.resumen.sinResolver");
-  return t("profesor.resumen.costado", { titulo: h.title, intentos, estado });
+  // #307: one sentence per case, not ««X» (3 intentos, sin resolver)».
+  return t(h.solved ? "profesor.resumen.costadoResuelto" : "profesor.resumen.costado", { titulo: h.title, intentos: h.attempts });
 }
 
 function PorAlumno({

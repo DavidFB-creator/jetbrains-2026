@@ -32,8 +32,8 @@ export function ResumenExplicado({ mark }: { mark: TeachingStatus }) {
         {mark.explanation && (
           <span className="font-normal">{t("profesor.explicado.con", { estilo: t(`profesor.explicado.estilo.${mark.explanation.style}`) })}</span>
         )}
+        {/* #307: two sentences, not data joined with «·». */}.
       </span>
-      <span aria-hidden>·</span>
       <span className="tabular-nums">
         {t(mark.solved === 1 ? "profesor.explicado.desdeUno" : "profesor.explicado.desde", { resueltos: mark.solved, total: mark.total })}
       </span>
