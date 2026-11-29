@@ -252,7 +252,7 @@ export function TemporizadorCompacto() {
   const minutes = timer.durationMs / 60_000;
   const options = PRESETS.includes(minutes as (typeof PRESETS)[number]) ? [...PRESETS] : [...PRESETS, minutes].sort((a, b) => a - b);
   return (
-    <div role="group" aria-label={t("profesor.secciones.temporizador")} className="flex items-center gap-2">
+    <div role="group" aria-label={t("profesor.secciones.temporizador")} className="ml-auto flex items-center gap-2">
       <span
         className={`font-(family-name:--font-codigo) text-xl font-bold tabular-nums ${timer.kind === "done" ? "rounded-md bg-amber-300 px-2 text-zinc-950" : "text-zinc-950"}`}
       >
