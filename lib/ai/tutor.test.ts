@@ -77,7 +77,8 @@ describe("buildTutorMessages", () => {
       buildTutorMessages(context({ exercise: predict, lastAttempt: { answer: "1\n2\n3", output: "0\n1\n2\n", passed: false } })),
     );
     expect(text).not.toContain("0\n1\n2");
-    expect(text).toContain("1\n2\n3"); // the student's prediction
+    expect(text).not.toContain("«0»"); // nor line by line (#269)
+    expect(text).toContain("«1»\n«2»\n«3»"); // the student's prediction, line by line (#269)
   });
 
   it("never gives the model the right order of a parsons", () => {
