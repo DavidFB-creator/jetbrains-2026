@@ -25,7 +25,7 @@ export default async function ResumenPage() {
       className={`flex flex-1 flex-col ${FONDO} ${fuenteCodigo.variable} ${fuenteTexto.className} print:bg-white print:[background-image:none] print:text-black print:**:bg-white! print:**:text-black!`}
     >
       <header className={`${BARRA} print:hidden`}>
-        <div className="mx-auto flex w-full max-w-6xl items-center gap-3 px-6 py-2.5 sm:px-10 md:py-3">
+        <div className="mx-auto flex w-full max-w-[100rem] items-center gap-3 px-6 py-2.5 sm:px-10 md:py-3">
           <p className="hidden text-sm font-semibold whitespace-nowrap text-zinc-700 sm:block">{NOMBRE_APP}</p>
           <span aria-hidden className="hidden h-4 w-px bg-zinc-300 sm:block" />
           <nav aria-label={t("profesor.comun.estasEn")} className="min-w-0 flex-1">
@@ -51,7 +51,7 @@ export default async function ResumenPage() {
         <div aria-hidden className="h-0.5 bg-linear-to-r from-sky-700 via-sky-400 to-cyan-300" />
       </header>
 
-      <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-10 px-6 py-8 sm:px-10 print:max-w-none print:px-1 print:py-0">
+      <div className="mx-auto flex w-full max-w-[100rem] flex-1 flex-col gap-6 px-6 py-8 sm:px-10 print:max-w-none print:px-1 print:py-0">
         <SesionCaducada />
         <div className="flex flex-wrap items-end justify-between gap-6">
           {/* #302: only the title, no logo next to it. */}

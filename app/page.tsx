@@ -5,13 +5,11 @@ import { findStudent } from "@/app/alumno/datos";
 import { ElegirEntrada, SIN_SESION, type Sesiones } from "@/components/alumno/portada";
 import { BARRA, FOCO, FONDO } from "@/components/ui/estilos";
 import { fuenteTexto } from "@/components/ui/fuentes";
-import { RadarIlustracion } from "@/components/ui/radar";
 import { SelectorIdioma } from "@/components/ui/selector-idioma";
 import { getFamily } from "@/lib/familia/servidor";
 import { getT } from "@/lib/i18n/servidor";
 import { PROFESOR_COOKIE, profesorCode, validSession } from "@/lib/profesor/acceso";
 import { getStudentId } from "@/lib/session";
-import { TIPOS } from "@/components/alumno/tipos";
 
 const QUE_HACES = ["fix", "predict", "parsons"] as const;
 
@@ -53,35 +51,11 @@ export default async function Home() {
         <div aria-hidden className="h-0.5 bg-linear-to-r from-sky-700 via-sky-400 to-cyan-300" />
       </header>
 
-      {/* The app's radar, big, behind the form: a class with exercises of every kind on it. */}
-      <RadarIlustracion
-        className="pointer-events-none absolute top-1/2 -right-56 hidden size-[46rem] -translate-y-1/2 md:block lg:-right-32"
-        blips={[
-          { angulo: 28, distancia: 0.62, color: TIPOS.fix.blip },
-          { angulo: 64, distancia: 0.35, color: TIPOS.predict.blip },
-          { angulo: 112, distancia: 0.8, color: TIPOS.parsons.blip },
-          { angulo: 158, distancia: 0.52, color: TIPOS.fix.blip },
-          { angulo: 205, distancia: 0.74, color: "#10b981" },
-          { angulo: 250, distancia: 0.3, color: TIPOS.predict.blip },
-          { angulo: 300, distancia: 0.66, color: TIPOS.parsons.blip },
-          { angulo: 338, distancia: 0.86, color: "#10b981" },
-        ]}
-      />
       <div className="relative mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center gap-8 px-4 py-8 sm:px-6 md:flex-row md:items-center md:gap-16 md:py-10">
         {/* On phones this column dissolves (`contents`) so the form comes right after the title,
             and the list of what you do goes last: entering is what matters on a small screen. */}
         <div className="contents md:flex md:max-w-xl md:flex-col md:gap-6">
           <div className="flex flex-col gap-3">
-            {/* On phones the big radar does not fit behind the form: a small one on top. */}
-            <RadarIlustracion
-              className="size-24 md:hidden"
-              blips={[
-                { angulo: 40, distancia: 0.6, color: TIPOS.fix.blip },
-                { angulo: 140, distancia: 0.75, color: TIPOS.predict.blip },
-                { angulo: 250, distancia: 0.5, color: TIPOS.parsons.blip },
-              ]}
-            />
-            <p className="text-sm font-semibold text-sky-800">{t("portada.clase")}</p>
             <h1 className="text-4xl font-bold tracking-tight text-balance sm:text-5xl">{t("comun.app")}</h1>
             <p className="text-lg text-zinc-700">{t("portada.lema")}</p>
           </div>

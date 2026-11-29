@@ -62,7 +62,7 @@ export const ca = {
   // ── portada ──────────────────────────────────────────────────────────────────────────────────
   portada: {
     clase: "Classe de Python",
-    lema: "Practica amb programes de veritat. Mai no escrius des de zero: arregles, predius o ordenes codi.",
+    lema: "Practica amb programes de veritat: arregla errors, endevina què mostren o posa'n les línies en ordre.",
     tipos: {
       fix: { titulo: "Arregla l'error", texto: "Troba l'error i canvia el mínim perquè funcioni." },
       predict: { titulo: "Prediu la sortida", texto: "Llegeix el programa sense executar-lo i digues què mostrarà." },

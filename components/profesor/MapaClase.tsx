@@ -30,19 +30,13 @@ type OpenFile = (student: MapStudent) => void;
 /** Name or, in projector mode, stable alias. */
 type NameOf = (student: MapStudent) => string;
 
-// Colours only, no symbols, and readable with colour blindness (#310). The palette is Okabe-Ito's,
-// with very different lightnesses, and each state has a second cue that is not the hue, so the four
-// can be told apart in greyscale too:
-// - solved: filled blue (#0072B2), white number (5.19:1);
-// - working: very light orange with a thick dark orange border (#B36B00, 4.18:1 on the table);
-// - stuck: filled very dark vermilion (#8A2D00, white number 8.55:1) with a white frame inside;
-// - not started: empty, with a grey outline (#71717A, 4.83:1).
+// Colours only, no symbols (#310): green solved, yellow working, red stuck, white not started.
 // Each cell still says its state to screen readers.
 const STATE_STYLE: Record<CellState, { label: Clave; className: string }> = {
-  solved: { label: "profesor.mapa.estado.solved", className: "bg-[#0072B2] text-white" },
-  in_progress: { label: "profesor.mapa.estado.in_progress", className: "border-[3px] border-[#B36B00] bg-[#FFF1D6] text-zinc-950" },
-  stuck: { label: "profesor.mapa.estado.stuck", className: "bg-[#8A2D00] text-white outline-2 -outline-offset-4 outline-white" },
-  not_started: { label: "profesor.mapa.estado.not_started", className: "border border-[#71717A] bg-white" },
+  solved: { label: "profesor.mapa.estado.solved", className: "bg-emerald-600 text-white" },
+  in_progress: { label: "profesor.mapa.estado.in_progress", className: "bg-amber-300 text-zinc-950" },
+  stuck: { label: "profesor.mapa.estado.stuck", className: "bg-red-700 text-white" },
+  not_started: { label: "profesor.mapa.estado.not_started", className: "border border-zinc-300 bg-white" },
 };
 const LEGEND_ORDER: CellState[] = ["stuck", "in_progress", "solved", "not_started"];
 

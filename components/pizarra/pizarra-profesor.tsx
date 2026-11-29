@@ -5,7 +5,6 @@ import { loginUrl } from "@/components/profesor/sesion";
 import { BOTON_PRIMARIO, BOTON_SECUNDARIO, FOCO, ISLA } from "@/components/ui/estilos";
 import { IconoArreglar, IconoDescargar } from "@/components/ui/iconos";
 import { Kodee } from "@/components/ui/kodee";
-import { TemporizadorCompacto } from "@/components/profesor/Temporizador";
 import { useT } from "@/lib/i18n/cliente";
 import { piezas } from "@/lib/i18n/piezas";
 import type { Clave } from "@/lib/i18n/tipos";
@@ -254,8 +253,6 @@ export function PizarraProfesor({ initial }: { initial: { strokes: Stroke[]; sha
           </span>
           {t("profesor.pizarra.compartir")}
         </button>
-        {/* The same timer as the panel's (#313), small: both tools in one place. */}
-        <TemporizadorCompacto />
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col gap-3 px-4 py-3 sm:px-6">
