@@ -81,6 +81,7 @@ export default async function ProfesorPage() {
           </Link>
           <EnlaceTutorias />
           <SelectorIdioma />
+          <BotonSalir />
         </div>
         <div aria-hidden className="h-0.5 bg-linear-to-r from-sky-700 via-sky-400 to-cyan-300" />
       </header>
@@ -97,15 +98,14 @@ export default async function ProfesorPage() {
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <ComoEntran />
-              <Link href="/profesor/resumen" className={`${BOTON_SECUNDARIO} px-3 py-1.5 text-base`}>
-                {t("profesor.panel.resumen")}
-              </Link>
               <Link href="/profesor/clase" className={`${BOTON_SECUNDARIO} px-3 py-1.5 text-base`}>
                 {t("profesor.panel.clase")}
               </Link>
+              <Link href="/profesor/resumen" className={`${BOTON_SECUNDARIO} px-3 py-1.5 text-base`}>
+                {t("profesor.panel.resumen")}
+              </Link>
               {/* Projecting in class: hide the names (also with ?proyector=1). */}
               <InterruptorProyector />
-              <BotonSalir />
             </div>
           </div>
         </div>

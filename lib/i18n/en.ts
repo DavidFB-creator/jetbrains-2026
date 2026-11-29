@@ -102,6 +102,7 @@ export const en: Diccionario = {
 
   // ── alumno (#272, Jan) ───────────────────────────────────────────────────────────────────────
   alumno: {
+    salir: "Sign out",
     meta: {
       titulo: `Your exercises - ${NOMBRE_APP}`,
     },

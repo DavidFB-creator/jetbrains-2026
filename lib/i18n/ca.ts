@@ -104,6 +104,7 @@ export const ca = {
 
   // ── alumno (#272, Jan) ───────────────────────────────────────────────────────────────────────
   alumno: {
+    salir: "Surt",
     meta: {
       titulo: `Els teus exercicis - ${NOMBRE_APP}`,
     },
@@ -686,7 +687,7 @@ export const ca = {
     },
     manos: {
       haSalido: "Li toca a {nombre}.",
-      nadie: "Ningú no ha aixecat la mà.",
+      nadie: "De moment no hi ha cap mà aixecada.",
       bajarFallo: "No s'ha pogut abaixar la mà. Torna-ho a provar.",
       sacar: "Tria algú",
       bajarTodas: "Abaixa-les totes",

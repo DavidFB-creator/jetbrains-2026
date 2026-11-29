@@ -23,7 +23,7 @@ export function BotonSalirFamilia() {
       type="button"
       onClick={() => void salir()}
       disabled={saliendo}
-      className={`inline-flex shrink-0 items-center gap-1.5 rounded-md px-2 py-1 text-sm font-semibold text-zinc-800 hover:bg-zinc-100 hover:text-zinc-950 disabled:opacity-60 ${FOCO}`}
+      className={`shrink-0 rounded-md px-2 py-1 text-sm font-medium text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 disabled:opacity-50 ${FOCO}`}
     >
       {t("familia.salir")}
     </button>

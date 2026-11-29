@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BotonSalir } from "@/components/profesor/BotonSalir";
 import { SesionCaducada } from "@/components/profesor/SesionCaducada";
 import { Temporizador } from "@/components/profesor/Temporizador";
 import { BARRA, FOCO, FONDO } from "@/components/ui/estilos";
@@ -42,6 +43,7 @@ export default async function TemporizadorPage() {
             </ol>
           </nav>
           <SelectorIdioma className="ml-auto" />
+          <BotonSalir />
         </div>
         <div aria-hidden className="h-0.5 bg-linear-to-r from-sky-700 via-sky-400 to-cyan-300" />
       </header>
