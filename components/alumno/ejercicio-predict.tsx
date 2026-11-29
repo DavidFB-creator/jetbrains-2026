@@ -152,7 +152,8 @@ export function EjercicioPredict({ exercise, nextExerciseId, pendingPrediction, 
           spellCheck={false}
           className={`${CAMPO} p-3 text-sm ${CODIGO}`}
         />
-        <p id={`${inputId}-atajo`} className="hidden text-xs text-zinc-600 sm:block">
+        {/* The shortcut, only for screen readers (#289). */}
+        <p id={`${inputId}-atajo`} className="sr-only">
           <Tecla>Ctrl</Tecla> + <Tecla>Enter</Tecla> {t("alumno.fix.teclas.comprueba")}
         </p>
       </div>
@@ -172,7 +173,8 @@ export function EjercicioPredict({ exercise, nextExerciseId, pendingPrediction, 
         </p>
       )}
 
-      <div ref={resultRef} aria-live="polite" className="flex scroll-mb-6 flex-col gap-3">
+      {/* Empty (before the first «Comprobar»), out of the flow: no gap under the button (#289). */}
+      <div ref={resultRef} aria-live="polite" className="flex scroll-mb-6 flex-col gap-3 empty:absolute">
         {checked &&
           (checked.passed ? (
             <Correcto nextExerciseId={nextExerciseId} semilla={exercise.id} kodee={kodee}>

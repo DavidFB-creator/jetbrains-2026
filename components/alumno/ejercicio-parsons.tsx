@@ -101,7 +101,8 @@ export function EjercicioParsons({ exercise, nextExerciseId, kodeeAcierto }: Pro
           {/* On touch screens lines cannot be dragged: only the buttons. */}
           <span className="hidden sm:inline">{t("alumno.parsons.arrastra")}</span>
           <span className="sm:hidden">{t("alumno.parsons.usa")}</span> {t("alumno.parsons.flechas")}
-          <span className="hidden sm:inline">
+          {/* The shortcut, only for screen readers (#289). */}
+          <span className="sr-only">
             {" "}
             <Tecla>Ctrl</Tecla> + <Tecla>Enter</Tecla> {t("alumno.fix.teclas.comprueba")}
           </span>
@@ -184,7 +185,8 @@ export function EjercicioParsons({ exercise, nextExerciseId, kodeeAcierto }: Pro
       <SalidaEsperada text={exercise.expectedOutput} />
       <BotonComprobar onClick={() => check(buildProgram(lines))} checking={checking} loading={loading} atajo />
 
-      <div ref={resultRef} aria-live="polite" className="flex scroll-mb-6 flex-col gap-3">
+      {/* Empty (before the first «Comprobar»), out of the flow: no gap under the button (#289). */}
+      <div ref={resultRef} aria-live="polite" className="flex scroll-mb-6 flex-col gap-3 empty:absolute">
         {/* A wrong order is compared line by line with the expected output, which is already above. */}
         {verdict && (
           <ResultadoPanel

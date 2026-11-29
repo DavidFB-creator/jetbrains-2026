@@ -58,10 +58,10 @@ export function EjercicioFix({ exercise, nextExerciseId, kodeeAcierto }: Props) 
           }}
         />
         <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
-          <p id={helpId} className="text-xs text-zinc-600">
-            {t("alumno.fix.minimo")}
-            {/* Keyboard keys: not on touch screens. */}
-            <span className="hidden sm:inline">
+          <p className="text-xs text-zinc-600">{t("alumno.fix.minimo")}</p>
+          {/* The keys, only for screen readers (#289, like #245): on screen they were noise. */}
+          <p id={helpId} className="sr-only">
+            <span>
               {" "}
               <Tecla>Tab</Tecla> {t("alumno.fix.teclas.tab")} <Tecla>Esc</Tecla> {t("alumno.fix.teclas.yLuego")} <Tecla>Tab</Tecla>{" "}
               {t("alumno.fix.teclas.sale")} <Tecla>Ctrl</Tecla> + <Tecla>Enter</Tecla> {t("alumno.fix.teclas.comprueba")}
@@ -91,7 +91,8 @@ export function EjercicioFix({ exercise, nextExerciseId, kodeeAcierto }: Props) 
       <SalidaEsperada text={exercise.expectedOutput} />
       <BotonComprobar onClick={() => check(code)} checking={checking} loading={loading} atajo />
 
-      <div ref={resultRef} aria-live="polite" className="flex scroll-mb-6 flex-col gap-3">
+      {/* Empty (before the first «Comprobar»), out of the flow: no gap under the button (#289). */}
+      <div ref={resultRef} aria-live="polite" className="flex scroll-mb-6 flex-col gap-3 empty:absolute">
         {verdict && (
           <ResultadoPanel
             exerciseId={exercise.id}
