@@ -6,7 +6,9 @@
 
 Reto **JetBrains «No code / Low code»** · HackEPS 2026 · català · castellano · English
 
-<img src="docs/capturas/288/despues-portada-1280.webp" alt="Portada de BrainStorm: «Soc alumne/a», «Soc docent» y «Soc família», cada una con su Kodee" width="860">
+<img src="docs/capturas/readme/portada.webp" alt="Portada de BrainStorm: «Soc alumne o alumna», «Soc docent» y «Som la família», cada una con su Kodee" width="860">
+
+<sub>Todas las capturas: 1280 × 800, la demo de <code>npm run demo:preparar</code>, en catalán.</sub>
 
 </div>
 
@@ -24,12 +26,12 @@ Una web para dar una clase de programación (bucles y `range` en Python) con tre
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/capturas/288/despues-alumno-1280.webp" alt="Pantalla del alumno: lista de ejercicios, editor y Tutor"><br><sub><b>Alumno:</b> el ejercicio, el editor y el Tutor al lado.</sub></td>
-    <td width="50%"><img src="docs/capturas/288/despues-profesor-1280.webp" alt="Panel del docente con el mapa de la clase"><br><sub><b>Docente:</b> el panel, con el mapa de la clase.</sub></td>
+    <td width="50%"><img src="docs/capturas/readme/alumno.webp" alt="Pantalla del alumno: lista de ejercicios, editor y Tutor"><br><sub><b>Alumno:</b> el ejercicio, el editor y el Tutor al lado.</sub></td>
+    <td width="50%"><img src="docs/capturas/readme/mapa.webp" alt="Mapa de la clase: cada alumno, cada ejercicio y su estado"><br><sub><b>Docente:</b> el mapa de la clase, alumno por ejercicio.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/capturas/idiomas-273/ficha-ca.webp" alt="Ficha de un alumno con la evolución de su diagnóstico"><br><sub><b>Ficha del alumno:</b> cómo cambia el diagnóstico al hablar con el Tutor.</sub></td>
-    <td width="50%"><img src="docs/capturas/286/despues-familia-ca-1280.webp" alt="Vista de la familia"><br><sub><b>Familia:</b> lo que ya ha entendido, el diario de clase y el chat con el docente.</sub></td>
+    <td width="50%"><img src="docs/capturas/readme/ficha.webp" alt="Ficha de un alumno con la evolución de su diagnóstico"><br><sub><b>Ficha del alumno:</b> cómo cambia el diagnóstico al hablar con el Tutor.</sub></td>
+    <td width="50%"><img src="docs/capturas/readme/familia.webp" alt="Vista de la familia"><br><sub><b>Familia:</b> el diario de clase y, debajo, lo que ya ha entendido y el chat con el docente.</sub></td>
   </tr>
 </table>
 
@@ -59,7 +61,7 @@ Cómo se ha medido, con cifras y fechas: [evaluación del Diagnosticador](docs/e
 ## Todo lo que hay
 
 **Para el docente**
-- **Mapa de la clase**, apto para daltónicos: cada estado se distingue por color y por forma, también en escala de grises.
+- **Mapa de la clase**: quién ha resuelto, quién trabaja y quién está atascado, ejercicio por ejercicio.
 - **Errores repetidos** con propuestas de explicación, y **«Lo he explicado»**: después ve cuántos lo resolvieron.
 - **Atascados sin pedir ayuda**, **manos levantadas** y **«Sacar a alguien»**.
 - **Grupos de trabajo**: juntan a quien ya lo ha resuelto con quien tiene ese mismo error.
