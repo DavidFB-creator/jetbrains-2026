@@ -2,19 +2,19 @@
   {
     "id": "range_includes_end",
     "name": {
-      "ca": "Creu que range(n) inclou n",
-      "es": "Cree que range(n) incluye n",
-      "en": "Thinks range(n) includes n"
+      "ca": "Creu que `range(n)` inclou `n`",
+      "es": "Cree que `range(n)` incluye `n`",
+      "en": "Thinks `range(n)` includes `n`"
     },
     "description": {
-      "ca": "Pensa que l'últim nombre de range també es recorre, quan range s'atura just abans.",
-      "es": "Piensa que el último número de range también se recorre, cuando range se para justo antes.",
-      "en": "Thinks range also goes through its last number, when range stops just before it."
+      "ca": "Pensa que l'últim nombre de `range` també es recorre, quan `range` s'atura just abans.",
+      "es": "Piensa que el último número de `range` también se recorre, cuando `range` se para justo antes.",
+      "en": "Thinks `range` also goes through its last number, when `range` stops just before it."
     },
     "example": {
-      "ca": "Espera que for i in range(1, 5) imprimeixi de l'1 al 5, però imprimeix de l'1 al 4.",
-      "es": "Espera que for i in range(1, 5) imprima del 1 al 5, pero imprime del 1 al 4.",
-      "en": "Expects for i in range(1, 5) to print 1 to 5, but it prints 1 to 4."
+      "ca": "Espera que `for i in range(1, 5)` imprimeixi de l'1 al 5, però imprimeix de l'1 al 4.",
+      "es": "Espera que `for i in range(1, 5)` imprima del 1 al 5, pero imprime del 1 al 4.",
+      "en": "Expects `for i in range(1, 5)` to print 1 to 5, but it prints 1 to 4."
     },
     "temaFamilia": {
       "ca": "Repetir una cosa un nombre exacte de vegades",
@@ -30,19 +30,19 @@
   {
     "id": "range_starts_at_one",
     "name": {
-      "ca": "Creu que range comença per 1",
-      "es": "Cree que range empieza en 1",
-      "en": "Thinks range starts at 1"
+      "ca": "Creu que `range` comença per 1",
+      "es": "Cree que `range` empieza en 1",
+      "en": "Thinks `range` starts at 1"
     },
     "description": {
-      "ca": "Pensa que range(n) comença a comptar per 1, quan sense un altre inici comença per 0.",
-      "es": "Piensa que range(n) empieza a contar en 1, cuando sin otro inicio empieza en 0.",
-      "en": "Thinks range(n) starts counting at 1, when without another start it starts at 0."
+      "ca": "Pensa que `range(n)` comença a comptar per 1, quan sense un altre inici comença per 0.",
+      "es": "Piensa que `range(n)` empieza a contar en 1, cuando sin otro inicio empieza en 0.",
+      "en": "Thinks `range(n)` starts counting at 1, when without another start it starts at 0."
     },
     "example": {
-      "ca": "Prediu que for i in range(3) imprimeix 1, 2 i 3, però imprimeix 0, 1 i 2.",
-      "es": "Predice que for i in range(3) imprime 1, 2 y 3, pero imprime 0, 1 y 2.",
-      "en": "Predicts that for i in range(3) prints 1, 2 and 3, but it prints 0, 1 and 2."
+      "ca": "Prediu que `for i in range(3)` imprimeix 1, 2 i 3, però imprimeix 0, 1 i 2.",
+      "es": "Predice que `for i in range(3)` imprime 1, 2 y 3, pero imprime 0, 1 y 2.",
+      "en": "Predicts that `for i in range(3)` prints 1, 2 and 3, but it prints 0, 1 and 2."
     },
     "temaFamilia": {
       "ca": "Des de quin nombre comença a comptar un programa",
@@ -68,9 +68,9 @@
       "en": "Gets one of the loop's limits wrong and goes round once too often or once too few."
     },
     "example": {
-      "ca": "Per a un compte enrere del 10 a l'1 escriu range(10, 1, -1), que s'atura al 2.",
-      "es": "Para una cuenta atrás del 10 al 1 escribe range(10, 1, -1), que se para en el 2.",
-      "en": "For a countdown from 10 to 1 writes range(10, 1, -1), which stops at 2."
+      "ca": "Per a un compte enrere del 10 a l'1 escriu `range(10, 1, -1)`, que s'atura al 2.",
+      "es": "Para una cuenta atrás del 10 al 1 escribe `range(10, 1, -1)`, que se para en el 2.",
+      "en": "For a countdown from 10 to 1 writes `range(10, 1, -1)`, which stops at 2."
     },
     "temaFamilia": {
       "ca": "Comptar sense passar-se'n ni fer curt",
@@ -96,9 +96,9 @@
       "en": "Does not see that indentation decides which lines repeat inside the loop and which come after it."
     },
     "example": {
-      "ca": "Posa print(total) amb sagnat i el total surt a cada volta en lloc d'una sola vegada al final.",
-      "es": "Pone print(total) con sangría y el total sale en cada vuelta en lugar de una sola vez al final.",
-      "en": "Indents print(total), and the total comes out every time round instead of just once at the end."
+      "ca": "Posa `print(total)` amb sagnat i el total surt a cada volta en lloc d'una sola vegada al final.",
+      "es": "Pone `print(total)` con sangría y el total sale en cada vuelta en lugar de una sola vez al final.",
+      "en": "Indents `print(total)`, and the total comes out every time round instead of just once at the end."
     },
     "temaFamilia": {
       "ca": "Quines parts d'un programa es repeteixen i quines no",
@@ -124,9 +124,9 @@
       "en": "Sets up the variable that adds things up inside the loop, so it goes back to zero each time round."
     },
     "example": {
-      "ca": "Escriu total = 0 dins del for i al final total només val l'últim nombre.",
-      "es": "Escribe total = 0 dentro del for y al final total solo vale el último número.",
-      "en": "Writes total = 0 inside the for, and at the end total is only the last number."
+      "ca": "Escriu `total = 0` dins del `for` i al final `total` només val l'últim nombre.",
+      "es": "Escribe `total = 0` dentro del `for` y al final `total` solo vale el último número.",
+      "en": "Writes `total = 0` inside the `for`, and at the end `total` is only the last number."
     },
     "temaFamilia": {
       "ca": "Anar sumant de mica en mica, com en una guardiola",
@@ -142,19 +142,19 @@
   {
     "id": "assign_vs_compare",
     "name": {
-      "ca": "Confon = amb ==",
-      "es": "Confunde = con ==",
-      "en": "Mixes up = and =="
+      "ca": "Confon `=` amb `==`",
+      "es": "Confunde `=` con `==`",
+      "en": "Mixes up `=` and `==`"
     },
     "description": {
-      "ca": "Barreja = (desar un valor) amb == (preguntar si dues coses són iguals), en un sentit o en l'altre.",
-      "es": "Mezcla = (guardar un valor) con == (preguntar si dos cosas son iguales), en un sentido o en el otro.",
-      "en": "Mixes up = (storing a value) and == (asking whether two things are equal), one way or the other."
+      "ca": "Barreja `=` (desar un valor) amb `==` (preguntar si dues coses són iguals), en un sentit o en l'altre.",
+      "es": "Mezcla `=` (guardar un valor) con `==` (preguntar si dos cosas son iguales), en un sentido o en el otro.",
+      "en": "Mixes up `=` (storing a value) and `==` (asking whether two things are equal), one way or the other."
     },
     "example": {
-      "ca": "Escriu x == x * 2 per canviar x, però això només compara i x es queda igual.",
-      "es": "Escribe x == x * 2 para cambiar x, pero eso solo compara y x se queda igual.",
-      "en": "Writes x == x * 2 to change x, but that only compares, and x stays the same."
+      "ca": "Escriu `x == x * 2` per canviar `x`, però això només compara i `x` es queda igual.",
+      "es": "Escribe `x == x * 2` para cambiar `x`, pero eso solo compara y `x` se queda igual.",
+      "en": "Writes `x == x * 2` to change `x`, but that only compares, and `x` stays the same."
     },
     "temaFamilia": {
       "ca": "Desar dades i comparar-les",
