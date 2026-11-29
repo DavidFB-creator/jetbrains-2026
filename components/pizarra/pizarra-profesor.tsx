@@ -33,7 +33,8 @@ const GROSOR: { size: Size; nombre: Clave; punto: string }[] = [
 ];
 
 // A tool button: pressed in blue, like the main action.
-const HERRAMIENTA = `${BOTON_SECUNDARIO} h-10 min-w-10 px-2.5 text-sm aria-pressed:border-sky-700 aria-pressed:bg-sky-700 aria-pressed:text-white aria-pressed:hover:bg-sky-800`;
+// Quiet tools: no box until hovered; the chosen one gets a soft sky tint, not a solid block.
+const HERRAMIENTA = `inline-flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-lg px-2.5 text-sm font-medium text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 disabled:cursor-not-allowed disabled:opacity-40 aria-pressed:bg-sky-50 aria-pressed:text-sky-800 aria-pressed:ring-1 aria-pressed:ring-sky-200 ${FOCO}`;
 const ACCION = `${BOTON_SECUNDARIO} size-10`;
 
 const MENSAJE: Record<Exclude<Guardado, "sesion">, Clave> = {
@@ -182,7 +183,7 @@ export function PizarraProfesor({ initial }: { initial: { strokes: Stroke[]; sha
                 setColor(c);
                 setTool("pen"); // picking a colour means drawing with it
               }}
-              className={`grid size-9 place-items-center rounded-lg ring-zinc-900 aria-pressed:ring-2 ${FOCO}`}
+              className={`grid size-9 place-items-center rounded-full ring-sky-600 ring-offset-1 aria-pressed:ring-2 ${FOCO}`}
             >
               <span aria-hidden className={`size-6 rounded-full ring-1 ring-black/10 ${MUESTRA[c]}`} />
             </button>

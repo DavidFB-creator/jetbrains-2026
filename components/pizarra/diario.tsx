@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { noteSession } from "@/components/profesor/sesion";
 import { BOTON_PRIMARIO, BOTON_SECUNDARIO, CAMPO, FOCO, ISLA } from "@/components/ui/estilos";
+import { IconoCerrar } from "@/components/ui/iconos";
 import { useIdioma } from "@/lib/i18n/cliente";
 import { LOCALE, type Idioma } from "@/lib/i18n/idiomas";
 import { pizarraPng } from "./dibujar";
@@ -130,8 +131,14 @@ export function EnviarAlDiario({ strokes }: { strokes: readonly Stroke[] }) {
               {t("profesor.pizarra.diario.texto")}
             </p>
           </div>
-          <button type="button" onClick={() => dialogo.current?.close()} className={`${BOTON_SECUNDARIO} px-3 py-1.5 text-sm`}>
-            {t("profesor.comun.cerrar")}
+          <button
+            type="button"
+            onClick={() => dialogo.current?.close()}
+            aria-label={t("profesor.comun.cerrar")}
+            title={t("profesor.comun.cerrar")}
+            className={`-mt-1 -mr-1 shrink-0 rounded-md p-2 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 ${FOCO}`}
+          >
+            <IconoCerrar className="size-6" />
           </button>
         </div>
 
