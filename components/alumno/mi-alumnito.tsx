@@ -131,9 +131,11 @@ export function MiAlumnito({ inicial, elegido: elegidoAlEntrar, children }: { in
           {/* #239: the preview stays in view while the options scroll. It is outside the scrolling
               area: a column on the left from 640 px, a strip on top (smaller) on a phone. */}
           <div className="flex min-h-0 flex-1 flex-col sm:flex-row">
-            <div className="flex shrink-0 items-center gap-4 border-b border-zinc-300/70 bg-white px-4 py-3 sm:w-60 sm:flex-col sm:justify-center sm:border-r sm:border-b-0 sm:py-6 dark:border-white/[0.07] dark:bg-[#1b1c20]">
-              <Alumnito apariencia={estado.borrador} size="lg" etiqueta className="max-sm:size-24 sm:size-44" />
-              <p aria-live="polite" className="text-sm font-semibold text-zinc-700 sm:text-center dark:text-zinc-300">
+            <div className="flex shrink-0 items-center justify-center border-b border-zinc-300/70 bg-white px-4 py-2 sm:w-52 sm:border-r sm:border-b-0 sm:py-6 dark:border-white/[0.07] dark:bg-[#1b1c20]">
+              <Alumnito apariencia={estado.borrador} size="lg" etiqueta className="max-sm:size-20 sm:size-44" />
+              {/* #257: what it wears is already in the drawing (and in its label). Only screen
+                  readers hear the change when an option is picked. */}
+              <p aria-live="polite" className="sr-only">
                 {describirApariencia(estado.borrador)}
               </p>
             </div>
