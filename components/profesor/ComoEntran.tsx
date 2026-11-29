@@ -11,7 +11,7 @@ import { useT } from "@/lib/i18n/cliente";
  * Where the students open the app (#287): always the public address, in the text and in the QR,
  * not this computer's address on the local network. NEXT_PUBLIC_URL_ALUMNOS changes it at build time.
  */
-export const URL_ALUMNOS = process.env.NEXT_PUBLIC_URL_ALUMNOS || "https://hackeps26.alvaropoblador.dev";
+export const URL_ALUMNOS = process.env.NEXT_PUBLIC_URL_ALUMNOS || "https://brainstorm.alvaropoblador.dev";
 
 /** «Cómo entran los alumnos» (#117): a button in the panel header and the dialog it opens. */
 export function ComoEntran() {
