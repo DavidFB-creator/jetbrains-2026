@@ -90,8 +90,8 @@ describe("contenido en català, castellano e inglés (#276)", () => {
         expect(ejercicio.title, `${ejercicio.id} en ${idioma}`).not.toBe(original.title);
       });
     }
-    expect((await getExercise("contar-hasta-5", "ca"))?.expectedOutput).toContain("All the way to the top!");
-    expect((await getExercise("contar-hasta-5", "es"))?.code).toContain('print("All the way to the top!")');
+    expect((await getExercise("contar-hasta-5", "ca"))?.expectedOutput).toContain("Staircase finished!");
+    expect((await getExercise("contar-hasta-5", "es"))?.code).toContain('print("Staircase finished!")');
     // Spanish by default: the app reads the same as before #276 until #265 picks the language.
     expect(await getExercises()).toEqual(es);
     expect((await getExercise("contar-hasta-5"))?.title).toBe("La escalera de bloques");

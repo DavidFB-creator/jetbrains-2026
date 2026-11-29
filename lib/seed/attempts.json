@@ -1,7 +1,7 @@
 [
   {
     "exerciseId": "contar-hasta-5",
-    "answer": "for peldano in range(1, 5):\n    print(\"🧱\" * peldano)\nprint(\"¡Arriba del todo!\")\n",
+    "answer": "for peldano in range(1, 5):\n    print(\"🧱\" * peldano)\nprint(\"¡Escalera terminada!\")\n",
     "studentMessage": "no entiendo por qué salen 4 peldaños, si le he puesto range(1, 5)",
     "expectedCategory": "range_includes_end"
   },
@@ -19,7 +19,7 @@
   },
   {
     "exerciseId": "contar-hasta-5",
-    "answer": "for peldano in range(1, 5):\n    print(\"🧱\" * peldano)\nprint(\"🧱\" * peldano)\nprint(\"¡Arriba del todo!\")\n",
+    "answer": "for peldano in range(1, 5):\n    print(\"🧱\" * peldano)\nprint(\"🧱\" * peldano)\nprint(\"¡Escalera terminada!\")\n",
     "studentMessage": "he puesto otro print al final para que salga el de 5, porque peldano acaba valiendo 5, no? pero sale otra vez el de 4",
     "expectedCategory": "range_includes_end"
   },
@@ -43,7 +43,7 @@
   },
   {
     "exerciseId": "contar-hasta-5",
-    "answer": "for peldano in range(5):\n    print(\"🧱\" * peldano)\nprint(\"¡Arriba del todo!\")\n",
+    "answer": "for peldano in range(5):\n    print(\"🧱\" * peldano)\nprint(\"¡Escalera terminada!\")\n",
     "studentMessage": "range(5) cuenta 5 números, así que del 1 al 5 no?",
     "expectedCategory": "range_starts_at_one"
   },
@@ -79,7 +79,7 @@
   },
   {
     "exerciseId": "contar-hasta-5",
-    "answer": "for peldano in range(1, 7):\n    print(\"🧱\" * peldano)\nprint(\"¡Arriba del todo!\")\n",
+    "answer": "for peldano in range(1, 7):\n    print(\"🧱\" * peldano)\nprint(\"¡Escalera terminada!\")\n",
     "studentMessage": "ahora salen 6 peldaños, me sobra uno",
     "expectedCategory": "off_by_one"
   },

@@ -13,19 +13,19 @@
   },
   "targetMisconception": "range_includes_end",
   "code": {
-    "ca": "for esglao in range(1, 5):\n    print(\"🧱\" * esglao)\nprint(\"Fins a dalt de tot!\")\n",
-    "es": "for peldano in range(1, 5):\n    print(\"🧱\" * peldano)\nprint(\"¡Arriba del todo!\")\n",
-    "en": "for step in range(1, 5):\n    print(\"🧱\" * step)\nprint(\"All the way to the top!\")\n"
+    "ca": "for esglao in range(1, 5):\n    print(\"🧱\" * esglao)\nprint(\"Escala acabada!\")\n",
+    "es": "for peldano in range(1, 5):\n    print(\"🧱\" * peldano)\nprint(\"¡Escalera terminada!\")\n",
+    "en": "for step in range(1, 5):\n    print(\"🧱\" * step)\nprint(\"Staircase finished!\")\n"
   },
   "solution": {
-    "ca": "for esglao in range(1, 6):\n    print(\"🧱\" * esglao)\nprint(\"Fins a dalt de tot!\")\n",
-    "es": "for peldano in range(1, 6):\n    print(\"🧱\" * peldano)\nprint(\"¡Arriba del todo!\")\n",
-    "en": "for step in range(1, 6):\n    print(\"🧱\" * step)\nprint(\"All the way to the top!\")\n"
+    "ca": "for esglao in range(1, 6):\n    print(\"🧱\" * esglao)\nprint(\"Escala acabada!\")\n",
+    "es": "for peldano in range(1, 6):\n    print(\"🧱\" * peldano)\nprint(\"¡Escalera terminada!\")\n",
+    "en": "for step in range(1, 6):\n    print(\"🧱\" * step)\nprint(\"Staircase finished!\")\n"
   },
   "expectedOutput": {
-    "ca": "🧱\n🧱🧱\n🧱🧱🧱\n🧱🧱🧱🧱\n🧱🧱🧱🧱🧱\nFins a dalt de tot!\n",
-    "es": "🧱\n🧱🧱\n🧱🧱🧱\n🧱🧱🧱🧱\n🧱🧱🧱🧱🧱\n¡Arriba del todo!\n",
-    "en": "🧱\n🧱🧱\n🧱🧱🧱\n🧱🧱🧱🧱\n🧱🧱🧱🧱🧱\nAll the way to the top!\n"
+    "ca": "🧱\n🧱🧱\n🧱🧱🧱\n🧱🧱🧱🧱\n🧱🧱🧱🧱🧱\nEscala acabada!\n",
+    "es": "🧱\n🧱🧱\n🧱🧱🧱\n🧱🧱🧱🧱\n🧱🧱🧱🧱🧱\n¡Escalera terminada!\n",
+    "en": "🧱\n🧱🧱\n🧱🧱🧱\n🧱🧱🧱🧱\n🧱🧱🧱🧱🧱\nStaircase finished!\n"
   },
   "hints": [
     {

@@ -1,7 +1,7 @@
 [
   {
     "exerciseId": "contar-hasta-5",
-    "answer": "for peldano in range(1, 5):\n    print(\"🧱\" * peldano)\nprint(\"¡Arriba del todo!\")\n",
+    "answer": "for peldano in range(1, 5):\n    print(\"🧱\" * peldano)\nprint(\"¡Escalera terminada!\")\n",
     "studentMessage": "",
     "acceptedCategories": [
       "range_includes_end",
@@ -11,7 +11,7 @@
   },
   {
     "exerciseId": "contar-hasta-5",
-    "answer": "for peldano in range(0, 5):\n    print(\"🧱\" * peldano)\nprint(\"¡Arriba del todo!\")\n",
+    "answer": "for peldano in range(0, 5):\n    print(\"🧱\" * peldano)\nprint(\"¡Escalera terminada!\")\n",
     "studentMessage": "",
     "acceptedCategories": [
       "range_starts_at_one",
@@ -51,7 +51,7 @@
   },
   {
     "exerciseId": "contar-hasta-5",
-    "answer": "for peldano in range(1, 5):\n    print(\"🧱\" * Peldano)\nprint(\"¡Arriba del todo!\")\n",
+    "answer": "for peldano in range(1, 5):\n    print(\"🧱\" * Peldano)\nprint(\"¡Escalera terminada!\")\n",
     "studentMessage": "me sale un error rarísimo, NameError",
     "acceptedCategories": [
       "other"
@@ -114,7 +114,7 @@
   },
   {
     "exerciseId": "contar-hasta-5",
-    "answer": "for peldano in range(1, 5):\n    print(\"🧱\" * (peldano + 1))\nprint(\"¡Arriba del todo!\")\n",
+    "answer": "for peldano in range(1, 5):\n    print(\"🧱\" * (peldano + 1))\nprint(\"¡Escalera terminada!\")\n",
     "studentMessage": "ahora sí sale el de 5 pero se me ha ido el de 1??",
     "acceptedCategories": [
       "range_includes_end",
