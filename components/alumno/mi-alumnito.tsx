@@ -5,7 +5,7 @@ import { Alumnito } from "@/components/ui/alumnito";
 import { BOTON_PRIMARIO, BOTON_SECUNDARIO, FOCO, FOCO_SOBRE_BARRA } from "@/components/ui/estilos";
 import { IconoCheck } from "@/components/ui/iconos";
 import { describirApariencia, type Apariencia } from "@/lib/alumnitos/apariencia";
-import { COLORES, OBJETOS, RANURAS, type Ranura } from "@/lib/alumnitos/catalogo";
+import { COLORES, COLORES_SECRETOS, OBJETOS, OBJETOS_SECRETOS, RANURAS, type Ranura } from "@/lib/alumnitos/catalogo";
 import { hayCambios, probador, probadorInicial, type AccionProbador } from "./probador";
 
 type Contexto = {
@@ -32,6 +32,25 @@ const NOMBRE_RANURA: Record<Ranura, { titulo: string; vacia: string }> = {
   mano: { titulo: "En la mano", vacia: "Todavía no hay nada para la mano." },
 };
 
+const SECRETO_VISTO = "radar.alumnito.secreto-visto";
+let secretoVistoEnEstaPagina = false;
+
+/**
+ * The first time María opens the panel, a short notice about the secret costume (#259): only once.
+ * Remembered in this browser; if storage is not available, once per page.
+ */
+export function primeraVezSecreto(): boolean {
+  if (secretoVistoEnEstaPagina) return false;
+  secretoVistoEnEstaPagina = true;
+  try {
+    if (localStorage.getItem(SECRETO_VISTO)) return false;
+    localStorage.setItem(SECRETO_VISTO, "1");
+  } catch {
+    // No storage (private mode, blocked): once per page is enough.
+  }
+  return true;
+}
+
 /** While the panel is open, the page behind doesn't scroll (#239). */
 function bloquearScroll(si: boolean) {
   document.documentElement.style.overflow = si ? "hidden" : "";
@@ -54,11 +73,18 @@ async function guardar(apariencia: Apariencia): Promise<Apariencia> {
  * (InvitacionAlumnito) open the same panel. Everything is free from the start: nothing is
  * earned or unlocked, and nothing is compared with anyone.
  */
-export function MiAlumnito({ inicial, elegido: elegidoAlEntrar, children }: { inicial: Apariencia; elegido: boolean; children: ReactNode }) {
+export function MiAlumnito({ inicial, elegido: elegidoAlEntrar, secreto = false, children }: {
+  inicial: Apariencia;
+  elegido: boolean;
+  /** The secret capybara costume (#259): only students called María get it. */
+  secreto?: boolean;
+  children: ReactNode;
+}) {
   const [estado, dispatch] = useReducer(probador, inicial, probadorInicial);
   const [elegido, setElegido] = useState(elegidoAlEntrar);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [avisoSecreto, setAvisoSecreto] = useState(false);
   const dialogo = useRef<HTMLDialogElement>(null);
   const origen = useRef<HTMLElement | null>(null);
   const boton = useRef<HTMLButtonElement | null>(null);
@@ -67,6 +93,7 @@ export function MiAlumnito({ inicial, elegido: elegidoAlEntrar, children }: { in
   function abrir(desde: HTMLElement | null) {
     origen.current = desde;
     setError(null);
+    setAvisoSecreto(secreto && primeraVezSecreto());
     bloquearScroll(true);
     dialogo.current?.showModal();
   }
@@ -141,6 +168,11 @@ export function MiAlumnito({ inicial, elegido: elegidoAlEntrar, children }: { in
             </div>
 
             <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto overscroll-contain p-4">
+              {avisoSecreto && (
+                <p role="status" className="rounded-lg bg-amber-100 px-3 py-2 text-sm font-semibold text-amber-950 dark:bg-amber-400/15 dark:text-amber-100">
+                  <span aria-hidden>🐾 </span>¡Has encontrado un disfraz secreto!
+                </p>
+              )}
               <Grupo legend="Color" redondas>
                 {COLORES.map((c) => (
                   <Opcion
@@ -185,6 +217,34 @@ export function MiAlumnito({ inicial, elegido: elegidoAlEntrar, children }: { in
                   )}
                 </Grupo>
               ))}
+
+              {/* #259: the secret capybara costume, last, only for María. Nobody else gets a hint. */}
+              {secreto && (
+                <Grupo legend={<><span aria-hidden>🐾 </span>Secreto</>}>
+                  {COLORES_SECRETOS.map((c) => (
+                    <Muestra
+                      key={c.id}
+                      nombre={`Color ${c.nombre}`}
+                      pulsada={estado.borrador.color === c.id}
+                      apariencia={{ ...estado.borrador, color: c.id }}
+                      accion={{ type: "color", valor: c.id }}
+                      dispatch={dispatch}
+                    />
+                  ))}
+                  {RANURAS.flatMap((ranura) =>
+                    OBJETOS_SECRETOS[ranura].map((objeto) => (
+                      <Muestra
+                        key={objeto.id}
+                        nombre={mayuscula(objeto.nombre)}
+                        pulsada={estado.borrador[ranura] === objeto.id}
+                        apariencia={{ ...estado.borrador, [ranura]: objeto.id }}
+                        accion={{ type: "objeto", ranura, id: objeto.id }}
+                        dispatch={dispatch}
+                      />
+                    )),
+                  )}
+                </Grupo>
+              )}
             </div>
           </div>
 
@@ -262,7 +322,7 @@ export function InvitacionAlumnito() {
   );
 }
 
-function Grupo({ legend, redondas = false, children }: { legend: string; redondas?: boolean; children: ReactNode }) {
+function Grupo({ legend, redondas = false, children }: { legend: ReactNode; redondas?: boolean; children: ReactNode }) {
   return (
     <fieldset>
       <legend className="mb-2 text-base font-bold text-zinc-950 dark:text-zinc-50">{legend}</legend>

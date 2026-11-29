@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ANCLAS, CAPAS, COLORES, OBJETOS, RANURAS } from "./catalogo";
+import { ANCLAS, CAPAS, COLORES, COLORES_SECRETOS, OBJETOS, RANURAS } from "./catalogo";
 
 // WCAG relative luminance and contrast ratio.
 const lum = (hex: string) => {
@@ -23,7 +23,7 @@ describe("catálogo de los alumnitos: Kodee personalizado (#214)", () => {
   });
 
   it("Kodee no tiene contorno: cada color se distingue en claro y en oscuro, al menos 3:1", () => {
-    for (const c of COLORES) for (const fondo of FONDOS) expect(contrast(c.cuerpo, fondo), `${c.id} sobre ${fondo}`).toBeGreaterThanOrEqual(3);
+    for (const c of [...COLORES, ...COLORES_SECRETOS]) for (const fondo of FONDOS) expect(contrast(c.cuerpo, fondo), `${c.id} sobre ${fondo}`).toBeGreaterThanOrEqual(3);
   });
 
   it("las anclas están dentro del lienzo, y la cara (el visor) no está dentro de ninguna otra", () => {
