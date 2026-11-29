@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { BOTON_PRIMARIO, BOTON_SECUNDARIO, CAMPO } from "@/components/ui/estilos";
 import { Kodee } from "@/components/ui/kodee";
@@ -128,9 +127,9 @@ export function useTemporizador() {
  * «Temporizador» (#219): 1, 3, 5 or 10 minutes or a custom time; start, pause, reset. Big MM:SS
  * with projector mode on. Kodee runs while it runs and jumps when it ends, with a visual notice;
  * sound only if turned on. With «reduce motion», the countdown goes on, Kodee stays still (<Kodee>
- * uses its still image) and nothing blinks. The whiteboard is one click away (#313).
+ * uses its still image) and nothing blinks.
  */
-export function Temporizador() {
+export function Temporizador({ plegable = true }: { plegable?: boolean }) {
   const t = useT();
   const projector = useProjectorMode();
   const { timer, leftMs, busy, choose, start, pause, reset, sound, setSound } = useTemporizador();
@@ -142,7 +141,7 @@ export function Temporizador() {
     // Folded (#241). While it runs, the heading shows the time left, so it can stay closed.
     <Seccion
       id={TIMER_HEADING_ID}
-      plegable
+      plegable={plegable}
       titulo={
         <>
           {t("profesor.secciones.temporizador")}
@@ -187,9 +186,6 @@ export function Temporizador() {
         <Boton type="button" onClick={reset} inactive={timer.kind === "ready"} className={`${BOTON_SECUNDARIO} px-5 py-2 text-lg`}>
           {t("profesor.temporizador.reiniciar")}
         </Boton>
-        <Link href="/profesor/pizarra" className={`${BOTON_SECUNDARIO} px-5 py-2 text-lg`}>
-          {t("profesor.temporizador.abrirPizarra")}
-        </Link>
       </div>
 
       {/* Choosing a time: hidden while it counts, so a click never changes it by mistake. */}

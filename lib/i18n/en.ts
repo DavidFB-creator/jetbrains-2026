@@ -60,7 +60,7 @@ export const en: Diccionario = {
   // ── portada ──────────────────────────────────────────────────────────────────────────────────
   portada: {
     clase: "Python class",
-    lema: "Practise with real programs. You never write from scratch: you fix, predict or put code in order.",
+    lema: "Practise with real programs: fix bugs, guess what they print or put their lines in order.",
     tipos: {
       fix: { titulo: "Fix the bug", texto: "Find the bug and change as little as possible to make it work." },
       predict: { titulo: "Predict the output", texto: "Read the program without running it and say what it will print." },

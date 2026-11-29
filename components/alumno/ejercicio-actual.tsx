@@ -86,17 +86,8 @@ export function EjercicioActual({
           </p>
         </div>
         <header className="flex items-start gap-4">
-          {/* The number, big and in the code font: where you are in the class at a glance (from sm). */}
-          <p className={`${CODIGO} shrink-0 pt-0.5 leading-none tabular-nums max-sm:hidden ${extra ? "hidden" : ""}`}>
-            <span className="sr-only">{t("alumno.ejercicio.posicion", { n: position, total })}</span>
-            <span aria-hidden className={`text-4xl font-semibold tracking-tight sm:text-5xl ${tipo.numero}`}>
-              {String(position).padStart(2, "0")}
-            </span>
-            <span aria-hidden className="block pt-1 text-xs font-medium text-zinc-600">
-              {t("alumno.ejercicio.deTotal", { total: String(total).padStart(2, "0") })}
-            </span>
-          </p>
           <div className="flex min-w-0 flex-col gap-1.5">
+            <span className="sr-only max-sm:hidden">{t("alumno.ejercicio.posicion", { n: position, total })}</span>
             <h2 className="text-2xl font-bold tracking-tight text-balance">{exercise.title}</h2>
             <p className="text-zinc-700">
               <TextoConCodigo>{exercise.statement}</TextoConCodigo>

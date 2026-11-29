@@ -36,10 +36,12 @@ export function EstadoPython({ estado }: { estado: RunnerStatus }) {
       </span>
     );
   }
+  // Ready says nothing: the file already ends in .py. Only a failure is worth a word.
+  if (estado !== "failed") return null;
   return (
     <span className="flex items-center gap-1.5">
-      <span className={`size-2 rounded-full ${estado === "failed" ? "bg-red-500" : "bg-emerald-500"}`} />
-      {estado === "failed" ? t("alumno.python.noDisponible") : "Python"}
+      <span className="size-2 rounded-full bg-red-500" />
+      {t("alumno.python.noDisponible")}
     </span>
   );
 }

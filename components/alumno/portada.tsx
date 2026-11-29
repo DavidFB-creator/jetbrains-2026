@@ -14,8 +14,7 @@ export type Sesiones = { alumno: string | null; profe: boolean; familia: string 
 export const SIN_SESION: Sesiones = { alumno: null, profe: false, familia: null };
 
 /**
- * «¿Quién eres?» (#220): three big choices, one under the other, each with a line that says
- * what is behind it and Kodee (decorative); without icons since #285. The student's has the name form in the
+ * «¿Quién eres?» (#220): three big choices, one under the other, each with Kodee (decorative); without icons since #285. The student's has the name form in the
  * same card, so a student still enters in one step; the teacher's and the family's are links
  * to their doors. With a session, the choice says «Seguir como …» and goes straight in.
  */
@@ -30,7 +29,6 @@ export function ElegirEntrada({ sesiones }: { sesiones: Sesiones }) {
         <Opcion
           href={sesiones.profe ? "/profesor" : "/profesor/entrar"}
           titulo={sesiones.profe ? t("portada.profe.seguir") : t("portada.profe.titulo")}
-          texto={t("portada.profe.texto")}
           kodee="tarjeta-profe"
         />
       </li>
@@ -38,7 +36,6 @@ export function ElegirEntrada({ sesiones }: { sesiones: Sesiones }) {
         <Opcion
           href={sesiones.familia ? "/familia" : "/familia/entrar"}
           titulo={sesiones.familia ? t("portada.familia.seguir", { nombre: sesiones.familia }) : t("portada.familia.titulo")}
-          texto={t("portada.familia.texto")}
           kodee="tarjeta-familia"
         />
       </li>
@@ -52,9 +49,8 @@ const TARJETA =
 // app's visible focus.
 const OPCION = `${TARJETA} group flex w-full items-center gap-3 p-3 text-left sm:gap-4 sm:p-4 transition-colors hover:border-sky-700 hover:bg-sky-50 ${FOCO}`;
 
-function Contenido({ titulo, texto, kodee, flecha, tituloId }: {
+function Contenido({ titulo, kodee, flecha, tituloId }: {
   titulo: string;
-  texto: string;
   kodee: KodeePose;
   flecha?: boolean;
   /** The title is the card's heading (the student's card, which is not a link). */
@@ -76,14 +72,13 @@ function Contenido({ titulo, texto, kodee, flecha, tituloId }: {
             )}
           </span>
         </Titulo>
-        <span className="text-sm text-zinc-700">{texto}</span>
       </span>
       <Kodee pose={kodee} size="sm" className="max-sm:[&_img]:size-12" />
     </>
   );
 }
 
-function Opcion(props: { href: string; titulo: string; texto: string; kodee: KodeePose }) {
+function Opcion(props: { href: string; titulo: string; kodee: KodeePose }) {
   const { href, ...contenido } = props;
   return (
     <Link href={href} className={OPCION}>
@@ -106,7 +101,7 @@ function Alumno({ nombre }: { nombre: string | null }) {
     return (
       <section aria-labelledby={`${formId}-titulo`} className={TARJETA}>
         <div className="flex items-center gap-3 p-3 sm:gap-4 sm:p-4">
-          <Contenido {...cabecera} titulo={t("portada.alumno.titulo")} texto={t("portada.alumno.texto")} tituloId={`${formId}-titulo`} />
+          <Contenido {...cabecera} titulo={t("portada.alumno.titulo")} tituloId={`${formId}-titulo`} />
         </div>
         <div className="border-t border-zinc-200 p-3 sm:p-4">
           <EntradaForm />
@@ -118,7 +113,7 @@ function Alumno({ nombre }: { nombre: string | null }) {
   return (
     <div className="flex flex-col gap-2">
       <Link href="/alumno" className={OPCION}>
-        <Contenido {...cabecera} titulo={t("portada.alumno.seguir", { nombre })} texto={t("portada.alumno.volver")} flecha />
+        <Contenido {...cabecera} titulo={t("portada.alumno.seguir", { nombre })} flecha />
       </Link>
       <button
         type="button"

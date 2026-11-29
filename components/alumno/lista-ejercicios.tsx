@@ -45,7 +45,7 @@ export function ListaEjercicios({ exercises, solvedIds, currentId, t }: Props) {
                     ? "bg-emerald-600 text-white"
                     : current
                       ? "bg-sky-700 text-white"
-                      : "border border-zinc-300 text-zinc-700"
+                      : "text-zinc-700"
                 }`}
               >
                 {solved ? <IconoCheck className="size-3.5" /> : index + 1}
