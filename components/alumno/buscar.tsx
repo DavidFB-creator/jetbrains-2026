@@ -189,8 +189,8 @@ export function BuscarEjercicio({ exercises }: { exercises: EjercicioBuscable[] 
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="text-sm font-semibold">{exercise.title}</span>
                   <span className="text-xs text-zinc-600">
-                    {t(tipo.label)}
-                    {exercise.solved && ` · ${t("alumno.buscar.resuelto")}`}
+                    {/* The same words as the exercise list («Arreglar», «Predir»…); the tick says solved. */}
+                    {t(tipo.short)}
                   </span>
                 </span>
               </li>
