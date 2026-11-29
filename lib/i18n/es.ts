@@ -60,7 +60,7 @@ export const es: Diccionario = {
   // ── portada ──────────────────────────────────────────────────────────────────────────────────
   portada: {
     clase: "Clase de Python",
-    lema: "Practica con programas de verdad: arregla errores, adivina qué muestran o pon sus líneas en orden.",
+    lema: "Aprende a programar en Python resolviendo retos cortos.",
     tipos: {
       fix: { titulo: "Arregla el bug", texto: "Encuentra el fallo y cambia lo mínimo para que funcione." },
       predict: { titulo: "Predice la salida", texto: "Lee el programa sin ejecutarlo y di qué imprimirá." },
