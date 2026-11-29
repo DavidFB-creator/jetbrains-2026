@@ -116,14 +116,14 @@ export function EnviarAlDiario({ strokes }: { strokes: readonly Stroke[] }) {
       <dialog
         ref={dialogo}
         aria-labelledby="diario-titulo"
-        className={`${ISLA} m-auto max-h-[90dvh] w-[min(40rem,calc(100vw-2rem))] overflow-y-auto p-5 text-zinc-900 backdrop:bg-zinc-950/50 dark:text-zinc-100`}
+        className={`${ISLA} m-auto max-h-[90dvh] w-[min(40rem,calc(100vw-2rem))] overflow-y-auto p-5 text-zinc-900 backdrop:bg-zinc-950/50`}
       >
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2 id="diario-titulo" className="text-lg font-bold">
               Enviar al diario de las familias
             </h2>
-            <p className="mt-1 text-sm text-zinc-700 dark:text-zinc-300">
+            <p className="mt-1 text-sm text-zinc-700">
               Todas las familias lo verán, con la fecha de hoy. No sale ningún nombre de alumno.
             </p>
           </div>
@@ -134,9 +134,9 @@ export function EnviarAlDiario({ strokes }: { strokes: readonly Stroke[] }) {
 
         {vista ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={vista} alt="Vista previa de la pizarra que se enviará" className="mt-4 w-full rounded-lg ring-1 ring-zinc-300 dark:ring-white/10" />
+          <img src={vista} alt="Vista previa de la pizarra que se enviará" className="mt-4 w-full rounded-lg ring-1 ring-zinc-300" />
         ) : (
-          <p className="mt-4 rounded-lg bg-zinc-100 p-4 text-zinc-700 dark:bg-white/[0.06] dark:text-zinc-300">
+          <p className="mt-4 rounded-lg bg-zinc-100 p-4 text-zinc-700">
             La pizarra está vacía: dibuja algo antes de enviarlo.
           </p>
         )}
@@ -163,7 +163,7 @@ export function EnviarAlDiario({ strokes }: { strokes: readonly Stroke[] }) {
             className={`${CAMPO} text-base`}
           />
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p id="diario-cuenta" className="text-sm text-zinc-600 dark:text-zinc-400">
+            <p id="diario-cuenta" className="text-sm text-zinc-600">
               {frase.length} / {MAX_FRASE}
             </p>
             <button type="submit" disabled={enviando || !vista || !frase.trim()} className={`${BOTON_PRIMARIO} px-4 py-2`}>
@@ -171,32 +171,32 @@ export function EnviarAlDiario({ strokes }: { strokes: readonly Stroke[] }) {
             </button>
           </div>
           {error && (
-            <p role="alert" className="text-sm font-semibold text-red-700 dark:text-red-400">
+            <p role="alert" className="text-sm font-semibold text-red-700">
               {error}
             </p>
           )}
-          <p role="status" className="text-sm font-semibold text-emerald-800 dark:text-emerald-300">
+          <p role="status" className="text-sm font-semibold text-emerald-800">
             {aviso}
           </p>
         </form>
 
-        <section aria-labelledby="diario-enviadas" className="mt-4 border-t border-zinc-200 pt-4 dark:border-white/[0.07]">
+        <section aria-labelledby="diario-enviadas" className="mt-4 border-t border-zinc-200 pt-4">
           <h3 id="diario-enviadas" className="font-bold">
             Ya enviadas
           </h3>
           {entradas === null ? (
-            <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">Cargando…</p>
+            <p className="mt-2 text-sm text-zinc-600">Cargando…</p>
           ) : entradas.length === 0 ? (
-            <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">Todavía no has enviado nada al diario.</p>
+            <p className="mt-2 text-sm text-zinc-600">Todavía no has enviado nada al diario.</p>
           ) : (
             <ul className="mt-2 flex flex-col gap-3">
               {entradas.map((e) => (
                 <li key={e.id} className="flex items-center gap-3">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={e.imageUrl} alt="" className="h-12 w-[5.3rem] shrink-0 rounded-md object-cover ring-1 ring-zinc-300 dark:ring-white/10" />
+                  <img src={e.imageUrl} alt="" className="h-12 w-[5.3rem] shrink-0 rounded-md object-cover ring-1 ring-zinc-300" />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold">{e.text}</p>
-                    <p className="text-xs text-zinc-600 dark:text-zinc-400">{fecha(e.createdAt)}</p>
+                    <p className="text-xs text-zinc-600">{fecha(e.createdAt)}</p>
                   </div>
                   {borrarId === e.id ? (
                     <span className="flex shrink-0 gap-1">

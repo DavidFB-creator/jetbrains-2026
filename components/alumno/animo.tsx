@@ -68,13 +68,13 @@ export function AnimoEjercicio({ exerciseId }: { exerciseId: string }) {
   if (state.kind === "saved") {
     const { saved, justSent } = state;
     return (
-      <div className="mt-4 flex items-center gap-3 border-t border-emerald-200 pt-3 dark:border-emerald-400/20" role={justSent ? "status" : undefined}>
+      <div className="mt-4 flex items-center gap-3 border-t border-emerald-200 pt-3" role={justSent ? "status" : undefined}>
         <Kodee pose={justSent ? "corazon" : MOODS[saved.mood].pose} size="sm" className="-my-1" />
         <div className="min-w-0 flex-1 text-sm">
-          <p className="font-semibold text-zinc-900 dark:text-zinc-100">
+          <p className="font-semibold text-zinc-900">
             {justSent ? "¡Gracias! Se lo hemos contado al profe." : "Le has contado al profe cómo te ha ido."}
           </p>
-          <p className="text-zinc-700 dark:text-zinc-300">
+          <p className="text-zinc-700">
             {MOODS[saved.mood].label}
             {saved.note ? ` · «${saved.note}»` : ""} · Solo lo ve tu profe.
           </p>
@@ -88,7 +88,7 @@ export function AnimoEjercicio({ exerciseId }: { exerciseId: string }) {
             setState({ kind: "asking" });
           }}
           aria-label="Cambiar tu respuesta"
-          className={`rounded-md text-sm font-semibold text-emerald-800 underline underline-offset-4 hover:text-emerald-950 dark:text-emerald-300 dark:hover:text-white ${FOCO}`}
+          className={`rounded-md text-sm font-semibold text-emerald-800 underline underline-offset-4 hover:text-emerald-950 ${FOCO}`}
         >
           Cambiar
         </button>
@@ -97,10 +97,10 @@ export function AnimoEjercicio({ exerciseId }: { exerciseId: string }) {
   }
 
   return (
-    <form onSubmit={enviar} noValidate className="mt-4 border-t border-emerald-200 pt-3 dark:border-emerald-400/20" aria-labelledby={`${id}-titulo`}>
-      <p id={`${id}-titulo`} className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+    <form onSubmit={enviar} noValidate className="mt-4 border-t border-emerald-200 pt-3" aria-labelledby={`${id}-titulo`}>
+      <p id={`${id}-titulo`} className="text-sm font-semibold text-zinc-900">
         ¿Cómo te ha ido con este ejercicio?{" "}
-        <span className="font-normal text-zinc-700 dark:text-zinc-300">Solo lo ve tu profe, para saber a quién acercarse.</span>
+        <span className="font-normal text-zinc-700">Solo lo ve tu profe, para saber a quién acercarse.</span>
       </p>
       <fieldset className="mt-2">
         <legend className="sr-only">Cómo te ha ido</legend>
@@ -114,7 +114,7 @@ export function AnimoEjercicio({ exerciseId }: { exerciseId: string }) {
                 setMood(m);
                 setError(null);
               }}
-              className={`flex flex-col items-center gap-0.5 rounded-lg border border-zinc-300 bg-white px-1 py-1.5 hover:bg-zinc-50 aria-pressed:border-sky-700 aria-pressed:bg-sky-50 aria-pressed:ring-2 aria-pressed:ring-sky-700 dark:border-white/10 dark:bg-[#131417] dark:hover:bg-white/[0.06] dark:aria-pressed:border-sky-400 dark:aria-pressed:bg-sky-400/10 dark:aria-pressed:ring-sky-400 ${FOCO}`}
+              className={`flex flex-col items-center gap-0.5 rounded-lg border border-zinc-300 bg-white px-1 py-1.5 hover:bg-zinc-50 aria-pressed:border-sky-700 aria-pressed:bg-sky-50 aria-pressed:ring-2 aria-pressed:ring-sky-700 ${FOCO}`}
             >
               <Kodee pose={MOODS[m].pose} size="sm" />
               <span className="text-sm font-semibold">{MOODS[m].label}</span>
@@ -126,7 +126,7 @@ export function AnimoEjercicio({ exerciseId }: { exerciseId: string }) {
       {mood && (
         <div className="mt-3">
           <label htmlFor={`${id}-nota`} className="block text-sm font-semibold">
-            Si quieres, cuéntalo en una frase <span className="font-normal text-zinc-600 dark:text-zinc-400">(opcional)</span>
+            Si quieres, cuéntalo en una frase <span className="font-normal text-zinc-600">(opcional)</span>
           </label>
           <textarea
             id={`${id}-nota`}
@@ -138,7 +138,7 @@ export function AnimoEjercicio({ exerciseId }: { exerciseId: string }) {
             className={`${CAMPO} mt-1 w-full resize-y`}
           />
           <div className="mt-1 flex items-center justify-between gap-3">
-            <p id={`${id}-cuenta`} className="text-xs text-zinc-600 tabular-nums dark:text-zinc-400">
+            <p id={`${id}-cuenta`} className="text-xs text-zinc-600 tabular-nums">
               {nota.length}/{MOOD_NOTE_MAX}
             </p>
             <button type="submit" disabled={enviando} className={`${BOTON_PRIMARIO} px-4 py-2 text-sm`}>
@@ -148,7 +148,7 @@ export function AnimoEjercicio({ exerciseId }: { exerciseId: string }) {
         </div>
       )}
       {error && (
-        <p role="alert" className="mt-2 text-sm font-medium text-red-700 dark:text-red-400">
+        <p role="alert" className="mt-2 text-sm font-medium text-red-700">
           {error}
         </p>
       )}

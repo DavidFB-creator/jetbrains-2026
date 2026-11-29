@@ -6,7 +6,7 @@ import type { EntradaDiario } from "@/lib/diario/servidor";
 export function DiarioDeClase({ entradas, timeZone }: { entradas: readonly EntradaDiario[]; timeZone?: string }) {
   if (entradas.length === 0) {
     return (
-      <p className="text-zinc-700 dark:text-zinc-300">
+      <p className="text-zinc-700">
         Todavía no hay nada en el diario. Cuando el profe cuente lo que habéis aprendido en clase, saldrá aquí.
       </p>
     );
@@ -26,11 +26,11 @@ export function DiarioDeClase({ entradas, timeZone }: { entradas: readonly Entra
                 width={1600}
                 height={900}
                 loading="lazy"
-                className="h-auto w-full rounded-lg bg-white ring-1 ring-zinc-300 dark:ring-white/10"
+                className="h-auto w-full rounded-lg bg-white ring-1 ring-zinc-300"
               />
               <figcaption>
                 <p className="text-lg font-semibold break-words">{e.text}</p>
-                <p className="text-sm text-zinc-600 dark:text-zinc-400">
+                <p className="text-sm text-zinc-600">
                   <time dateTime={e.createdAt}>{dia}</time>
                 </p>
               </figcaption>

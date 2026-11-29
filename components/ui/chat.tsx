@@ -57,18 +57,18 @@ export function ChatLog({ burbujas, vacio, className = "" }: { burbujas: readonl
       }}
       className={`flex flex-col gap-2.5 overflow-y-auto ${className}`}
     >
-      {burbujas.length === 0 && <div className="m-auto max-w-64 text-center text-sm text-zinc-600 dark:text-zinc-400">{vacio}</div>}
+      {burbujas.length === 0 && <div className="m-auto max-w-64 text-center text-sm text-zinc-600">{vacio}</div>}
       {burbujas.map((b) => (
         <div key={b.key} className={`flex max-w-[85%] flex-col gap-0.5 ${APARECE} ${b.mia ? "items-end self-end" : "items-start self-start"}`}>
           <p
             className={`rounded-lg px-3 py-2 text-sm leading-relaxed break-words whitespace-pre-wrap ${
-              b.mia ? "bg-sky-700 text-white" : "bg-zinc-100 text-zinc-900 dark:bg-white/[0.06] dark:text-zinc-100"
+              b.mia ? "bg-sky-700 text-white" : "bg-zinc-100 text-zinc-900"
             }`}
           >
             <span className="sr-only">{b.quien}: </span>
             {b.text}
           </p>
-          {b.pie && <p className="px-1 text-xs text-zinc-600 dark:text-zinc-400">{b.pie}</p>}
+          {b.pie && <p className="px-1 text-xs text-zinc-600">{b.pie}</p>}
         </div>
       ))}
     </div>
@@ -111,7 +111,7 @@ export const ChatCaja = forwardRef<HTMLTextAreaElement, CajaProps>(function Chat
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-2 border-t border-zinc-200 pt-3 dark:border-white/[0.07]">
+    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-2 border-t border-zinc-200 pt-3">
       {antes}
       <label htmlFor={id} className="sr-only">
         {etiqueta}
@@ -133,12 +133,12 @@ export const ChatCaja = forwardRef<HTMLTextAreaElement, CajaProps>(function Chat
         Enter envía; Mayús + Enter, salto de línea.
       </p>
       {error && (
-        <p id={`${id}-error`} role="alert" className="text-sm font-medium text-red-700 dark:text-red-400">
+        <p id={`${id}-error`} role="alert" className="text-sm font-medium text-red-700">
           {error}
         </p>
       )}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p id={`${id}-cuenta`} className="text-xs text-zinc-600 tabular-nums dark:text-zinc-400">
+        <p id={`${id}-cuenta`} className="text-xs text-zinc-600 tabular-nums">
           {value.length}/{maxLength}
         </p>
         <div role="status" className="min-w-0 flex-1 text-sm">

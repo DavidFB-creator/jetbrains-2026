@@ -20,7 +20,7 @@ export function CabeceraPanel({
     <div className="mb-3 flex items-start justify-between gap-3">
       <div>
         {children}
-        <p className="text-base text-zinc-700 dark:text-zinc-300">{descripcion}</p>
+        <p className="text-base text-zinc-700">{descripcion}</p>
       </div>
       <span aria-hidden className={`grid size-9 shrink-0 place-items-center rounded-lg ${tesela}`}>
         {icono}
