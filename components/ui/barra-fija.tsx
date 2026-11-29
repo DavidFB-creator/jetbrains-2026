@@ -13,13 +13,23 @@ export function BarraFija({ children }: { children: ReactNode }) {
     const el = ref.current;
     if (!el) return;
     const root = document.documentElement;
-    const update = () => root.style.setProperty("--alto-barra", `${el.offsetHeight}px`);
+    const update = () => root.style.setProperty("--alto-barra", `${Math.ceil(el.getBoundingClientRect().height)}px`);
     update();
-    const observer = new ResizeObserver(update);
-    observer.observe(el);
+    // Belt and braces: in Firefox a notice that appears after loading (the whiteboard one) did not
+    // always reach the ResizeObserver, and the exercise list stuck behind it. Any change inside the
+    // bar, the fonts loading or the window resizing measures it again.
+    const sizes = new ResizeObserver(update);
+    sizes.observe(el);
+    const changes = new MutationObserver(() => requestAnimationFrame(update));
+    changes.observe(el, { childList: true, subtree: true, attributes: true, characterData: true });
+    window.addEventListener("resize", update);
+    void document.fonts?.ready.then(update);
     return () => {
-      observer.disconnect();
-      root.style.removeProperty("--alto-barra");
+      sizes.disconnect();
+      changes.disconnect();
+      window.removeEventListener("resize", update);
+      // The value stays: when moving to another exercise the new bar measures itself at once, and
+      // removing it here could race with that and leave the list behind the bar.
     };
   }, []);
   return (
