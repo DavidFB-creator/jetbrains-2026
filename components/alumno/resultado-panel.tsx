@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { CargandoEnlace } from "@/components/ui/cargando-enlace";
 import { APARECE, BOTON_PRIMARIO, CODIGO, FOCO, HUECO } from "@/components/ui/estilos";
-import { IconoAviso, IconoCheck, IconoError, IconoFlecha, IconoPlay, IconoReloj } from "@/components/ui/iconos";
+import { IconoAviso, IconoCerrar, IconoCheck, IconoError, IconoFlecha, IconoPlay, IconoReloj } from "@/components/ui/iconos";
 import { Kodee, type KodeePose } from "@/components/ui/kodee";
 import { useT } from "@/lib/i18n/cliente";
 import type { Clave } from "@/lib/i18n/tipos";
@@ -105,9 +105,7 @@ function Comparacion({ output, expected }: { output: string; expected: string })
                 {linea.igual ? (
                   <IconoCheck className="inline size-3.5 text-emerald-700" />
                 ) : (
-                  <span aria-hidden className="font-bold text-amber-800">
-                    ≠
-                  </span>
+                  <IconoCerrar className="inline size-3.5 text-red-700" />
                 )}
                 <span className="sr-only">
                   {t(linea.igual ? "alumno.resultado.tabla.si" : linea.tuya === null ? "alumno.resultado.tabla.falta" : linea.esperada === null ? "alumno.resultado.tabla.sobra" : "alumno.resultado.tabla.distinta")}
