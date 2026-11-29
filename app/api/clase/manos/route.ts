@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 import { raisedHands } from "@/lib/clase/manos-servidor";
+import { jsonErrorT } from "@/lib/i18n/servidor";
 
 /** GET /api/clase/manos → { hands: [{ studentId, name, since }] }: the raised hands, the oldest first (#219). */
 export async function GET() {
@@ -10,6 +11,6 @@ export async function GET() {
     return Response.json({ hands: await raisedHands() }, { headers: { "cache-control": "no-store" } });
   } catch (e) {
     console.error("GET /api/clase/manos", e);
-    return Response.json({ error: "No se han podido cargar las manos levantadas." }, { status: 500 });
+    return jsonErrorT("profesor.api.manos", 500);
   }
 }

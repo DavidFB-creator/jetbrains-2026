@@ -2,6 +2,7 @@ import { connection } from "next/server";
 import { aparienciaDesde } from "@/lib/alumnitos/apariencia";
 import { aparienciasDeLaClase } from "@/lib/alumnitos/servidor";
 import { getClassMap } from "@/lib/clase/datos";
+import { jsonErrorT } from "@/lib/i18n/servidor";
 
 /**
  * GET /api/clase/mapa → { students, exercises, cells, needsSupport, ahead }.
@@ -18,6 +19,6 @@ export async function GET() {
     return Response.json({ ...map, students });
   } catch (error) {
     console.error("GET /api/clase/mapa", error);
-    return Response.json({ error: "No se ha podido cargar el mapa de la clase." }, { status: 500 });
+    return jsonErrorT("profesor.api.mapa", 500);
   }
 }

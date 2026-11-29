@@ -21,7 +21,7 @@ export type TeachingStatus = {
 
 export class EmptyGroupError extends Error {
   constructor() {
-    super("Ahora mismo no hay ningún alumno en ese grupo.");
+    super("profesor.api.grupoVacio");
     this.name = "EmptyGroupError";
   }
 }

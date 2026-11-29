@@ -1,6 +1,7 @@
 import { networkInterfaces } from "node:os";
 import { connection } from "next/server";
 import { accessUrls } from "@/lib/clase/acceso";
+import { jsonErrorT } from "@/lib/i18n/servidor";
 
 /**
  * GET /api/clase/acceso → { urls: [{ url, name, likely }] }. Read only.
@@ -16,6 +17,6 @@ export async function GET(request: Request) {
     return Response.json({ urls: accessUrls(networkInterfaces(), { protocol, port }) });
   } catch (error) {
     console.error("GET /api/clase/acceso", error);
-    return Response.json({ error: "No se ha podido leer la red de este equipo." }, { status: 500 });
+    return jsonErrorT("profesor.api.redEquipo", 500);
   }
 }

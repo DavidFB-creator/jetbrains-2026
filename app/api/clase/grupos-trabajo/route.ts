@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 import { getWorkGroups } from "@/lib/clase/grupos-trabajo-servidor";
+import { jsonErrorT } from "@/lib/i18n/servidor";
 
 const SEED = /^\d{1,10}$/;
 
@@ -18,6 +19,6 @@ export async function GET(request: Request) {
     return Response.json({ seed, groups: await getWorkGroups(seed) });
   } catch (error) {
     console.error("GET /api/clase/grupos-trabajo", error);
-    return Response.json({ error: "No se han podido hacer los grupos de trabajo." }, { status: 500 });
+    return jsonErrorT("profesor.api.gruposTrabajo", 500);
   }
 }

@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 import { whiteboardState, whiteboardStrokesJson } from "./datos";
+import { jsonErrorT } from "@/lib/i18n/servidor";
 
 const HEADERS = { "content-type": "application/json", "cache-control": "no-store" };
 
@@ -25,6 +26,6 @@ export async function GET(request: Request) {
     return new Response(body, { headers: { ...HEADERS, etag } });
   } catch (e) {
     console.error("GET /api/pizarra", e);
-    return Response.json({ error: "No se ha podido cargar la pizarra." }, { status: 500 });
+    return jsonErrorT("profesor.api.pizarra", 500);
   }
 }

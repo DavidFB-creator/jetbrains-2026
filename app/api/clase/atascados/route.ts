@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 import { getStuckWithoutHelp } from "@/lib/clase/atascados-servidor";
+import { jsonErrorT } from "@/lib/i18n/servidor";
 
 /** GET /api/clase/atascados → { students: [{ student, exercises: [{ exerciseId, title, stuckSince, diagnosis }] }] }. Read only. */
 export async function GET() {
@@ -10,6 +11,6 @@ export async function GET() {
     return Response.json({ students: await getStuckWithoutHelp() });
   } catch (error) {
     console.error("GET /api/clase/atascados", error);
-    return Response.json({ error: "No se ha podido cargar quién está atascado." }, { status: 500 });
+    return jsonErrorT("profesor.api.atascados", 500);
   }
 }

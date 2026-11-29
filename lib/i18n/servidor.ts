@@ -33,6 +33,7 @@ export async function getT(): Promise<T> {
  * body as `jsonError` (lib/tutorias/peticion.ts), but from a key.
  */
 export async function jsonErrorT(clave: Clave, status: number, opciones: { variables?: Variables; headers?: HeadersInit } = {}) {
-  const t = await getT();
+  // Outside a request (route tests), in Spanish, like the content (#273).
+  const t = tDe(await idiomaContenido());
   return Response.json({ error: t(clave, opciones.variables) }, { status, headers: opciones.headers });
 }

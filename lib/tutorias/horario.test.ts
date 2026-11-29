@@ -16,7 +16,8 @@ describe("horario de tutorías (#198)", () => {
     expect(slotsSchema.safeParse([{ weekday: 1, start: "11:00", end: "10:00" }]).success).toBe(false);
     const overlap = slotsSchema.safeParse([...SLOTS, { weekday: 1, start: "16:30", end: "18:00" }]);
     expect(overlap.success).toBe(false);
-    expect(overlap.error?.issues[0]?.message).toBe("Hay tramos que se solapan.");
+    // A key: the route translates it into the teacher's language (#273).
+    expect(overlap.error?.issues[0]?.message).toBe("profesor.api.horarioSolape");
   });
 
   it("dos tramos seguidos (uno acaba cuando empieza el otro) no se solapan", () => {

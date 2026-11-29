@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 import { listFamilyAccess } from "@/lib/familia/servidor";
-import { jsonError } from "@/lib/tutorias/peticion";
+import { jsonErrorT } from "@/lib/tutorias/peticion";
 
 /**
  * GET /api/clase/familias → { students: [{ id, name, hasActiveCode, createdAt }] }.
@@ -14,6 +14,6 @@ export async function GET() {
     return Response.json({ students: await listFamilyAccess() });
   } catch (e) {
     console.error("GET /api/clase/familias", e);
-    return jsonError("No se han podido cargar los códigos de las familias.", 500);
+    return jsonErrorT("profesor.api.codigosFamilias", 500);
   }
 }
