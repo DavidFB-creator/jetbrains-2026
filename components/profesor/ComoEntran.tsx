@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { BOTON_SECUNDARIO } from "@/components/ui/estilos";
+import { BOTON_SECUNDARIO, FOCO } from "@/components/ui/estilos";
+import { IconoCerrar } from "@/components/ui/iconos";
 import { Kodee } from "@/components/ui/kodee";
 import { Qr } from "./Qr";
 import { useT } from "@/lib/i18n/cliente";
@@ -67,9 +68,11 @@ function AccessDialog({ onClose }: { onClose: () => void }) {
           <button
             type="button"
             onClick={() => dialogRef.current?.close()}
-            className={`${BOTON_SECUNDARIO} px-3 py-1.5 text-base`}
+            aria-label={t("profesor.comun.cerrar")}
+            title={t("profesor.comun.cerrar")}
+            className={`-mt-1 -mr-1 shrink-0 rounded-md p-2 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 ${FOCO}`}
           >
-            {t("profesor.comun.cerrar")} <span className="text-zinc-500">(Esc)</span>
+            <IconoCerrar className="size-6" />
           </button>
         </header>
 
