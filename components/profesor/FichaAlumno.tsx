@@ -1,5 +1,6 @@
 "use client";
 
+import { TextoConCodigo } from "@/components/ui/texto-con-codigo";
 import { BOTON_SECUNDARIO, ETIQUETA, ISLA, TONO } from "@/components/ui/estilos";
 import { useEffect, useRef } from "react";
 import { Kodee } from "@/components/ui/kodee";
@@ -146,7 +147,9 @@ function ExerciseCard({ exercise, clean }: { exercise: FileExercise; clean: Clea
                 </span>
                 <div className="min-w-0 flex-1 rounded-lg bg-sky-50 p-3 ring-1 ring-sky-200">
                   <p className="text-lg">
-                    <span className="font-semibold">{d.name}</span>{" "}
+                    <span className="font-semibold">
+                      <TextoConCodigo>{d.name}</TextoConCodigo>
+                    </span>{" "}
                     <span className="tabular-nums text-zinc-700">{t("profesor.ficha.confianza", { pct: Math.round(d.confidence * 100) })}</span>{" "}
                     <span className="text-base text-sky-800">· {t(SOURCE_LABEL[d.source])}</span>
                   </p>

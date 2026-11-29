@@ -1,5 +1,6 @@
 "use client";
 
+import { TextoConCodigo } from "@/components/ui/texto-con-codigo";
 import { BOTON_SECUNDARIO, ETIQUETA, HUECO, TONO } from "@/components/ui/estilos";
 import { useEffect, useRef } from "react";
 import type { ExerciseView, OutputGroup } from "@/lib/clase/ejercicio";
@@ -184,7 +185,7 @@ function Group({
 
       {group.diagnosis && (
         <p className="text-base text-zinc-800">
-          <span className="font-semibold">{t("profesor.vista.diagnostico")}</span> {group.diagnosis}
+          <span className="font-semibold">{t("profesor.vista.diagnostico")}</span> <TextoConCodigo>{group.diagnosis}</TextoConCodigo>
         </p>
       )}
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { TextoConCodigo } from "@/components/ui/texto-con-codigo";
 import { useState } from "react";
 import { Kodee } from "@/components/ui/kodee";
 import { CODIGO, FOCO, ISLA } from "@/components/ui/estilos";
@@ -197,7 +198,7 @@ function Errores({ summary }: { summary: ClassSummaryWithPlan }) {
               {summary.errors.map((e) => (
                 <tr key={e.category} className="border-t border-zinc-200 align-top first:border-t-0">
                   <th scope="row" className="px-5 py-3.5 font-semibold text-zinc-950">
-                    {e.name}
+                    <TextoConCodigo>{e.name}</TextoConCodigo>
                   </th>
                   <td className="px-4 py-3.5 text-right text-xl font-bold tabular-nums">{e.had}</td>
                   <td className="px-4 py-3.5 text-right text-xl font-bold tabular-nums">{e.still}</td>
@@ -247,7 +248,9 @@ function Manana({ summary, nameOf }: { summary: ClassSummaryWithPlan; nameOf: Na
             {t("profesor.resumen.aprobado", { tipo: TYPE_LABEL[plan.type as ExerciseType] ? t(TYPE_LABEL[plan.type as ExerciseType]) : plan.type })}
           </p>
           <p className="text-2xl font-bold">{clean(plan.title)}</p>
-          <p className="text-lg text-zinc-900">{clean(plan.statement)}</p>
+          <p className="text-lg text-zinc-900">
+            <TextoConCodigo>{clean(plan.statement)}</TextoConCodigo>
+          </p>
           <pre
             className={`overflow-x-auto rounded-lg border border-zinc-300 bg-zinc-50 p-4 ${CODIGO} text-base text-zinc-900`}
           >
@@ -307,7 +310,11 @@ function PorAlumno({
               </span>
               <span className="text-lg text-zinc-900">
                 {hardestText(s, t)}
-                {s.error && <span className="text-zinc-700">{t("profesor.resumen.errorRepetido", { error: s.error })}</span>}
+                {s.error && (
+                  <span className="text-zinc-700">
+                    <TextoConCodigo>{t("profesor.resumen.errorRepetido", { error: s.error })}</TextoConCodigo>
+                  </span>
+                )}
               </span>
             </li>
           ))}
