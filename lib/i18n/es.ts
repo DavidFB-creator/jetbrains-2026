@@ -560,7 +560,7 @@ export const es: Diccionario = {
       salir: "Salir",
       saliendo: "Saliendo…",
       salirFallo: "No se ha podido salir. Prueba otra vez.",
-      queEsEsto: "Qué es esto",
+      queEsEsto: "¿Qué es esto?",
       proyector: "Modo proyector",
       proyectorOculto: "Modo proyector: nombres ocultos",
       sesionCaducada: "La sesión de profesor ha caducado: vuelve a entrar. Lo que ves no se está actualizando.",

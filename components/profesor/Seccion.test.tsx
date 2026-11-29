@@ -18,7 +18,7 @@ describe("bloques del panel del profesor (#241, #257)", () => {
         <p>Contenido</p>
       </Seccion>,
     );
-    expect(html).toContain('aria-label="Qué es esto"');
+    expect(html).toContain('aria-label="¿Qué es esto?"');
     expect(html).toMatch(new RegExp(`<p id="[^"]+" hidden="" [^>]*>${AYUDA}</p>`));
     expect(html).toContain("<p>Contenido</p>");
   });
