@@ -1,7 +1,8 @@
 "use client";
 
+import { BotonCerrar } from "@/components/ui/boton-cerrar";
 import { TextoConCodigo } from "@/components/ui/texto-con-codigo";
-import { BOTON_SECUNDARIO, ETIQUETA, HUECO, TONO } from "@/components/ui/estilos";
+import { ETIQUETA, HUECO, TONO } from "@/components/ui/estilos";
 import { useEffect, useRef } from "react";
 import type { ExerciseView, OutputGroup } from "@/lib/clase/ejercicio";
 import type { MapStudent } from "@/lib/clase/mapa";
@@ -57,13 +58,7 @@ export function VistaEjercicio({
               {exercise.title}
             </h2>
           </div>
-          <button
-            type="button"
-            onClick={() => dialogRef.current?.close()}
-            className={`${BOTON_SECUNDARIO} px-3 py-1.5 text-base`}
-          >
-            {t("profesor.comun.cerrar")} <span className="text-zinc-500">(Esc)</span>
-          </button>
+          <BotonCerrar etiqueta={t("profesor.comun.cerrar")} onClick={() => dialogRef.current?.close()} />
         </header>
 
         <div className="flex-1 overflow-y-auto px-6 py-5">

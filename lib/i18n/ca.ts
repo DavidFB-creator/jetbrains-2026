@@ -372,7 +372,6 @@ export const ca = {
     alumnito: {
       titulo: "El meu alumnet",
       boton: "Canvia el teu alumnet, que ara és {descripcion}",
-      cerrarSinGuardar: "Tanca sense desar",
       secretoEncontrado: "Has trobat una disfressa secreta!",
       color: "Color",
       colorDe: "Color {tono}",

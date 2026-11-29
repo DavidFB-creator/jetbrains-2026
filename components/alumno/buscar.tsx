@@ -1,10 +1,11 @@
 "use client";
 
+import { BotonCerrar } from "@/components/ui/boton-cerrar";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import type { ExerciseType } from "@/lib/types";
 import { CABECERA_ISLA, FOCO, TITULO_ISLA } from "@/components/ui/estilos";
-import { IconoBuscar, IconoCerrar, IconoCheck } from "@/components/ui/iconos";
+import { IconoBuscar, IconoCheck } from "@/components/ui/iconos";
 import { useT } from "@/lib/i18n/cliente";
 import type { T } from "@/lib/i18n/tipos";
 import { TIPOS } from "./tipos";
@@ -138,14 +139,7 @@ export function BuscarEjercicio({ exercises }: { exercises: EjercicioBuscable[] 
             {t("alumno.buscar.titulo")}
           </h2>
           {/* Esc still closes it (the dialog does that by itself); the X is for the mouse. */}
-          <button
-            type="button"
-            onClick={() => dialog.current?.close()}
-            aria-label={t("alumno.cerrar")}
-            className={`-my-1 -mr-1 rounded-md p-1 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 ${FOCO}`}
-          >
-            <IconoCerrar className="size-4" />
-          </button>
+          <BotonCerrar etiqueta={t("alumno.cerrar")} onClick={() => dialog.current?.close()} pequeno className="-my-1" />
         </div>
         <div className="flex items-center gap-2 border-b border-zinc-200 px-4 py-3">
           <IconoBuscar className="size-4 shrink-0 text-zinc-600" />
