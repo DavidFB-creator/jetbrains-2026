@@ -5,6 +5,9 @@ import { loginUrl } from "@/components/profesor/sesion";
 import { BOTON_PRIMARIO, BOTON_SECUNDARIO, FOCO, ISLA } from "@/components/ui/estilos";
 import { IconoArreglar, IconoDescargar } from "@/components/ui/iconos";
 import { Kodee } from "@/components/ui/kodee";
+import { useT } from "@/lib/i18n/cliente";
+import { piezas } from "@/lib/i18n/piezas";
+import type { Clave } from "@/lib/i18n/tipos";
 import { EnviarAlDiario } from "./diario";
 import { NOMBRE_COLOR, pizarraPng } from "./dibujar";
 import { crearGuardador, type Guardado } from "./guardar";
@@ -23,21 +26,21 @@ const MUESTRA: Record<ColorId, string> = {
   verde: "bg-green-700",
   naranja: "bg-orange-700",
 };
-const GROSOR: { size: Size; nombre: string; punto: string }[] = [
-  { size: 0, nombre: "Fino", punto: "size-1.5" },
-  { size: 1, nombre: "Medio", punto: "size-2.5" },
-  { size: 2, nombre: "Grueso", punto: "size-4" },
+const GROSOR: { size: Size; nombre: Clave; punto: string }[] = [
+  { size: 0, nombre: "profesor.pizarra.grosor.fino", punto: "size-1.5" },
+  { size: 1, nombre: "profesor.pizarra.grosor.medio", punto: "size-2.5" },
+  { size: 2, nombre: "profesor.pizarra.grosor.grueso", punto: "size-4" },
 ];
 
 // A tool button: pressed in blue, like the main action.
 const HERRAMIENTA = `${BOTON_SECUNDARIO} h-10 min-w-10 px-2.5 text-sm aria-pressed:border-sky-700 aria-pressed:bg-sky-700 aria-pressed:text-white aria-pressed:hover:bg-sky-800`;
 const ACCION = `${BOTON_SECUNDARIO} size-10`;
 
-const MENSAJE: Record<Exclude<Guardado, "sesion">, string> = {
-  guardado: "Guardada",
-  guardando: "Guardando…",
-  error: "No se ha podido guardar. Lo vuelvo a intentar…",
-  llena: "Está demasiado llena para guardarla: borra algo.",
+const MENSAJE: Record<Exclude<Guardado, "sesion">, Clave> = {
+  guardado: "profesor.pizarra.estado.guardado",
+  guardando: "profesor.pizarra.estado.guardando",
+  error: "profesor.pizarra.estado.error",
+  llena: "profesor.pizarra.estado.llena",
 };
 
 /**
@@ -46,6 +49,7 @@ const MENSAJE: Record<Exclude<Guardado, "sesion">, string> = {
  * students see it (read only) from /alumno.
  */
 export function PizarraProfesor({ initial }: { initial: { strokes: Stroke[]; shared: boolean } }) {
+  const t = useT();
   const [tool, setTool] = useState<Stroke["tool"]>("pen");
   const [color, setColor] = useState<ColorId>("tinta");
   const [size, setSize] = useState<Size>(1);
@@ -140,24 +144,24 @@ export function PizarraProfesor({ initial }: { initial: { strokes: Stroke[]; sha
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3 px-4 py-3 sm:px-6">
       <div className={`${ISLA} flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2`}>
-        <Grupo label="Herramienta">
+        <Grupo label={t("profesor.pizarra.herramienta")}>
           <button type="button" aria-pressed={tool === "pen"} onClick={() => setTool("pen")} className={HERRAMIENTA}>
             <IconoArreglar className="size-4" />
-            Lápiz
+            {t("profesor.pizarra.lapiz")}
           </button>
           <button type="button" aria-pressed={tool === "eraser"} onClick={() => setTool("eraser")} className={HERRAMIENTA}>
             <IconoGoma className="size-4" />
-            Goma
+            {t("profesor.pizarra.goma")}
           </button>
         </Grupo>
-        <Grupo label="Grosor">
+        <Grupo label={t("profesor.pizarra.grosorGrupo")}>
           {GROSOR.map((g) => (
             <button
               key={g.size}
               type="button"
               aria-pressed={size === g.size}
-              aria-label={`Grosor ${g.nombre.toLowerCase()}`}
-              title={g.nombre}
+              aria-label={t("profesor.pizarra.grosorDe", { nombre: t(g.nombre).toLowerCase() })}
+              title={t(g.nombre)}
               onClick={() => setSize(g.size)}
               className={HERRAMIENTA}
             >
@@ -165,14 +169,14 @@ export function PizarraProfesor({ initial }: { initial: { strokes: Stroke[]; sha
             </button>
           ))}
         </Grupo>
-        <Grupo label="Color">
+        <Grupo label={t("profesor.pizarra.colorGrupo")}>
           {COLORES.map((c) => (
             <button
               key={c}
               type="button"
               aria-pressed={color === c}
-              aria-label={NOMBRE_COLOR[c]}
-              title={NOMBRE_COLOR[c]}
+              aria-label={t(NOMBRE_COLOR[c])}
+              title={t(NOMBRE_COLOR[c])}
               onClick={() => {
                 setColor(c);
                 setTool("pen"); // picking a colour means drawing with it
@@ -183,14 +187,14 @@ export function PizarraProfesor({ initial }: { initial: { strokes: Stroke[]; sha
             </button>
           ))}
         </Grupo>
-        <Grupo label="Deshacer y rehacer">
+        <Grupo label={t("profesor.pizarra.deshacerRehacer")}>
           <button
             type="button"
             disabled={undo.length === 0}
             onClick={() => dispatch({ type: "deshacer" })}
-            aria-label="Deshacer"
+            aria-label={t("profesor.pizarra.deshacer")}
             aria-keyshortcuts="Control+Z"
-            title="Deshacer (Ctrl+Z)"
+            title={`${t("profesor.pizarra.deshacer")} (Ctrl+Z)`}
             className={ACCION}
           >
             <IconoDeshacer className="size-4" />
@@ -199,21 +203,21 @@ export function PizarraProfesor({ initial }: { initial: { strokes: Stroke[]; sha
             type="button"
             disabled={redo.length === 0}
             onClick={() => dispatch({ type: "rehacer" })}
-            aria-label="Rehacer"
+            aria-label={t("profesor.pizarra.rehacer")}
             aria-keyshortcuts="Control+Y Control+Shift+Z"
-            title="Rehacer (Ctrl+Y)"
+            title={`${t("profesor.pizarra.rehacer")} (Ctrl+Y)`}
             className={ACCION}
           >
             <IconoRehacer className="size-4" />
           </button>
         </Grupo>
-        <Grupo label="Pizarra">
+        <Grupo label={t("profesor.pizarra.pizarra")}>
           <button
             type="button"
             disabled={strokes.length === 0}
             onClick={() => confirmar.current?.showModal()}
-            aria-label="Borrar todo"
-            title="Borrar todo"
+            aria-label={t("profesor.pizarra.borrarTodo")}
+            title={t("profesor.pizarra.borrarTodo")}
             className={ACCION}
           >
             <IconoPapelera className="size-4" />
@@ -222,8 +226,8 @@ export function PizarraProfesor({ initial }: { initial: { strokes: Stroke[]; sha
             type="button"
             disabled={strokes.length === 0}
             onClick={() => void download()}
-            aria-label="Descargar PNG"
-            title="Descargar PNG"
+            aria-label={t("profesor.pizarra.descargarPng")}
+            title={t("profesor.pizarra.descargarPng")}
             className={ACCION}
           >
             <IconoDescargar className="size-4" />
@@ -246,7 +250,7 @@ export function PizarraProfesor({ initial }: { initial: { strokes: Stroke[]; sha
               className={`absolute top-1 left-1 size-4 rounded-full bg-white shadow-sm transition-transform duration-150 motion-reduce:transition-none ${shared ? "translate-x-4" : ""}`}
             />
           </span>
-          Compartir con la clase
+          {t("profesor.pizarra.compartir")}
         </button>
       </div>
 
@@ -256,7 +260,7 @@ export function PizarraProfesor({ initial }: { initial: { strokes: Stroke[]; sha
           strokes={strokes}
           live={live}
           handle={lienzo}
-          label="Pizarra del profesor"
+          label={t("profesor.pizarra.etiqueta")}
           className={`w-[min(100cqw,calc(100cqh*16/9))] ${tool === "eraser" ? "cursor-cell" : "cursor-crosshair"}`}
           onPointerDown={start}
           onPointerMove={move}
@@ -267,7 +271,7 @@ export function PizarraProfesor({ initial }: { initial: { strokes: Stroke[]; sha
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3">
               {/* Kodee drawing, while the board is empty (#212). */}
               <Kodee pose="dibujando" size="md" />
-              <p className="text-center text-2xl font-semibold text-zinc-500">Empieza a dibujar</p>
+              <p className="text-center text-2xl font-semibold text-zinc-500">{t("profesor.pizarra.empieza")}</p>
             </div>
           )}
         </Lienzo>
@@ -275,21 +279,21 @@ export function PizarraProfesor({ initial }: { initial: { strokes: Stroke[]; sha
 
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 text-sm text-zinc-600">
         <p className="max-sm:hidden">
-          Atajos: <Tecla>Ctrl+Z</Tecla> deshacer · <Tecla>Ctrl+Y</Tecla> rehacer
+          {piezas(t("profesor.pizarra.atajos"), { deshacer: <Tecla>Ctrl+Z</Tecla>, rehacer: <Tecla>Ctrl+Y</Tecla> })}
         </p>
         <p className={shared ? "font-semibold text-emerald-800" : ""}>
-          {shared ? "La clase la está viendo" : "Solo la ves tú"}
+          {shared ? t("profesor.pizarra.laVen") : t("profesor.pizarra.soloTu")}
         </p>
         <p role="status" className={estado === "error" || estado === "llena" || estado === "sesion" ? "font-semibold text-red-700" : ""}>
           {estado === "sesion" ? (
             <>
-              La sesión de profesor ha caducado y no se guarda.{" "}
+              {t("profesor.pizarra.caducada")}{" "}
               <a href={loginUrl()} className={`rounded underline underline-offset-2 ${FOCO}`}>
-                Vuelve a entrar
+                {t("profesor.pizarra.volverEntrar")}
               </a>
             </>
           ) : (
-            MENSAJE[estado]
+            t(MENSAJE[estado])
           )}
         </p>
       </div>
@@ -300,16 +304,16 @@ export function PizarraProfesor({ initial }: { initial: { strokes: Stroke[]; sha
         className={`${ISLA} m-auto w-[min(26rem,calc(100vw-2rem))] p-5 text-zinc-900 backdrop:bg-zinc-950/50`}
       >
         <h2 id="borrar-titulo" className="text-lg font-bold">
-          ¿Borrar toda la pizarra?
+          {t("profesor.pizarra.confirmarTitulo")}
         </h2>
-        <p className="mt-2 text-zinc-700">Si te arrepientes, la recuperas con Deshacer.</p>
+        <p className="mt-2 text-zinc-700">{t("profesor.pizarra.confirmarTexto")}</p>
         {/* showModal() puts the focus on the first button: Cancelar, the safe one. */}
         <form method="dialog" className="mt-5 flex justify-end gap-2">
           <button className={`${BOTON_SECUNDARIO} px-4 py-2`}>
-            Cancelar
+            {t("profesor.comun.cancelar")}
           </button>
           <button onClick={() => dispatch({ type: "borrar" })} className={`${BOTON_PRIMARIO} px-4 py-2`}>
-            Borrar todo
+            {t("profesor.pizarra.borrarTodo")}
           </button>
         </form>
       </dialog>

@@ -3,6 +3,8 @@
 import { useRef, useState } from "react";
 import { noteSession } from "@/components/profesor/sesion";
 import { BOTON_PRIMARIO, BOTON_SECUNDARIO, CAMPO, FOCO, ISLA } from "@/components/ui/estilos";
+import { useIdioma } from "@/lib/i18n/cliente";
+import { LOCALE, type Idioma } from "@/lib/i18n/idiomas";
 import { pizarraPng } from "./dibujar";
 import type { Stroke } from "./trazos";
 
@@ -11,7 +13,7 @@ export const MAX_FRASE = 200;
 
 export type EntradaEnviada = { id: number; text: string; createdAt: string; imageUrl: string };
 
-const fecha = (iso: string) => new Date(iso).toLocaleDateString("es-ES", { day: "numeric", month: "long" });
+const fecha = (iso: string, idioma: Idioma) => new Date(iso).toLocaleDateString(LOCALE[idioma], { day: "numeric", month: "long" });
 
 async function comoDataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -37,6 +39,7 @@ async function mensajeDeError(res: Response, reserva: string): Promise<string> {
  * sees it in /familia; it never names any student.
  */
 export function EnviarAlDiario({ strokes }: { strokes: readonly Stroke[] }) {
+  const { idioma, t } = useIdioma();
   const dialogo = useRef<HTMLDialogElement>(null);
   const [vista, setVista] = useState<string | null>(null);
   const [frase, setFrase] = useState("");
@@ -78,14 +81,14 @@ export function EnviarAlDiario({ strokes }: { strokes: readonly Stroke[] }) {
       });
       noteSession(res);
       if (!res.ok) {
-        setError(await mensajeDeError(res, "No se ha podido enviar al diario."));
+        setError(await mensajeDeError(res, t("profesor.pizarra.diario.falloEnviar")));
         return;
       }
       setFrase("");
-      setAviso("Enviado al diario de las familias.");
+      setAviso(t("profesor.pizarra.diario.enviado"));
       void cargar();
     } catch {
-      setError("No hay conexión con el servidor. Inténtalo otra vez.");
+      setError(t("profesor.comun.sinConexionOtraVez"));
     } finally {
       setEnviando(false);
     }
@@ -97,21 +100,21 @@ export function EnviarAlDiario({ strokes }: { strokes: readonly Stroke[] }) {
       const res = await fetch(`/api/clase/diario/${id}`, { method: "DELETE" });
       noteSession(res);
       if (!res.ok) {
-        setError(await mensajeDeError(res, "No se ha podido borrar la entrada."));
+        setError(await mensajeDeError(res, t("profesor.pizarra.diario.falloBorrar")));
         return;
       }
       setBorrarId(null);
-      setAviso("Entrada borrada: las familias ya no la ven.");
+      setAviso(t("profesor.pizarra.diario.borrada"));
       void cargar();
     } catch {
-      setError("No hay conexión con el servidor. Inténtalo otra vez.");
+      setError(t("profesor.comun.sinConexionOtraVez"));
     }
   }
 
   return (
     <>
       <button type="button" onClick={() => void abrir()} className={`${BOTON_SECUNDARIO} h-10 px-3 text-sm`}>
-        Al diario de las familias
+        {t("profesor.pizarra.diario.abrir")}
       </button>
       <dialog
         ref={dialogo}
@@ -121,23 +124,23 @@ export function EnviarAlDiario({ strokes }: { strokes: readonly Stroke[] }) {
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2 id="diario-titulo" className="text-lg font-bold">
-              Enviar al diario de las familias
+              {t("profesor.pizarra.diario.titulo")}
             </h2>
             <p className="mt-1 text-sm text-zinc-700">
-              Todas las familias lo verán, con la fecha de hoy. No sale ningún nombre de alumno.
+              {t("profesor.pizarra.diario.texto")}
             </p>
           </div>
           <button type="button" onClick={() => dialogo.current?.close()} className={`${BOTON_SECUNDARIO} px-3 py-1.5 text-sm`}>
-            Cerrar
+            {t("profesor.comun.cerrar")}
           </button>
         </div>
 
         {vista ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={vista} alt="Vista previa de la pizarra que se enviará" className="mt-4 w-full rounded-lg ring-1 ring-zinc-300" />
+          <img src={vista} alt={t("profesor.pizarra.diario.vistaPrevia")} className="mt-4 w-full rounded-lg ring-1 ring-zinc-300" />
         ) : (
           <p className="mt-4 rounded-lg bg-zinc-100 p-4 text-zinc-700">
-            La pizarra está vacía: dibuja algo antes de enviarlo.
+            {t("profesor.pizarra.diario.vacia")}
           </p>
         )}
 
@@ -149,7 +152,7 @@ export function EnviarAlDiario({ strokes }: { strokes: readonly Stroke[] }) {
           }}
         >
           <label htmlFor="diario-frase" className="font-semibold">
-            ¿Qué habéis aprendido hoy?
+            {t("profesor.pizarra.diario.pregunta")}
           </label>
           <textarea
             id="diario-frase"
@@ -157,7 +160,7 @@ export function EnviarAlDiario({ strokes }: { strokes: readonly Stroke[] }) {
             maxLength={MAX_FRASE}
             rows={2}
             required
-            placeholder="Hoy hemos aprendido a contar con range"
+            placeholder={t("profesor.pizarra.diario.ejemplo")}
             onChange={(e) => setFrase(e.target.value)}
             aria-describedby="diario-cuenta"
             className={`${CAMPO} text-base`}
@@ -167,7 +170,7 @@ export function EnviarAlDiario({ strokes }: { strokes: readonly Stroke[] }) {
               {frase.length} / {MAX_FRASE}
             </p>
             <button type="submit" disabled={enviando || !vista || !frase.trim()} className={`${BOTON_PRIMARIO} px-4 py-2`}>
-              {enviando ? "Enviando…" : "Enviar al diario"}
+              {enviando ? t("profesor.pizarra.diario.enviando") : t("profesor.pizarra.diario.enviar")}
             </button>
           </div>
           {error && (
@@ -182,12 +185,12 @@ export function EnviarAlDiario({ strokes }: { strokes: readonly Stroke[] }) {
 
         <section aria-labelledby="diario-enviadas" className="mt-4 border-t border-zinc-200 pt-4">
           <h3 id="diario-enviadas" className="font-bold">
-            Ya enviadas
+            {t("profesor.pizarra.diario.enviadas")}
           </h3>
           {entradas === null ? (
-            <p className="mt-2 text-sm text-zinc-600">Cargando…</p>
+            <p className="mt-2 text-sm text-zinc-600">{t("profesor.pizarra.diario.cargando")}</p>
           ) : entradas.length === 0 ? (
-            <p className="mt-2 text-sm text-zinc-600">Todavía no has enviado nada al diario.</p>
+            <p className="mt-2 text-sm text-zinc-600">{t("profesor.pizarra.diario.ninguna")}</p>
           ) : (
             <ul className="mt-2 flex flex-col gap-3">
               {entradas.map((e) => (
@@ -196,20 +199,21 @@ export function EnviarAlDiario({ strokes }: { strokes: readonly Stroke[] }) {
                   <img src={e.imageUrl} alt="" className="h-12 w-[5.3rem] shrink-0 rounded-md object-cover ring-1 ring-zinc-300" />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold">{e.text}</p>
-                    <p className="text-xs text-zinc-600">{fecha(e.createdAt)}</p>
+                    <p className="text-xs text-zinc-600">{fecha(e.createdAt, idioma)}</p>
                   </div>
                   {borrarId === e.id ? (
                     <span className="flex shrink-0 gap-1">
                       <button type="button" onClick={() => void borrar(e.id)} className={`rounded-lg bg-red-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-red-800 ${FOCO}`}>
-                        Sí, borrar
+                        {t("profesor.pizarra.diario.siBorrar")}
                       </button>
                       <button type="button" onClick={() => setBorrarId(null)} className={`${BOTON_SECUNDARIO} px-3 py-1.5 text-sm`}>
-                        No
+                        {t("profesor.pizarra.diario.no")}
                       </button>
                     </span>
                   ) : (
                     <button type="button" onClick={() => setBorrarId(e.id)} className={`${BOTON_SECUNDARIO} shrink-0 px-3 py-1.5 text-sm`}>
-                      Borrar<span className="sr-only"> «{e.text}»</span>
+                      {t("profesor.pizarra.diario.borrar")}
+                      <span className="sr-only"> «{e.text}»</span>
                     </button>
                   )}
                 </li>

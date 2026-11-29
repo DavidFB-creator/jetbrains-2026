@@ -1,5 +1,6 @@
 // Draws the whiteboard's strokes on a canvas (#201). Same code for the teacher, the students
 // and the PNG, so they all see the same lines.
+import type { Clave } from "@/lib/i18n/tipos";
 import { ALTO, ANCHO, strokeWidth, type ColorId, type Stroke } from "./trazos";
 
 export type Paleta = { fondo: string } & Record<ColorId, string>;
@@ -17,13 +18,13 @@ export const PALETA: Paleta = {
   naranja: "#c2410c",
 };
 
-/** Names for the colour buttons and for screen readers. */
-export const NOMBRE_COLOR: Record<ColorId, string> = {
-  tinta: "Tinta negra",
-  azul: "Azul",
-  rojo: "Rojo",
-  verde: "Verde",
-  naranja: "Naranja",
+/** Names for the colour buttons and for screen readers, to translate with `t` (#273). */
+export const NOMBRE_COLOR: Record<ColorId, Clave> = {
+  tinta: "profesor.pizarra.color.tinta",
+  azul: "profesor.pizarra.color.azul",
+  rojo: "profesor.pizarra.color.rojo",
+  verde: "profesor.pizarra.color.verde",
+  naranja: "profesor.pizarra.color.naranja",
 };
 
 /** One stroke, on a context already scaled to whiteboard units. The eraser clears what is under it. */
