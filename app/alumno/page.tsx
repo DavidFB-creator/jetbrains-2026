@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AvisoPizarra } from "@/components/alumno/aviso-pizarra";
@@ -9,7 +8,8 @@ import { EscribeAlProfe } from "@/components/alumno/escribe-al-profe";
 import { ManoFlotante } from "@/components/alumno/mano";
 import { BotonAlumnito, InvitacionAlumnito, MiAlumnito } from "@/components/alumno/mi-alumnito";
 import { EsqueletoAlumno } from "@/components/alumno/esqueleto";
-import { BARRA, FOCO, FONDO, ISLA } from "@/components/ui/estilos";
+import { BARRA, FONDO, ISLA } from "@/components/ui/estilos";
+import { BotonSalirAlumno } from "@/components/alumno/salir";
 import { SelectorIdioma } from "@/components/ui/selector-idioma";
 import { fuenteCodigo, fuenteTexto } from "@/components/ui/fuentes";
 import { ListaEjercicios } from "@/components/alumno/lista-ejercicios";
@@ -99,8 +99,6 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
               <InvitacionAlumnito />
             </span>
             <h1 className="min-w-0 truncate text-sm font-semibold">{t("alumno.barra.hola", { nombre: student.name })}</h1>
-            {/* On phones the link goes next to the name; from md, at the end of the bar. */}
-            <NoSoy name={student.name} className="md:hidden" corto t={t} />
           </div>
           <div className="flex shrink-0 items-center gap-2 md:gap-4">
             <EscribeAlProfe quien={escribe.quien} aviso={escribe.aviso} />
@@ -108,10 +106,8 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
               exercises={exercises.map(({ id, title, type }) => ({ id, title, type, solved: solvedIds.has(id) }))}
             />
             <Progreso exercises={exercises} solvedIds={solvedIds} t={t} />
-            {/* Up to 1280 px the bar is full (the projector is 1024): «No soy yo», short. */}
-            <NoSoy name={student.name} className="hidden md:inline xl:hidden" corto t={t} />
-            <NoSoy name={student.name} className="hidden xl:inline" t={t} />
             <SelectorIdioma className="max-sm:hidden" />
+            <BotonSalirAlumno />
           </div>
         </div>
         <div className="flex items-center gap-2 px-4 pb-2.5 sm:hidden">
@@ -245,17 +241,3 @@ async function quienEscribe(student: { id: string; name: string }, t: T): Promis
   };
 }
 
-/**
- * Back to the home page with the name form already open and «Better go on as …» (?otro=1). On the dark title bar. `corto` (phones):
- * «No soy yo», since the greeting next to it already says the name and the bar is narrow.
- */
-function NoSoy({ name, className, corto = false, t }: { name: string; className: string; corto?: boolean; t: T }) {
-  return (
-    <Link
-      href="/?otro=1"
-      className={`shrink-0 rounded text-sm text-zinc-700 underline-offset-4 hover:text-zinc-950 hover:underline ${FOCO} ${className}`}
-    >
-      {corto ? t("alumno.noSoy.corto") : t("alumno.noSoy.largo", { nombre: name })}
-    </Link>
-  );
-}
