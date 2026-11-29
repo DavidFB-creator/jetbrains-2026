@@ -22,7 +22,7 @@ Para una clase de bucles y `range` en Python. Tú ves a toda la clase; tus alumn
 | Doblar cuatro veces | Arregla el código | Confunde `=` con `==` |
 | Ordena el contador de pares | Ordena las líneas | Reinicia el acumulador dentro del bucle |
 
-**Cómo entran.** En `/profesor`, el botón **«Cómo entran los alumnos»** enseña la dirección de la red local y un QR. Desde su navegador, en la misma red, la abren, escriben su nombre y pulsan «Entrar como alumno». No hay contraseñas: cada navegador es un alumno. Cada uno tiene su **alumnito**, un Kodee que personaliza a su gusto («Elige tu alumnito»): no se gana con nada, solo es suyo. Lo verás junto a su nombre en el mapa y en los grupos de trabajo.
+**Cómo entran.** En `/profesor`, el botón **«Cómo entran los alumnos»** enseña la dirección de la red local y un QR. Desde su navegador, en la misma red, la abren, escriben su nombre y pulsan «Entrar como alumno». No hay contraseñas: cada navegador es un alumno. Cada uno tiene su **alumnito**, un Kodee de su color y con los disfraces que quiera («Elige tu alumnito»): no se gana con nada, todo es de libre elección. Lo verás junto a su nombre en el mapa y en los grupos de trabajo.
 
 **Cómo entras tú.** `/profesor` pide un **código de profesor** de 6 cifras: lo escribe `demo:preparar` al arrancar («código de profesor: …»), y puedes fijar el tuyo con `PROFESOR_CODIGO` en `.env.local`. Sirve para que tus alumnos, que están en la misma red, no puedan abrir el panel. La sesión dura 12 horas; «Salir» la cierra.
 
