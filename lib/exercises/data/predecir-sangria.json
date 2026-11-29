@@ -1,15 +1,15 @@
 {
   "id": "predecir-sangria",
   "type": "predict",
-  "title": "Saludos en la puerta de clase",
-  "statement": "Un robot de bienvenida saluda en la puerta de clase y luego se despide. Lee el programa y escribe exactamente lo que imprimirá, una línea por cada print.",
+  "title": "El loro que repite",
+  "statement": "Un loro repite lo que oye y, al final, se despide. Lee el programa y escribe exactamente lo que imprimirá, una línea por cada print.",
   "targetMisconception": "indentation_scope",
-  "code": "for i in range(3):\n    print(\"hola\")\nprint(\"adiós\")\n",
-  "expectedOutput": "hola\nhola\nhola\nadiós\n",
+  "code": "for vez in range(2):\n    print(\"hola\")\n    print(\"lorito\")\nprint(\"a dormir\")\n",
+  "expectedOutput": "hola\nlorito\nhola\nlorito\na dormir\n",
   "hints": [
-    "¿Qué líneas forman parte del bucle y cuáles van después?",
-    "Fíjate en la sangría de cada print: la que no tiene espacios delante, ¿está dentro del for?",
-    "Ejemplo parecido: en una receta, «remueve 3 veces» se repite, pero «sirve el plato» solo se hace una vez al final."
+    "¿Qué líneas tienen sangría debajo del for? Esas son las que se repiten.",
+    "Cuenta cuántas vueltas da el bucle y qué se imprime en cada una.",
+    "Ejemplo parecido: si un bucle de 3 vueltas tiene dos prints con sangría, salen 6 líneas, y la que no tiene sangría sale una vez."
   ],
   "entendidoFamilia": "Sabe prever, solo leyéndolo, qué partes de un programa se repiten y cuáles no."
 }

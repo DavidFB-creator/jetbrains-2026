@@ -1,16 +1,16 @@
 {
   "id": "doblar-4-veces",
   "type": "fix",
-  "title": "La planta que dobla su altura",
-  "statement": "Una planta mágica empieza midiendo 1 y cada noche dobla su altura. El programa debería doblarla 4 veces y luego imprimir cuánto mide: 16.",
+  "title": "El secreto del recreo",
+  "statement": "Una persona cuenta un secreto. En cada recreo, cada una de las que lo saben se lo cuenta a otra, así que se duplican. Después de 5 recreos deberían saberlo 32, pero el programa dice que 1.",
   "targetMisconception": "assign_vs_compare",
-  "code": "x = 1\nfor i in range(4):\n    x == x * 2\nprint(x)\n",
-  "solution": "x = 1\nfor i in range(4):\n    x = x * 2\nprint(x)\n",
-  "expectedOutput": "16\n",
+  "code": "saben = 1\nfor recreo in range(5):\n    saben == saben * 2\nprint(\"Lo saben\", saben)\n",
+  "solution": "saben = 1\nfor recreo in range(5):\n    saben = saben * 2\nprint(\"Lo saben\", saben)\n",
+  "expectedOutput": "Lo saben 32\n",
   "hints": [
-    "Imprime 1. ¿Cambia el valor de x en alguna vuelta del bucle?",
-    "Mira el operador de la línea que está dentro del bucle: ¿guarda un valor nuevo en x o solo pregunta algo?",
-    "Ejemplo parecido: edad == 18 pregunta si edad vale 18 y da True o False, pero edad sigue valiendo lo mismo."
+    "Imprime 1: ¿cambia el valor de saben en alguna vuelta del bucle?",
+    "Fíjate en el signo de la línea que debería duplicar el número. ¿Guarda algo o solo pregunta algo?",
+    "Ejemplo parecido: preguntar «¿la caja está llena?» no llena la caja."
   ],
-  "entendidoFamilia": "Distingue entre guardar un valor nuevo y comprobar si dos valores son iguales."
+  "entendidoFamilia": "Sabe distinguir entre guardar un valor nuevo y comparar dos valores."
 }

@@ -1,16 +1,16 @@
 {
   "id": "suma-del-1-al-10",
   "type": "fix",
-  "title": "La hucha de diez días",
-  "statement": "Cada día metes en la hucha tantas monedas como el número del día: 1 el primero, 2 el segundo… hasta el día 10. El programa debería imprimir cuántas monedas hay al final: 55.",
+  "title": "Las oes del cocodrilo",
+  "statement": "El programa cuenta cuántas letras «o» tiene la palabra «cocodrilo». Tiene 3, pero el programa dice que 1.",
   "targetMisconception": "accumulator_reset",
-  "code": "for n in range(1, 11):\n    total = 0\n    total = total + n\nprint(total)\n",
-  "solution": "total = 0\nfor n in range(1, 11):\n    total = total + n\nprint(total)\n",
-  "expectedOutput": "55\n",
+  "code": "for letra in \"cocodrilo\":\n    total = 0\n    if letra == \"o\":\n        total = total + 1\nprint(total)\n",
+  "solution": "total = 0\nfor letra in \"cocodrilo\":\n    if letra == \"o\":\n        total = total + 1\nprint(total)\n",
+  "expectedOutput": "3\n",
   "hints": [
-    "Imprime 10 en lugar de 55. ¿Qué valor tiene total al empezar cada vuelta del bucle?",
-    "Fíjate en qué líneas se repiten en cada vuelta y cuáles solo deberían ocurrir una vez.",
-    "Ejemplo parecido: si en cada vuelta vacías la hucha antes de meter una moneda, al final solo tendrás la última moneda."
+    "Imprime 1 en lugar de 3. ¿Qué valor tiene total al empezar cada vuelta del bucle?",
+    "Fíjate en qué líneas se repiten con cada letra y cuáles solo deberían ocurrir una vez.",
+    "Ejemplo parecido: si cada vez que ves una o borras la pizarra antes de apuntarla, al final solo queda una marca."
   ],
-  "entendidoFamilia": "Sabe ir sumando números uno a uno sin perder la cuenta por el camino."
+  "entendidoFamilia": "Sabe ir contando cosas una a una sin perder la cuenta por el camino."
 }

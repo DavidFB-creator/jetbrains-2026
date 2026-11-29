@@ -1,15 +1,15 @@
 {
   "id": "cuenta-atras",
   "type": "fix",
-  "title": "El cohete de papel",
-  "statement": "Antes de lanzar el cohete de papel en el patio, el programa debería hacer la cuenta atrás del 10 al 1, un número por línea, y al final imprimir «¡Despegue!».",
+  "title": "El ascensor que no llega abajo",
+  "statement": "El ascensor baja de la planta 7 a la planta baja, la 0, diciendo cada planta. Al llegar a la 0 debería sonar el timbre de «Planta baja», pero nunca suena.",
   "targetMisconception": "off_by_one",
-  "code": "for i in range(10, 1, -1):\n    print(i)\nprint(\"¡Despegue!\")\n",
-  "solution": "for i in range(10, 0, -1):\n    print(i)\nprint(\"¡Despegue!\")\n",
-  "expectedOutput": "10\n9\n8\n7\n6\n5\n4\n3\n2\n1\n¡Despegue!\n",
+  "code": "for planta in range(7, 0, -1):\n    if planta == 0:\n        print(\"🔔 Planta baja\")\n    else:\n        print(\"Planta\", planta)\n",
+  "solution": "for planta in range(7, -1, -1):\n    if planta == 0:\n        print(\"🔔 Planta baja\")\n    else:\n        print(\"Planta\", planta)\n",
+  "expectedOutput": "Planta 7\nPlanta 6\nPlanta 5\nPlanta 4\nPlanta 3\nPlanta 2\nPlanta 1\n🔔 Planta baja\n",
   "hints": [
-    "Ejecútalo y mira el último número antes de «¡Despegue!». ¿Es el que esperabas?",
-    "Mira el segundo número que le pasas a range y el último número que sale antes de «¡Despegue!»: ¿qué relación tienen?",
+    "Ejecútalo y mira la última planta que sale. ¿Es la que esperabas?",
+    "Mira el segundo número que le pasas a range y la última planta que sale: ¿qué relación tienen?",
     "Ejemplo parecido: range(5, 2, -1) da 5, 4 y 3. Se para justo antes de llegar al 2."
   ],
   "entendidoFamilia": "Sabe preparar una cuenta atrás que llega exactamente hasta donde tiene que llegar."

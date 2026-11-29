@@ -1,15 +1,15 @@
 {
   "id": "ordenar-pares",
   "type": "parsons",
-  "title": "Las taquillas azules",
-  "statement": "En el pasillo hay 10 taquillas, numeradas del 1 al 10, y las de número par son azules. Ordena las líneas y ponles la sangría correcta para que el programa cuente cuántas taquillas azules hay e imprima el resultado.",
+  "title": "Las farolas fundidas",
+  "statement": "En la calle hay 10 farolas, numeradas del 1 al 10, y las de número par tienen la bombilla fundida. Ordena las líneas para que el programa diga cuántas bombillas hay que cambiar: 5.",
   "targetMisconception": "accumulator_reset",
-  "code": "pares = 0\nfor n in range(1, 11):\n    if n % 2 == 0:\n        pares = pares + 1\nprint(pares)\n",
-  "expectedOutput": "5\n",
+  "code": "fundidas = 0\nfor farola in range(1, 11):\n    if farola % 2 == 0:\n        fundidas = fundidas + 1\nprint(\"Bombillas que cambiar:\", fundidas)\n",
+  "expectedOutput": "Bombillas que cambiar: 5\n",
   "hints": [
-    "¿Dónde tiene que empezar a cero el contador para no perder la cuenta?",
-    "Si la línea que pone el contador a cero se repite en cada vuelta, ¿qué pasa con lo que llevabas contado?",
-    "Ejemplo parecido: si pones el marcador a cero antes de cada gol, al final del partido solo verás un 1."
+    "¿Qué línea tiene que ir antes de todo, una sola vez, para empezar la cuenta?",
+    "Fíjate en cuáles van dentro del bucle (con sangría) y cuáles fuera.",
+    "Ejemplo parecido: antes de contar las ventanas encendidas de un edificio, pones el contador a cero una vez, no en cada ventana."
   ],
-  "entendidoFamilia": "Sabe llevar la cuenta de cuántas veces pasa algo mientras un programa se repite."
+  "entendidoFamilia": "Sabe contar solo las cosas que cumplen una condición, empezando la cuenta en el sitio correcto."
 }
