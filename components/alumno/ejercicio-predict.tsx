@@ -229,7 +229,7 @@ function Explicar({ mustExplain, onAsk }: { mustExplain: boolean; onAsk: () => v
       <p className="font-semibold text-amber-900 dark:text-amber-200">¿Por qué crees que sale esto?</p>
       <p className="text-sm text-zinc-700 dark:text-zinc-300">
         Cuéntaselo al Tutor. En el chat tienes una pregunta preparada con lo que esperabas y lo que sale: cámbiala si
-        quieres y envíala. Después podrás volver a comprobar.
+        quieres y envíala.
       </p>
       <button
         type="button"
