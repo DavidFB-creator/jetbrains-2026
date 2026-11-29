@@ -24,7 +24,7 @@ type Props = {
 };
 
 /** The section title of the app: the family's sections use the same scale. */
-export const TITULO_SECCION = "text-xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50";
+export const TITULO_SECCION = "text-xl font-bold tracking-tight text-zinc-950";
 
 export function Seccion({ id, titulo, ayuda, acciones, plegable = false, abierta = false, className = "", children }: Props) {
   if (plegable) {
@@ -38,11 +38,11 @@ export function Seccion({ id, titulo, ayuda, acciones, plegable = false, abierta
           <h2 id={id} tabIndex={-1} className={TITULO_SECCION}>
             {titulo}
           </h2>
-          <span aria-hidden className="text-zinc-600 transition-transform group-open:rotate-180 motion-reduce:transition-none dark:text-zinc-400">
+          <span aria-hidden className="text-zinc-600 transition-transform group-open:rotate-180 motion-reduce:transition-none">
             ▾
           </span>
         </summary>
-        <div className="flex flex-col gap-3 border-t border-zinc-200 px-4 py-4 sm:px-5 dark:border-white/[0.07]">
+        <div className="flex flex-col gap-3 border-t border-zinc-200 px-4 py-4 sm:px-5">
           {/* #257: behind its «?», as in the other blocks: open, the block itself is what matters. */}
           {ayuda && (
             <div className="flex flex-wrap items-center gap-2">
@@ -81,11 +81,11 @@ function Ayuda({ texto }: { texto: string }) {
         aria-label="Qué es esto"
         title="Qué es esto"
         onClick={() => setAbierta((a) => !a)}
-        className={`grid size-6 place-items-center rounded-full border border-zinc-300 text-xs font-bold text-zinc-600 hover:border-zinc-500 hover:text-zinc-900 aria-expanded:border-sky-700 aria-expanded:text-sky-800 dark:border-white/20 dark:text-zinc-400 dark:hover:text-zinc-100 dark:aria-expanded:border-sky-400 dark:aria-expanded:text-sky-300 ${FOCO}`}
+        className={`grid size-6 place-items-center rounded-full border border-zinc-300 text-xs font-bold text-zinc-600 hover:border-zinc-500 hover:text-zinc-900 aria-expanded:border-sky-700 aria-expanded:text-sky-800 ${FOCO}`}
       >
         ?
       </button>
-      <p id={id} hidden={!abierta} className="basis-full text-base text-zinc-600 dark:text-zinc-400">
+      <p id={id} hidden={!abierta} className="basis-full text-base text-zinc-600">
         {texto}
       </p>
     </>
@@ -93,4 +93,4 @@ function Ayuda({ texto }: { texto: string }) {
 }
 
 /** «(3)» after a heading. */
-export const Cuenta = ({ n }: { n: number }) => <span className="font-normal tabular-nums text-zinc-600 dark:text-zinc-400">({n})</span>;
+export const Cuenta = ({ n }: { n: number }) => <span className="font-normal tabular-nums text-zinc-600">({n})</span>;

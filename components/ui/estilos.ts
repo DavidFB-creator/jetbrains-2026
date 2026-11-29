@@ -11,9 +11,6 @@
 export const FOCO =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700";
 
-/** Visible focus on the dark title bar: white. Only the teacher's panel, until #258 (#264). */
-export const FOCO_SOBRE_BARRA = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
-
 /**
  * The page canvas: a cool grey with a faint dot grid and a soft blue haze at
  * the top. The solid colour is what contrast checks see.
@@ -21,11 +18,8 @@ export const FOCO_SOBRE_BARRA = "focus-visible:outline-2 focus-visible:outline-o
 export const FONDO =
   "selection:bg-sky-200 selection:text-sky-950 [color-scheme:light] bg-[#eceef2] [background-image:radial-gradient(circle_at_1px_1px,rgb(15_23_42/0.08)_1px,transparent_0),radial-gradient(ellipse_70%_45%_at_50%_0%,rgb(3_105_161/0.09),transparent)] [background-size:20px_20px,100%_100%] text-zinc-900";
 
-/** The dark title bar. Only the teacher's panel still uses it, until #258 lands (then it goes, #264). */
-export const BARRA = "border-b border-white/10 bg-[#111216] text-white";
-
 /** The title bar (#264): white, like the islands, with the brand line under it. */
-export const BARRA_CLARA = "border-b border-zinc-200 bg-white text-zinc-900";
+export const BARRA = "border-b border-zinc-200 bg-white text-zinc-900";
 
 /** A panel («island») on the canvas. */
 export const ISLA =
@@ -77,11 +71,11 @@ export const ETIQUETA = "inline-flex items-center gap-1.5 rounded-md px-2 py-1 f
 
 /** The colours of a tag, the same on every screen (#258). */
 export const TONO = {
-  exito: "bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200 dark:bg-emerald-400/10 dark:text-emerald-300 dark:ring-emerald-400/30",
-  aviso: "bg-amber-100 text-amber-900 dark:bg-amber-400/15 dark:text-amber-200",
-  peligro: "bg-red-50 text-red-800 ring-1 ring-red-200 dark:bg-red-400/10 dark:text-red-300 dark:ring-red-400/30",
-  acento: "bg-sky-100 text-sky-900 dark:bg-sky-400/15 dark:text-sky-200",
-  neutro: "bg-zinc-100 text-zinc-800 dark:bg-white/10 dark:text-zinc-200",
+  exito: "bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200",
+  aviso: "bg-amber-100 text-amber-900",
+  peligro: "bg-red-50 text-red-800 ring-1 ring-red-200",
+  acento: "bg-sky-100 text-sky-900",
+  neutro: "bg-zinc-100 text-zinc-800",
 } as const;
 
 /**

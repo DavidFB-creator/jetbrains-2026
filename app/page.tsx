@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { findStudent } from "@/app/alumno/datos";
 import { ElegirEntrada, SIN_SESION, type Sesiones } from "@/components/alumno/portada";
-import { BARRA_CLARA, CABECERA_ISLA, FOCO, FONDO, ISLA, TITULO_ISLA } from "@/components/ui/estilos";
+import { BARRA, CABECERA_ISLA, FOCO, FONDO, ISLA, TITULO_ISLA } from "@/components/ui/estilos";
 import { fuenteTexto } from "@/components/ui/fuentes";
 import { IconoTutor } from "@/components/ui/iconos";
 import { RadarIlustracion } from "@/components/ui/radar";
@@ -47,7 +47,7 @@ export default function Home() {
     <main
       className={`relative flex flex-1 flex-col overflow-hidden ${FONDO} ${fuenteTexto.className}`}
     >
-      <header className={BARRA_CLARA}>
+      <header className={BARRA}>
         <div className="mx-auto flex w-full max-w-5xl items-center gap-3 px-4 py-2.5 sm:px-6">
           <span className="flex-1 text-sm font-semibold">Radar de clase</span>
         </div>

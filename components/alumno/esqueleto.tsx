@@ -1,4 +1,4 @@
-import { BARRA_CLARA, CABECERA_ISLA, ISLA } from "@/components/ui/estilos";
+import { BARRA, CABECERA_ISLA, ISLA } from "@/components/ui/estilos";
 
 /** A grey block that stands for content still loading. It pulses softly (not with reduced motion). */
 function Bloque({ className }: { className: string }) {
@@ -16,7 +16,7 @@ export function EsqueletoAlumno() {
         Cargando tus ejercicios…
       </p>
       <div aria-hidden className="flex flex-1 flex-col">
-        <div className={BARRA_CLARA}>
+        <div className={BARRA}>
           <div className="mx-auto flex w-full max-w-7xl items-center gap-3 px-4 py-2.5 sm:px-6 md:py-3">
             {/* Where the alumnito goes (#236: no logo in the bar). */}
             <span className="block size-8 rounded-full bg-zinc-200" />

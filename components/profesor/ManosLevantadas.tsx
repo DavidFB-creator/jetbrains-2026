@@ -93,7 +93,7 @@ export function ManosLevantadas({ aparienciaDe }: { aparienciaDe: AparienciaDe }
         </>
       }
     >
-      <span role="status" className="text-base text-zinc-700 empty:hidden dark:text-zinc-300">
+      <span role="status" className="text-base text-zinc-700 empty:hidden">
         {news}
       </span>
 
@@ -102,7 +102,7 @@ export function ManosLevantadas({ aparienciaDe }: { aparienciaDe: AparienciaDe }
         // which the name already says (the teacher says it aloud anyway).
         <p
           aria-hidden={!picked.final}
-          className={`flex flex-col items-center gap-2 rounded-xl bg-sky-50 p-4 text-center font-bold tracking-tight text-sky-950 sm:flex-row sm:justify-center sm:gap-4 dark:bg-sky-400/10 dark:text-sky-100 ${projector ? "text-6xl" : "text-4xl"} ${picked.final ? "" : "opacity-60"}`}
+          className={`flex flex-col items-center gap-2 rounded-xl bg-sky-50 p-4 text-center font-bold tracking-tight text-sky-950 sm:flex-row sm:justify-center sm:gap-4 ${projector ? "text-6xl" : "text-4xl"} ${picked.final ? "" : "opacity-60"}`}
         >
           {pickedLook && <Alumnito apariencia={pickedLook} size={projector ? "lg" : "md"} />}
           {picked.name}
@@ -110,7 +110,7 @@ export function ManosLevantadas({ aparienciaDe }: { aparienciaDe: AparienciaDe }
       )}
 
       {!hands ? (
-        <p className="text-lg text-zinc-700 dark:text-zinc-300">
+        <p className="text-lg text-zinc-700">
           {status.kind === "loading" && status.failed ? "No se puede conectar con el servidor. Reintentando…" : "Cargando las manos…"}
         </p>
       ) : count === 0 ? (
@@ -118,11 +118,11 @@ export function ManosLevantadas({ aparienciaDe }: { aparienciaDe: AparienciaDe }
       ) : projector ? null : (
         <ol className="flex flex-col gap-2">
           {hands.map((h) => (
-            <li key={h.studentId} className="flex items-center justify-between gap-3 rounded-lg bg-zinc-50 px-3 py-2 dark:bg-white/[0.04]">
+            <li key={h.studentId} className="flex items-center justify-between gap-3 rounded-lg bg-zinc-50 px-3 py-2">
               <ConAlumnito apariencia={aparienciaDe(h.studentId)}>
                 <span className="text-lg">
                   <span className="font-semibold">{h.name}</span>{" "}
-                  <span className="text-base text-zinc-600 tabular-nums dark:text-zinc-400">· {formatClock(h.since)}</span>
+                  <span className="text-base text-zinc-600 tabular-nums">· {formatClock(h.since)}</span>
                 </span>
               </ConAlumnito>
               <Boton

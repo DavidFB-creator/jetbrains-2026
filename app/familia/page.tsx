@@ -7,7 +7,7 @@ import { EscribirAlProfe } from "@/components/familia/escribir-al-profe";
 import { IconoBombilla, IconoBrote, IconoDiario, IconoSobre } from "@/components/familia/iconos";
 import { BotonSalirFamilia } from "@/components/familia/salir";
 import { ultimoDia } from "@/components/familia/tutorias";
-import { BARRA_CLARA, FONDO, ISLA } from "@/components/ui/estilos";
+import { BARRA, FONDO, ISLA } from "@/components/ui/estilos";
 import { fuenteCodigo, fuenteTexto } from "@/components/ui/fuentes";
 import { listarEntradas } from "@/lib/diario/servidor";
 import { getFamily, getFamilySummary } from "@/lib/familia/servidor";
@@ -43,7 +43,7 @@ async function AreaFamilia() {
 
   return (
     <>
-      <header className={BARRA_CLARA}>
+      <header className={BARRA}>
         <div className="mx-auto flex w-full max-w-3xl items-center gap-2 px-4 py-2.5 sm:gap-3 sm:px-6">
           <p className="hidden text-sm font-semibold whitespace-nowrap text-zinc-700 sm:block">Radar de clase</p>
           <span aria-hidden className="hidden h-4 w-px bg-zinc-300 sm:block" />

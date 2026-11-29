@@ -87,11 +87,11 @@ export function Explicaciones({ category, initial }: { category: MisconceptionId
   const dirty = chosen !== null && draft.trim() !== chosenText(proposal).trim();
 
   return (
-    <div className="flex flex-col gap-3 border-t border-zinc-200 pt-4 dark:border-white/[0.07]">
-      <h3 className="text-lg font-semibold text-zinc-950 dark:text-zinc-50">Formas de volver a explicarlo</h3>
+    <div className="flex flex-col gap-3 border-t border-zinc-200 pt-4">
+      <h3 className="text-lg font-semibold text-zinc-950">Formas de volver a explicarlo</h3>
 
       {proposal === null ? (
-        <p className="text-base text-zinc-700 dark:text-zinc-300">
+        <p className="text-base text-zinc-700">
           El Analista de clase puede proponer 2 o 3 explicaciones de estilos distintos. Ninguna queda elegida hasta
           que la elijas.
         </p>
@@ -102,10 +102,10 @@ export function Explicaciones({ category, initial }: { category: MisconceptionId
             return (
               <li
                 key={i}
-                className={isChosen ? "rounded-lg border-2 border-sky-700 bg-sky-50 p-4 dark:border-sky-400 dark:bg-sky-400/10" : `${HUECO} p-4`}
+                className={isChosen ? "rounded-lg border-2 border-sky-700 bg-sky-50 p-4" : `${HUECO} p-4`}
               >
                 <div className="mb-2 flex items-center justify-between gap-3">
-                  <span className="inline-flex items-center gap-2 text-base font-bold uppercase tracking-wide text-sky-800 dark:text-sky-300">
+                  <span className="inline-flex items-center gap-2 text-base font-bold uppercase tracking-wide text-sky-800">
                     {/* Kodee drawing, next to the «drawing» option (#212). */}
                     {option.style === "dibujo" && <Kodee pose="dibujando" size="sm" />}
                     {STYLE_LABEL[option.style]}
@@ -161,18 +161,18 @@ export function Explicaciones({ category, initial }: { category: MisconceptionId
                           type="button"
                           inactive={busy}
                           onClick={() => save(i)}
-                          className="text-base font-medium text-sky-800 underline aria-disabled:cursor-not-allowed aria-disabled:opacity-50 dark:text-sky-300"
+                          className="text-base font-medium text-sky-800 underline aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
                         >
                           Volver al texto original
                         </Boton>
                       )}
-                      <span className="text-base text-zinc-700 dark:text-zinc-300" role="status">
+                      <span className="text-base text-zinc-700" role="status">
                         {dirty ? "Cambios sin guardar" : saved ? "Guardado" : ""}
                       </span>
                       {/* Explaining it to the class: draw it on the whiteboard (#201). */}
                       <Link
                         href="/profesor/pizarra"
-                        className="ml-auto rounded text-base font-semibold text-sky-800 underline underline-offset-4 hover:text-sky-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 dark:text-sky-300 dark:hover:text-sky-100 dark:focus-visible:outline-sky-400"
+                        className="ml-auto rounded text-base font-semibold text-sky-800 underline underline-offset-4 hover:text-sky-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
                       >
                         Explicarla en la pizarra
                       </Link>
@@ -180,7 +180,7 @@ export function Explicaciones({ category, initial }: { category: MisconceptionId
                   </form>
                 ) : (
                   <p
-                    className={`whitespace-pre-wrap text-lg text-zinc-900 dark:text-zinc-100 ${option.style === "dibujo" ? "overflow-x-auto font-(family-name:--font-codigo) [font-variant-ligatures:none]" : ""}`}
+                    className={`whitespace-pre-wrap text-lg text-zinc-900 ${option.style === "dibujo" ? "overflow-x-auto font-(family-name:--font-codigo) [font-variant-ligatures:none]" : ""}`}
                   >
                     {option.text}
                   </p>
@@ -203,17 +203,17 @@ export function Explicaciones({ category, initial }: { category: MisconceptionId
           {proposal === null ? "Proponer explicaciones" : "Pedir otras propuestas"}
         </Boton>
         {request.kind === "busy" && request.what === "propose" && (
-          <span className="inline-flex items-center gap-2 text-base text-zinc-700 dark:text-zinc-300" role="status">
+          <span className="inline-flex items-center gap-2 text-base text-zinc-700" role="status">
             <Kodee pose="corriendo-2" size="sm" />
             El Analista está preparando las propuestas…
           </span>
         )}
       </div>
       {proposal !== null && chosen !== null && (
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">Si pides otras propuestas, sustituyen a estas en pantalla, con la elección y los cambios incluidos.</p>
+        <p className="text-sm text-zinc-600">Si pides otras propuestas, sustituyen a estas en pantalla, con la elección y los cambios incluidos.</p>
       )}
       {request.kind === "error" && (
-        <p className="rounded-lg border border-red-200 bg-red-50 p-3 text-base text-red-800 dark:border-red-400/30 dark:bg-red-400/10 dark:text-red-300" role="alert">
+        <p className="rounded-lg border border-red-200 bg-red-50 p-3 text-base text-red-800" role="alert">
           {request.message}
         </p>
       )}

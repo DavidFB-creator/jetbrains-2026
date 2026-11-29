@@ -2,10 +2,8 @@
 
 /*
  * The app is light only (#264): the system's dark mode changes nothing, and the native controls
- * (scroll bars, select, dialog) stay light too. Until the teacher's panel is swept (#258), its
- * leftover `dark:` classes only apply under data-theme="dark", which only its own switch sets.
+ * (scroll bars, select, dialog) stay light too.
  */
-@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 :root {
   color-scheme: light;

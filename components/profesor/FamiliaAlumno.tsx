@@ -169,7 +169,7 @@ export function FamiliaVista({
           <h3 id={titleId} className="text-2xl font-bold">
             Familia
           </h3>
-          <p className="text-lg text-zinc-700 dark:text-zinc-300">{loading ? "Comprobando si tiene enlace…" : familyStatus(entry)}</p>
+          <p className="text-lg text-zinc-700">{loading ? "Comprobando si tiene enlace…" : familyStatus(entry)}</p>
         </div>
         {!loading && !confirming && (
           <div className="flex flex-wrap gap-3">
@@ -186,11 +186,11 @@ export function FamiliaVista({
       </div>
 
       {active && !confirming && !generated && (
-        <p className="text-base text-zinc-700 dark:text-zinc-300">Si haces uno nuevo, el anterior deja de funcionar.</p>
+        <p className="text-base text-zinc-700">Si haces uno nuevo, el anterior deja de funcionar.</p>
       )}
 
       {confirming && (
-        <div role="alertdialog" aria-label="Revocar el enlace de la familia" className="flex flex-col gap-3 rounded-lg bg-amber-50 p-4 ring-1 ring-amber-300 dark:bg-amber-400/10 dark:ring-amber-400/40">
+        <div role="alertdialog" aria-label="Revocar el enlace de la familia" className="flex flex-col gap-3 rounded-lg bg-amber-50 p-4 ring-1 ring-amber-300">
           <p className="text-lg font-semibold">¿Revocar el enlace? La familia ya no podrá entrar, ni con el código ni desde donde ya había entrado.</p>
           <div className="flex flex-wrap gap-3">
             <Boton type="button" inactive={busy} onClick={onRevoke} className={`${BOTON_PELIGRO} px-3 py-1.5 text-base`}>
@@ -204,16 +204,16 @@ export function FamiliaVista({
       )}
 
       {generated && (
-        <div className="flex flex-col gap-4 rounded-lg bg-sky-50 p-4 ring-1 ring-sky-300 dark:bg-sky-400/10 dark:ring-sky-400/40">
-          <p role="status" className="text-lg font-semibold text-sky-950 dark:text-sky-100">
+        <div className="flex flex-col gap-4 rounded-lg bg-sky-50 p-4 ring-1 ring-sky-300">
+          <p role="status" className="text-lg font-semibold text-sky-950">
             Solo se ve ahora: dáselo a la familia.
           </p>
           <div className="flex flex-col items-center gap-5 sm:flex-row sm:items-center">
             <Qr url={generated.url} className="w-44" />
             <div className="flex min-w-0 flex-col gap-1">
-              <p className="text-base text-zinc-700 dark:text-zinc-300">Código</p>
+              <p className="text-base text-zinc-700">Código</p>
               <p className={`${CODIGO} text-3xl font-bold tracking-widest`}>{generated.code}</p>
-              <p className="text-base text-zinc-700 dark:text-zinc-300">Dirección</p>
+              <p className="text-base text-zinc-700">Dirección</p>
               <p className={`${CODIGO} text-base break-all`}>{generated.url}</p>
             </div>
           </div>
@@ -226,7 +226,7 @@ export function FamiliaVista({
       )}
 
       {error && (
-        <p role="alert" className="text-base text-red-700 dark:text-red-300">
+        <p role="alert" className="text-base text-red-700">
           {error}
         </p>
       )}

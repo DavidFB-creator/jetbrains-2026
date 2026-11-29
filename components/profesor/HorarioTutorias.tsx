@@ -103,14 +103,14 @@ export function HorarioEditor({
         <h2 id={titleId} className={TITULO_ISLA}>
           Horario de tutorías
         </h2>
-        {timeZone && <p className="text-[13px] text-zinc-600 dark:text-zinc-400">Hora del servidor ({timeZone})</p>}
+        {timeZone && <p className="text-[13px] text-zinc-600">Hora del servidor ({timeZone})</p>}
       </header>
       <div className="flex flex-col gap-4 p-5">
-        <p className="text-lg text-zinc-700 dark:text-zinc-300">
+        <p className="text-lg text-zinc-700">
           Los alumnos y las familias solo pueden escribirte en estos tramos.
         </p>
         {slots === null ? (
-          <p role="status" className="text-lg text-zinc-700 dark:text-zinc-300">
+          <p role="status" className="text-lg text-zinc-700">
             {loadFailed ? "No se ha podido cargar el horario. Recarga la página." : "Cargando el horario…"}
           </p>
         ) : (
@@ -175,11 +175,11 @@ export function HorarioEditor({
           </>
         )}
         {feedback.kind === "error" && (
-          <p role="alert" className="rounded-lg bg-red-50 p-3 text-lg text-red-800 ring-1 ring-red-200 dark:bg-red-400/10 dark:text-red-200 dark:ring-red-400/30">
+          <p role="alert" className="rounded-lg bg-red-50 p-3 text-lg text-red-800 ring-1 ring-red-200">
             {feedback.message}
           </p>
         )}
-        <p role="status" className="text-lg text-emerald-800 dark:text-emerald-300">
+        <p role="status" className="text-lg text-emerald-800">
           {feedback.kind === "saved" ? "Horario guardado." : ""}
         </p>
       </div>

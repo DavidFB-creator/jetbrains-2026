@@ -56,23 +56,23 @@ export function GruposClase({ initialExplanations = {} }: { initialExplanations?
       <Anuncio text={groupsNews} />
       <Anuncio text={marksNews} />
       {status.kind === "ready" && status.error && (
-        <p className="flex items-center gap-3 text-base text-zinc-700 dark:text-zinc-300">
+        <p className="flex items-center gap-3 text-base text-zinc-700">
           {!expired && <Kodee pose="patinando" size="sm" />}
           {expired ? "Sesión caducada: mostrando los últimos datos recibidos." : "Sin conexión: mostrando los últimos datos recibidos."}
         </p>
       )}
 
       {status.kind === "loading" ? (
-        <p className="text-xl text-zinc-700 dark:text-zinc-300" role="status">
+        <p className="text-xl text-zinc-700" role="status">
           {status.failed ? "No se puede conectar con el servidor. Reintentando…" : "Cargando los errores de la clase…"}
         </p>
       ) : !sorted || (sorted.items.length === 0 && emptied.length === 0) ? (
-        <p className="text-lg text-zinc-700 dark:text-zinc-300">
+        <p className="text-lg text-zinc-700">
           Todavía no hay errores repetidos. Saldrán aquí cuando varios alumnos fallen por la misma idea.
         </p>
       ) : (
         // A list with dividers, not cards (#241): the number and the idea, and the rest when opened.
-        <ul className="flex flex-col divide-y divide-zinc-200 border-y border-zinc-200 dark:divide-white/10 dark:border-white/10">
+        <ul className="flex flex-col divide-y divide-zinc-200 border-y border-zinc-200">
           {sorted.items.map((group) => (
             <li key={group.category}>
               <GroupCard
@@ -104,8 +104,8 @@ const FLASH_MS = 2000;
 function EmptiedCard({ mark, onTeachingChange }: { mark: TeachingStatus; onTeachingChange: () => void }) {
   return (
     <div className="flex flex-col gap-2 px-2 py-3">
-      <span className="text-xl font-semibold leading-tight text-zinc-950 dark:text-zinc-50">
-        {mark.name} <span className="text-base font-normal text-zinc-600 dark:text-zinc-400">· ya no queda nadie en el grupo</span>
+      <span className="text-xl font-semibold leading-tight text-zinc-950">
+        {mark.name} <span className="text-base font-normal text-zinc-600">· ya no queda nadie en el grupo</span>
       </span>
       <ResumenExplicado mark={mark} />
       <BotonesExplicado
@@ -160,44 +160,44 @@ function GroupCard({
   return (
     // Uncontrolled <details>: it stays open across refreshes because React keeps the node.
     <details className="group/grupo">
-      <summary className="flex cursor-pointer list-none items-center gap-4 rounded-md px-2 py-3 transition-colors hover:bg-zinc-50 dark:hover:bg-white/[0.03] [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center gap-4 rounded-md px-2 py-3 transition-colors hover:bg-zinc-50 [&::-webkit-details-marker]:hidden">
         <span
           ref={countRef}
-          className="min-w-12 text-center text-3xl font-bold leading-none tabular-nums text-sky-800 dark:text-sky-300"
+          className="min-w-12 text-center text-3xl font-bold leading-none tabular-nums text-sky-800"
         >
           {count}
           <span className="sr-only">{count === 1 ? " alumno" : " alumnos"}</span>
         </span>
         <span className="flex-1">
-          <span className="block text-xl font-semibold leading-tight text-balance text-zinc-950 dark:text-zinc-50">{group.name}</span>
+          <span className="block text-xl font-semibold leading-tight text-balance text-zinc-950">{group.name}</span>
           {mark && <ResumenExplicado mark={mark} />}
         </span>
         {/* The same chevron as every folded block of the app (#258). */}
-        <span aria-hidden className="text-zinc-600 group-open/grupo:rotate-180 motion-safe:transition-transform dark:text-zinc-400">
+        <span aria-hidden className="text-zinc-600 group-open/grupo:rotate-180 motion-safe:transition-transform">
           ▾
         </span>
       </summary>
 
       <div className="flex flex-col gap-4 px-2 pt-1 pb-5 sm:pl-18">
-        <p className="text-lg text-zinc-900 dark:text-zinc-100">
+        <p className="text-lg text-zinc-900">
           <span className="font-semibold">Quiénes:</span> {group.students.map(nameOf).join(", ")}
         </p>
         <div>
-          <h3 className="mb-2 text-lg font-semibold text-zinc-950 dark:text-zinc-50">
+          <h3 className="mb-2 text-lg font-semibold text-zinc-950">
             {group.examples.length === 1 ? "Ejemplo reciente" : "Ejemplos recientes"}
           </h3>
           <ul className="flex flex-col gap-3">
             {group.examples.map((example, i) => (
-              <li key={i} className="rounded-lg bg-zinc-50 p-4 dark:bg-[#131417]">
-                <p className="mb-2 text-lg font-semibold text-zinc-950 dark:text-zinc-50">{exampleName(example.studentName)}</p>
+              <li key={i} className="rounded-lg bg-zinc-50 p-4">
+                <p className="mb-2 text-lg font-semibold text-zinc-950">{exampleName(example.studentName)}</p>
                 {example.answer ? (
-                  <pre className="mb-2 overflow-x-auto rounded-md bg-zinc-900 p-3 font-(family-name:--font-codigo) [font-variant-ligatures:none] text-base text-zinc-50 dark:bg-black/40">
+                  <pre className="mb-2 overflow-x-auto rounded-md bg-zinc-900 p-3 font-(family-name:--font-codigo) [font-variant-ligatures:none] text-base text-zinc-50">
                     {example.answer}
                   </pre>
                 ) : (
-                  <p className="mb-2 text-base italic text-zinc-600 dark:text-zinc-400">Sin respuesta guardada.</p>
+                  <p className="mb-2 text-base italic text-zinc-600">Sin respuesta guardada.</p>
                 )}
-                <p className="text-lg text-zinc-800 dark:text-zinc-200">
+                <p className="text-lg text-zinc-800">
                   <span className="font-semibold">Evidencia:</span> {hideName(example.evidence, example.studentName, exampleName(example.studentName))}
                 </p>
               </li>

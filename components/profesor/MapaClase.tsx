@@ -34,11 +34,11 @@ const STATE_STYLE: Record<CellState, { label: string; symbol: ReactNode; classNa
   solved: {
     label: "Resuelto",
     symbol: <IconoCheck className="inline size-[0.9em] align-[-0.1em]" />,
-    className: "bg-emerald-600 text-white dark:bg-emerald-500 dark:text-zinc-950",
+    className: "bg-emerald-600 text-white",
   },
   in_progress: { label: "Trabajando", symbol: "…", className: "bg-amber-300 text-zinc-950" },
-  stuck: { label: "Atascado", symbol: "!", className: "bg-red-700 text-white dark:bg-red-500 dark:text-zinc-950" },
-  not_started: { label: "Sin empezar", symbol: "", className: "border border-zinc-300 dark:border-white/15" },
+  stuck: { label: "Atascado", symbol: "!", className: "bg-red-700 text-white" },
+  not_started: { label: "Sin empezar", symbol: "", className: "border border-zinc-300" },
 };
 const LEGEND_ORDER: CellState[] = ["stuck", "in_progress", "solved", "not_started"];
 
@@ -65,7 +65,7 @@ export function MapaClase() {
 
   if (status.kind === "loading") {
     return (
-      <p className="text-2xl text-zinc-700 dark:text-zinc-300" role="status">
+      <p className="text-2xl text-zinc-700" role="status">
         {status.failed ? "No se puede conectar con el servidor. Reintentando…" : "Cargando el mapa de la clase…"}
       </p>
     );
@@ -162,7 +162,7 @@ export function MapaClase() {
 function Refresco({ error, expired, updatedAt }: { error: boolean; expired: boolean; updatedAt: Date }) {
   return (
     <p
-      className="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400"
+      className="flex items-center gap-2 text-sm text-zinc-600"
       title={error ? undefined : `Se actualiza solo cada ${REFRESH_MS / 1000} s`}
     >
       {/* Still: it never blinks. */}
@@ -180,7 +180,7 @@ function Refresco({ error, expired, updatedAt }: { error: boolean; expired: bool
 
 function Legend() {
   return (
-    <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-base text-zinc-800 dark:text-zinc-200" aria-label="Leyenda">
+    <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-base text-zinc-800" aria-label="Leyenda">
       {LEGEND_ORDER.map((state) => (
         <li key={state} className="flex items-center gap-1.5">
           <span
@@ -223,23 +223,23 @@ function Grid({
         </caption>
         <thead>
           <tr>
-            <th scope="col" className="sticky left-0 bg-white px-3 py-2 text-left font-semibold text-zinc-950 dark:bg-[#1b1c20] dark:text-zinc-50">
+            <th scope="col" className="sticky left-0 bg-white px-3 py-2 text-left font-semibold text-zinc-950">
               Alumno
             </th>
             {map.exercises.map((exercise, i) => (
               <th
                 key={exercise.id}
                 scope="col"
-                className="min-w-20 px-0.5 py-1 text-center align-bottom font-semibold text-zinc-950 dark:text-zinc-50"
+                className="min-w-20 px-0.5 py-1 text-center align-bottom font-semibold text-zinc-950"
               >
                 {/* A button: what the class answered in this exercise (#154). */}
                 <button
                   type="button"
                   onClick={() => onOpenExercise({ id: exercise.id, title: exercise.title })}
                   title={`Ver qué ha respondido la clase en «${exercise.title}»`}
-                  className="w-full rounded-md px-1 py-1 underline decoration-zinc-400 decoration-2 underline-offset-4 hover:bg-sky-50 hover:decoration-sky-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700 dark:decoration-zinc-500 dark:hover:bg-sky-400/10 dark:hover:decoration-sky-400 dark:focus-visible:ring-sky-400"
+                  className="w-full rounded-md px-1 py-1 underline decoration-zinc-400 decoration-2 underline-offset-4 hover:bg-sky-50 hover:decoration-sky-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700"
                 >
-                  <span className="block text-base text-zinc-600 dark:text-zinc-400">Ej. {i + 1}</span>
+                  <span className="block text-base text-zinc-600">Ej. {i + 1}</span>
                   <span className="line-clamp-2 text-base leading-tight">{exercise.title}</span>
                 </button>
               </th>
@@ -251,7 +251,7 @@ function Grid({
             <tr key={student.id}>
               <th
                 scope="row"
-                className="sticky left-0 max-w-48 bg-white px-1 text-left text-lg font-semibold text-zinc-950 dark:bg-[#1b1c20] dark:text-zinc-50"
+                className="sticky left-0 max-w-48 bg-white px-1 text-left text-lg font-semibold text-zinc-950"
               >
                 {/* The alumnito (#214), never when projecting (#217): see ConAlumnito. */}
                 <ConAlumnito apariencia={(student as MapStudentLook).appearance}>
@@ -312,7 +312,7 @@ function StudentList(props: {
       {props.students.length === 0 ? (
         <Vacio pose={props.pose}>{props.empty}</Vacio>
       ) : (
-        <ul className="-ml-1 flex flex-wrap gap-x-2 gap-y-1 text-lg font-medium text-zinc-950 dark:text-zinc-50">
+        <ul className="-ml-1 flex flex-wrap gap-x-2 gap-y-1 text-lg font-medium text-zinc-950">
           {props.students.map((s) => (
             <li key={s.id}>
               <ConAlumnito apariencia={props.aparienciaDe(s.id)}>
@@ -334,7 +334,7 @@ function StudentButton({ student, onOpen, nameOf }: { student: MapStudent; onOpe
       type="button"
       onClick={() => onOpen(student)}
       title={`Ver la ficha de ${name}`}
-      className="block max-w-full truncate rounded-md px-2 py-1 text-left underline decoration-zinc-400 decoration-2 underline-offset-4 hover:bg-sky-50 hover:decoration-sky-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700 dark:decoration-zinc-500 dark:hover:bg-sky-400/10 dark:hover:decoration-sky-400 dark:focus-visible:ring-sky-400"
+      className="block max-w-full truncate rounded-md px-2 py-1 text-left underline decoration-zinc-400 decoration-2 underline-offset-4 hover:bg-sky-50 hover:decoration-sky-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700"
     >
       {name}
     </button>
@@ -344,10 +344,10 @@ function StudentButton({ student, onOpen, nameOf }: { student: MapStudent; onOpe
 /** `kodee`: Kodee holding the sign of an empty class (#197). */
 function EmptyState({ title, kodee = false, children }: { title: string; kodee?: boolean; children: React.ReactNode }) {
   return (
-    <div className="rounded-xl border-2 border-dashed border-zinc-400 bg-white p-10 text-center dark:border-white/20 dark:bg-[#1b1c20]">
+    <div className="rounded-xl border-2 border-dashed border-zinc-400 bg-white p-10 text-center">
       {kodee && <Kodee pose="sosteniendo" size="md" className="mb-3" />}
-      <h2 className="mb-3 text-3xl font-bold text-zinc-950 dark:text-zinc-50">{title}</h2>
-      <p className="mx-auto max-w-2xl text-xl text-zinc-700 dark:text-zinc-300">{children}</p>
+      <h2 className="mb-3 text-3xl font-bold text-zinc-950">{title}</h2>
+      <p className="mx-auto max-w-2xl text-xl text-zinc-700">{children}</p>
     </div>
   );
 }

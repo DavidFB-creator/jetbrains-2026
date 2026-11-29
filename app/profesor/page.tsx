@@ -14,26 +14,18 @@ import { ParaMananaServidor } from "@/components/profesor/ParaMananaServidor";
 import { SesionCaducada } from "@/components/profesor/SesionCaducada";
 import { Temporizador } from "@/components/profesor/Temporizador";
 import { IconoPizarra } from "@/components/pizarra/iconos";
-import { BARRA, BOTON_SECUNDARIO, FOCO_SOBRE_BARRA, FONDO } from "@/components/ui/estilos";
+import { BARRA, BOTON_SECUNDARIO, FOCO, FONDO } from "@/components/ui/estilos";
 import { fuenteCodigo, fuenteTexto } from "@/components/ui/fuentes";
-import { BotonTema } from "@/components/ui/tema";
-import { ScriptTema } from "@/components/ui/tema-script";
 
 export const metadata: Metadata = { title: "Profesor · Radar de clase" };
 
-// Same look as the student screens (canvas, title bar, panels, fonts). Light by
-// default whatever the system says: this screen is usually projected, and light
-// with high contrast reads best on a projector. The switch can still choose dark.
+// Same look as the student screens (canvas, title bar, panels, fonts), light like the whole app
+// (#264): this screen is usually projected, and light with high contrast reads best there.
 export default function ProfesorPage() {
   return (
-    // data-theme: light unless the teacher chose otherwise (ScriptTema, before React hydrates).
     <main
-      data-tema-raiz
-      data-theme="light"
-      suppressHydrationWarning
       className={`flex flex-1 flex-col ${FONDO} ${fuenteCodigo.variable} ${fuenteTexto.className}`}
     >
-      <ScriptTema />
       {/* With the keyboard, the map has one stop per student: these links jump past it (#134).
           Hidden until they get the focus with the first Tab. */}
       <nav
@@ -55,7 +47,7 @@ export default function ProfesorPage() {
           <a
             key={href}
             href={href}
-            className="rounded-md bg-white px-3 py-1.5 text-lg font-semibold text-sky-900 underline ring-2 ring-sky-700 dark:bg-[#1b1c20] dark:text-sky-200 dark:ring-sky-400"
+            className="rounded-md bg-white px-3 py-1.5 text-lg font-semibold text-sky-900 underline ring-2 ring-sky-700"
           >
             Ir a «{label}»
           </a>
@@ -64,19 +56,18 @@ export default function ProfesorPage() {
 
       <header className={BARRA}>
         <div className="mx-auto flex w-full max-w-[100rem] items-center gap-3 px-6 py-2.5 sm:px-10 md:py-3">
-          <p className="text-sm font-semibold whitespace-nowrap text-zinc-300">Radar de clase</p>
-          <span aria-hidden className="h-4 w-px bg-white/15" />
+          <p className="text-sm font-semibold whitespace-nowrap text-zinc-700">Radar de clase</p>
+          <span aria-hidden className="h-4 w-px bg-zinc-300" />
           <p className="flex-1 truncate text-sm font-semibold">Profesor</p>
           {/* In the title bar, so the row of actions under the title keeps its layout at 1024 px (#172). */}
           <Link
             href="/profesor/pizarra"
-            className={`inline-flex items-center gap-2 rounded-md px-2 py-1 text-sm font-semibold text-zinc-200 hover:bg-white/10 hover:text-white ${FOCO_SOBRE_BARRA}`}
+            className={`inline-flex items-center gap-2 rounded-md px-2 py-1 text-sm font-semibold text-zinc-800 hover:bg-zinc-100 hover:text-zinc-950 ${FOCO}`}
           >
             <IconoPizarra className="size-4" />
             Pizarra
           </Link>
           <EnlaceTutorias />
-          <BotonTema />
         </div>
         <div aria-hidden className="h-0.5 bg-linear-to-r from-sky-700 via-sky-400 to-cyan-300" />
       </header>
@@ -113,7 +104,7 @@ export default function ProfesorPage() {
             <GruposServidor />
           </Suspense>
           <GruposTrabajo />
-          <Suspense fallback={<p className="text-xl text-zinc-700 dark:text-zinc-300">Cargando «Para mañana»…</p>}>
+          <Suspense fallback={<p className="text-xl text-zinc-700">Cargando «Para mañana»…</p>}>
             <ParaMananaServidor />
           </Suspense>
         </div>

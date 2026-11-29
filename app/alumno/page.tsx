@@ -8,7 +8,7 @@ import { EscribeAlProfe } from "@/components/alumno/escribe-al-profe";
 import { AvisoMano, BotonMano } from "@/components/alumno/mano";
 import { BotonAlumnito, InvitacionAlumnito, MiAlumnito } from "@/components/alumno/mi-alumnito";
 import { EsqueletoAlumno } from "@/components/alumno/esqueleto";
-import { BARRA_CLARA, FOCO, FONDO, ISLA } from "@/components/ui/estilos";
+import { BARRA, FOCO, FONDO, ISLA } from "@/components/ui/estilos";
 import { fuenteCodigo, fuenteTexto } from "@/components/ui/fuentes";
 import { RadarIlustracion } from "@/components/ui/radar";
 import { ListaEjercicios } from "@/components/alumno/lista-ejercicios";
@@ -66,7 +66,7 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
   return (
     // «Mi alumnito» (#221) wraps the bar and the invitation: both open the same panel.
     <MiAlumnito inicial={alumnito.apariencia} elegido={alumnito.elegido} secreto={alumnito.secreto}>
-      <header className={BARRA_CLARA}>
+      <header className={BARRA}>
         {/* One row on every screen. On phones the progress is in the folded exercise list instead. */}
         <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-2 px-4 py-2.5 sm:px-6 md:gap-8 md:py-3">
           <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">

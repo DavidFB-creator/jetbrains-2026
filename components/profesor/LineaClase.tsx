@@ -41,7 +41,7 @@ export function LineaClase() {
   const hoy = useSyncExternalStore(sinCambios, () => fechaDeHoy(), () => null);
   if (hoy === null) return null;
   return (
-    <p className="text-base text-zinc-700 dark:text-zinc-300">
+    <p className="text-base text-zinc-700">
       {hoy}
       {n !== null && ` · ${textoAlumnos(n)}`}
     </p>

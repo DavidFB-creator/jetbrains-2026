@@ -263,7 +263,7 @@ function Manana({ summary, nameOf }: { summary: ClassSummaryWithPlan; nameOf: Na
           <p className="text-2xl font-bold">{clean(plan.title)}</p>
           <p className="text-lg text-zinc-900">{clean(plan.statement)}</p>
           <pre
-            className={`overflow-x-auto rounded-lg bg-[#1b1c20] p-4 ${CODIGO} text-base text-zinc-50 print:ring-1 print:ring-zinc-400`}
+            className={`overflow-x-auto rounded-lg border border-zinc-300 bg-zinc-50 p-4 ${CODIGO} text-base text-zinc-900`}
           >
             {plan.code}
           </pre>

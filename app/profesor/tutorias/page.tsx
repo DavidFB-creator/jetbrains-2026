@@ -4,7 +4,7 @@ import { BandejaTutorias } from "@/components/profesor/BandejaTutorias";
 import { BotonSalir } from "@/components/profesor/BotonSalir";
 import { HorarioTutorias } from "@/components/profesor/HorarioTutorias";
 import { SesionCaducada } from "@/components/profesor/SesionCaducada";
-import { BARRA_CLARA, FOCO, FONDO } from "@/components/ui/estilos";
+import { BARRA, FOCO, FONDO } from "@/components/ui/estilos";
 import { fuenteCodigo, fuenteTexto } from "@/components/ui/fuentes";
 
 export const metadata: Metadata = { title: "Tutorías · Radar de clase" };
@@ -16,7 +16,7 @@ export default function TutoriasPage() {
     <main
       className={`flex flex-1 flex-col ${FONDO} ${fuenteCodigo.variable} ${fuenteTexto.className}`}
     >
-      <header className={BARRA_CLARA}>
+      <header className={BARRA}>
         <div className="mx-auto flex w-full max-w-6xl items-center gap-3 px-6 py-2.5 sm:px-10 md:py-3">
           <p className="hidden text-sm font-semibold whitespace-nowrap text-zinc-700 sm:block">Radar de clase</p>
           <span aria-hidden className="hidden h-4 w-px bg-zinc-300 sm:block" />

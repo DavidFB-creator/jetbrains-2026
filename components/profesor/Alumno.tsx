@@ -32,7 +32,7 @@ export function Vacio({ pose, children }: { pose: KodeePose; children: ReactNode
   return (
     <div className="flex items-center gap-3">
       <Kodee pose={pose} size="sm" className="[&_img]:size-12" />
-      <p className="text-lg text-zinc-700 dark:text-zinc-300">{children}</p>
+      <p className="text-lg text-zinc-700">{children}</p>
     </div>
   );
 }

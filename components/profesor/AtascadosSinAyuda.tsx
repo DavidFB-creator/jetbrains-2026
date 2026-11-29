@@ -46,7 +46,7 @@ export function AtascadosSinAyuda({
     >
       <Anuncio text={news} />
       {!list || !now ? (
-        <p className="text-lg text-zinc-700 dark:text-zinc-300" role="status">
+        <p className="text-lg text-zinc-700" role="status">
           {status.kind === "loading" && status.failed
             ? "No se puede conectar con el servidor. Reintentando…"
             : "Cargando los atascados…"}
@@ -63,17 +63,17 @@ export function AtascadosSinAyuda({
                 type="button"
                 onClick={() => onOpen(student)}
                 title={`Ver la ficha de ${nameOf(student)}`}
-                className="max-w-full truncate rounded-md px-2 py-0.5 text-left text-lg font-semibold text-zinc-950 underline decoration-zinc-400 decoration-2 underline-offset-4 hover:bg-sky-50 hover:decoration-sky-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700 dark:text-zinc-50 dark:decoration-zinc-500 dark:hover:bg-sky-400/10 dark:hover:decoration-sky-400 dark:focus-visible:ring-sky-400"
+                className="max-w-full truncate rounded-md px-2 py-0.5 text-left text-lg font-semibold text-zinc-950 underline decoration-zinc-400 decoration-2 underline-offset-4 hover:bg-sky-50 hover:decoration-sky-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700"
               >
                 {nameOf(student)}
               </button>
               </ConAlumnito>
-              <ul className="flex flex-col gap-0.5 px-2 text-base text-zinc-800 dark:text-zinc-200">
+              <ul className="flex flex-col gap-0.5 px-2 text-base text-zinc-800">
                 {exercises.map((e) => (
                   <li key={e.exerciseId}>
                     <span className="font-semibold">{e.title}</span> · {since(e.stuckSince, now)}
                     {e.diagnosis && (
-                      <span className="text-zinc-700 dark:text-zinc-300">
+                      <span className="text-zinc-700">
                         {" · "}
                         <span className="sr-only">último diagnóstico: </span>
                         {e.diagnosis}
