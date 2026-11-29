@@ -149,9 +149,10 @@ Cuatro agentes de desarrollo (`core`, `alumno`, `profesor` y `contenido`) y un a
 
 Los humanos dirigen: deciden los contratos, los permisos y las prioridades. El flujo está en [`agents/FLUJO.md`](agents/FLUJO.md), y lo que pasó, con datos de GitHub, en [`docs/proceso-agentes.md`](docs/proceso-agentes.md). Cada PR deja sus capturas de antes y después en [`docs/capturas/`](docs/capturas/).
 
-### Desarrollo en JetBrains Air
+### Desarrollo con JetBrains: WebStorm y Air
 
-<!-- completar por los humanos -->
+- **WebStorm** ha sido nuestro IDE durante todo el desarrollo, desde el primer commit hasta la entrega.
+- **JetBrains Air**, dentro de WebStorm, lo hemos usado para arreglar bugs pequeños y hacer retoques puntuales al momento, sin abrir una tarea para los agentes.
 
 ## Límites conocidos
 
