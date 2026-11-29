@@ -346,11 +346,14 @@ export const en: Diccionario = {
     },
     mano: {
       levantar: "Raise your hand",
-      levantada: "Your hand is up: press to lower it",
       ve: "The teacher can see your hand is up.",
       bajar: "Lower your hand",
       noLevanta: "Your hand couldn't be raised. Try again.",
       noBaja: "Your hand couldn't be lowered. Try again.",
+    },
+    globos: {
+      alumnito: "Tap me to dress me up!",
+      mano: "From here you can raise your hand and the teacher will see it.",
     },
     pizarra: {
       usando: "The teacher is using the whiteboard",
@@ -373,10 +376,6 @@ export const en: Diccionario = {
       guardando: "Saving…",
       guardar: "Save",
       guardarAsi: "Save it like this",
-      invita: "Choose your buddy:",
-      invitaTexto: "the character who keeps you company in class.",
-      elegir: "Choose my buddy",
-      ahoraNo: "Not now",
       cancelar: "Cancel",
       describir: {
         base: "{tono} Kodee",

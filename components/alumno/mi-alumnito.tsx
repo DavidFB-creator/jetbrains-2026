@@ -1,5 +1,6 @@
 "use client";
 
+import { Globo, marcarVisto, useUnaVez } from "@/components/ui/globo";
 import { useT } from "@/lib/i18n/cliente";
 import type { Clave, T } from "@/lib/i18n/tipos";
 import { createContext, useContext, useId, useReducer, useRef, useState, type ReactNode, type RefObject } from "react";
@@ -20,7 +21,7 @@ type Contexto = {
 };
 
 const Ctx = createContext<Contexto | null>(null);
-const useMiAlumnito = () => {
+export const useMiAlumnito = () => {
   const ctx = useContext(Ctx);
   if (!ctx) throw new Error("Fuera de <MiAlumnito>");
   return ctx;
@@ -108,6 +109,7 @@ export function MiAlumnito({ inicial, elegido: elegidoAlEntrar, secreto = false,
   const tituloId = useId();
 
   function abrir(desde: HTMLElement | null) {
+    marcarVisto(GLOBO_ALUMNITO);
     origen.current = desde;
     setError(null);
     setAvisoSecreto(secreto && primeraVezSecreto());
@@ -119,7 +121,7 @@ export function MiAlumnito({ inicial, elegido: elegidoAlEntrar, secreto = false,
     // Closing without saving (Cancelar, Esc, ✕): nothing is kept.
     dispatch({ type: "cancelar" });
     bloquearScroll(false);
-    // Back to the button that opened it; if it is gone (the invitation), to the one in the bar.
+    // Back to the button that opened it; if it is gone, to the one in the bar.
     const vuelta = origen.current?.isConnected ? origen.current : boton.current;
     requestAnimationFrame(() => vuelta?.focus());
   }
@@ -310,34 +312,28 @@ export function BotonAlumnito() {
   );
 }
 
-/** The first time (nothing chosen yet): a quiet invitation under the bar, which can be skipped. */
+/** localStorage key: the alumnito's bubble has been seen (closed, or the dressing room opened). */
+export const GLOBO_ALUMNITO = "radar.globo.alumnito";
+
+/**
+ * The first time (nothing chosen yet): a bubble under the alumnito of the bar (#290), instead of
+ * the strip under the bar. Once per browser: × closes it, and opening the dressing room too.
+ * The parent puts it next to <BotonAlumnito> in a `relative` box.
+ */
 export function InvitacionAlumnito() {
   const t = useT();
-  const { apariencia, elegido, abrir, saltar } = useMiAlumnito();
-  if (elegido) return null;
+  const { elegido, saltar } = useMiAlumnito();
+  const [visto, marcar] = useUnaVez(GLOBO_ALUMNITO);
+  // × is the old «Ara no»: it keeps the alumnito it already has, so the bubble does not come back.
+  const cerrar = () => {
+    marcar();
+    void saltar();
+  };
+  if (elegido || visto) return null;
   return (
-    <div className="border-b border-violet-200 bg-violet-50 text-violet-950">
-      <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 sm:px-6">
-        <Alumnito apariencia={apariencia} size="sm" className="size-8" />
-        <p className="flex-1 text-sm">
-          <span className="font-semibold">{t("alumno.alumnito.invita")}</span> {t("alumno.alumnito.invitaTexto")}
-        </p>
-        <button
-          type="button"
-          onClick={(e) => abrir(e.currentTarget)}
-          className={`rounded-md text-sm font-semibold text-violet-800 underline underline-offset-4 hover:text-violet-950 ${FOCO}`}
-        >
-          {t("alumno.alumnito.elegir")}
-        </button>
-        <button
-          type="button"
-          onClick={() => void saltar()}
-          className={`rounded-md text-sm text-violet-900/80 hover:text-violet-950 ${FOCO}`}
-        >
-          {t("alumno.alumnito.ahoraNo")}
-        </button>
-      </div>
-    </div>
+    <Globo data-globo="alumnito" onCerrar={cerrar} etiquetaCerrar={t("alumno.cerrar")} className="absolute top-full left-0 mt-3">
+      {t("alumno.globos.alumnito")}
+    </Globo>
   );
 }
 
