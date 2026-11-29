@@ -77,4 +77,4 @@ El plan completo del producto está en [`PLAN.md`](PLAN.md).
 
 La pose «Drawing» está adaptada de la lámina de emociones del post [«The Kotlin Mascot Returns»](https://blog.jetbrains.com/kotlin/2023/04/the-kotlin-mascot-returns/) (recortada y sin el fondo negro, #212).
 
-El Kodee de cada alumno (los «alumnitos», #214) está adaptado con permiso de JetBrains: es el Kodee oficial de pie (`Kodee-regular-156px-more.svg`), con el morado del cuerpo cambiado por el color que elige cada alumno.
+El Kodee de cada alumno (los «alumnitos», #214) está adaptado con permiso de JetBrains: es el Kodee oficial de pie (`Kodee-regular-156px-more.svg`), con el morado del cuerpo cambiado por el color que elige cada alumno. Los disfraces de los alumnitos (sombreros, cosas para el cuello, zapatos y cosas para la mano, #215) están generados con IA (Codex) a partir de nuestra plantilla (`public/alumnitos/plantilla-anclas.svg`).
