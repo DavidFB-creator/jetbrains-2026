@@ -58,7 +58,8 @@ export function EjercicioFix({ exercise, nextExerciseId, kodeeAcierto }: Props) 
           }}
         />
         <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
-          <p className="text-xs text-zinc-600">{t("alumno.fix.minimo")}</p>
+          {/* Only for screen readers too (#289): the user wanted it off the screen. */}
+          <p className="sr-only">{t("alumno.fix.minimo")}</p>
           {/* The keys, only for screen readers (#289, like #245): on screen they were noise. */}
           <p id={helpId} className="sr-only">
             <span>
