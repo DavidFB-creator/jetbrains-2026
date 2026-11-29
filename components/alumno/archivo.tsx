@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { RunnerStatus } from "@/lib/pyodide";
-import { IconoArchivo } from "@/components/ui/iconos";
+import { IconoPython } from "@/components/ui/iconos";
 import { useT } from "@/lib/i18n/cliente";
 import { RadarTutor } from "@/components/ui/radar";
 
@@ -17,7 +17,7 @@ export function PestanaArchivo({ nombre = "programa.py", detalle }: { nombre?: s
       className="hidden items-end gap-2 border-b border-zinc-200 bg-zinc-100 px-2 pt-1.5 text-xs sm:flex"
     >
       <span className="-mb-px flex items-center gap-1.5 rounded-t-md border border-b-0 border-zinc-200 bg-zinc-50 px-3 py-1.5 font-semibold text-zinc-800">
-        <IconoArchivo className="size-3.5 text-sky-700" />
+        <IconoPython className="size-3.5" />
         {nombre}
       </span>
       {detalle && <span className="ml-auto pr-1 pb-1.5 text-zinc-600">{detalle}</span>}
