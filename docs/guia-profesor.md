@@ -61,7 +61,7 @@ Las familias pueden ver **lo que ya ha entendido** su hijo o hija y escribirte e
 
 ## 4. Al terminar
 
-- **Resumen de la clase** (enlace arriba en `/profesor`): cifras, errores del día con las explicaciones que marcaste, cómo le ha ido a cada alumno y el calentamiento aprobado. **«Imprimir o guardar como PDF»**, y **«Descargar CSV»** para una hoja de cálculo; con el modo proyector activo, te pregunta si la quieres «Con los nombres reales» (para la hoja del centro) o «Con los alias».
+- **Resumen de la clase** (enlace arriba en `/profesor`): cifras, errores del día con las explicaciones que marcaste, cómo le ha ido a cada alumno y el calentamiento aprobado. Arriba, el día de la clase y, debajo, la hora de los datos («Datos actualizados a las…»). Ya no tiene botones para imprimir ni para descargar un CSV (#302).
 - **Para mañana** (plegado, al final del panel): «Proponer calentamiento» te sugiere un ejercicio para empezar la próxima clase, según el error más repetido, y explica por qué. Puedes añadirle tus notas y aprobarlo o descartarlo. Hace falta que **al menos 2 alumnos** compartan un error; si no, te lo dice.
 
 ## 5. Lo que hace la IA y lo que no
