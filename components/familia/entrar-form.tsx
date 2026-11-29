@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useRef, useState, type FormEvent } from "react";
+import { useId, useRef, useState, type FormEvent } from "react";
 import { BOTON_PRIMARIO, CAMPO } from "@/components/ui/estilos";
 import { useT } from "@/lib/i18n/cliente";
 
@@ -95,6 +95,93 @@ export function FormularioFamilia() {
       {error && (
         <p
           id={ERROR_ID}
+          role="alert"
+          className="rounded-md bg-red-50 p-3 text-sm font-medium text-red-800 ring-1 ring-red-300"
+        >
+          {error}
+        </p>
+      )}
+      <button type="submit" disabled={enviando} className={`${BOTON_PRIMARIO} mt-1 px-4 py-3 text-lg`}>
+        {enviando ? t("familia.entrar.entrando") : t("familia.entrar.boton")}
+      </button>
+    </form>
+  );
+}
+
+const NOMBRE_ERROR_ID = "nombre-familia-error";
+const NOMBRE_AYUDA_ID = "nombre-familia-ayuda";
+
+/**
+ * MODO_DEMO (#285): the family types the student's name instead of a code, with the class's
+ * names as suggestions while they type (a native <datalist>). Same errors and focus as the code.
+ */
+export function FormularioFamiliaNombre({ nombres }: { nombres: readonly string[] }) {
+  const t = useT();
+  const params = useSearchParams();
+  const next = siguienteFamilia(params.get("siguiente"));
+  const [nombre, setNombre] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [enviando, setEnviando] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const listaId = useId();
+
+  function fail(message: string) {
+    setError(message);
+    inputRef.current?.focus();
+  }
+
+  async function entrar(event: FormEvent) {
+    event.preventDefault();
+    if (!nombre.trim()) return fail(t("familia.entrar.vacioNombre"));
+    setEnviando(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/familia/entrar", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ nombre }),
+      });
+      if (res.ok) {
+        window.location.assign(next);
+        return;
+      }
+      const body = (await res.json().catch(() => null)) as { error?: string } | null;
+      fail(body?.error ?? t("familia.entrar.fallo"));
+    } catch {
+      fail(t("familia.entrar.sinConexion"));
+    }
+    setEnviando(false);
+  }
+
+  return (
+    <form onSubmit={entrar} noValidate className="flex w-full flex-col gap-3">
+      <label htmlFor="nombre-familia" className="text-lg font-semibold">
+        {t("familia.entrar.etiquetaNombre")}
+      </label>
+      <input
+        ref={inputRef}
+        id="nombre-familia"
+        name="nombre"
+        list={listaId}
+        autoComplete="off"
+        maxLength={80}
+        value={nombre}
+        onChange={(e) => setNombre(e.target.value)}
+        aria-invalid={error !== null || undefined}
+        aria-describedby={error ? `${NOMBRE_ERROR_ID} ${NOMBRE_AYUDA_ID}` : NOMBRE_AYUDA_ID}
+        className={`${CAMPO} text-xl aria-invalid:border-red-700`}
+      />
+      <datalist id={listaId}>
+        {nombres.map((n) => (
+          <option key={n} value={n} />
+        ))}
+      </datalist>
+      <p id={NOMBRE_AYUDA_ID} className="text-sm text-zinc-700">
+        {t("familia.entrar.ayudaNombre")}
+      </p>
+      {error && (
+        <p
+          id={NOMBRE_ERROR_ID}
           role="alert"
           className="rounded-md bg-red-50 p-3 text-sm font-medium text-red-800 ring-1 ring-red-300"
         >

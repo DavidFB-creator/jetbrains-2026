@@ -228,6 +228,9 @@ async function main() {
   // The teacher code (#159): the one in .env.local, or a new one for this server. In the
   // environment, the server, the build and the seed all get the same one.
   process.env.PROFESOR_CODIGO = scriptProfesorCode() ?? generateCode();
+  // MODO_DEMO (#285): on by default, so the teacher enters without the code and the families by
+  // the student's name. MODO_DEMO=0 npm run demo:preparar tries the codes, as before.
+  process.env.MODO_DEMO ??= "1";
   const base = `http://localhost:${port}`;
 
   // First, before wiping or building anything: if the port is taken, nothing else makes sense.
@@ -336,8 +339,10 @@ async function main() {
 
   const seconds = Math.round((Date.now() - start) / 1000);
   console.log(`\n✔ ${args.clase ? "Clase" : "Demo"} lista en ${seconds} s. El servidor sigue corriendo.`);
-  console.log(`  Profesor: ${base}/profesor   · código de profesor: ${process.env.PROFESOR_CODIGO}`);
+  const demo = process.env.MODO_DEMO === "1";
+  console.log(`  Profesor: ${base}/profesor   · ${demo ? "modo demo: entra sin código (los scripts usan el " : ""}código de profesor: ${process.env.PROFESOR_CODIGO}${demo ? ")" : ""}`);
   console.log(`  Alumno:   ${base}/alumno   (sin sesión te lleva a la portada para poner un nombre)`);
+  if (demo) console.log(`  Familia:  ${base}/familia/entrar   · modo demo: escribid «Hugo»`);
   if (familyLine) console.log(familyLine.replace(/^ {3}/, "  "));
   console.log("  Para pararlo: npm run demo:parar");
   if (!seedOk) process.exitCode = 1;

@@ -71,7 +71,7 @@ export const es: Diccionario = {
     },
     quienEres: "¿Quién eres?",
     alumno: {
-      titulo: "Soy alumno o alumna",
+      titulo: "Soy alumno/a",
       texto: "Practica Python con un tutor",
       seguir: "Seguir como {nombre}",
       volver: "Vuelve a tus ejercicios",
@@ -491,6 +491,10 @@ export const es: Diccionario = {
     },
     salir: "Salir",
     entrar: {
+      textoNombre: "Escribid el nombre de vuestro hijo o hija para ver qué ha entendido y escribir al profe.",
+      etiquetaNombre: "¿Cómo se llama vuestro hijo o hija?",
+      ayudaNombre: "Escribid su nombre y, si sale en la lista, elegidlo.",
+      vacioNombre: "Escribid el nombre de vuestro hijo o hija.",
       hola: "Hola, familia",
       texto: "Con vuestro código veréis lo que vuestro hijo o hija ya ha entendido y podréis escribir al profe.",
       etiqueta: "Código de la familia",
@@ -536,6 +540,9 @@ export const es: Diccionario = {
       },
     },
     api: {
+      escribeNombre: "Escribid el nombre de vuestro hijo o hija.",
+      nombreNoVale: "No hay ningún alumno con ese nombre en la clase.",
+      nombreRepetido: "Hay más de un alumno con ese nombre: escribidlo entero.",
       escribeCodigo: "Escribid el código de la familia.",
       demasiados: "Demasiados intentos con un código incorrecto. Esperad {segundos} s y volved a probar.",
       codigoNoVale: "Ese código no vale. Puede que esté mal copiado o que el profe haya hecho uno nuevo.",

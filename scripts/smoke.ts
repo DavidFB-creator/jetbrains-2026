@@ -85,19 +85,41 @@ async function main() {
 
   console.log(`Smoke contra ${url}${noAi ? " (sin IA)" : ""}\n`);
 
-  for (const page of ["/", "/alumno", "/profesor/entrar"]) {
+  for (const page of ["/", "/alumno"]) {
     await check(`GET ${page}`, async () => {
       const res = await get(page);
       expect(res.status === 200, `respondió ${res.status}`);
       return "200";
     });
   }
-  await check("GET /profesor sin código → a /profesor/entrar", async () => {
-    const res = await get("/profesor");
-    const location = res.headers.get("location") ?? "";
-    expect([307, 308].includes(res.status) && new URL(location, url).pathname === "/profesor/entrar", `respondió ${res.status} ${location}`);
-    return `${res.status}`;
-  });
+  // MODO_DEMO (#285): the teacher's door doesn't ask for the code, it gives the cookie and goes
+  // to the panel. Without it, the door is a page and the panel sends you to it.
+  const door = await get("/profesor/entrar");
+  const demo = [307, 308].includes(door.status) && (door.headers.get("set-cookie") ?? "").includes("profesor=");
+  if (demo) {
+    await check("GET /profesor/entrar (MODO_DEMO) → cookie del docente y al panel, sin código", async () => {
+      const location = door.headers.get("location") ?? "";
+      expect(new URL(location, url).pathname === "/profesor", `lleva a ${location}`);
+      return `${door.status} · modo demo`;
+    });
+    await check("GET /familia/entrar (MODO_DEMO) → pide el nombre del alumno", async () => {
+      const res = await get("/familia/entrar");
+      expect(res.status === 200, `respondió ${res.status}`);
+      expect((await res.text()).includes('id="nombre-familia"'), "no está el campo del nombre");
+      return "200";
+    });
+  } else {
+    await check("GET /profesor/entrar", async () => {
+      expect(door.status === 200, `respondió ${door.status}`);
+      return "200";
+    });
+    await check("GET /profesor sin código → a /profesor/entrar", async () => {
+      const res = await get("/profesor");
+      const location = res.headers.get("location") ?? "";
+      expect([307, 308].includes(res.status) && new URL(location, url).pathname === "/profesor/entrar", `respondió ${res.status} ${location}`);
+      return `${res.status}`;
+    });
+  }
   await check("GET /api/clase/mapa sin código → 401", async () => {
     const res = await get("/api/clase/mapa");
     expect(res.status === 401, `respondió ${res.status}: la API del profesor está abierta`);

@@ -102,3 +102,28 @@ export const familyLimiter = (limiterStore.radarFamiliaLimiter ??= new AttemptLi
   ATTEMPTS_WINDOW_MS,
 ));
 export const FAMILY_LIMIT_KEY = "familias";
+
+// ── Demo access by name (#285) ────────────────────────────────────────────────────────
+
+/** «Hugo  Medína» → «hugo medina»: no accents, no case, single spaces. */
+export function normalizeName(name: string): string {
+  return name.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim().replace(/\s+/g, " ");
+}
+
+export type NameMatch<S> = { kind: "one"; student: S } | { kind: "none" } | { kind: "many" };
+
+/**
+ * The student a family means by a name (MODO_DEMO, #285). The whole name wins («Hugo Medina»
+ * even if there is another Hugo); otherwise the names that start with what was typed, word by
+ * word («Hugo» → «Hugo Medina»). More than one: «many», so the family types it in full.
+ */
+export function matchStudentByName<S extends { name: string }>(input: string, students: readonly S[]): NameMatch<S> {
+  const wanted = normalizeName(input);
+  if (!wanted) return { kind: "none" };
+  const exact = students.filter((s) => normalizeName(s.name) === wanted);
+  if (exact.length === 1) return { kind: "one", student: exact[0] };
+  if (exact.length > 1) return { kind: "many" };
+  const start = students.filter((s) => normalizeName(s.name).startsWith(`${wanted} `));
+  if (start.length === 1) return { kind: "one", student: start[0] };
+  return start.length > 1 ? { kind: "many" } : { kind: "none" };
+}
