@@ -62,4 +62,16 @@ describe("GET /api/clase/grupos-trabajo", () => {
     const body = await (await call("?semilla=no")).json();
     expect(Number.isInteger(body.seed)).toBe(true);
   });
+
+  it("con ?tamano=2, parejas; el que sobraría solo va al grupo anterior (#305)", async () => {
+    const body = await (await call("?semilla=3&tamano=2")).json();
+    expect(body.size).toBe(2);
+    // Marta with Elena or Hugo; the third joins them: never a group of 1.
+    expect(body.groups.map((g: { members: unknown[] }) => g.members.length)).toEqual([3]);
+  });
+
+  it("un tamaño que no vale se queda en 3", async () => {
+    for (const raw of ["9", "1", "x"]) expect((await (await call(`?semilla=3&tamano=${raw}`)).json()).size).toBe(3);
+    expect((await (await call("?semilla=3")).json()).size).toBe(3);
+  });
 });

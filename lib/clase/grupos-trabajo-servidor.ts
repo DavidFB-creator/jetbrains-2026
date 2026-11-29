@@ -5,7 +5,7 @@ import { aparienciasDeLaClase } from "@/lib/alumnitos/servidor";
 import { getMisconceptions } from "@/lib/exercises";
 import { getClassMap, loadGroupData } from "./datos";
 import { activeDiagnoses } from "./grupos";
-import { buildWorkGroups, type WorkGroup } from "./grupos-trabajo";
+import { buildWorkGroups, DEFAULT_WORK_GROUP_SIZE, type WorkGroup } from "./grupos-trabajo";
 import { idiomaContenido } from "@/lib/i18n/servidor";
 import { tDe } from "@/lib/i18n/traducir";
 
@@ -15,10 +15,10 @@ export type WorkGroupWithLooks = Omit<WorkGroup, "members"> & {
 
 /**
  * The work groups of the class right now (#217), each member with their alumnito (#214).
- * The same `seed` and the same data give the same groups; «Rehacer» asks with another seed.
+ * Groups of `size` (#305). The same `seed`, size and data give the same groups; «Rehacer» asks with another seed.
  * Callers with a try/catch must await connection() before it.
  */
-export async function getWorkGroups(seed: number): Promise<WorkGroupWithLooks[]> {
+export async function getWorkGroups(seed: number, size: number = DEFAULT_WORK_GROUP_SIZE): Promise<WorkGroupWithLooks[]> {
   const idioma = await idiomaContenido();
   await connection();
   const [map, { diagnoses, passedAttempts }, misconceptions, looks] = await Promise.all([
@@ -35,6 +35,7 @@ export async function getWorkGroups(seed: number): Promise<WorkGroupWithLooks[]>
     solved,
     misconceptions,
     seed,
+    size,
     t: tDe(idioma),
   });
   return groups.map((g) => ({

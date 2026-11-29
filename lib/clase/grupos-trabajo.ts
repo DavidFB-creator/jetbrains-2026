@@ -10,7 +10,16 @@ import type { T } from "@/lib/i18n/tipos";
 const ES = tDe("es");
 
 export const WORK_GROUP_MIN = 2;
-export const WORK_GROUP_MAX = 4;
+/** The sizes the teacher can choose (#305), and the one chosen until they change it. */
+export const WORK_GROUP_SIZES = [2, 3, 4, 5, 6] as const;
+export type WorkGroupSize = (typeof WORK_GROUP_SIZES)[number];
+export const DEFAULT_WORK_GROUP_SIZE: WorkGroupSize = 3;
+
+/** A size from outside (the URL, sessionStorage): one of WORK_GROUP_SIZES, or the default. */
+export function parseWorkGroupSize(raw: unknown): WorkGroupSize {
+  const n = typeof raw === "string" && /^\d$/.test(raw) ? Number(raw) : raw;
+  return WORK_GROUP_SIZES.find((size) => size === n) ?? DEFAULT_WORK_GROUP_SIZE;
+}
 
 export type WorkGroupMember = { id: string; name: string };
 
@@ -56,14 +65,20 @@ export function listNames(names: readonly string[], t: T = ES): string {
 }
 
 /**
- * Splits `n` people into groups of 2–4, as even as possible: 2 → [2], 5 → [3, 2], 7 → [3, 2, 2].
- * Never a group of 1; with fewer than 2 people there are no groups.
+ * Splits `n` people into groups of `size` (#305); if it does not divide exactly, the last group
+ * is whoever is left: 23 in 4s → [4, 4, 4, 4, 4, 3]. Never a group of 1: when only one would be
+ * left, they join the group before, 21 in 4s → [4, 4, 4, 4, 5]. Fewer than `size` → one group of
+ * them all; fewer than 2 → no groups.
  */
-export function groupSizes(n: number): number[] {
+export function groupSizes(n: number, size: number = DEFAULT_WORK_GROUP_SIZE): number[] {
   if (n < WORK_GROUP_MIN) return [];
-  const count = Math.ceil(n / 3);
-  const base = Math.floor(n / count);
-  return Array.from({ length: count }, (_, i) => base + (i < n % count ? 1 : 0));
+  if (n <= size) return [n];
+  const full = Math.floor(n / size);
+  const rest = n % size;
+  const sizes: number[] = Array(full).fill(size);
+  if (rest === 1) sizes[full - 1] += 1;
+  else if (rest > 1) sizes.push(rest);
+  return sizes;
 }
 
 type Need = { diagnosisId: number; studentId: string; exerciseId: string; category: MisconceptionId };
@@ -78,6 +93,8 @@ type Draft = { helper: WorkGroupMember | null; stuck: WorkGroupMember[]; others:
  * an exercise and an error get one or more groups, each with someone who has solved that
  * exercise and has no need of their own. Everyone else (nothing pending, no data, or nobody free
  * who had solved it) goes in groups made at random, without saying why.
+ * Groups are of `size` (#305): someone who solved it and `size` − 1 classmates. The last group
+ * of each exercise and error, and the last of the random ones, take whoever is left.
  * Every student appears once, and there is never a group of 1 (with 2 students or more).
  */
 export function buildWorkGroups(input: {
@@ -87,10 +104,13 @@ export function buildWorkGroups(input: {
   solved: ReadonlySet<string>;
   misconceptions: readonly Misconception[];
   seed: number;
+  /** How many in each group (#305): 2–6, 3 by default. */
+  size?: number;
   /** The teacher's language for the notes (#273); Spanish by default. */
   t?: T;
 }): WorkGroup[] {
   const random = seededRandom(input.seed);
+  const size = input.size ?? DEFAULT_WORK_GROUP_SIZE;
   const byId = new Map(input.students.map((s) => [s.id, s]));
   const exerciseOf = new Map(input.exercises.map((e) => [e.id, { id: e.id, title: e.title }]));
   const errorName = new Map(input.misconceptions.map((m) => [m.id, m.name]));
@@ -123,17 +143,18 @@ export function buildWorkGroups(input: {
       random,
     );
     const stuck = shuffle(bucket.map((n) => byId.get(n.studentId)!), random);
-    // 1 who solved it and, if possible, 2 classmates per group (groups of 3; 2–4 when the numbers
-    // do not fit). With few who solved it, up to 3 classmates each; whoever does not fit goes to
-    // the groups made at random.
-    const count = Math.min(helpers.length, Math.ceil(stuck.length / 2));
+    // 1 who solved it and `size` − 1 classmates per group; the last one, whoever is left (#305).
+    // With few who solved it, whoever does not fit goes to the groups made at random, except a
+    // single one left over: they join the last group, never a group of their own.
+    const each = size - 1;
+    const count = Math.min(helpers.length, Math.ceil(stuck.length / each));
     if (count === 0) continue;
-    const fit = Math.min(stuck.length, count * (WORK_GROUP_MAX - 1));
+    const left = stuck.length - count * each;
     let next = 0;
     for (let i = 0; i < count; i++) {
-      const size = Math.floor(fit / count) + (i < fit % count ? 1 : 0);
-      const members = stuck.slice(next, next + size);
-      next += size;
+      const last = i === count - 1;
+      const members = stuck.slice(next, last && left === 1 ? next + each + 1 : next + each);
+      next += members.length;
       for (const m of [helpers[i], ...members]) assigned.add(m.id);
       drafts.push({
         helper: helpers[i],
@@ -148,28 +169,23 @@ export function buildWorkGroups(input: {
   // Everyone else, at random and without saying why.
   const rest = shuffle(input.students.filter((s) => !assigned.has(s.id)), random);
   let start = 0;
-  for (const size of groupSizes(rest.length)) {
-    drafts.push({ helper: null, stuck: [], others: rest.slice(start, start + size), exercise: null, error: null });
-    start += size;
+  for (const n of groupSizes(rest.length, size)) {
+    drafts.push({ helper: null, stuck: [], others: rest.slice(start, start + n), exercise: null, error: null });
+    start += n;
   }
-  if (rest.length === 1) placeAlone(rest[0], drafts);
+  if (rest.length === 1) placeAlone(rest[0], drafts, size);
 
   return drafts.map((d) => toGroup(d, input.t ?? ES));
 }
 
-/** The only one left: into the smallest group with room, or a pair with a classmate of a full group. */
-function placeAlone(alone: WorkGroupMember, drafts: Draft[]) {
-  const size = (d: Draft) => (d.helper ? 1 : 0) + d.stuck.length + d.others.length;
-  const room = drafts.filter((d) => size(d) < WORK_GROUP_MAX).sort((a, b) => size(a) - size(b))[0];
-  if (room) {
-    room.others.push(alone);
-    return;
-  }
-  // Every group is full (4): take a stuck classmate (never the one who solved it) into a pair.
-  const full = drafts.find((d) => d.stuck.length > 1);
-  if (!full) return; // a class of 1: nobody to pair with
-  const moved = full.stuck.pop()!;
-  drafts.push({ helper: null, stuck: [], others: [moved, alone], exercise: null, error: null });
+/**
+ * The only one left (#305): into the smallest group with room, and if every group is full, into
+ * the last one, which becomes one bigger. Never a group of 1; a class of 1 has no groups.
+ */
+function placeAlone(alone: WorkGroupMember, drafts: Draft[], size: number) {
+  const count = (d: Draft) => (d.helper ? 1 : 0) + d.stuck.length + d.others.length;
+  const room = drafts.filter((d) => count(d) < size).sort((a, b) => count(a) - count(b))[0];
+  (room ?? drafts.at(-1))?.others.push(alone);
 }
 
 function toGroup(d: Draft, t: T): WorkGroup {
