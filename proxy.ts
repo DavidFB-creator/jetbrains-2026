@@ -4,9 +4,14 @@
 // Families (#198): /familia/** and /api/familia/** only with the `familia` cookie.
 import { NextResponse, type NextRequest } from "next/server";
 import { FAMILIA_COOKIE, FAMILY_LOGIN_PATH, parseFamilyToken } from "@/lib/familia/acceso";
+import { idiomaDeCookies } from "@/lib/i18n/idiomas";
+import { tDe } from "@/lib/i18n/traducir";
 import { attemptLimiter, checkAccess, LIMIT_KEY } from "@/lib/profesor/acceso";
 
 export const LOGIN_PATH = "/profesor/entrar";
+
+/** t() in the language of the request's `idioma` cookie (#265): these errors are shared by every route. */
+const tDeRequest = (request: NextRequest) => tDe(idiomaDeCookies(request.headers.get("cookie")));
 
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
@@ -22,12 +27,12 @@ export function proxy(request: NextRequest) {
   if (access === "blocked") {
     const wait = attemptLimiter.retryAfter(LIMIT_KEY, now);
     return NextResponse.json(
-      { error: `Demasiados intentos con un código incorrecto. Espera ${wait} s y vuelve a probar.` },
+      { error: tDeRequest(request)("errores.demasiadosIntentos", { segundos: wait }) },
       { status: 429, headers: { "retry-after": String(wait) } },
     );
   }
   if (pathname.startsWith("/api/")) {
-    return NextResponse.json({ error: "Hace falta el código de profesor. Entra en /profesor/entrar." }, { status: 401 });
+    return NextResponse.json({ error: tDeRequest(request)("errores.faltaProfesor") }, { status: 401 });
   }
   const login = new URL(LOGIN_PATH, request.url);
   login.searchParams.set("siguiente", `${pathname}${search}`);
@@ -45,7 +50,7 @@ function familyProxy(request: NextRequest) {
   if (pathname === FAMILY_LOGIN_PATH || pathname === "/api/familia/entrar") return NextResponse.next();
   if (parseFamilyToken(request.cookies.get(FAMILIA_COOKIE)?.value, Date.now())) return NextResponse.next();
   if (pathname.startsWith("/api/")) {
-    return NextResponse.json({ error: "Hace falta el código de la familia. Entra en /familia/entrar." }, { status: 401 });
+    return NextResponse.json({ error: tDeRequest(request)("errores.faltaFamilia") }, { status: 401 });
   }
   const login = new URL(FAMILY_LOGIN_PATH, request.url);
   login.searchParams.set("siguiente", `${pathname}${search}`);

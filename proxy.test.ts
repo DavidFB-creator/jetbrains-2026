@@ -33,10 +33,17 @@ describe("proxy (#159)", () => {
     ]);
   });
 
-  it("sin código: /api/clase/* responde 401 con JSON en castellano", async () => {
+  it("sin código: /api/clase/* responde 401 con JSON en el idioma de la cookie, catalán sin ella (#265)", async () => {
     const res = proxy(req("/api/clase/mapa"));
     expect(res.status).toBe(401);
-    expect(await res.json()).toEqual({ error: expect.stringContaining("código de profesor") });
+    expect(await res.json()).toEqual({ error: "Cal el codi del docent. Entra a /profesor/entrar." });
+    for (const [idioma, texto] of [
+      ["es", "Hace falta el código de profesor. Entra en /profesor/entrar."],
+      ["en", "The teacher code is needed. Go to /profesor/entrar."],
+    ]) {
+      const conIdioma = proxy(new NextRequest("http://localhost:3000/api/clase/mapa", { headers: { cookie: `idioma=${idioma}` } }));
+      expect(await conIdioma.json(), idioma).toEqual({ error: texto });
+    }
   });
 
   it("sin código: /profesor redirige a /profesor/entrar, recordando adónde iba", () => {
@@ -88,7 +95,7 @@ describe("familias (#198)", () => {
   it("sin la cookie de la familia: la API da 401 y las páginas llevan a /familia/entrar, recordando adónde iba", async () => {
     const api = proxy(familyReq("/api/familia/resumen"));
     expect(api.status).toBe(401);
-    expect(await api.json()).toEqual({ error: expect.stringContaining("código de la familia") });
+    expect(await api.json()).toEqual({ error: "Cal el codi de la família. Entra a /familia/entrar." });
     const page = proxy(familyReq("/familia/hoy?x=1"));
     expect(page.status).toBe(307);
     const location = new URL(page.headers.get("location")!);

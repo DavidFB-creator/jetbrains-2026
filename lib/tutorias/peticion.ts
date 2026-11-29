@@ -1,7 +1,11 @@
 // Small helpers for the route handlers of families and office hours (#198).
 import type { z } from "zod";
 
-/** The error body of the whole API: { error: "mensaje en castellano" }. */
+// The same error, from a key and in the language of the request's cookie (#265): use this one for
+// new messages, and move the old ones to it zone by zone (lib/i18n/README.md).
+export { jsonErrorT } from "@/lib/i18n/servidor";
+
+/** The error body of the whole API: { error: "…" }, with a text that is already written. */
 export const jsonError = (message: string, status: number, headers?: HeadersInit) =>
   Response.json({ error: message }, { status, headers });
 
