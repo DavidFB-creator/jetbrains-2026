@@ -1,6 +1,6 @@
 # Radar de clase · Guía para las familias
 
-En clase de programación, vuestro hijo o hija aprende a hacer programas que repiten cosas (bucles) en Python. Desde el móvil o el ordenador podéis ver **lo que ya ha entendido** y **escribir al profe** en su horario de tutorías.
+En clase de programación, vuestro hijo o hija aprende a hacer programas que repiten cosas (bucles) en Python. Desde el móvil o el ordenador podéis ver **lo que ya ha entendido**, **lo que ha aprendido la clase** (el diario de clase) y **escribir al profe** en su horario de tutorías.
 
 ## Cómo entrar
 
@@ -17,6 +17,7 @@ Para salir, pulsad **«Salir»**, arriba a la derecha. **Si entráis desde el or
 - **Lo que ya ha entendido**: una frase por cada ejercicio que ha resuelto. Por ejemplo, «Sabe hacer que un programa cuente justo hasta el número que se le pide».
 - **En qué está trabajando**: el tema de lo que ha empezado y aún no le sale, con **una idea para casa**. Son juegos o preguntas sencillas, sin ordenador. Por ejemplo, contar objetos en voz alta o jugar a la hucha.
 - **El último día que trabajó en clase.**
+- **El diario de clase**: lo que ha aprendido la clase, con la pizarra del profe y una frase. Por ejemplo, «Hoy hemos visto que range(5) cuenta 5 números empezando en 0». Salen las 10 últimas entradas, las mismas para todas las familias, y **no sale ningún alumno**. Es una buena excusa para preguntarle en casa: «¿me lo explicas?».
 
 ## Qué no veréis
 
