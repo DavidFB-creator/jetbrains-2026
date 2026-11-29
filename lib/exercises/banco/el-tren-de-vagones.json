@@ -1,0 +1,15 @@
+{
+  "id": "el-tren-de-vagones",
+  "type": "predict",
+  "title": "El tren de vagones",
+  "statement": "Una locomotora va enganchando vagones, uno en cada vuelta. Lee el programa y escribe exactamente lo que imprimirá.",
+  "targetMisconception": "accumulator_reset",
+  "code": "tren = \"🚂\"\nfor vagon in range(3):\n    tren = \"🚂\"\n    tren = tren + \"🚃\"\nprint(tren)\n",
+  "expectedOutput": "🚂🚃\n",
+  "hints": [
+    "¿Qué vale tren al final de cada vuelta del bucle?",
+    "Fíjate en la primera línea dentro del for: ¿qué le pasa al tren antes de enganchar cada vagón?",
+    "Ejemplo parecido: si cada mañana empiezas el dibujo en una hoja nueva, al final solo tienes el dibujo de hoy."
+  ],
+  "entendidoFamilia": "Sabe prever qué le pasa a una variable que se vuelve a preparar en cada vuelta del bucle."
+}

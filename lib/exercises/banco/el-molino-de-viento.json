@@ -1,0 +1,15 @@
+{
+  "id": "el-molino-de-viento",
+  "type": "parsons",
+  "title": "El molino de viento",
+  "statement": "Ordena las líneas y ponles la sangría correcta para que el molino sople en cada uno de sus 4 giros y, al terminar, diga una sola vez cuántas vueltas ha dado.",
+  "targetMisconception": "indentation_scope",
+  "code": "vueltas = 0\nfor giro in range(4):\n    vueltas = vueltas + 1\n    print(\"💨\")\nprint(\"Vueltas del molino:\", vueltas)\n",
+  "expectedOutput": "💨\n💨\n💨\n💨\nVueltas del molino: 4\n",
+  "hints": [
+    "¿Qué tiene que pasar en cada giro y qué una sola vez al final?",
+    "Piensa qué líneas necesitan sangría para estar dentro del for, y dónde tiene que empezar la cuenta.",
+    "Ejemplo parecido: una noria da 3 vueltas, enseña una señal en cada una y dice el total cuando termina."
+  ],
+  "entendidoFamilia": "Sabe ordenar un programa y decidir con la sangría qué se repite en el bucle y qué va al final."
+}

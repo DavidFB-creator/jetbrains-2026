@@ -1,0 +1,15 @@
+{
+  "id": "las-cometas-del-viento",
+  "type": "predict",
+  "title": "Las cometas del viento",
+  "statement": "Las cometas deberían colocarse en las posiciones 2, 5, 8 y 11. Lee el programa y escribe exactamente lo que imprimirá: ¿salen todas?",
+  "targetMisconception": "off_by_one",
+  "code": "for posicion in range(2, 11, 3):\n    print(\"🪁 Cometa en\", posicion)\nprint(\"¡Viento listo!\")\n",
+  "expectedOutput": "🪁 Cometa en 2\n🪁 Cometa en 5\n🪁 Cometa en 8\n¡Viento listo!\n",
+  "hints": [
+    "¿Qué posiciones salen de verdad antes del último mensaje?",
+    "Sigue el paso de tres en tres y compara el último número que saldría con el límite de range.",
+    "Ejemplo parecido: con range(3, 12, 3) salen el 3, el 6 y el 9; el 12 no llega a salir."
+  ],
+  "entendidoFamilia": "Sabe prever dónde se para un bucle que avanza a saltos."
+}

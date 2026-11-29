@@ -1,0 +1,16 @@
+{
+  "id": "las-notas-del-pentagrama",
+  "type": "fix",
+  "title": "Las notas del pentagrama",
+  "statement": "Una melodía tiene 3 notas, numeradas del 1 al 3, y el programa las anuncia en el ensayo. Ahora los números no son los de la partitura. Arréglalo cambiando lo mínimo.",
+  "targetMisconception": "range_starts_at_one",
+  "code": "print(\"🎼 Ensayo\")\nfor nota in range(3):\n    print(\"🎵 Nota\", nota)\nprint(\"Fin del ensayo\")\n",
+  "solution": "print(\"🎼 Ensayo\")\nfor nota in range(1, 4):\n    print(\"🎵 Nota\", nota)\nprint(\"Fin del ensayo\")\n",
+  "expectedOutput": "🎼 Ensayo\n🎵 Nota 1\n🎵 Nota 2\n🎵 Nota 3\nFin del ensayo\n",
+  "hints": [
+    "Ejecútalo: ¿con qué número sale la primera nota? ¿Y la última?",
+    "Mira el range: con un solo número dentro, ¿desde dónde empieza a contar?",
+    "Ejemplo parecido: range(4) da 0, 1, 2 y 3. Para empezar en otro número, range necesita saber dónde empezar."
+  ],
+  "entendidoFamilia": "Sabe que range empieza en 0 si no se le dice otra cosa, y cómo hacer que empiece donde hace falta."
+}

@@ -1,0 +1,15 @@
+{
+  "id": "la-ruta-de-las-islas",
+  "type": "predict",
+  "title": "La ruta de las islas",
+  "statement": "Un barco sale de puerto y visita unas islas numeradas antes de volver. Lee el programa y escribe exactamente lo que imprimirá, una línea por cada print.",
+  "targetMisconception": "range_includes_end",
+  "code": "print(\"⛵ Zarpamos\")\nfor isla in range(1, 4):\n    print(\"Isla\", isla)\nprint(\"⚓ De vuelta a puerto\")\n",
+  "expectedOutput": "⛵ Zarpamos\nIsla 1\nIsla 2\nIsla 3\n⚓ De vuelta a puerto\n",
+  "hints": [
+    "¿Qué números llega a tomar isla antes de volver a puerto?",
+    "Mira el segundo número de range: ¿el barco visita esa isla o es donde el bucle se para?",
+    "Ejemplo parecido: range(2, 5) recorre el 2, el 3 y el 4."
+  ],
+  "entendidoFamilia": "Sabe prever hasta dónde llega un bucle sin contar de más el último número."
+}

@@ -1,0 +1,15 @@
+{
+  "id": "las-olas-de-la-orilla",
+  "type": "predict",
+  "title": "Las olas de la orilla",
+  "statement": "En la playa van llegando olas a la orilla. Lee el programa y escribe exactamente lo que imprimirá, una línea por cada print.",
+  "targetMisconception": "indentation_scope",
+  "code": "print(\"🐚 Día de playa\")\nfor ola in range(3):\n    print(\"🌊\")\n    print(\"La marea baja\")\n",
+  "expectedOutput": "🐚 Día de playa\n🌊\nLa marea baja\n🌊\nLa marea baja\n🌊\nLa marea baja\n",
+  "hints": [
+    "¿Qué líneas forman parte del bucle y cuáles no?",
+    "Fíjate en la sangría de los dos print que hay debajo del for: ¿tienen los dos espacios delante?",
+    "Ejemplo parecido: si un bucle da 2 vueltas y tiene dos print con sangría, en cada vuelta salen los dos."
+  ],
+  "entendidoFamilia": "Sabe prever, solo leyéndolo, qué líneas de un programa se repiten según su sangría."
+}

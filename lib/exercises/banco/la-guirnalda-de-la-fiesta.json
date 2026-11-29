@@ -1,0 +1,15 @@
+{
+  "id": "la-guirnalda-de-la-fiesta",
+  "type": "parsons",
+  "title": "La guirnalda de la fiesta",
+  "statement": "Ordena las líneas y ponles la sangría correcta para que el programa cuelgue un globo en cada una de 4 vueltas y enseñe la guirnalda entera una sola vez, al final.",
+  "targetMisconception": "accumulator_reset",
+  "code": "guirnalda = \"\"\nfor globo in range(4):\n    guirnalda = guirnalda + \"🎈\"\nprint(\"Guirnalda:\", guirnalda)\n",
+  "expectedOutput": "Guirnalda: 🎈🎈🎈🎈\n",
+  "hints": [
+    "¿Qué tiene que existir antes de empezar a colgar globos?",
+    "Piensa qué línea se hace una sola vez al principio, cuál se repite y cuál va al final.",
+    "Ejemplo parecido: primero sacas una cuerda vacía, luego ensartas las cuentas una a una y al final enseñas la pulsera."
+  ],
+  "entendidoFamilia": "Sabe ordenar un programa que va juntando cosas: preparar antes, añadir dentro del bucle y enseñar al final."
+}

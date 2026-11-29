@@ -1,0 +1,15 @@
+{
+  "id": "las-cajas-del-mago",
+  "type": "predict",
+  "title": "Las cajas del mago",
+  "statement": "Un mago abre sus cajas una a una y en cada una hay una sorpresa. Lee el programa y escribe exactamente lo que imprimirá.",
+  "targetMisconception": "range_starts_at_one",
+  "code": "print(\"🎩 ¡Empieza la magia!\")\nfor caja in range(3):\n    print(\"Caja\", caja)\n    print(\"¡Sorpresa!\")\n",
+  "expectedOutput": "🎩 ¡Empieza la magia!\nCaja 0\n¡Sorpresa!\nCaja 1\n¡Sorpresa!\nCaja 2\n¡Sorpresa!\n",
+  "hints": [
+    "¿Qué número acompaña a la primera caja que se abre?",
+    "Mira el range: con un solo número, ¿cuál es el primer valor de caja? Y fíjate en que hay dos print dentro del bucle.",
+    "Ejemplo parecido: range(2) da dos vueltas, una con el 0 y otra con el 1."
+  ],
+  "entendidoFamilia": "Sabe prever, solo leyéndolo, qué números da range cuando empieza a contar desde 0."
+}
