@@ -76,12 +76,19 @@ El plan completo del producto está en [`PLAN.md`](PLAN.md).
 
 ## Créditos
 
-**Kodee**, la mascota de Kotlin, es de JetBrains. Usamos sus archivos oficiales tal cual, sin redibujarlos, recolorearlos ni recortarlos, sacados de los [recursos de marca de Kotlin](https://kotlinlang.org/docs/kotlin-brand-assets.html#kotlin-mascot) (`kotlin_mascot_2.zip`, #197). Hay tres excepciones, explicadas abajo: la pose «Drawing», que no está en el zip, los Kodees de las tarjetas de la portada, reencuadrados, y el Kodee de cada alumno. Como piden las [normas de la Kotlin Foundation](https://kotlinfoundation.org/guidelines/):
+**Kodee**, la mascota de Kotlin, es de JetBrains. Usamos sus archivos oficiales tal cual, sin redibujarlos, recolorearlos ni recortarlos, sacados de los [recursos de marca de Kotlin](https://kotlinlang.org/docs/kotlin-brand-assets.html#kotlin-mascot) (`kotlin_mascot_2.zip`, #197). Hay cuatro excepciones, explicadas abajo: la pose «Drawing», que no está en el zip, los Kodees de las tarjetas de la portada, reencuadrados, los de «¿Cómo te ha ido?», reescalados, y el Kodee de cada alumno. Como piden las [normas de la Kotlin Foundation](https://kotlinfoundation.org/guidelines/):
 
 > Kodee by JetBrains s.r.o. is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 La pose «Drawing» está adaptada de la lámina de emociones del post [«The Kotlin Mascot Returns»](https://blog.jetbrains.com/kotlin/2023/04/the-kotlin-mascot-returns/) (recortada y sin el fondo negro, #212).
 
 Los Kodees de las tarjetas «alumno», «profe» y «familia» de la portada (#243) son las poses oficiales «Jumping», «Greeting» y «Sharing» del zip (`Digital/SVG`), dibujadas a la misma escala. Solo les hemos cambiado el encuadre (el `viewBox` del SVG): el mismo cuadrado para las tres, centrado en cada figura y con los pies a la misma altura. El dibujo no se toca.
+
+Los seis Kodees de «¿Cómo te ha ido?» (#244) son poses oficiales del zip:
+- «Electrified», «Welcoming», «Lost» y «Angry», de los emojis (`Digital/Emoji/png`);
+- el Kodee de pie (`Kodee-regular-156px-more.svg`);
+- «Relaxing», de `Kodee-states.svg`.
+
+Para que se vean del mismo tamaño, cada una está escalada para que la cara negra mida lo mismo, centrada y con los pies a la misma altura, en un lienzo transparente de 256 × 256 (WebP sin pérdida). El dibujo y los colores no se tocan.
 
 El Kodee de cada alumno (los «alumnitos», #214) está adaptado con permiso de JetBrains: es el Kodee oficial de pie (`Kodee-regular-156px-more.svg`), con el morado del cuerpo cambiado por el color que elige cada alumno. Los disfraces de los alumnitos (sombreros, cosas para el cuello, zapatos y cosas para la mano, #215) están generados con IA (Codex) a partir de nuestra plantilla (`public/alumnitos/plantilla-anclas.svg`).

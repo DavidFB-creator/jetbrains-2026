@@ -1,9 +1,9 @@
 // Kodee, the Kotlin mascot (#197), from the official files of JetBrains (kotlin_mascot_2.zip,
 // https://kotlinlang.org/docs/kotlin-brand-assets.html#kotlin-mascot), copied to public/kodee/
 // unchanged: no redrawing, no recoloring, no cropping (the PNGs as lossless WebP, with the same
-// pixels). Two exceptions, below: «Drawing» and the home page's cards, reframed. It only keeps
-// someone company: no points, badges or comparisons. Decorative: the text next to it already says
-// what is going on.
+// pixels). Three exceptions, below: «Drawing», the home page's cards (reframed) and the six of
+// «¿Cómo te ha ido?» (rescaled). It only keeps someone company: no points, badges or comparisons.
+// Decorative: the text next to it already says what is going on.
 
 /** Each pose and its official file. `quieto`: a still image for «reduce motion» (the animated GIFs). */
 const POSES = {
@@ -28,6 +28,15 @@ const POSES = {
   "enamorado-1": { src: "/kodee/enamorado-1.svg" }, // In love
   "enamorado-2": { src: "/kodee/enamorado-2.webp" }, // In love (loving)
   corazon: { src: "/kodee/corazon.svg" }, // Heart (sharing)
+  // «¿Cómo te ha ido?» (#244): six official poses of the zip on one scale. Each one is scaled so
+  // that Kodee's black face has the same size, centred, with its feet on the same line, on a
+  // transparent 256 × 256 canvas, as lossless WebP. The drawings and colours are untouched.
+  "animo-genial": { src: "/kodee/animo-genial.webp" }, // Electrified (emoji)
+  "animo-bien": { src: "/kodee/animo-bien.webp" }, // Welcoming (emoji)
+  "animo-normal": { src: "/kodee/animo-normal.webp" }, // Kodee standing (regular, 156 px and more)
+  "animo-perdido": { src: "/kodee/animo-perdido.webp" }, // Lost (emoji)
+  "animo-frustrado": { src: "/kodee/animo-frustrado.webp" }, // Angry (emoji)
+  "animo-cansado": { src: "/kodee/animo-cansado.webp" }, // Relaxing (states sheet)
   // Drawing (#212): not in the zip. Adapted from the emotions sheet of JetBrains' post «The Kotlin
   // Mascot Returns»: cropped and without the black background, colours untouched (see the README).
   // 276 × 258 px, bigger than any size here, so it is never shown enlarged.
