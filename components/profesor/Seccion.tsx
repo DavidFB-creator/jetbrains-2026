@@ -119,4 +119,5 @@ function BotonAyuda({ id, abierta, onToggle }: { id: string; abierta: boolean; o
 }
 
 /** «(3)» after a heading. */
-export const Cuenta = ({ n }: { n: number }) => <span className="font-normal tabular-nums text-zinc-600">({n})</span>;
+// ml-1 on top of the space: next to a bold, tight title, a bare space looked glued to it.
+export const Cuenta = ({ n }: { n: number }) => <span className="ml-1 font-normal tracking-normal tabular-nums text-zinc-600">({n})</span>;
