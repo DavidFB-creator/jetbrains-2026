@@ -96,7 +96,7 @@ export function ListaMensajes({
   }
 
   return (
-    <section aria-labelledby={titleId} className={ISLA}>
+    <section aria-labelledby={titleId} className={`${ISLA} flex min-h-0 flex-1 flex-col`}>
       <header className={CABECERA_ISLA}>
         <h2 id={titleId} className={TITULO_ISLA}>
           {t("profesor.tutorias.bandeja.titulo")}
@@ -123,8 +123,8 @@ export function ListaMensajes({
               {t("profesor.tutorias.bandeja.sinConexion")}
             </p>
           )}
-          <div className="md:grid md:h-[38rem] md:grid-cols-[minmax(16rem,22rem)_1fr]">
-            <ul aria-label={t("profesor.tutorias.bandeja.conversaciones")} className="divide-y divide-zinc-200 overflow-y-auto md:border-r md:border-zinc-200">
+          <div className="flex min-h-0 flex-1 flex-col md:grid md:grid-cols-[minmax(16rem,22rem)_1fr] md:grid-rows-1">
+            <ul aria-label={t("profesor.tutorias.bandeja.conversaciones")} className="min-h-0 flex-1 divide-y divide-zinc-200 overflow-y-auto md:border-r md:border-zinc-200">
               {list.map((c) => (
                 <li key={c.key}>
                   <FilaConversacion
@@ -291,7 +291,7 @@ function Conversacion({
   return (
     <section
       aria-labelledby={titleId}
-      className="flex min-h-0 flex-col bg-white max-md:fixed max-md:inset-0 max-md:z-40"
+      className="flex min-h-0 flex-col bg-white max-md:fixed max-md:inset-0 max-md:z-40 md:h-full"
     >
       <header className="flex items-center gap-3 border-b border-zinc-200 px-3 py-2.5 md:px-5">
         <button
@@ -305,8 +305,10 @@ function Conversacion({
           {name}
         </h3>
       </header>
-      <ChatLog burbujas={burbujas} vacio={null} className="min-h-0 flex-1 bg-zinc-50 px-3 py-4 md:px-5" />
-      <div className="px-3 pb-3 md:px-5">
+      {/* #330: the bubbles from the bottom up, like any messaging app (few messages do not float at
+          the top), and the box always at the bottom, outside the scroll. */}
+      <ChatLog burbujas={burbujas} vacio={null} className="min-h-0 flex-1 px-3 py-4 md:px-5 [&>:first-child]:mt-auto" />
+      <div className="shrink-0 px-3 pb-3 md:px-5">
         <ChatCaja
           id={boxId}
           etiqueta={t("profesor.tutorias.bandeja.respuestaPara", { nombre: name })}
