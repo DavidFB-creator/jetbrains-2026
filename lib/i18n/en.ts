@@ -108,6 +108,8 @@ export const en: Diccionario = {
       titulo: `Your exercises - ${NOMBRE_APP}`,
     },
     api: {
+      nombreNoExiste: "There is no student with that name in the class.",
+      nombreRepetido: "More than one student has that name: type it in full.",
       sinSesion: "We can't find your session. Sign in again with your name.",
       sesionInvalida: "Your student session isn't valid. Sign in again with your name.",
       hayQueEntrar: "You need to sign in as a student.",

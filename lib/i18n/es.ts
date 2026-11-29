@@ -108,6 +108,8 @@ export const es: Diccionario = {
       titulo: `Tus ejercicios - ${NOMBRE_APP}`,
     },
     api: {
+      nombreNoExiste: "No hay ningún alumno con ese nombre en la clase.",
+      nombreRepetido: "Hay más de un alumno con ese nombre: escríbelo entero.",
       sinSesion: "No encontramos tu sesión. Vuelve a entrar con tu nombre.",
       sesionInvalida: "Tu sesión no es válida. Vuelve a entrar con tu nombre.",
       hayQueEntrar: "Tienes que entrar como alumno.",
