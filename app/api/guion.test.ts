@@ -44,12 +44,12 @@ const MINUTE = 60_000;
 // Simulated OpenAI. The Diagnosticador answers by exercise; the Tutor always asks back.
 const create = vi.fn(async (body: { input?: unknown; text?: { format?: { name?: string } } }) => {
   if (body.text?.format?.name === "diagnosis") {
-    const suma = String(body.input).includes("La hucha de diez días");
+    const suma = String(body.input).includes("Las oes del cocodrilo");
     return {
       output_text: JSON.stringify(
         suma
           ? { category: "accumulator_reset", confidence: 0.85, evidence: "El alumno pone total = 0 dentro del bucle." }
-          : { category: "range_includes_end", confidence: 0.9, evidence: "El alumno usa range(1, 5) y espera llegar al 5." },
+          : { category: "range_includes_end", confidence: 0.9, evidence: "El alumno usa range(1, 5) y espera 5 peldaños." },
       ),
     };
   }
