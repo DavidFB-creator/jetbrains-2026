@@ -1,5 +1,7 @@
 # Carga: muchos alumnos pulsan «Comprobar» a la vez
 
+> **Nota (#260):** estas mediciones se hicieron con los ejercicios anteriores (la cuenta del 1 al 5, la cuenta atrás del cohete, la hucha…). Desde la #260 los 8 ejercicios tienen otro programa, con los mismos errores típicos. La carga no se ha vuelto a medir: cada intento es una llamada al Diagnosticador, igual que antes.
+
 - Fecha: 2026-11-28
 - Modelo: `gpt-5.6-luna` · esfuerzo `low`
 - Servidor: `next start` (build de producción) en http://localhost:3088, con su propia base de datos

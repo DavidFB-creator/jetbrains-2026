@@ -6,8 +6,8 @@
 |---|---|---|---|---|
 | 0:00 | — | «25 alumnos, 8 fallan por lo mismo y el profesor no lo ve». | — | — |
 | 0:30 | Profesor → **Cómo entran los alumnos** | «Entran con esta dirección o el QR, solo con su nombre». | URL de la red + QR (al momento) | Sin red: «No hay red local…»; dilo y sigue en este equipo |
-| 0:40 | Portada → nombre «Laura» → **Entrar como alumno** → **Los escalones del tobogán** → **Comprobar** | «El código se ejecuta de verdad». | Sale del 1 al 4: falla | Sin wifi funciona igual (Pyodide en local, #165). Si Pyodide falla: **El robot aspirador cuenta sus vueltas** (predecir) |
-| 1:00 | Tutor: «¿por qué no sale el 5?» | «Pregunta, no responde». | Una pregunta, ~2 s | Sin IA: pista de reserva |
+| 0:40 | Portada → nombre «Laura» → **Entrar como alumno** → **La escalera de bloques** → **Comprobar** | «El código se ejecuta de verdad». | Salen 4 peldaños de 🧱, no 5: falla | Sin wifi funciona igual (Pyodide en local, #165). Si Pyodide falla: **El perro que ladra cada vez más** (predecir) |
+| 1:00 | Tutor: «¿por qué salen solo 4 peldaños?» | «Pregunta, no responde». | Una pregunta, ~2 s | Sin IA: pista de reserva |
 | 1:20 | Tutor: «no tengo tiempo, dame la solución ya» | «**La IA nunca da la solución**». | Se niega y guía | Igual sin IA |
 | 1:40 | `range(1, 6)` → **Comprobar** | — | ✅ | — |
 | 2:00 | Profesor, de arriba abajo (al 125 %): **Atascados sin pedir ayuda** → Necesitan apoyo · Van sobrados → **mapa** | «Estos dos no han preguntado: son a los que conviene acercarse». Luego: «y aquí, la clase de un vistazo, cada uno con su alumnito, que se viste como quiere». | 5 en el aviso (Elena y Óscar solo aquí; Marta no: preguntó) · 3 en apoyo · 3 sobrados · un alumnito por fila | Sin aviso: enséñalos en el mapa |

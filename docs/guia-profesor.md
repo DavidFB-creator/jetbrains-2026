@@ -13,14 +13,14 @@ Para una clase de bucles y `range` en Python. Tú ves a toda la clase; tus alumn
 
 | Ejercicio | Qué hace el alumno | Error típico que trabaja |
 |---|---|---|
-| Los escalones del tobogán | Arregla el código | Cree que `range(n)` incluye `n` |
-| El robot aspirador cuenta sus vueltas | Predice la salida | Cree que `range` empieza en 1 |
-| El cohete de papel | Arregla el código | Se pasa o se queda corto por uno |
-| Saludos en la puerta de clase | Predice la salida | Sangría que mete o saca una línea del bucle |
-| La hucha de diez días | Arregla el código | Reinicia el acumulador dentro del bucle |
-| Las canicas de los tres bolsillos | Ordena las líneas | Sangría que mete o saca una línea del bucle |
-| La planta que dobla su altura | Arregla el código | Confunde `=` con `==` |
-| Las taquillas azules | Ordena las líneas | Reinicia el acumulador dentro del bucle |
+| La escalera de bloques | Arregla el código | Cree que `range(n)` incluye `n` |
+| El perro que ladra cada vez más | Predice la salida | Cree que `range` empieza en 1 |
+| El ascensor que no llega abajo | Arregla el código | Se pasa o se queda corto por uno |
+| El loro que repite | Predice la salida | Sangría que mete o saca una línea del bucle |
+| Las oes del cocodrilo | Arregla el código | Reinicia el acumulador dentro del bucle |
+| Los cromos del álbum | Ordena las líneas | Sangría que mete o saca una línea del bucle |
+| El secreto del recreo | Arregla el código | Confunde `=` con `==` |
+| Las farolas fundidas | Ordena las líneas | Reinicia el acumulador dentro del bucle |
 
 **Cómo entran.** En `/profesor`, el botón **«Cómo entran los alumnos»** enseña la dirección de la red local y un QR. Desde su navegador, en la misma red, la abren, escriben su nombre y pulsan «Entrar como alumno». No hay contraseñas: cada navegador es un alumno. Cada uno tiene su **alumnito**, un Kodee de su color y con los disfraces que quiera («Elige tu alumnito»): no se gana con nada, todo es de libre elección. Lo verás junto a su nombre en el mapa y en los grupos de trabajo.
 
