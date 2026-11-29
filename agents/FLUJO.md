@@ -123,7 +123,7 @@ export type CellState = "not_started" | "in_progress" | "stuck" | "solved";
 | `office_hours` | `id`, `weekday` (1–7, lunes = 1), `start` y `end` (`"HH:MM"`, `start < end`), `createdAt` (#198) |
 | `messages` | `id`, `studentId`, `from` (columna `sender`: `alumno` · `familia`), `body` (1–500), `createdAt`, `readAt`, `reply` (1–1000) y `repliedAt` (nullable) (#198) |
 | `whiteboards` | Una fila (`id` 1): `strokes` (JSON validado), `shared` y `updatedAt` (#201) |
-| `mood_checkins` | `id`, `studentId`, `mood` (`genial` · `bien` · `normal` · `perdido` · `frustrado` · `cansado`), `note` (nullable, ≤140), `createdAt`. Una nueva en 30 min reemplaza a la anterior (#218) |
+| `mood_checkins` | `id`, `studentId`, `mood` (`genial` · `bien` · `normal` · `perdido` · `frustrado` · `cansado`), `note` (nullable, ≤140), `createdAt`, `exerciseId` (nullable: null en las filas de antes de #237). Una por alumno y ejercicio: volver a contestar el mismo ejercicio la reemplaza (#218, #237) |
 | `raised_hands` | `id`, `studentId`, `createdAt`, `loweredAt` (nullable). Caduca sola a los 30 min (#219) |
 | `class_diary` | `id`, `text` (1–200), la imagen PNG (≤1 MB), `createdAt` (#216) |
 
@@ -170,8 +170,8 @@ Pantallas: `/` (nombre y elegir alumno o profesor), `/alumno` y `/profesor`. No 
 | `GET /api/pizarra` | (nada) | `{ shared: false }` (**sin los trazos**) o `{ shared: true, updatedAt, strokes }`; `304` con `If-None-Match` | alumno (#201) |
 | `GET` / `PUT /api/alumno/apariencia` | `PUT`: `{ appearance }` | `{ appearance }` del alumno de la cookie (o la de por defecto, estable); solo ids del catálogo, sin más campos (`400`) | core (#214) |
 | `GET /api/clase/grupos-trabajo?semilla=N` | (nada) | `{ seed, groups: [{ members: [{ id, name, appearance }], exercise, note }] }`. `note` es **solo para el profe**: nunca se proyecta ni se copia | profesor (#217) |
-| `POST /api/animo` | `{ mood, note? }` | `{ mood, note, createdAt }` (alumno; reemplaza en 30 min) | profesor (#218) |
-| `GET /api/animo` | (nada) | `{ mood: { mood, note, createdAt } \| null }`: solo el suyo | profesor (#218) |
+| `POST /api/animo` | `{ exerciseId, mood, note? }` | `{ exerciseId, mood, note, createdAt }` (alumno; sin `exerciseId` o con uno que no existe, 400; sin un intento correcto de ese ejercicio, **409** «Primero resuelve el ejercicio.»; el mismo ejercicio otra vez reemplaza) | profesor (#218, #237) |
+| `GET /api/animo` | `?exerciseId=…` (opcional) | `{ mood: { mood, note, createdAt } \| null }`: solo el suyo; con `exerciseId`, su respuesta a ese ejercicio; sin él, la última de las 2 últimas horas | profesor (#218, #237) |
 | `GET /api/clase/animo` | (nada) | `{ resumen: { genial: n, …, cansado: n }, alumnos: [{ id, name, mood, note, createdAt }] }` de las últimas 2 h. **En modo proyector, solo el resumen** | profesor (#218) |
 | `POST /api/mano` | `{ raised }` | `{ raised, since }`: solo la suya, sin duplicados | profesor (#219) |
 | `GET /api/mano` | (nada) | `{ raised, since }` | profesor (#219) |

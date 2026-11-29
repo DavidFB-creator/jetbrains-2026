@@ -18,12 +18,13 @@ export const MOODS: Record<MoodId, { label: string; pose: "bailando" | "contento
 
 /** The optional sentence: at most this many characters. */
 export const MOOD_NOTE_MAX = 140;
-/** A second answer within this time replaces the first one: at most 1 per student. */
-export const MOOD_REPLACE_MS = 30 * 60_000;
 /** The teacher sees the answers of this last stretch of time. */
 export const MOOD_WINDOW_MS = 2 * 60 * 60_000;
 
 export type MoodCheckin = { id: number; studentId: string; mood: MoodId; note: string | null; createdAt: Date };
+
+/** Answering needs a solved exercise (#237). */
+export const SOLVE_FIRST = "Primero resuelve el ejercicio.";
 export type ClassMoodStudent = { id: string; name: string; mood: MoodId; note: string | null; createdAt: Date };
 export type ClassMood = { resumen: Record<MoodId, number>; alumnos: ClassMoodStudent[] };
 

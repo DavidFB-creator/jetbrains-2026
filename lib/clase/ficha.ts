@@ -44,7 +44,8 @@ export type StudentFile = {
   /** «¿Cómo os ha ido?» (#218): their latest answers, the newest first. Added by getStudentFile. */
   moods?: FileMood[];
 };
-export type FileMood = { mood: MoodId; note: string | null; createdAt: Date };
+/** `exercise`: the title of the exercise it answers (#237), or null for the old general answers. */
+export type FileMood = { mood: MoodId; note: string | null; createdAt: Date; exercise: string | null };
 
 export const OTHER_NAME = "Otro error (fuera de la lista)";
 

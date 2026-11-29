@@ -2,7 +2,8 @@
  * The class «in motion» in the demo (#223). After the simulated class and the families,
  * demo:preparar leaves:
  *
- * - 3 answers to «¿Cómo os ha ido?» (#218), one «Perdido»: Marta Soler, stuck in «La hucha de diez días»;
+ * - 3 answers to «¿Cómo te ha ido?» (#218), one «Perdido»: Marta Soler, stuck in «La hucha de diez días».
+ *   Since #237 each one goes after an exercise that student has solved (the first one in the map);
  * - 1 raised hand (#219): Elena Rubio, one of those «Atascados sin pedir ayuda»;
  * - 1 entry in the class diary (#216), with the whiteboard of scripts/demo-pizarra.png.
  *
@@ -13,7 +14,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 export const MOODS = [
-  { name: "Marta Soler", mood: "perdido", note: "Me sale la palabra «total» y no sé por qué" },
+  { name: "Marta Soler", mood: "perdido", note: "Me ha salido, pero no sé muy bien por qué" },
   { name: "Gael García", mood: "bien", note: null },
   { name: "Lucía Martín", mood: "genial", note: "¡Ya entiendo el range!" },
 ] as const;
@@ -56,7 +57,10 @@ export async function prepareLiveClass(base: string, teacher: Record<string, str
     return res;
   }
 
-  const { students } = (await (await call("Alumnos", "/api/clase/mapa", { headers: teacher })).json()) as { students: { id: string; name: string }[] };
+  const { students, cells } = (await (await call("Alumnos", "/api/clase/mapa", { headers: teacher })).json()) as {
+    students: { id: string; name: string }[];
+    cells: { studentId: string; exerciseId: string; state: string }[];
+  };
   const idOf = (name: string) => {
     const student = students.find((s) => s.name === name);
     if (!student) throw new Error(`No encuentro a ${name} en la clase: ¿ha terminado el seed?`);
@@ -65,7 +69,14 @@ export async function prepareLiveClass(base: string, teacher: Record<string, str
   const asStudent = (name: string) => ({ ...json, cookie: `studentId=${idOf(name)}` });
 
   for (const m of MOODS) {
-    await call(`Ánimo de ${m.name}`, "/api/animo", { method: "POST", headers: asStudent(m.name), body: JSON.stringify({ mood: m.mood, note: m.note }) });
+    // #237: the answer goes after an exercise they have solved.
+    const solved = cells.find((c) => c.studentId === idOf(m.name) && c.state === "solved");
+    if (!solved) throw new Error(`${m.name} no ha resuelto ningún ejercicio: no puede contestar «¿Cómo te ha ido?»`);
+    await call(`Ánimo de ${m.name}`, "/api/animo", {
+      method: "POST",
+      headers: asStudent(m.name),
+      body: JSON.stringify({ exerciseId: solved.exerciseId, mood: m.mood, note: m.note }),
+    });
   }
   await call(`Mano de ${HAND_STUDENT}`, "/api/mano", { method: "POST", headers: asStudent(HAND_STUDENT), body: JSON.stringify({ raised: true }) });
   await call("Entrada del diario", "/api/clase/diario", {

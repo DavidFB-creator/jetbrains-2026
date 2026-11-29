@@ -65,7 +65,11 @@ export async function getStudentFile(studentId: string): Promise<StudentFile | n
     marks,
     now: new Date(), // read after connection(): only at request time
   });
-  return { ...file, moods };
+  const titleOf = new Map(exercises.map((e) => [e.id, e.title]));
+  return {
+    ...file,
+    moods: moods.map(({ exerciseId, ...m }) => ({ ...m, exercise: exerciseId ? (titleOf.get(exerciseId) ?? null) : null })),
+  };
 }
 
 /**
