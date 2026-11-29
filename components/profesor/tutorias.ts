@@ -150,7 +150,8 @@ export function conversations(messages: readonly InboxMessage[]): Conversation[]
       const sorted = [...list].sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id - b.id);
       const said = sorted.flatMap((m) => [
         { text: m.body, mine: false, at: m.createdAt },
-        ...(m.reply !== null ? [{ text: m.reply, mine: true, at: m.repliedAt ?? m.createdAt }] : []),
+        // A reply can hold several answers (joinReply): the list shows the last one.
+        ...(m.reply !== null ? [{ text: m.reply.split("\n\n").at(-1)!, mine: true, at: m.repliedAt ?? m.createdAt }] : []),
       ]);
       const last = said.reduce((a, b) => (b.at >= a.at ? b : a));
       const { studentId, studentName, from } = sorted[0];

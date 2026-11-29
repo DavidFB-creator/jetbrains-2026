@@ -107,6 +107,9 @@ describe("bandeja de tutorías (#199)", () => {
     expect(replyTarget(answered)).toEqual({ id: 1, base: "Hola", room: 994 });
     expect(joinReply("Hola", "  Y otra cosa ")).toBe("Hola\n\nY otra cosa");
     expect(joinReply(null, " Hola ")).toBe("Hola");
+    // The list shows the last answer, not the first one.
+    const [twice] = conversations([message({ id: 1, reply: joinReply("Hola", "Y otra cosa"), repliedAt: "2026-11-30T15:06:00.000Z" })]);
+    expect(twice.last).toEqual({ text: "Y otra cosa", mine: true, at: "2026-11-30T15:06:00.000Z" });
   });
 
   it("si no carga, lo dice (y reintenta)", () => {
