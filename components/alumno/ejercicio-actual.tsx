@@ -19,17 +19,37 @@ type Props = {
   pendingPrediction: string | null;
   /** How many exercises the student has solved, for Kodee on a correct answer (#197). */
   solvedCount?: number;
+  /** A reto of the bank (#262): not one of the class, so it has no number in the list. */
+  extra?: boolean;
 };
 
 /** The current exercise: what kind it is, its statement and the part the student works on. */
-export function EjercicioActual({ exercise, position, total, solved, nextExerciseId, pendingPrediction, solvedCount = 0 }: Props) {
+export function EjercicioActual({
+  exercise,
+  position,
+  total,
+  solved,
+  nextExerciseId,
+  pendingPrediction,
+  solvedCount = 0,
+  extra = false,
+}: Props) {
   const tipo = TIPOS[exercise.type];
-  const kodeeAcierto = poseAcierto({ solvedBefore: solvedCount, total, alreadySolved: solved, othersLeft: nextExerciseId !== null });
+  // A reto of the bank does not move the class's count: Kodee is just Happy, no milestones.
+  const kodeeAcierto = extra
+    ? "contento"
+    : poseAcierto({ solvedBefore: solvedCount, total, alreadySolved: solved, othersLeft: nextExerciseId !== null });
   // Coming back to a solved exercise: say so, next to its kind (the list only shows a tick).
   const resuelto = solved && (
     <p className={`${ETIQUETA} text-xs ${TONO.exito}`}>
       <IconoCheck className="size-3.5" />
       Ya lo resolviste
+    </p>
+  );
+  // A reto of the bank: said with a label instead of «03 de 08», which only counts the class's.
+  const reto = extra && (
+    <p className={`${ETIQUETA} bg-zinc-100 text-zinc-700 ring-1 ring-zinc-200`}>
+      Reto extra
     </p>
   );
   return (
@@ -41,6 +61,7 @@ export function EjercicioActual({ exercise, position, total, solved, nextExercis
           <tipo.Icon className="size-3.5" />
           {tipo.label}
         </p>
+        {reto}
         {resuelto}
       </div>
       <div className="flex flex-col gap-3 p-4 sm:gap-5 sm:p-6">
@@ -50,9 +71,10 @@ export function EjercicioActual({ exercise, position, total, solved, nextExercis
               <tipo.Icon className="size-3.5" />
               {tipo.label}
             </p>
+            {reto}
             {resuelto}
           </div>
-          <p className={`${CODIGO} text-sm font-semibold tabular-nums`}>
+          <p className={`${CODIGO} text-sm font-semibold tabular-nums ${extra ? "hidden" : ""}`}>
             <span className="sr-only">Ejercicio {position} de {total}</span>
             <span aria-hidden>{String(position).padStart(2, "0")}</span>
             <span aria-hidden className="text-zinc-600">
@@ -62,7 +84,7 @@ export function EjercicioActual({ exercise, position, total, solved, nextExercis
         </div>
         <header className="flex items-start gap-4">
           {/* The number, big and in the code font: where you are in the class at a glance (from sm). */}
-          <p className={`${CODIGO} shrink-0 pt-0.5 leading-none tabular-nums max-sm:hidden`}>
+          <p className={`${CODIGO} shrink-0 pt-0.5 leading-none tabular-nums max-sm:hidden ${extra ? "hidden" : ""}`}>
             <span className="sr-only">Ejercicio {position} de {total}</span>
             <span aria-hidden className={`text-4xl font-semibold tracking-tight sm:text-5xl ${tipo.numero}`}>
               {String(position).padStart(2, "0")}
