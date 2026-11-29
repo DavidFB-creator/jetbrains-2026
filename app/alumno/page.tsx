@@ -99,7 +99,9 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
               exercises={exercises.map(({ id, title, type }) => ({ id, title, type, solved: solvedIds.has(id) }))}
             />
             <Progreso exercises={exercises} solvedIds={solvedIds} currentId={current?.id ?? null} />
-            <NoSoy name={student.name} className="hidden md:inline" />
+            {/* Up to 1280 px the bar is full (the projector is 1024): «No soy yo», short. */}
+            <NoSoy name={student.name} className="hidden md:inline xl:hidden" corto />
+            <NoSoy name={student.name} className="hidden xl:inline" />
             <BotonTema />
           </div>
         </div>
@@ -194,7 +196,7 @@ function Progreso({
   const solved = exercises.filter((exercise) => solvedIds.has(exercise.id)).length;
   const total = exercises.length;
   return (
-    <div className="hidden items-center gap-3 md:flex md:w-52 lg:w-64 2xl:w-[26rem]">
+    <div className="hidden items-center gap-3 md:flex md:w-40 lg:w-44 xl:w-64 2xl:w-[26rem]">
       <div
         role="progressbar"
         aria-label="Ejercicios resueltos"

@@ -27,10 +27,10 @@ export function EscribeAlProfe({ quien, aviso }: { quien: string; aviso?: string
         type="button"
         aria-haspopup="dialog"
         onClick={abrir}
-        className={`relative inline-flex size-8 shrink-0 items-center justify-center gap-1.5 rounded-md text-sm text-zinc-300 hover:bg-white/10 hover:text-white md:size-auto md:px-2 md:py-1.5 ${FOCO_SOBRE_BARRA}`}
+        className={`relative inline-flex size-8 shrink-0 items-center justify-center gap-1.5 rounded-md text-sm text-zinc-300 hover:bg-white/10 hover:text-white xl:size-auto xl:px-2 xl:py-1.5 ${FOCO_SOBRE_BARRA}`}
       >
         <IconoSobre className="size-4" />
-        <span className="max-md:sr-only">Escribe al profe</span>
+        <span className="max-xl:sr-only">Escribe al profe</span>
         {nuevas > 0 && (
           <>
             <span aria-hidden className="absolute top-1 right-1 size-2 rounded-full bg-emerald-400 ring-2 ring-[#111216]" />
