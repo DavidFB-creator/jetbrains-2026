@@ -127,6 +127,17 @@ export type CellState = "not_started" | "in_progress" | "stuck" | "solved";
 | `raised_hands` | `id`, `studentId`, `createdAt`, `loweredAt` (nullable). Caduca sola a los 30 min (#219) |
 | `class_diary` | `id`, `text` (1–200), la imagen PNG (≤1 MB), `createdAt` (#216) |
 
+#### Arrancar la app y la clase de demo (#321)
+
+- `npm run dev` y `npm start` preparan la base de datos solos (`predev`/`prestart` → `scripts/preparar.ts`): bajan Pyodide, aplican el esquema con `drizzle-kit push` y, si no hay alumnos, cargan una de las 5 clases simuladas de `lib/seed/clases/` con las fechas movidas a ahora. Si ya hay alumnos, no tocan nada: lo que hagas se queda.
+- **Desarrollo:** `npm run dev`. **Producción (y la demo):** `npm run build && npm start`. Los dos cargan la clase ficticia si la base está vacía; solo `CLASE_DEMO=0` arranca sin ella.
+- Para probar tu cambio con datos, **arranca con `npm run dev`**. Si necesitas otra clase o la base se ha quedado rara: `npm run clase:nueva`. Para una base vacía: `CLASE_DEMO=0 npm run dev`.
+- `demo:preparar` y `demo:parar` ya no existen. No los uses ni los cites.
+- **Esquema:** como `drizzle-kit push` corre en cada arranque, solo **añade** tablas o columnas (nullable o con valor por defecto). No renombres ni borres columnas: el arranque fallaría o se pararía a preguntar. Si de verdad hace falta, dilo en la PR y espera al revisor.
+- **Fechas nuevas:** siempre `integer(..., { mode: "timestamp_ms" })`. Así `scripts/clases.ts` las mueve a ahora al cargar una clase. Nunca guardes fechas dentro de columnas JSON: no se moverían.
+- Si cambias el esquema o los ejercicios, las clases de `lib/seed/clases/` se quedan viejas. **No ejecutes** `npm run clases:generar` (gasta IA). Pon en la PR «hay que regenerar las clases» y lo hace una persona.
+- El smoke de la CI arranca con `npx next start` directamente, sin estos hooks y con una base vacía. No dependas de la clase de demo en `scripts/smoke.ts`.
+
 ### Rutas
 
 Pantallas: `/` (nombre y elegir alumno o profesor), `/alumno` y `/profesor`. No hay login: el alumno se identifica con la cookie `studentId`.
@@ -183,7 +194,7 @@ Pantallas: `/` (nombre y elegir alumno o profesor), `/alumno` y `/profesor`. No 
 | `GET /api/familia/diario` | (nada) | `{ entries: [{ id, text, createdAt, imageUrl }] }`: las 10 últimas, **sin nombres de alumnos** | core (#216) |
 
 - **El diagnóstico nunca va al navegador del alumno**, porque nombrar su error es media solución. `POST /api/intento` lo calcula y lo guarda en `diagnoses` cuando el intento falla, y lo leen el profesor (`/api/clase/grupos`) y el Tutor, en el servidor.
-- **Código de profesor (#159):** `/profesor/**` y `/api/clase/**` piden la cookie `profesor` o la cabecera `x-profesor-codigo` (la usan los scripts). Sin ella, las páginas redirigen a `/profesor/entrar?siguiente=…` y la API responde `401`. El código sale de `PROFESOR_CODIGO` en `.env.local` o lo genera el servidor; `demo:preparar` lo imprime. Las rutas del alumno y `/api/salud` no lo piden.
+- **Código de profesor (#159):** `/profesor/**` y `/api/clase/**` piden la cookie `profesor` o la cabecera `x-profesor-codigo` (la usan los scripts). Sin ella, las páginas redirigen a `/profesor/entrar?siguiente=…` y la API responde `401`. El código sale de `PROFESOR_CODIGO` en `.env.local` o lo genera el servidor; con `MODO_DEMO` activo (por defecto, salvo `MODO_DEMO=0`) el profesor entra sin código. Las rutas del alumno y `/api/salud` no lo piden.
 - **Familias (#198):** `/familia/**` y `/api/familia/**` piden la cookie `familia` (firmada, y se comprueba contra la base de datos en cada ruta: revocar el código la invalida), salvo `/familia/entrar` y `POST /api/familia/entrar`. Los mensajes y las respuestas se guardan en bruto: muéstralos siempre como texto plano.
 - `GET /api/salud` es un informe para preparar la demo: responde siempre `200`, y `ok: false` dice qué pieza falla. Nunca incluye la clave; `ia.responde`, `ia.ms` e `ia.pista` solo salen con `?ia=1`.
 - `400` si el cuerpo no es válido (se valida con Zod).
