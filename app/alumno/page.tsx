@@ -124,7 +124,9 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
       <ManoFlotante />
       <AvisoPizarra />
 
-      <div className="mx-auto w-full max-w-7xl flex-1 px-4 pt-4 pb-24 sm:px-6 sm:pt-6">
+      {/* Room at the bottom for the floating hand (bottom right, #301): below xl the Tutor is the last
+          thing on the page, and its «Envia» must end above the hand and its first-time bubble. */}
+      <div className="mx-auto w-full max-w-7xl flex-1 px-4 pt-4 pb-40 sm:px-6 sm:pt-6 xl:pb-24">
         {exercises.length === 0 ? (
           <section className={`${ISLA} p-8 text-center`}>
             <h2 className="text-lg font-bold">{t("alumno.vacio.titulo")}</h2>
@@ -132,7 +134,9 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
           </section>
         ) : (
           <div className="flex flex-col gap-3 sm:gap-4 md:flex-row">
-            <aside className="md:w-60 md:shrink-0">
+            {/* #301: in view while the student scrolls down the exercise, like the Tutor. On a phone it
+                stays folded on top, as before. Taller than the screen (projector), it scrolls inside. */}
+            <aside className="md:sticky md:top-4 md:max-h-[calc(100dvh-2rem)] md:w-60 md:shrink-0 md:self-start md:overflow-y-auto">
               <ListaEjercicios exercises={publicExercises} solvedIds={solvedIds} currentId={current?.id ?? null} t={t} />
             </aside>
             {/* The Tutor is a third column only when it fits; below that it goes under the exercise. */}
@@ -174,7 +178,9 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
                 )}
               </section>
               {current && (
-                <aside className="xl:sticky xl:top-4 xl:w-[22rem] xl:shrink-0 xl:self-start">
+                <aside className="xl:sticky xl:top-4 xl:w-[22rem] xl:shrink-0 xl:self-start xl:[&>*]:max-h-[min(38rem,calc(100dvh-7.5rem))]">
+                  {/* The Tutor never reaches the floating hand (bottom right, #301): at most the screen
+                      minus the hand's 7.5rem, so «Escriu aquí» and «Envia» stay clear of it. */}
                   {/* `key`: a new conversation for each exercise. */}
                   <TutorChat
                     key={current.id}
