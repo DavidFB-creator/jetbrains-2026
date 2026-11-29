@@ -6,14 +6,14 @@
 export const MOOD_IDS = ["genial", "bien", "normal", "perdido", "frustrado", "cansado"] as const;
 export type MoodId = (typeof MOOD_IDS)[number];
 
-/** Each option's label and its Kodee pose (components/ui/kodee.tsx). */
-export const MOODS: Record<MoodId, { label: string; pose: "bailando" | "contento" | "sentado" | "caminando" | "enfadado" | "relajado" }> = {
-  genial: { label: "Genial", pose: "bailando" },
-  bien: { label: "Bien", pose: "contento" },
-  normal: { label: "Normal", pose: "sentado" },
-  perdido: { label: "Perdido", pose: "caminando" },
-  frustrado: { label: "Frustrado", pose: "enfadado" },
-  cansado: { label: "Cansado", pose: "relajado" },
+/** Each option's label and its Kodee pose (components/ui/kodee.tsx): the 6 on one scale and framing (#244). */
+export const MOODS: Record<MoodId, { label: string; pose: `animo-${MoodId}` }> = {
+  genial: { label: "Genial", pose: "animo-genial" },
+  bien: { label: "Bien", pose: "animo-bien" },
+  normal: { label: "Normal", pose: "animo-normal" },
+  perdido: { label: "Perdido", pose: "animo-perdido" },
+  frustrado: { label: "Frustrado", pose: "animo-frustrado" },
+  cansado: { label: "Cansado", pose: "animo-cansado" },
 };
 
 /** The optional sentence: at most this many characters. */
