@@ -8,6 +8,11 @@ Además:
 - **Pizarra** (`/profesor/pizarra`): el profesor dibuja mientras explica y, si la comparte, la clase la ve en directo, solo para mirar (#201).
 - **Familias** (`/familia`): con un código o un QR del profesor, la familia ve lo que su hijo o hija ya ha entendido y en qué trabaja, con una idea para casa. Nunca ve a otros alumnos, notas ni diagnósticos (#198, #200; [guía para las familias](docs/guia-familias.md)).
 - **Tutorías**: alumnos y familias escriben al profesor dentro de su horario de tutorías, y él contesta desde su bandeja (#198, #199, #200).
+- **Alumnitos**: cada alumno tiene un Kodee propio que personaliza a su gusto; sale junto a su nombre en el mapa del profesor. No se gana con nada (#214).
+- **Grupos de trabajo**: el profesor reparte la clase en grupos que juntan a quien ya ha resuelto un ejercicio con quien tiene ese mismo error, sin señalar a nadie como «el experto» (#217).
+- **¿Cómo os ha ido?**: cada alumno dice cómo se siente con una emoción de Kodee y el profesor ve el ánimo de la clase, para saber a quién acercarse; sin medias ni comparaciones (#218).
+- **Manos levantadas y temporizador**: «Sacar a alguien» elige solo entre quienes levantan la mano, y un temporizador grande para el proyector (#219).
+- **Diario de clase**: el profesor manda la pizarra del día a las familias, sin nombres de alumnos (#216).
 - **Kodee**, la mascota de Kotlin, acompaña en algunos momentos (al entrar, mientras la IA prepara algo, al enviar un mensaje o al recibir una respuesta), sin puntos ni premios (#197, #203).
 
 <!-- Imagen: poned aquí una captura del panel del profesor (/profesor con la clase simulada). En el repositorio no hay ninguna todavía. -->
@@ -25,7 +30,7 @@ npm run demo:preparar          # base de datos, build, servidor, comprobación y
 Al acabar enseña las direcciones:
 - **Profesor:** http://localhost:3000/profesor. Pide un **código de profesor** de 6 cifras: lo imprime `demo:preparar` en esa misma línea («código de profesor: …»). Si quieres que sea siempre el mismo, añade `PROFESOR_CODIGO=<6 cifras>` a `.env.local` antes de preparar.
 - **Alumno:** http://localhost:3000/alumno (sin sesión, te lleva a la portada para poner un nombre)
-- **Familia:** la línea «Familia:», con un código de familia para Hugo Medina, el alumno del guion. La demo deja también un horario de tutorías abierto a esa hora y dos mensajes en la bandeja del profesor (#202).
+- **Familia:** la línea «Familia:», con un código de familia para Hugo Medina, el alumno del guion. La demo deja también un horario de tutorías abierto a esa hora y dos mensajes en la bandeja del profesor (#202), y 3 respuestas a «¿Cómo os ha ido?», una mano levantada y una entrada del diario de clase (#223).
 
 Para pararlo: `npm run demo:parar`. Para una clase de verdad, sin alumnos inventados: `npm run demo:preparar -- --clase` (ver la [guía del profesor](docs/guia-profesor.md)).
 

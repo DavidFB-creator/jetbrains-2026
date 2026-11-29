@@ -74,7 +74,7 @@ Una sección por cada criterio del enunciado (`vault/jetbrains-reto.md`, «Judgi
 
 > «Originality of the pedagogical approach, how the AI's role in the teaching-and-learning loop was designed (including, where relevant, the teacher's role).»
 
-**En la demo**: el Tutor se niega a dar la solución (0:30–2:00). La IA propone tres formas de explicar y el profesor elige; tras «Lo he explicado», el profesor ve cuántos lo resuelven; «Para mañana» se propone y se aprueba (2:00–4:00).
+**En la demo**: el Tutor se niega a dar la solución (0:30–2:00). La IA propone tres formas de explicar y el profesor elige; tras «Lo he explicado», el profesor ve cuántos lo resuelven; y «Grupos de trabajo» junta a quien ya lo ha resuelto con quien tiene ese error (2:00–4:00). «Para mañana» se nombra en «Y además…» (#223).
 
 | Evidencia | Comando o PR | Medido el 2026-11-28, 21:01 |
 |---|---|---|
@@ -84,6 +84,18 @@ Una sección por cada criterio del enunciado (`vault/jetbrains-reto.md`, «Judgi
 | Calentamiento para mañana | `POST /api/clase/para-manana` (issue #16) | Un ejercicio de predecir, para `indentation_scope` (el grupo empatado en cabeza), en **2,7 s**. `demo:preparar` no deja ninguna propuesta guardada (#184) |
 | **El profesor ve si su explicación ha servido** | «Lo he explicado» (`POST /api/clase/explicado`) y `npm run seed:clase -- --resolver 2 --grupo range_includes_end --speed 10 --tutor 0 --codigo …` (#95) | Marcar → «**0 de 6**» (5 de la clase simulada y Laura, la alumna de prueba). Resolutor: **1,9 s** → «**2 de 6**». «Deshacer» (`DELETE`) → 200 y 0 marcas |
 | En predecir no basta con copiar la salida | `pendingExplanation` en `app/alumno/datos.ts` (#81) | Medido en el navegador en la #81 (bloqueo, recarga y desbloqueo). **Sin medir** hoy: esta medición se hizo por la API |
+
+### Lo de ClassDojo, solo en lo bueno (#214–#219, #223)
+
+| Evidencia | Comando o PR | Medido el 2026-11-29, 01:05–01:08 (Windows, `demo:preparar`) |
+|---|---|---|
+| **Grupos de trabajo con lo que han entendido** | «Hacer grupos de trabajo» (`GET /api/clase/grupos-trabajo`, #217, PR #226) | **0,01 s** → 10 grupos de 2 o 3 con los 25 alumnos, ninguno repetido. 6 juntan a quien ya lo ha resuelto con quien tiene ese error, con la nota «Solo para ti». En la PR #226, en modo proyector: **0** notas y **0** nombres reales, y «Copiar» sin la nota. **12 tests** en `lib/clase/grupos-trabajo.test.ts` y la ruta |
+| **Alumnitos** en el mapa, sin desbordarlo | `GET /api/clase/mapa` (#214, #217) | **25 de 25** alumnos con su alumnito. En la PR #226, a 1024 px: **sin scroll horizontal**. En modo proyector, los del mapa no salen |
+| **¿Cómo os ha ido?** sin puntuar | `GET /api/clase/animo` (#218, PR #228) | 3 respuestas de `demo:preparar` (1 «Perdido»). En la PR #228, en modo proyector: **0** nombres y **0** frases, solo el resumen. Como mucho 1 por alumno cada 30 min (la 2.ª reemplaza a la 1.ª), con test |
+| **«Sacar a alguien» solo entre las manos levantadas** | `pickRaisedHand` y `/api/mano` (#219, PR #229) | En la PR #229: **8 de 8** sorteos entre las 3 manos levantadas; con 0, «Nadie ha levantado la mano.». Tests: nunca elige a quien no la ha levantado, un alumno no baja la de otro, y sin cookie **401** |
+| **Temporizador** grande y sin sonido por defecto | Probado a 1 minuto real en la PR #229 | Acaba a los **62 s** (60 + 1,5 s de pausa), con «¡Tiempo!». Con «reducir movimiento», igual, con Kodee quieto |
+| **Diario de clase** para las familias | `demo:preparar` deja una entrada (#216, #223) y la familia la lee con `GET /api/familia/diario` | **0,01 s** → 1 entrada con la pizarra de `range(5)`, sin ningún nombre de alumno |
+| **La chuleta sigue cabiendo en 5 minutos** | El recorrido entero, por la API (#223) | **11,5 s de esperas** (antes 15,6 s): «Para mañana» y las tutorías salen del directo para hacer sitio a los grupos de trabajo y al «Y además…». Sin medir: el tiempo de hablar y hacer clic |
 
 ---
 
