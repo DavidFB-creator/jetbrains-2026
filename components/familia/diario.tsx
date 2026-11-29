@@ -1,5 +1,7 @@
 // «Diario de clase» in /familia (#216): what the class learnt, as the teacher sent it (the day's
 // whiteboard and one sentence). The same for every family: it never names any student.
+import { textoEntrada } from "@/lib/diario/demo";
+import { TextoConCodigo } from "@/components/ui/texto-con-codigo";
 import type { EntradaDiario } from "@/lib/diario/servidor";
 import type { Idioma } from "@/lib/i18n/idiomas";
 import type { T } from "@/lib/i18n/tipos";
@@ -39,8 +41,10 @@ export function DiarioDeClase({
                 className="h-auto w-full rounded-lg bg-white ring-1 ring-zinc-300"
               />
               <figcaption>
-                {/* The teacher's own sentence, in the language they wrote it in. */}
-                <p className="text-lg font-semibold break-words">{e.text}</p>
+                {/* The teacher's own sentence, in the language they wrote it in; the demo's, in the family's (#357). */}
+                <p className="text-lg font-semibold break-words">
+                  <TextoConCodigo>{textoEntrada(e.text, t)}</TextoConCodigo>
+                </p>
                 <p className="text-sm text-zinc-600">
                   <time dateTime={e.createdAt}>{dia}</time>
                 </p>
