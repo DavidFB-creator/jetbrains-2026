@@ -7,6 +7,7 @@ import { MAX_MESSAGE_LENGTH } from "@/app/api/tutor/limites";
 import { ChatCaja } from "@/components/ui/chat";
 import { APARECE, CABECERA_ISLA, ISLA, TITULO_ISLA } from "@/components/ui/estilos";
 import { Kodee } from "@/components/ui/kodee";
+import { KodeeEscribe, useEscribiendo } from "./kodee-escribe";
 import { onProposal, tutorMessageSent } from "./tutor-enlace";
 
 export type ChatMessage = { role: "student" | "tutor"; text: string };
@@ -24,6 +25,8 @@ export function TutorChat({ exerciseId, initialMessages, hasFailed }: Props) {
   const t = useT();
   const [messages, setMessages] = useState<ChatMessage[]>(initialMessages);
   const [draft, setDraft] = useState("");
+  // Kodee «writes» while the student types (#323).
+  const { escribiendo, marcar } = useEscribiendo();
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const logRef = useRef<HTMLDivElement>(null);
@@ -98,6 +101,7 @@ export function TutorChat({ exerciseId, initialMessages, hasFailed }: Props) {
         <h2 id={`${inputId}-title`} className={TITULO_ISLA}>
           {t("alumno.tutor.titulo")}
         </h2>
+        <KodeeEscribe escribiendo={escribiendo} />
       </header>
 
       <div ref={logRef} role="log" aria-live="polite" className="flex flex-1 flex-col gap-2.5 overflow-y-auto p-4">
@@ -138,7 +142,10 @@ export function TutorChat({ exerciseId, initialMessages, hasFailed }: Props) {
           id={inputId}
           etiqueta={t("alumno.tutor.etiqueta")}
           value={draft}
-          onChange={setDraft}
+          onChange={(value) => {
+            setDraft(value);
+            marcar();
+          }}
           onSend={() => void send()}
           maxLength={MAX_MESSAGE_LENGTH}
           enviando={sending}
