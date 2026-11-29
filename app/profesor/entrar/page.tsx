@@ -12,7 +12,6 @@ export const metadata: Metadata = { title: "Entrar como profesor · Radar de cla
 export default function EntrarProfesorPage() {
   return (
     <main
-      data-theme="light"
       className={`flex flex-1 flex-col items-center justify-center px-6 py-12 text-zinc-950 ${FONDO} ${fuenteCodigo.variable} ${fuenteTexto.className}`}
     >
       <div className={`flex w-full max-w-lg flex-col gap-6 p-8 ${ISLA}`}>

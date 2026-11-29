@@ -4,10 +4,8 @@ import { BandejaTutorias } from "@/components/profesor/BandejaTutorias";
 import { BotonSalir } from "@/components/profesor/BotonSalir";
 import { HorarioTutorias } from "@/components/profesor/HorarioTutorias";
 import { SesionCaducada } from "@/components/profesor/SesionCaducada";
-import { BARRA, FOCO_SOBRE_BARRA, FONDO } from "@/components/ui/estilos";
+import { BARRA_CLARA, FOCO, FONDO } from "@/components/ui/estilos";
 import { fuenteCodigo, fuenteTexto } from "@/components/ui/fuentes";
-import { BotonTema } from "@/components/ui/tema";
-import { ScriptTema } from "@/components/ui/tema-script";
 
 export const metadata: Metadata = { title: "Tutorías · Radar de clase" };
 
@@ -16,20 +14,16 @@ export const metadata: Metadata = { title: "Tutorías · Radar de clase" };
 export default function TutoriasPage() {
   return (
     <main
-      data-tema-raiz
-      data-theme="light"
-      suppressHydrationWarning
       className={`flex flex-1 flex-col ${FONDO} ${fuenteCodigo.variable} ${fuenteTexto.className}`}
     >
-      <ScriptTema />
-      <header className={BARRA}>
+      <header className={BARRA_CLARA}>
         <div className="mx-auto flex w-full max-w-6xl items-center gap-3 px-6 py-2.5 sm:px-10 md:py-3">
-          <p className="hidden text-sm font-semibold whitespace-nowrap text-zinc-300 sm:block">Radar de clase</p>
-          <span aria-hidden className="hidden h-4 w-px bg-white/15 sm:block" />
+          <p className="hidden text-sm font-semibold whitespace-nowrap text-zinc-700 sm:block">Radar de clase</p>
+          <span aria-hidden className="hidden h-4 w-px bg-zinc-300 sm:block" />
           <nav aria-label="Estás en" className="min-w-0 flex-1">
             <ol className="flex items-center gap-2 text-sm font-semibold">
               <li>
-                <Link href="/profesor" className={`rounded text-zinc-300 underline-offset-4 hover:text-white hover:underline ${FOCO_SOBRE_BARRA}`}>
+                <Link href="/profesor" className={`rounded text-zinc-700 underline-offset-4 hover:text-zinc-950 hover:underline ${FOCO}`}>
                   Profesor
                 </Link>
               </li>
@@ -41,7 +35,6 @@ export default function TutoriasPage() {
               </li>
             </ol>
           </nav>
-          <BotonTema />
         </div>
         <div aria-hidden className="h-0.5 bg-linear-to-r from-sky-700 via-sky-400 to-cyan-300" />
       </header>

@@ -1,8 +1,8 @@
-import { BARRA, CABECERA_ISLA, ISLA } from "@/components/ui/estilos";
+import { BARRA_CLARA, CABECERA_ISLA, ISLA } from "@/components/ui/estilos";
 
 /** A grey block that stands for content still loading. It pulses softly (not with reduced motion). */
 function Bloque({ className }: { className: string }) {
-  return <span className={`block rounded-md bg-zinc-200 motion-safe:animate-pulse dark:bg-white/[0.07] ${className}`} />;
+  return <span className={`block rounded-md bg-zinc-200 motion-safe:animate-pulse ${className}`} />;
 }
 
 /**
@@ -16,11 +16,11 @@ export function EsqueletoAlumno() {
         Cargando tus ejercicios…
       </p>
       <div aria-hidden className="flex flex-1 flex-col">
-        <div className={BARRA}>
+        <div className={BARRA_CLARA}>
           <div className="mx-auto flex w-full max-w-7xl items-center gap-3 px-4 py-2.5 sm:px-6 md:py-3">
             {/* Where the alumnito goes (#236: no logo in the bar). */}
-            <span className="block size-8 rounded-full bg-white/15" />
-            <span className="block h-3 w-32 rounded bg-white/15" />
+            <span className="block size-8 rounded-full bg-zinc-200" />
+            <span className="block h-3 w-32 rounded bg-zinc-200" />
           </div>
           <div className="h-0.5 bg-linear-to-r from-sky-700 via-sky-400 to-cyan-300" />
         </div>

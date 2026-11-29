@@ -8,13 +8,11 @@ import { EscribeAlProfe } from "@/components/alumno/escribe-al-profe";
 import { AvisoMano, BotonMano } from "@/components/alumno/mano";
 import { BotonAlumnito, InvitacionAlumnito, MiAlumnito } from "@/components/alumno/mi-alumnito";
 import { EsqueletoAlumno } from "@/components/alumno/esqueleto";
-import { BARRA, FOCO_SOBRE_BARRA, FONDO, ISLA } from "@/components/ui/estilos";
+import { BARRA_CLARA, FOCO, FONDO, ISLA } from "@/components/ui/estilos";
 import { fuenteCodigo, fuenteTexto } from "@/components/ui/fuentes";
 import { RadarIlustracion } from "@/components/ui/radar";
 import { ListaEjercicios } from "@/components/alumno/lista-ejercicios";
 import { BuscarEjercicio } from "@/components/alumno/buscar";
-import { BotonTema } from "@/components/ui/tema";
-import { ScriptTema } from "@/components/ui/tema-script";
 import { TutorChat } from "@/components/alumno/tutor-chat";
 import { getConversation } from "@/lib/ai/tutor-servicio";
 import { getExercises, toPublic } from "@/lib/exercises";
@@ -29,13 +27,9 @@ export const metadata: Metadata = { title: "Tus ejercicios · Radar de clase" };
 
 export default function AlumnoPage({ searchParams }: PageProps<"/alumno">) {
   return (
-    // data-theme is set by ScriptTema (or the switch) before React hydrates: suppressHydrationWarning.
     <main
-      data-tema-raiz
-      suppressHydrationWarning
       className={`flex flex-1 flex-col ${FONDO} ${fuenteCodigo.variable} ${fuenteTexto.className}`}
     >
-      <ScriptTema />
       <Suspense fallback={<EsqueletoAlumno />}>
         <AreaAlumno searchParams={searchParams} />
       </Suspense>
@@ -72,13 +66,13 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
   return (
     // «Mi alumnito» (#221) wraps the bar and the invitation: both open the same panel.
     <MiAlumnito inicial={alumnito.apariencia} elegido={alumnito.elegido} secreto={alumnito.secreto}>
-      <header className={BARRA}>
+      <header className={BARRA_CLARA}>
         {/* One row on every screen. On phones the progress is in the folded exercise list instead. */}
         <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-2 px-4 py-2.5 sm:px-6 md:gap-8 md:py-3">
           <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
             {/* The name of the app only on very wide screens: «Hola, …» needs the room (#221). No logo (#236). */}
-            <p className="hidden text-sm font-semibold whitespace-nowrap text-zinc-300 2xl:block">Radar de clase</p>
-            <span aria-hidden className="hidden h-4 w-px bg-white/15 2xl:block" />
+            <p className="hidden text-sm font-semibold whitespace-nowrap text-zinc-700 2xl:block">Radar de clase</p>
+            <span aria-hidden className="hidden h-4 w-px bg-zinc-300 2xl:block" />
             <BotonAlumnito />
             <h1 className="min-w-0 truncate text-sm font-semibold">Hola, {student.name}</h1>
             {/* On phones the link goes next to the name; from md, at the end of the bar. */}
@@ -98,7 +92,6 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
             {/* Up to 1280 px the bar is full (the projector is 1024): «No soy yo», short. */}
             <NoSoy name={student.name} className="hidden md:inline xl:hidden" corto />
             <NoSoy name={student.name} className="hidden xl:inline" />
-            <BotonTema />
           </div>
         </div>
         <div className="flex items-center gap-2 px-4 pb-2.5 sm:hidden">
@@ -115,7 +108,7 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
         {exercises.length === 0 ? (
           <section className={`${ISLA} p-8 text-center`}>
             <h2 className="text-lg font-bold">Todavía no hay ejercicios</h2>
-            <p className="mt-2 text-zinc-600 dark:text-zinc-400">
+            <p className="mt-2 text-zinc-600">
               Cuando el profesor los prepare, aparecerán aquí. Puedes recargar la página dentro de un rato.
             </p>
           </section>
@@ -202,10 +195,10 @@ function Progreso({
             key={exercise.id}
             className={`h-1.5 flex-1 rounded-full transition-colors duration-500 motion-reduce:transition-none ${
               solvedIds.has(exercise.id)
-                ? "bg-emerald-400"
+                ? "bg-emerald-600"
                 : exercise.id === currentId
-                  ? "bg-sky-400"
-                  : "bg-white/15"
+                  ? "bg-sky-600"
+                  : "bg-zinc-200"
             }`}
           />
         ))}
@@ -241,7 +234,7 @@ function NoSoy({ name, className, corto = false }: { name: string; className: st
   return (
     <Link
       href="/"
-      className={`shrink-0 rounded text-sm text-zinc-300 underline-offset-4 hover:text-white hover:underline ${FOCO_SOBRE_BARRA} ${className}`}
+      className={`shrink-0 rounded text-sm text-zinc-700 underline-offset-4 hover:text-zinc-950 hover:underline ${FOCO} ${className}`}
     >
       {corto ? "No soy yo" : `No soy ${name}`}
     </Link>

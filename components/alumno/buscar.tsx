@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import type { ExerciseType } from "@/lib/types";
-import { CABECERA_ISLA, FOCO_SOBRE_BARRA, TITULO_ISLA } from "@/components/ui/estilos";
+import { CABECERA_ISLA, FOCO, TITULO_ISLA } from "@/components/ui/estilos";
 import { IconoBuscar, IconoCheck } from "@/components/ui/iconos";
 import { TIPOS } from "./tipos";
 
@@ -113,7 +113,7 @@ export function BuscarEjercicio({ exercises }: { exercises: EjercicioBuscable[] 
         onClick={abrirDialogo}
         aria-keyshortcuts="Control+K Meta+K"
         aria-label="Buscar ejercicio"
-        className={`flex h-8 shrink-0 items-center gap-2 rounded-md border border-white/15 px-2 text-sm text-zinc-300 transition-colors hover:bg-white/10 hover:text-white ${FOCO_SOBRE_BARRA}`}
+        className={`flex h-8 shrink-0 items-center gap-2 rounded-md border border-zinc-300 px-2 text-sm text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-zinc-950 ${FOCO}`}
       >
         <IconoBuscar className="size-4" />
         <span aria-hidden className="hidden lg:inline">
@@ -128,16 +128,16 @@ export function BuscarEjercicio({ exercises }: { exercises: EjercicioBuscable[] 
         ref={dialog}
         aria-labelledby={`${id}-titulo`}
         onClose={() => before.current?.focus()}
-        className="m-auto mt-[12vh] w-[min(34rem,calc(100%-2rem))] overflow-hidden rounded-xl border border-zinc-300/70 bg-white p-0 text-zinc-900 shadow-2xl shadow-black/30 backdrop:bg-black/40 dark:border-white/10 dark:bg-[#1b1c20] dark:text-zinc-100"
+        className="m-auto mt-[12vh] w-[min(34rem,calc(100%-2rem))] overflow-hidden rounded-xl border border-zinc-300/70 bg-white p-0 text-zinc-900 shadow-2xl shadow-black/30 backdrop:bg-black/40"
       >
         <div className={CABECERA_ISLA}>
           <h2 id={`${id}-titulo`} className={TITULO_ISLA}>
             Buscar en todas partes
           </h2>
-          <span className="text-xs text-zinc-600 dark:text-zinc-400">Esc para cerrar</span>
+          <span className="text-xs text-zinc-600">Esc para cerrar</span>
         </div>
-        <div className="flex items-center gap-2 border-b border-zinc-200 px-4 py-3 dark:border-white/[0.07]">
-          <IconoBuscar className="size-4 shrink-0 text-zinc-600 dark:text-zinc-400" />
+        <div className="flex items-center gap-2 border-b border-zinc-200 px-4 py-3">
+          <IconoBuscar className="size-4 shrink-0 text-zinc-600" />
           <input
             autoFocus
             value={query}
@@ -153,7 +153,7 @@ export function BuscarEjercicio({ exercises }: { exercises: EjercicioBuscable[] 
             aria-activedescendant={activeIndex >= 0 ? `${id}-opcion-${activeIndex}` : undefined}
             aria-label="Nombre o tipo de ejercicio"
             placeholder="Nombre o tipo de ejercicio…"
-            className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-zinc-500 dark:placeholder:text-zinc-400"
+            className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-zinc-500"
           />
         </div>
         <ul id={`${id}-lista`} role="listbox" aria-label="Ejercicios" className="max-h-80 overflow-y-auto p-2">
@@ -169,7 +169,7 @@ export function BuscarEjercicio({ exercises }: { exercises: EjercicioBuscable[] 
                 onClick={() => ir(exercise.id)}
                 onMouseMove={() => setActive(index)}
                 className={`flex cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2 ${
-                  index === activeIndex ? "bg-sky-50 dark:bg-sky-400/10" : ""
+                  index === activeIndex ? "bg-sky-50" : ""
                 }`}
               >
                 <span
@@ -180,22 +180,22 @@ export function BuscarEjercicio({ exercises }: { exercises: EjercicioBuscable[] 
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="text-sm font-semibold">{exercise.title}</span>
-                  <span className="text-xs text-zinc-600 dark:text-zinc-400">
+                  <span className="text-xs text-zinc-600">
                     {number}. {tipo.label}
                     {exercise.solved && " · resuelto"}
                   </span>
                 </span>
-                {exercise.solved && <IconoCheck className="size-4 shrink-0 text-emerald-700 dark:text-emerald-400" />}
+                {exercise.solved && <IconoCheck className="size-4 shrink-0 text-emerald-700" />}
               </li>
             );
           })}
           {results.length === 0 && (
-            <li role="presentation" className="px-2.5 py-6 text-center text-sm text-zinc-600 dark:text-zinc-400">
+            <li role="presentation" className="px-2.5 py-6 text-center text-sm text-zinc-600">
               Ningún ejercicio coincide con «{query}».
             </li>
           )}
         </ul>
-        <p className="border-t border-zinc-200 px-4 py-2 text-xs text-zinc-600 dark:border-white/[0.07] dark:text-zinc-400">
+        <p className="border-t border-zinc-200 px-4 py-2 text-xs text-zinc-600">
           ↑ ↓ para moverte · Enter para abrir · también con <kbd className="font-sans font-semibold">Ctrl + K</kbd>
         </p>
       </dialog>
