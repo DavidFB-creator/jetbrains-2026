@@ -220,6 +220,8 @@ describe("buildWorkGroups", () => {
         for (const seed of [1, 2, 3]) {
           const groups = buildWorkGroups({ students: all, exercises, active, solved, misconceptions, seed, size });
           checkShape(groups, n, size);
+          // Always the shape of groupSizes: of the chosen size, the last one whoever is left.
+          expect(groups.map((g) => g.members.length)).toEqual(groupSizes(n, size));
           // Every group with someone who solved it has exactly one who did.
           for (const g of groups.filter((g) => g.exercise)) expect(g.note).toMatch(/ya lo ha resuelto/);
         }

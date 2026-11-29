@@ -93,8 +93,7 @@ type Draft = { helper: WorkGroupMember | null; stuck: WorkGroupMember[]; others:
  * an exercise and an error get one or more groups, each with someone who has solved that
  * exercise and has no need of their own. Everyone else (nothing pending, no data, or nobody free
  * who had solved it) goes in groups made at random, without saying why.
- * Groups are of `size` (#305): someone who solved it and `size` − 1 classmates. The last group
- * of each exercise and error, and the last of the random ones, take whoever is left.
+ * Groups are exactly groupSizes(n, `size`) (#305): of the chosen size, the last one whoever is left.
  * Every student appears once, and there is never a group of 1 (with 2 students or more).
  */
 export function buildWorkGroups(input: {
@@ -134,6 +133,9 @@ export function buildWorkGroups(input: {
   }
   const ordered = shuffle([...buckets.values()], random).sort((a, b) => b.length - a.length);
 
+  // The shape is decided first (#305): groups of `size`, the last one whoever is left. Then they
+  // are filled, so the result always has exactly these sizes, whatever the errors in the class.
+  const targets = groupSizes(input.students.length, size);
   const assigned = new Set<string>();
   const drafts: Draft[] = [];
   for (const bucket of ordered) {
@@ -143,56 +145,33 @@ export function buildWorkGroups(input: {
       random,
     );
     const stuck = shuffle(bucket.map((n) => byId.get(n.studentId)!), random);
-    // 1 who solved it and `size` − 1 classmates per group; the last one, whoever is left (#305).
-    // With few who solved it, whoever does not fit goes to the groups made at random, except a
-    // single one left over: they join the last group, never a group of their own.
-    const each = size - 1;
-    const count = Math.min(helpers.length, Math.ceil(stuck.length / each));
-    if (count === 0) continue;
-    const left = stuck.length - count * each;
+    // 1 who solved it and as many classmates with the error as the group holds. Whoever does not
+    // fit (no one free who solved it, or no groups left) goes with everyone else, below.
     let next = 0;
-    for (let i = 0; i < count; i++) {
-      const last = i === count - 1;
-      const members = stuck.slice(next, last && left === 1 ? next + each + 1 : next + each);
+    for (const helper of helpers) {
+      if (next >= stuck.length || drafts.length >= targets.length) break;
+      const members = stuck.slice(next, next + targets[drafts.length] - 1);
       next += members.length;
-      for (const m of [helpers[i], ...members]) assigned.add(m.id);
-      drafts.push({
-        helper: helpers[i],
-        stuck: members,
-        others: [],
-        exercise: exerciseOf.get(exerciseId)!,
-        error: errorName.get(category) ?? null,
-      });
+      for (const m of [helper, ...members]) assigned.add(m.id);
+      drafts.push({ helper, stuck: members, others: [], exercise: exerciseOf.get(exerciseId)!, error: errorName.get(category) ?? null });
     }
   }
 
-  // Everyone else, at random and without saying why. First, into the groups above that are not
-  // full yet (#305: an error with few students leaves room), so that every group is of the chosen
-  // size and only the last one takes whoever is left. Their names go in the note as «también».
+  // Everyone else, at random and without saying why: first into the room left in the groups
+  // above (an error with few students), with their names in the note as «también»; then the
+  // groups made at random, with the sizes still to fill.
   const rest = shuffle(input.students.filter((s) => !assigned.has(s.id)), random);
-  for (const d of drafts) {
-    while (sizeOf(d) < size && rest.length > 0) d.others.push(rest.shift()!);
+  drafts.forEach((d, i) => {
+    while (sizeOf(d) < targets[i]) d.others.push(rest.shift()!);
+  });
+  for (const n of targets.slice(drafts.length)) {
+    drafts.push({ helper: null, stuck: [], others: rest.splice(0, n), exercise: null, error: null });
   }
-  let start = 0;
-  for (const n of groupSizes(rest.length, size)) {
-    drafts.push({ helper: null, stuck: [], others: rest.slice(start, start + n), exercise: null, error: null });
-    start += n;
-  }
-  if (rest.length === 1) placeAlone(rest[0], drafts, size);
 
   return drafts.map((d) => toGroup(d, input.t ?? ES));
 }
 
 const sizeOf = (d: Draft) => (d.helper ? 1 : 0) + d.stuck.length + d.others.length;
-
-/**
- * The only one left (#305): into the smallest group with room, and if every group is full, into
- * the last one, which becomes one bigger. Never a group of 1; a class of 1 has no groups.
- */
-function placeAlone(alone: WorkGroupMember, drafts: Draft[], size: number) {
-  const room = drafts.filter((d) => sizeOf(d) < size).sort((a, b) => sizeOf(a) - sizeOf(b))[0];
-  (room ?? drafts.at(-1))?.others.push(alone);
-}
 
 function toGroup(d: Draft, t: T): WorkGroup {
   const members = [...(d.helper ? [d.helper] : []), ...d.stuck, ...d.others].sort(byName);
