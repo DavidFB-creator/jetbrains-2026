@@ -1,15 +1,28 @@
+import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { revealsSolution } from "@/lib/ai/tutor-filtro";
 import { BANCO_DIR, getBanco } from "../banco";
+import { outputsMatch } from "../compare";
 import { EXERCISES_DIR, getExercise, getExercises, getMisconceptions, IDIOMAS } from "../index";
+import { runPython } from "@/lib/seed/python";
 
 // #276: every text a student, a teacher or a family reads is in Catalan, Spanish and English.
-// Code, `solution` and `expectedOutput` are never translated.
+// #357: in the class, the code too (`code`, `solution` and `expectedOutput`), with the output that
+// code really prints. The bank's retos keep one code for every language for now.
 const TEXTOS_EJERCICIO = ["title", "statement", "entendidoFamilia"] as const;
 const TEXTOS_ERROR = ["name", "description", "example", "temaFamilia", "consejoFamilia"] as const;
-const SIN_TRADUCIR = ["id", "type", "targetMisconception", "code", "solution", "expectedOutput"] as const;
+const CODIGO = ["code", "solution", "expectedOutput"] as const;
+const SIN_TRADUCIR = ["id", "type", "targetMisconception"] as const;
+
+const hasPython = (() => {
+  try {
+    return execFileSync("python3", ["--version"], { encoding: "utf8", stdio: "pipe" }).startsWith("Python 3");
+  } catch {
+    return false;
+  }
+})();
 
 const leer = (dir: string, file: string) => JSON.parse(readFileSync(path.join(dir, file), "utf8")) as Record<string, unknown>;
 const archivos = (dir: string) => readdirSync(dir).filter((f) => f.endsWith(".json") && f !== "errores.json");
@@ -42,6 +55,14 @@ describe("contenido en català, castellano e inglés (#276)", () => {
         for (const campo of SIN_TRADUCIR) {
           if (campo in ejercicio && typeof ejercicio[campo] !== "string") problemas.push(`${file} · ${campo} no se traduce`);
         }
+        // The class's code, in the three languages (#357).
+        if (nombre === "clase") {
+          for (const campo of CODIGO) {
+            if (!(campo in ejercicio)) continue;
+            const falta = faltaIdioma(ejercicio[campo]);
+            if (falta) problemas.push(`${file} · ${campo}: ${falta}`);
+          }
+        }
       }
       expect(problemas).toEqual([]);
     });
@@ -57,17 +78,19 @@ describe("contenido en català, castellano e inglés (#276)", () => {
     expect(problemas).toEqual([]);
   });
 
-  it("en cada idioma, el mismo ejercicio cambia sus textos pero no su código ni su salida", async () => {
+  it("en cada idioma, el mismo ejercicio cambia sus textos y su código, y la salida cambia con él (#357)", async () => {
     const es = await getExercises("es");
     for (const idioma of ["ca", "en"] as const) {
       (await getExercises(idioma)).forEach((ejercicio, i) => {
         const original = es[i];
         expect(ejercicio.id).toBe(original.id);
-        expect(ejercicio.code).toBe(original.code);
-        expect(ejercicio.expectedOutput).toBe(original.expectedOutput);
+        expect(ejercicio.type).toBe(original.type);
+        expect(ejercicio.code, `${ejercicio.id} en ${idioma}`).not.toBe(original.code);
         expect(ejercicio.title, `${ejercicio.id} en ${idioma}`).not.toBe(original.title);
       });
     }
+    expect((await getExercise("contar-hasta-5", "ca"))?.expectedOutput).toContain("Fins a dalt de tot!");
+    expect((await getExercise("contar-hasta-5", "en"))?.code).toContain('print("All the way to the top!")');
     // Spanish by default: the app reads the same as before #276 until #265 picks the language.
     expect(await getExercises()).toEqual(es);
     expect((await getExercise("contar-hasta-5"))?.title).toBe("La escalera de bloques");
@@ -75,6 +98,20 @@ describe("contenido en català, castellano e inglés (#276)", () => {
     expect((await getExercise("contar-hasta-5", "en"))?.title).toBe("The block staircase");
     expect((await getMisconceptions("en")).find((m) => m.id === "assign_vs_compare")?.name).toBe("Mixes up `=` and `==`");
   });
+
+  it.skipIf(!hasPython)("en cada idioma, la salida esperada es la que imprime su código, y el de «Arregla» empieza mal (#357)", () => {
+    return (async () => {
+      const problemas: string[] = [];
+      for (const idioma of IDIOMAS) {
+        for (const e of await getExercises(idioma)) {
+          const correcto = e.type === "fix" ? e.solution : e.code;
+          if (!outputsMatch(runPython(correcto), e.expectedOutput)) problemas.push(`${e.id} (${idioma}): la salida no es la de Python`);
+          if (e.type === "fix" && outputsMatch(runPython(e.code), e.expectedOutput)) problemas.push(`${e.id} (${idioma}): el código con el error ya da la salida`);
+        }
+      }
+      expect(problemas).toEqual([]);
+    })();
+  }, 60_000);
 
   it("en ningún idioma una pista da la solución (el filtro del Tutor)", async () => {
     for (const idioma of IDIOMAS) {

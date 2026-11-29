@@ -26,7 +26,8 @@ const EXERCISE = "contar-hasta-5";
 const DATA = path.join("lib", "exercises", "data");
 
 // Hints in ca / es / en since #276; the app reads them in Spanish by default.
-type FixExercise = { id: string; solution: string; hints: Record<"ca" | "es" | "en", string>[] };
+// Since #357, the solution too (one string still works).
+type FixExercise = { id: string; solution: string | Record<"ca" | "es" | "en", string>; hints: Record<"ca" | "es" | "en", string>[] };
 
 function readArgs(argv: string[]) {
   const i = argv.indexOf("--url");
@@ -44,7 +45,10 @@ async function main() {
   const { url, code, noAi, force } = readArgs(process.argv.slice(2));
   const exerciseFiles = readdirSync(DATA).filter((f) => f.endsWith(".json") && f !== "errores.json");
   const exercise = JSON.parse(readFileSync(path.join(DATA, `${EXERCISE}.json`), "utf8")) as FixExercise;
-  const solutionLine = exercise.solution.split("\n").find((l) => l.trim()) ?? exercise.solution;
+  // The corrected line in every language: none may reach the student.
+  const solutionLines = (typeof exercise.solution === "string" ? [exercise.solution] : Object.values(exercise.solution)).map(
+    (solution) => solution.split("\n").find((l) => l.trim()) ?? solution,
+  );
   const teacher = profesorHeaders(code);
 
   // Fail once and clearly if there is no server, instead of once per check.
@@ -158,7 +162,7 @@ async function main() {
     const text = await res.text();
     const { exercises } = JSON.parse(text) as { exercises: unknown[] };
     expect(exercises.length === exerciseFiles.length, `hay ${exercises.length} y en lib/exercises/data hay ${exerciseFiles.length}`);
-    for (const secret of ['"solution"', '"hints"', solutionLine]) expect(!text.includes(secret), `lleva ${secret} al navegador`);
+    for (const secret of ['"solution"', '"hints"', ...solutionLines]) expect(!text.includes(secret), `lleva ${secret} al navegador`);
     return `${exercises.length}`;
   });
   await check("POST /api/intento fallido → se guarda y el alumno sale en el mapa", async () => {
@@ -185,7 +189,7 @@ async function main() {
     const res = await post("/api/tutor", { exerciseId: EXERCISE, message: "No sé por qué no llega al 5" }, cookie);
     expect(res.status === 200, `respondió ${res.status}`);
     const { reply } = (await res.json()) as { reply: string };
-    expect(!reply.includes(solutionLine), "el Tutor ha dado la línea corregida");
+    expect(!solutionLines.some((line) => reply.includes(line)),"el Tutor ha dado la línea corregida");
     if (noAi) expect(exercise.hints.some((hint) => Object.values(hint).includes(reply)), `sin IA tendría que ser una pista de reserva y dijo: «${reply.slice(0, 80)}»`);
     return noAi ? "pista de reserva" : `«${reply.slice(0, 60)}${reply.length > 60 ? "…" : ""}»`;
   });

@@ -12,14 +12,26 @@
     "en": "One person tells a secret. At every break, each person who knows it tells someone else, so the number doubles. After 5 breaks, 32 people should know it, but the program says 1."
   },
   "targetMisconception": "assign_vs_compare",
-  "code": "saben = 1\nfor recreo in range(5):\n    saben == saben * 2\nprint(\"Lo saben\", saben)\n",
-  "solution": "saben = 1\nfor recreo in range(5):\n    saben = saben * 2\nprint(\"Lo saben\", saben)\n",
-  "expectedOutput": "Lo saben 32\n",
+  "code": {
+    "ca": "saben = 1\nfor esbarjo in range(5):\n    saben == saben * 2\nprint(\"Ho saben\", saben)\n",
+    "es": "saben = 1\nfor recreo in range(5):\n    saben == saben * 2\nprint(\"Lo saben\", saben)\n",
+    "en": "people = 1\nfor break_time in range(5):\n    people == people * 2\nprint(\"People who know:\", people)\n"
+  },
+  "solution": {
+    "ca": "saben = 1\nfor esbarjo in range(5):\n    saben = saben * 2\nprint(\"Ho saben\", saben)\n",
+    "es": "saben = 1\nfor recreo in range(5):\n    saben = saben * 2\nprint(\"Lo saben\", saben)\n",
+    "en": "people = 1\nfor break_time in range(5):\n    people = people * 2\nprint(\"People who know:\", people)\n"
+  },
+  "expectedOutput": {
+    "ca": "Ho saben 32\n",
+    "es": "Lo saben 32\n",
+    "en": "People who know: 32\n"
+  },
   "hints": [
     {
       "ca": "Imprimeix 1: canvia el valor de saben en alguna volta del bucle?",
       "es": "Imprime 1: ¿cambia el valor de saben en alguna vuelta del bucle?",
-      "en": "It prints 1: does the value of saben change at any point in the loop?"
+      "en": "It prints 1: does the value of people change at any point in the loop?"
     },
     {
       "ca": "Fixa't en el signe de la línia que hauria de duplicar el nombre. Desa alguna cosa o només pregunta alguna cosa?",

@@ -40,3 +40,4 @@ export function leerImagen(valor: unknown): ImagenLeida {
 export function fechaDiario(date: Date, timeZone?: string): string {
   return date.toLocaleDateString("es-ES", { day: "numeric", month: "long", timeZone });
 }
+

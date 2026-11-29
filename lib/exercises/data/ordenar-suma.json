@@ -12,8 +12,16 @@
     "en": "The album has 3 pages with 6 stickers on each. Put the lines in order so that the program adds up the stickers and says the total just once, at the end: 18."
   },
   "targetMisconception": "indentation_scope",
-  "code": "cromos = 0\nfor pagina in range(1, 4):\n    cromos = cromos + 6\nprint(\"Cromos en el álbum:\", cromos)\n",
-  "expectedOutput": "Cromos en el álbum: 18\n",
+  "code": {
+    "ca": "cromos = 0\nfor pagina in range(1, 4):\n    cromos = cromos + 6\nprint(\"Cromos a l'àlbum:\", cromos)\n",
+    "es": "cromos = 0\nfor pagina in range(1, 4):\n    cromos = cromos + 6\nprint(\"Cromos en el álbum:\", cromos)\n",
+    "en": "stickers = 0\nfor page in range(1, 4):\n    stickers = stickers + 6\nprint(\"Stickers in the album:\", stickers)\n"
+  },
+  "expectedOutput": {
+    "ca": "Cromos a l'àlbum: 18\n",
+    "es": "Cromos en el álbum: 18\n",
+    "en": "Stickers in the album: 18\n"
+  },
   "hints": [
     {
       "ca": "Quantes vegades ha de sortir el total? On va la línia que l'imprimeix?",

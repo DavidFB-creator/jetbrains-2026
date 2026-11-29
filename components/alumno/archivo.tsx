@@ -10,7 +10,8 @@ import { Girando } from "@/components/ui/cargando-enlace";
  * label, and «Comprobar» says when Python is loading), so on phones it gives
  * its space to the exercise.
  */
-export function PestanaArchivo({ nombre = "programa.py", detalle }: { nombre?: string; detalle?: ReactNode }) {
+export function PestanaArchivo({ nombre, detalle }: { nombre?: string; detalle?: ReactNode }) {
+  const t = useT();
   return (
     <div
       aria-hidden
@@ -18,7 +19,8 @@ export function PestanaArchivo({ nombre = "programa.py", detalle }: { nombre?: s
     >
       <span className="-mb-px flex items-center gap-1.5 rounded-t-md border border-b-0 border-zinc-200 bg-zinc-50 px-3 py-1.5 font-semibold text-zinc-800">
         <IconoPython className="size-3.5" />
-        {nombre}
+        {/* In the student's language (#357): «programa.py», «program.py». */}
+        {nombre ?? t("alumno.python.archivo")}
       </span>
       {detalle && <span className="ml-auto pr-1 pb-1.5 text-zinc-600">{detalle}</span>}
     </div>

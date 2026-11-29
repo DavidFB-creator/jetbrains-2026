@@ -1,5 +1,6 @@
 "use client";
 
+import { textoEntrada } from "@/lib/diario/demo";
 import { useRef, useState } from "react";
 import { noteSession } from "@/components/profesor/sesion";
 import { BOTON_PRIMARIO, BOTON_SECUNDARIO, CAMPO, FOCO, ISLA } from "@/components/ui/estilos";
@@ -205,7 +206,7 @@ export function EnviarAlDiario({ strokes }: { strokes: readonly Stroke[] }) {
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={e.imageUrl} alt="" className="h-12 w-[5.3rem] shrink-0 rounded-md object-cover ring-1 ring-zinc-300" />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-semibold">{e.text}</p>
+                    <p className="truncate text-sm font-semibold">{textoEntrada(e.text, t)}</p>
                     <p className="text-xs text-zinc-600">{fecha(e.createdAt, idioma)}</p>
                   </div>
                   {borrarId === e.id ? (
@@ -220,7 +221,7 @@ export function EnviarAlDiario({ strokes }: { strokes: readonly Stroke[] }) {
                   ) : (
                     <button type="button" onClick={() => setBorrarId(e.id)} className={`${BOTON_SECUNDARIO} shrink-0 px-3 py-1.5 text-sm`}>
                       {t("profesor.pizarra.diario.borrar")}
-                      <span className="sr-only"> «{e.text}»</span>
+                      <span className="sr-only"> «{textoEntrada(e.text, t)}»</span>
                     </button>
                   )}
                 </li>

@@ -10,6 +10,7 @@
  * Everything goes through the API, like the seed: the same routes the app uses. A raised hand
  * goes down by itself after 30 minutes, so prepare the demo shortly before (docs/demo.md).
  */
+import { DIARIO_DEMO } from "../lib/diario/demo";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -19,7 +20,8 @@ export const MOODS = [
   { name: "Lucía Martín", mood: "genial", note: "¡Ya entiendo el range!" },
 ] as const;
 export const HAND_STUDENT = "Elena Rubio";
-export const DIARY_TEXT = "Hoy hemos visto que range(5) cuenta 5 números empezando en 0: del 0 al 4, el 5 no entra.";
+// The same sentence lib/diario recognises to show it in the viewer's language (#357).
+export const DIARY_TEXT = DIARIO_DEMO;
 export const DIARY_IMAGE = fileURLToPath(new URL("./demo-pizarra.png", import.meta.url));
 
 export type LiveClassResult = {

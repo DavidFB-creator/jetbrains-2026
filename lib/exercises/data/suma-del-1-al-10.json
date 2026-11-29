@@ -2,19 +2,31 @@
   "id": "suma-del-1-al-10",
   "type": "fix",
   "title": {
-    "ca": "La lletra o del cocodril",
+    "ca": "La lletra a de la carbassa",
     "es": "Las oes del cocodrilo",
-    "en": "The crocodile's letter o"
+    "en": "The letter a in banana"
   },
   "statement": {
-    "ca": "El programa compta quantes vegades surt la lletra `o` a la paraula `cocodrilo`. Hi surt 3 vegades, però el programa diu que 1.",
+    "ca": "El programa compta quantes vegades surt la lletra `a` a la paraula `carbassa`. Hi surt 3 vegades, però el programa diu que 1.",
     "es": "El programa cuenta cuántas letras `o` tiene la palabra `cocodrilo`. Tiene 3, pero el programa dice que 1.",
-    "en": "The program counts how many times the letter `o` appears in the word `cocodrilo` (Spanish for crocodile). It appears 3 times, but the program says 1."
+    "en": "The program counts how many times the letter `a` appears in the word `banana`. It appears 3 times, but the program says 1."
   },
   "targetMisconception": "accumulator_reset",
-  "code": "for letra in \"cocodrilo\":\n    total = 0\n    if letra == \"o\":\n        total = total + 1\nprint(total)\n",
-  "solution": "total = 0\nfor letra in \"cocodrilo\":\n    if letra == \"o\":\n        total = total + 1\nprint(total)\n",
-  "expectedOutput": "3\n",
+  "code": {
+    "ca": "for lletra in \"carbassa\":\n    total = 0\n    if lletra == \"a\":\n        total = total + 1\nprint(total)\n",
+    "es": "for letra in \"cocodrilo\":\n    total = 0\n    if letra == \"o\":\n        total = total + 1\nprint(total)\n",
+    "en": "for letter in \"banana\":\n    total = 0\n    if letter == \"a\":\n        total = total + 1\nprint(total)\n"
+  },
+  "solution": {
+    "ca": "total = 0\nfor lletra in \"carbassa\":\n    if lletra == \"a\":\n        total = total + 1\nprint(total)\n",
+    "es": "total = 0\nfor letra in \"cocodrilo\":\n    if letra == \"o\":\n        total = total + 1\nprint(total)\n",
+    "en": "total = 0\nfor letter in \"banana\":\n    if letter == \"a\":\n        total = total + 1\nprint(total)\n"
+  },
+  "expectedOutput": {
+    "ca": "3\n",
+    "es": "3\n",
+    "en": "3\n"
+  },
   "hints": [
     {
       "ca": "Imprimeix 1 en lloc de 3. Quin valor té total en començar cada volta del bucle?",
@@ -27,9 +39,9 @@
       "en": "Look at which lines repeat for every letter and which should only happen once."
     },
     {
-      "ca": "Exemple semblant: si cada vegada que veus una o esborres la pissarra abans d'apuntar-la, al final només queda una marca.",
+      "ca": "Exemple semblant: si cada vegada que veus una «a» esborres la pissarra abans d'apuntar-la, al final només queda una marca.",
       "es": "Ejemplo parecido: si cada vez que ves una o borras la pizarra antes de apuntarla, al final solo queda una marca.",
-      "en": "A similar example: if every time you see an o you wipe the board before marking it down, in the end there is only one mark left."
+      "en": "A similar example: if every time you see an ‘a’ you wipe the board before marking it down, in the end there is only one mark left."
     }
   ],
   "entendidoFamilia": {
