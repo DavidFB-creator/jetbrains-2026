@@ -3,6 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import { BOTON_PRIMARIO, CAMPO } from "@/components/ui/estilos";
+import { useT } from "@/lib/i18n/cliente";
 
 /** A made-up origin to resolve against: only «is it still this origin?» matters. */
 const HERE = "http://radar.invalid";
@@ -27,10 +28,11 @@ const AYUDA_ID = "codigo-familia-ayuda";
 
 /**
  * The family's code (#200). It comes filled in from the QR (?codigo=), so a family only has to
- * tap «Entrar». A wrong code or too many attempts give a message in Spanish (role="alert"), and
- * the focus goes back to the field.
+ * tap «Entrar». A wrong code or too many attempts give a message in the family's language
+ * (role="alert", #272), and the focus goes back to the field.
  */
 export function FormularioFamilia() {
+  const t = useT();
   const params = useSearchParams();
   const next = siguienteFamilia(params.get("siguiente"));
   const [codigo, setCodigo] = useState(() => params.get("codigo") ?? "");
@@ -46,7 +48,7 @@ export function FormularioFamilia() {
 
   async function entrar(event: FormEvent) {
     event.preventDefault();
-    if (!codigo.trim()) return fail("Escribe el código de la familia.");
+    if (!codigo.trim()) return fail(t("familia.entrar.vacio"));
     setEnviando(true);
     setError(null);
     try {
@@ -61,9 +63,9 @@ export function FormularioFamilia() {
         return;
       }
       const body = (await res.json().catch(() => null)) as { error?: string } | null;
-      fail(body?.error ?? "No se ha podido entrar. Prueba otra vez.");
+      fail(body?.error ?? t("familia.entrar.fallo"));
     } catch {
-      fail("No se ha podido conectar. Comprueba la conexión y prueba otra vez.");
+      fail(t("familia.entrar.sinConexion"));
     }
     setEnviando(false);
   }
@@ -71,7 +73,7 @@ export function FormularioFamilia() {
   return (
     <form onSubmit={entrar} noValidate className="flex w-full flex-col gap-3">
       <label htmlFor="codigo-familia" className="text-lg font-semibold">
-        Código de la familia
+        {t("familia.entrar.etiqueta")}
       </label>
       <input
         ref={inputRef}
@@ -88,7 +90,7 @@ export function FormularioFamilia() {
         className={`${CAMPO} text-center font-(family-name:--font-codigo) text-2xl font-semibold tracking-[0.2em] uppercase aria-invalid:border-red-700`}
       />
       <p id={AYUDA_ID} className="text-sm text-zinc-700">
-        Son 10 letras y números. Os lo da el profe en papel o con un código QR.
+        {t("familia.entrar.ayuda")}
       </p>
       {error && (
         <p
@@ -100,7 +102,7 @@ export function FormularioFamilia() {
         </p>
       )}
       <button type="submit" disabled={enviando} className={`${BOTON_PRIMARIO} mt-1 px-4 py-3 text-lg`}>
-        {enviando ? "Entrando…" : "Entrar"}
+        {enviando ? t("familia.entrar.entrando") : t("familia.entrar.boton")}
       </button>
     </form>
   );

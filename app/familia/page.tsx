@@ -13,19 +13,25 @@ import { fuenteCodigo, fuenteTexto } from "@/components/ui/fuentes";
 import { listarEntradas } from "@/lib/diario/servidor";
 import { getFamily, getFamilySummary } from "@/lib/familia/servidor";
 import type { FamilySummary } from "@/lib/familia/resumen";
+import { getIdioma, getT } from "@/lib/i18n/servidor";
+import type { T } from "@/lib/i18n/tipos";
 
-export const metadata: Metadata = { title: "Familia · Radar de clase" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("familia.meta.titulo") };
+}
 
 // What a family sees (#200), on top of GET /api/familia/resumen (lib/familia, #198): only the
 // good and the general. What the child has understood, what they are working on with an idea
 // for home, and a way to write to the teacher in office hours. Never the diagnosis, the
 // solution, the code or anything about other students; no points, averages or rankings.
+// In the language of the cookie (#272), the exercises' texts too.
 export default function FamiliaPage() {
   return (
     <main
       className={`flex flex-1 flex-col ${FONDO} ${fuenteCodigo.variable} ${fuenteTexto.className}`}
     >
-      <Suspense fallback={<p className="p-6 text-zinc-700">Cargando…</p>}>
+      <Suspense fallback={null}>
         <AreaFamilia />
       </Suspense>
     </main>
@@ -38,17 +44,19 @@ async function AreaFamilia() {
   // proxy.ts only checks that the cookie is well formed: here, that its code is still active.
   const family = await getFamily();
   if (!family) redirect("/familia/entrar");
-  const [summary, diario] = await Promise.all([getFamilySummary(family.studentId), listarEntradas()]);
+  const [idioma, t] = await Promise.all([getIdioma(), getT()]);
+  const [summary, diario] = await Promise.all([getFamilySummary(family.studentId, new Date(), idioma), listarEntradas()]);
   if (!summary) redirect("/familia/entrar");
   const nombre = summary.student.name;
+  const timeZone = summary.officeHours.timeZone;
 
   return (
     <>
       <header className={BARRA}>
         <div className="mx-auto flex w-full max-w-3xl items-center gap-2 px-4 py-2.5 sm:gap-3 sm:px-6">
-          <p className="hidden text-sm font-semibold whitespace-nowrap text-zinc-700 sm:block">Radar de clase</p>
+          <p className="hidden text-sm font-semibold whitespace-nowrap text-zinc-700 sm:block">{t("comun.app")}</p>
           <span aria-hidden className="hidden h-4 w-px bg-zinc-300 sm:block" />
-          <p className="min-w-0 flex-1 truncate text-sm font-semibold">Familia de {nombre}</p>
+          <p className="min-w-0 flex-1 truncate text-sm font-semibold">{t("familia.barra", { nombre })}</p>
           <SelectorIdioma />
           <BotonSalirFamilia />
         </div>
@@ -57,57 +65,55 @@ async function AreaFamilia() {
 
       <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-5 px-4 py-6 sm:px-6 sm:py-8">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-balance">Hola, familia de {nombre}</h1>
+          <h1 className="text-3xl font-bold tracking-tight text-balance">{t("familia.hola", { nombre })}</h1>
           <p className="mt-2 text-zinc-700">
             {summary.lastActivity
-              ? `El último día que trabajó en clase fue ${ultimoDia(summary.lastActivity, new Date(), summary.officeHours.timeZone)}.`
-              : "Todavía no ha empezado a trabajar en clase."}
+              ? t("familia.ultimoDia", { nombre, dia: ultimoDia(summary.lastActivity, new Date(), t, idioma, timeZone) })
+              : t("familia.sinEmpezar", { nombre })}
           </p>
         </div>
 
         <Seccion
           id="diario"
-          titulo="Diario de clase"
+          titulo={t("familia.secciones.diario")}
           icono={<IconoDiario className="size-5" />}
           color="border-t-amber-500"
           tesela="bg-amber-100 text-amber-800 ring-amber-200"
         >
-          <DiarioDeClase entradas={diario} timeZone={summary.officeHours.timeZone} />
+          <DiarioDeClase entradas={diario} timeZone={timeZone} t={t} idioma={idioma} />
         </Seccion>
 
         <Seccion
           id="entendido"
-          titulo="Lo que ya ha entendido"
+          titulo={t("familia.secciones.entendido")}
           icono={<IconoBombilla className="size-5" />}
           color="border-t-emerald-500"
           tesela="bg-emerald-100 text-emerald-800 ring-emerald-200"
         >
-          <Entendido solved={summary.solved} />
+          <Entendido solved={summary.solved} t={t} />
         </Seccion>
 
         <Seccion
           id="trabajando"
-          titulo="En qué está trabajando"
+          titulo={t("familia.secciones.trabajando")}
           icono={<IconoBrote className="size-5" />}
           color="border-t-sky-500"
           tesela="bg-sky-100 text-sky-800 ring-sky-200"
         >
-          <Trabajando working={summary.working} />
+          <Trabajando working={summary.working} t={t} />
         </Seccion>
 
         <Seccion
           id="escribir"
-          titulo="Escribir al profe"
+          titulo={t("familia.secciones.escribir")}
           icono={<IconoSobre className="size-5" />}
           color="border-t-violet-500"
           tesela="bg-violet-100 text-violet-800 ring-violet-200"
         >
-          <EscribirAlProfe quien={`la familia de ${nombre}`} />
+          <EscribirAlProfe quien={t("familia.quien", { nombre })} />
         </Seccion>
 
-        <p className="text-sm text-zinc-600">
-          Aquí solo aparece lo de {nombre}: nunca se compara con el resto de la clase.
-        </p>
+        <p className="text-sm text-zinc-600">{t("familia.soloSuyo", { nombre })}</p>
       </div>
     </>
   );
@@ -141,14 +147,8 @@ function Seccion({
   );
 }
 
-function Entendido({ solved }: { solved: FamilySummary["solved"] }) {
-  if (solved.length === 0) {
-    return (
-      <p className="text-zinc-700">
-        Todavía no ha resuelto ningún ejercicio. Aquí irá apareciendo lo que vaya entendiendo.
-      </p>
-    );
-  }
+function Entendido({ solved, t }: { solved: FamilySummary["solved"]; t: T }) {
+  if (solved.length === 0) return <p className="text-zinc-700">{t("familia.entendidoVacio")}</p>;
   return (
     <ul className="flex flex-col gap-3">
       {solved.map((s) => (
@@ -156,7 +156,7 @@ function Entendido({ solved }: { solved: FamilySummary["solved"] }) {
           <span aria-hidden className="mt-2 size-2 shrink-0 rounded-full bg-emerald-500" />
           <div>
             <p>{s.understood}</p>
-            <p className="text-sm text-zinc-600">En «{s.title}»</p>
+            <p className="text-sm text-zinc-600">{t("familia.enEjercicio", { titulo: s.title })}</p>
           </div>
         </li>
       ))}
@@ -164,10 +164,8 @@ function Entendido({ solved }: { solved: FamilySummary["solved"] }) {
   );
 }
 
-function Trabajando({ working }: { working: FamilySummary["working"] }) {
-  if (working.length === 0) {
-    return <p className="text-zinc-700">Ahora mismo no tiene nada a medias.</p>;
-  }
+function Trabajando({ working, t }: { working: FamilySummary["working"]; t: T }) {
+  if (working.length === 0) return <p className="text-zinc-700">{t("familia.trabajandoVacio")}</p>;
   // Two exercises on the same topic: one topic, one idea for home.
   const temas = new Map<string, { homeTip: string; titles: string[] }>();
   for (const w of working) {
@@ -180,9 +178,9 @@ function Trabajando({ working }: { working: FamilySummary["working"] }) {
       {[...temas].map(([topic, { homeTip, titles }]) => (
         <li key={topic} className="flex flex-col gap-1.5">
           <p className="font-semibold">{topic}</p>
-          <p className="text-sm text-zinc-600">{titles.map((t) => `«${t}»`).join(", ")}</p>
+          <p className="text-sm text-zinc-600">{titles.map((title) => t("familia.entreComillas", { titulo: title })).join(", ")}</p>
           <p className="rounded-lg bg-sky-50 p-3 text-sky-950 ring-1 ring-sky-200">
-            <span className="font-semibold">Una idea para casa: </span>
+            <span className="font-semibold">{t("familia.ideaCasa")} </span>
             {homeTip}
           </p>
         </li>
