@@ -8,6 +8,7 @@ import { IconoBombilla, IconoBrote, IconoDiario, IconoSobre } from "@/components
 import { BotonSalirFamilia } from "@/components/familia/salir";
 import { ultimoDia } from "@/components/familia/tutorias";
 import { BARRA, FONDO, ISLA } from "@/components/ui/estilos";
+import { SelectorIdioma } from "@/components/ui/selector-idioma";
 import { fuenteCodigo, fuenteTexto } from "@/components/ui/fuentes";
 import { listarEntradas } from "@/lib/diario/servidor";
 import { getFamily, getFamilySummary } from "@/lib/familia/servidor";
@@ -48,6 +49,7 @@ async function AreaFamilia() {
           <p className="hidden text-sm font-semibold whitespace-nowrap text-zinc-700 sm:block">Radar de clase</p>
           <span aria-hidden className="hidden h-4 w-px bg-zinc-300 sm:block" />
           <p className="min-w-0 flex-1 truncate text-sm font-semibold">Familia de {nombre}</p>
+          <SelectorIdioma />
           <BotonSalirFamilia />
         </div>
         <div aria-hidden className="h-0.5 bg-linear-to-r from-sky-700 via-sky-400 to-cyan-300" />

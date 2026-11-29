@@ -6,6 +6,7 @@ import { InterruptorProyector } from "@/components/profesor/InterruptorProyector
 import { ResumenClase } from "@/components/profesor/ResumenClase";
 import { SesionCaducada } from "@/components/profesor/SesionCaducada";
 import { BARRA, FOCO, FONDO } from "@/components/ui/estilos";
+import { SelectorIdioma } from "@/components/ui/selector-idioma";
 import { fuenteCodigo, fuenteTexto } from "@/components/ui/fuentes";
 import { RadarIlustracion } from "@/components/ui/radar";
 
@@ -41,6 +42,7 @@ export default function ResumenPage() {
               </li>
             </ol>
           </nav>
+          <SelectorIdioma className="ml-auto" />
         </div>
         <div aria-hidden className="h-0.5 bg-linear-to-r from-sky-700 via-sky-400 to-cyan-300" />
       </header>

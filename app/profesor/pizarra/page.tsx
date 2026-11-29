@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { loadWhiteboard } from "@/app/api/pizarra/datos";
 import { PizarraProfesor } from "@/components/pizarra/pizarra-profesor";
 import { BARRA, FOCO, FONDO } from "@/components/ui/estilos";
+import { SelectorIdioma } from "@/components/ui/selector-idioma";
 import { fuenteCodigo, fuenteTexto } from "@/components/ui/fuentes";
 
 export const metadata: Metadata = { title: "Pizarra · Radar de clase" };
@@ -39,6 +40,7 @@ export default function PizarraPage() {
               </li>
             </ol>
           </nav>
+          <SelectorIdioma className="ml-auto" />
         </div>
         <div aria-hidden className="h-0.5 bg-linear-to-r from-sky-700 via-sky-400 to-cyan-300" />
       </header>

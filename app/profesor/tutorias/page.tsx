@@ -5,6 +5,7 @@ import { BotonSalir } from "@/components/profesor/BotonSalir";
 import { HorarioTutorias } from "@/components/profesor/HorarioTutorias";
 import { SesionCaducada } from "@/components/profesor/SesionCaducada";
 import { BARRA, FOCO, FONDO } from "@/components/ui/estilos";
+import { SelectorIdioma } from "@/components/ui/selector-idioma";
 import { fuenteCodigo, fuenteTexto } from "@/components/ui/fuentes";
 
 export const metadata: Metadata = { title: "Tutorías · Radar de clase" };
@@ -35,6 +36,7 @@ export default function TutoriasPage() {
               </li>
             </ol>
           </nav>
+          <SelectorIdioma className="ml-auto" />
         </div>
         <div aria-hidden className="h-0.5 bg-linear-to-r from-sky-700 via-sky-400 to-cyan-300" />
       </header>

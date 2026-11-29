@@ -15,6 +15,7 @@ import { SesionCaducada } from "@/components/profesor/SesionCaducada";
 import { Temporizador } from "@/components/profesor/Temporizador";
 import { IconoPizarra } from "@/components/pizarra/iconos";
 import { BARRA, BOTON_SECUNDARIO, FOCO, FONDO } from "@/components/ui/estilos";
+import { SelectorIdioma } from "@/components/ui/selector-idioma";
 import { fuenteCodigo, fuenteTexto } from "@/components/ui/fuentes";
 
 export const metadata: Metadata = { title: "Profesor · Radar de clase" };
@@ -68,6 +69,7 @@ export default function ProfesorPage() {
             Pizarra
           </Link>
           <EnlaceTutorias />
+          <SelectorIdioma />
         </div>
         <div aria-hidden className="h-0.5 bg-linear-to-r from-sky-700 via-sky-400 to-cyan-300" />
       </header>

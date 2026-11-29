@@ -4,6 +4,7 @@ import { BARRA, CODIGO, FOCO, FONDO } from "./estilos";
 import { fuenteCodigo, fuenteTexto } from "./fuentes";
 import { Kodee, type KodeePose } from "./kodee";
 import { RadarIlustracion } from "./radar";
+import { SelectorIdioma } from "./selector-idioma";
 
 /**
  * A whole page that only says something went wrong (page not found, error),
@@ -35,6 +36,7 @@ export function PaginaAviso({
             <span className="text-sm font-semibold">Radar de clase</span>
           </Link>
           <span className="flex-1" />
+          <SelectorIdioma />
         </div>
         <div aria-hidden className="h-0.5 bg-linear-to-r from-sky-700 via-sky-400 to-cyan-300" />
       </header>
