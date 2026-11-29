@@ -8,7 +8,7 @@
     "prebuild": "tsx scripts/pyodide-local.ts",
     "build": "next build",
     "prestart": "tsx scripts/preparar.ts",
-    "start": "next start",
+    "start": "next start -p 3020",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run --passWithNoTests",
