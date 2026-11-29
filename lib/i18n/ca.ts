@@ -203,6 +203,8 @@ export const ca = {
       ayuda: "Mou-te amb ↑ ↓ i obre amb Retorn. També pots cercar amb",
     },
     ejercicio: {
+      docs: "Documentació oficial de Python:",
+      docsNueva: "s'obre en una pestanya nova",
       yaResuelto: "Ja l'has resolt",
       retoExtra: "Repte extra",
       posicion: "Exercici {n} de {total}",
