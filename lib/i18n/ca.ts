@@ -347,11 +347,14 @@ export const ca = {
     },
     mano: {
       levantar: "Aixeca la mà",
-      levantada: "Tens la mà aixecada: prem per abaixar-la",
       ve: "El docent veu que tens la mà aixecada.",
       bajar: "Abaixa la mà",
       noLevanta: "No s'ha pogut aixecar la mà. Torna-ho a provar.",
       noBaja: "No s'ha pogut abaixar la mà. Torna-ho a provar.",
+    },
+    globos: {
+      alumnito: "Toca'm per vestir-me!",
+      mano: "Des d'aquí pots aixecar la mà i el docent ho veurà.",
     },
     pizarra: {
       usando: "El docent fa servir la pissarra",
@@ -374,10 +377,6 @@ export const ca = {
       guardando: "S'està desant…",
       guardar: "Desa",
       guardarAsi: "Desa'l així",
-      invita: "Tria el teu alumnet:",
-      invitaTexto: "el personatge que t'acompanya a classe.",
-      elegir: "Tria el meu alumnet",
-      ahoraNo: "Ara no",
       cancelar: "Cancel·la",
       describir: {
         base: "Kodee {tono}",

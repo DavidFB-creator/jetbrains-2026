@@ -346,11 +346,14 @@ export const es: Diccionario = {
     },
     mano: {
       levantar: "Levantar la mano",
-      levantada: "Tienes la mano levantada: pulsa para bajarla",
       ve: "El profe ve que tienes la mano levantada.",
       bajar: "Bajar la mano",
       noLevanta: "No se ha podido levantar la mano. Prueba otra vez.",
       noBaja: "No se ha podido bajar la mano. Prueba otra vez.",
+    },
+    globos: {
+      alumnito: "¡Tócame para vestirme!",
+      mano: "Desde aquí puedes levantar la mano y el profe lo verá.",
     },
     pizarra: {
       usando: "El profe está usando la pizarra",
@@ -373,10 +376,6 @@ export const es: Diccionario = {
       guardando: "Guardando…",
       guardar: "Guardar",
       guardarAsi: "Guardar así",
-      invita: "Elige tu alumnito:",
-      invitaTexto: "el personaje que te acompaña en clase.",
-      elegir: "Elegir mi alumnito",
-      ahoraNo: "Ahora no",
       cancelar: "Cancelar",
       describir: {
         base: "Kodee {tono}",
