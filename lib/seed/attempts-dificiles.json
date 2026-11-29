@@ -1,17 +1,17 @@
 [
   {
-    "exerciseId": "suma-del-1-al-10",
-    "answer": "total = 0\nfor n in range(1, 10):\n    total = total + n\nprint(total)\n",
+    "exerciseId": "contar-hasta-5",
+    "answer": "for peldano in range(1, 5):\n    print(\"🧱\" * peldano)\nprint(\"¡Arriba del todo!\")\n",
     "studentMessage": "",
     "acceptedCategories": [
       "range_includes_end",
       "off_by_one"
     ],
-    "note": "range(1, 10) para sumar del 1 al 10: puede creer que range incluye el final o equivocarse por uno en el límite."
+    "note": "Deja range(1, 5) sin tocar y sin mensaje: puede creer que range incluye el final o equivocarse por uno en el límite."
   },
   {
     "exerciseId": "contar-hasta-5",
-    "answer": "for i in range(0, 5):\n    print(i)\n",
+    "answer": "for peldano in range(0, 5):\n    print(\"🧱\" * peldano)\nprint(\"¡Arriba del todo!\")\n",
     "studentMessage": "",
     "acceptedCategories": [
       "range_starts_at_one",
@@ -21,7 +21,7 @@
   },
   {
     "exerciseId": "cuenta-atras",
-    "answer": "for i in range(10, 1, -1):\n    print(i)\nprint(\"¡Despegue!\")\n",
+    "answer": "for planta in range(7, 0, -1):\n    if planta == 0:\n        print(\"🔔 Planta baja\")\n    else:\n        print(\"Planta\", planta)\n",
     "studentMessage": "",
     "acceptedCategories": [
       "off_by_one",
@@ -31,7 +31,7 @@
   },
   {
     "exerciseId": "ordenar-suma",
-    "answer": "for n in range(1, 4):\n    total = 0\n    total = total + n\n    print(total)\n",
+    "answer": "for pagina in range(1, 4):\n    cromos = 0\n    cromos = cromos + 6\n    print(\"Cromos en el álbum:\", cromos)\n",
     "studentMessage": "",
     "acceptedCategories": [
       "accumulator_reset",
@@ -41,22 +41,22 @@
   },
   {
     "exerciseId": "suma-del-1-al-10",
-    "answer": "for n in range(1, 11):\n    total = 0\ntotal = total + n\nprint(total)\n",
+    "answer": "for letra in \"cocodrilo\":\n    total = 0\nif letra == \"o\":\n    total = total + 1\nprint(total)\n",
     "studentMessage": "he movido cosas pero sigue mal",
     "acceptedCategories": [
       "accumulator_reset",
       "indentation_scope"
     ],
-    "note": "El acumulador se reinicia dentro y la suma ha quedado fuera del bucle."
+    "note": "El acumulador se reinicia dentro y el if ha quedado fuera del bucle."
   },
   {
     "exerciseId": "contar-hasta-5",
-    "answer": "for i in range(1, 6):\n    print(I)\n",
+    "answer": "for peldano in range(1, 5):\n    print(\"🧱\" * Peldano)\nprint(\"¡Arriba del todo!\")\n",
     "studentMessage": "me sale un error rarísimo, NameError",
     "acceptedCategories": [
       "other"
     ],
-    "note": "Errata de mayúsculas (I en vez de i): NameError, no es un error de range."
+    "note": "Errata de mayúsculas (Peldano en vez de peldano): NameError, no es un error de range."
   },
   {
     "exerciseId": "contar-hasta-5",
@@ -69,7 +69,7 @@
   },
   {
     "exerciseId": "suma-del-1-al-10",
-    "answer": "total = 0\nfor n in range(1, 11):\n    total = total + n\nprint(\"total\")\n",
+    "answer": "total = 0\nfor letra in \"cocodrilo\":\n    if letra == \"o\":\n        total = total + 1\nprint(\"total\")\n",
     "studentMessage": "",
     "acceptedCategories": [
       "other"
@@ -78,16 +78,16 @@
   },
   {
     "exerciseId": "cuenta-atras",
-    "answer": "for i in range(10, 0, -1):\n    print(i)\nprint(\"Despegue\")\n",
+    "answer": "for planta in range(7, -1, -1):\n    if planta == 0:\n        print(\"Planta baja\")\n    else:\n        print(\"Planta\", planta)\n",
     "studentMessage": "",
     "acceptedCategories": [
       "other"
     ],
-    "note": "El bucle está bien; solo cambia el texto final (sin los signos de exclamación)."
+    "note": "El bucle está bien; solo cambia el texto de la planta baja (sin el timbre)."
   },
   {
     "exerciseId": "doblar-4-veces",
-    "answer": "x = 1\nfor i in range(4):\n    x = x * 2\nprint(x\n",
+    "answer": "saben = 1\nfor recreo in range(5):\n    saben = saben * 2\nprint(\"Lo saben\", saben\n",
     "studentMessage": "",
     "acceptedCategories": [
       "other"
@@ -105,27 +105,27 @@
   },
   {
     "exerciseId": "predecir-range-3",
-    "answer": "0, 1, 2",
+    "answer": "0\n1 Guau\n2 Guauguau\nzzz",
     "studentMessage": "",
     "acceptedCategories": [
       "other"
     ],
-    "note": "Los números son correctos pero en una sola línea: es un fallo de formato, no de range."
+    "note": "Lo ha entendido (en la primera vuelta sale el 0 sin ladrido), pero escribe Guau con mayúscula: es un fallo de formato, no de range."
   },
   {
     "exerciseId": "contar-hasta-5",
-    "answer": "for i in range(1, 5):\n    print(i + 1)\n",
-    "studentMessage": "ahora sí sale el 5 pero se me ha ido el 1??",
+    "answer": "for peldano in range(1, 5):\n    print(\"🧱\" * (peldano + 1))\nprint(\"¡Arriba del todo!\")\n",
+    "studentMessage": "ahora sí sale el de 5 pero se me ha ido el de 1??",
     "acceptedCategories": [
       "range_includes_end",
       "off_by_one"
     ],
-    "note": "Parchea el valor (i + 1) en vez del límite: el origen es creer que el 5 entraba, pero el intento muestra un desplazamiento de uno (auditoría #143)."
+    "note": "Parchea el valor (peldano + 1) en vez del límite: el origen es creer que el 5 entraba, pero el intento muestra un desplazamiento de uno (auditoría #143)."
   },
   {
     "exerciseId": "cuenta-atras",
-    "answer": "for i in range(10, 1, -1):\n    print(i)\nprint(\"¡Despegue!\")\n",
-    "studentMessage": "no sé por qué no sale el 1",
+    "answer": "for planta in range(7, 0, -1):\n    if planta == 0:\n        print(\"🔔 Planta baja\")\n    else:\n        print(\"Planta\", planta)\n",
+    "studentMessage": "no sé por qué no suena el timbre de la planta baja",
     "acceptedCategories": [
       "off_by_one",
       "range_includes_end"

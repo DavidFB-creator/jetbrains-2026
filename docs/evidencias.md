@@ -2,6 +2,8 @@
 
 Una sección por cada criterio del enunciado (`vault/jetbrains-reto.md`, «Judging Criteria», en su orden de prioridad), con la evidencia que lo demuestra.
 
+> **Nota (#260):** estas mediciones se hicieron con los ejercicios anteriores (la cuenta del 1 al 5, la cuenta atrás del cohete, la hucha…). Desde la #260 los 8 ejercicios tienen otro programa, con los mismos errores típicos. El Diagnosticador se volvió a medir con los nuevos: 45 de 46, igual que antes (está en la PR de la #260).
+
 **Cómo se ha medido.** El 2026-11-28, de 21:00 a 21:05, sobre `main` en `68e6790` (después de las #172, #176, #179, #182, #185 y #186), con `npm run demo:preparar` (build de producción y base de datos de la demo). Lo que necesita IA se hizo con la clave real (`gpt-5.6-luna`, esfuerzo `low`). Las pantallas se ven en las capturas del rediseño (`docs/capturas/rediseno-94/`, #173 y #185). Lo demás se ha medido por la API y con los comandos que se citan. Cada número dice de qué comando o PR sale. Si algo no se ha podido medir, pone **sin medir** y el porqué. El código de profesor no aparece en este documento. Las filas de **familias y tutorías** (#202) se midieron el mismo día de 23:20 a 23:25, sobre `main` con las pantallas del profesor (#207) y las PR #209 y #202 encima, también con `npm run demo:preparar`.
 
 ---

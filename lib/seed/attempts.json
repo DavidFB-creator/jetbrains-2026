@@ -1,194 +1,194 @@
 [
   {
     "exerciseId": "contar-hasta-5",
-    "answer": "for i in range(1, 5):\n    print(i)\n",
-    "studentMessage": "no entiendo por qué no sale el 5, si le he puesto range(1, 5)",
+    "answer": "for peldano in range(1, 5):\n    print(\"🧱\" * peldano)\nprint(\"¡Arriba del todo!\")\n",
+    "studentMessage": "no entiendo por qué salen 4 peldaños, si le he puesto range(1, 5)",
     "expectedCategory": "range_includes_end"
   },
   {
     "exerciseId": "predecir-range-3",
-    "answer": "0\n1\n2\n3\n",
-    "studentMessage": "range(3) llega hasta el 3, no?",
+    "answer": "0\n1 guau\n2 guauguau\n3 guauguauguau\nzzz\n",
+    "studentMessage": "range(3) llega hasta el 3, no? así que i vale 0, 1, 2 y 3",
     "expectedCategory": "range_includes_end"
   },
   {
-    "exerciseId": "suma-del-1-al-10",
-    "answer": "total = 0\nfor n in range(1, 10):\n    total = total + n\nprint(total)\n",
-    "studentMessage": "he puesto range(1, 10) para que vaya del 1 al 10 pero sale 45",
+    "exerciseId": "cuenta-atras",
+    "answer": "for planta in range(7, 0, -1):\n    if planta == 0:\n        print(\"🔔 Planta baja\")\n    else:\n        print(\"Planta\", planta)\n",
+    "studentMessage": "creía que range(7, 0, -1) también incluía el 0, que el último número entraba",
     "expectedCategory": "range_includes_end"
   },
   {
     "exerciseId": "contar-hasta-5",
-    "answer": "for i in range(1, 5):\n    print(i)\nprint(i)\n",
-    "studentMessage": "he puesto otro print al final para que salga el 5, porque i acaba valiendo 5, no? pero sale otra vez el 4",
+    "answer": "for peldano in range(1, 5):\n    print(\"🧱\" * peldano)\nprint(\"🧱\" * peldano)\nprint(\"¡Arriba del todo!\")\n",
+    "studentMessage": "he puesto otro print al final para que salga el de 5, porque peldano acaba valiendo 5, no? pero sale otra vez el de 4",
     "expectedCategory": "range_includes_end"
   },
   {
     "exerciseId": "predecir-range-3",
-    "answer": "0 1 2 3\n",
+    "answer": "0\n1 guau\n2 guauguau\n3 guauguauguau\nzzz",
     "studentMessage": "",
     "expectedCategory": "range_includes_end"
   },
   {
     "exerciseId": "predecir-range-3",
-    "answer": "1\n2\n3\n",
+    "answer": "1 guau\n2 guauguau\n3 guauguauguau\nzzz\n",
     "studentMessage": "",
     "expectedCategory": "range_starts_at_one"
   },
   {
     "exerciseId": "predecir-range-3",
-    "answer": "1\n2\n3",
-    "studentMessage": "range(3) son tres números: el 1, el 2 y el 3",
+    "answer": "1 guau\n2 guauguau\n3 guauguauguau\nzzz",
+    "studentMessage": "range(3) son tres vueltas: la 1, la 2 y la 3",
     "expectedCategory": "range_starts_at_one"
   },
   {
     "exerciseId": "contar-hasta-5",
-    "answer": "for i in range(5):\n    print(i)\n",
+    "answer": "for peldano in range(5):\n    print(\"🧱\" * peldano)\nprint(\"¡Arriba del todo!\")\n",
     "studentMessage": "range(5) cuenta 5 números, así que del 1 al 5 no?",
     "expectedCategory": "range_starts_at_one"
   },
   {
     "exerciseId": "predecir-range-3",
-    "answer": "1\n2\n",
+    "answer": "1 guau\n2 guauguau\nzzz\n",
     "studentMessage": "creo que empieza en 1 y no llega al 3, pero no estoy seguro",
     "expectedCategory": "range_starts_at_one"
   },
   {
-    "exerciseId": "suma-del-1-al-10",
-    "answer": "total = 0\nfor n in range(10):\n    total = total + n\nprint(total)\n",
-    "studentMessage": "range(10) ya va del 1 al 10, ¿por qué da 45?",
+    "exerciseId": "predecir-range-3",
+    "answer": "1 guau\n2 guauguau\n3 guauguauguau\nzzz\n",
+    "studentMessage": "en la primera vuelta i vale 1, así que ladra una vez",
     "expectedCategory": "range_starts_at_one"
   },
   {
     "exerciseId": "cuenta-atras",
-    "answer": "for i in range(11, 1, -1):\n    print(i)\nprint(\"¡Despegue!\")\n",
-    "studentMessage": "le he sumado uno pero ahora empieza en 11 :(",
+    "answer": "for planta in range(8, 0, -1):\n    if planta == 0:\n        print(\"🔔 Planta baja\")\n    else:\n        print(\"Planta\", planta)\n",
+    "studentMessage": "le he sumado uno pero ahora empieza en la planta 8 :(",
     "expectedCategory": "off_by_one"
   },
   {
     "exerciseId": "cuenta-atras",
-    "answer": "for i in range(10, 2, -1):\n    print(i)\nprint(\"¡Despegue!\")\n",
+    "answer": "for planta in range(7, 1, -1):\n    if planta == 0:\n        print(\"🔔 Planta baja\")\n    else:\n        print(\"Planta\", planta)\n",
     "studentMessage": "",
     "expectedCategory": "off_by_one"
   },
   {
     "exerciseId": "cuenta-atras",
-    "answer": "for i in range(9, 0, -1):\n    print(i)\nprint(\"¡Despegue!\")\n",
-    "studentMessage": "ahora sale el 1 pero me falta el 10",
+    "answer": "for planta in range(6, -1, -1):\n    if planta == 0:\n        print(\"🔔 Planta baja\")\n    else:\n        print(\"Planta\", planta)\n",
+    "studentMessage": "ahora suena el timbre pero me falta la planta 7",
     "expectedCategory": "off_by_one"
   },
   {
     "exerciseId": "contar-hasta-5",
-    "answer": "for i in range(0, 6):\n    print(i)\n",
-    "studentMessage": "ahora salen 6 números, me sobra uno",
+    "answer": "for peldano in range(1, 7):\n    print(\"🧱\" * peldano)\nprint(\"¡Arriba del todo!\")\n",
+    "studentMessage": "ahora salen 6 peldaños, me sobra uno",
     "expectedCategory": "off_by_one"
   },
   {
-    "exerciseId": "suma-del-1-al-10",
-    "answer": "total = 0\nfor n in range(1, 12):\n    total = total + n\nprint(total)\n",
-    "studentMessage": "sale 66, me paso un poco",
+    "exerciseId": "cuenta-atras",
+    "answer": "for planta in range(7, -2, -1):\n    if planta == 0:\n        print(\"🔔 Planta baja\")\n    else:\n        print(\"Planta\", planta)\n",
+    "studentMessage": "ahora suena el timbre, pero luego sale la planta -1: me paso",
     "expectedCategory": "off_by_one"
   },
   {
     "exerciseId": "predecir-sangria",
-    "answer": "hola\nadiós\nhola\nadiós\nhola\nadiós\n",
+    "answer": "hola\nlorito\na dormir\nhola\nlorito\na dormir\n",
     "studentMessage": "",
     "expectedCategory": "indentation_scope"
   },
   {
     "exerciseId": "predecir-sangria",
-    "answer": "hola\nhola\nhola\nadiós\nadiós\nadiós\n",
-    "studentMessage": "el bucle da 3 vueltas, así que los dos print también se repiten?",
+    "answer": "hola\nhola\nlorito\na dormir\n",
+    "studentMessage": "solo se repite la primera línea del bucle, no?",
     "expectedCategory": "indentation_scope"
   },
   {
     "exerciseId": "ordenar-suma",
-    "answer": "total = 0\nfor n in range(1, 4):\n    total = total + n\n    print(total)\n",
-    "studentMessage": "me sale 1 3 6, pero solo quería el 6",
+    "answer": "cromos = 0\nfor pagina in range(1, 4):\n    cromos = cromos + 6\n    print(\"Cromos en el álbum:\", cromos)\n",
+    "studentMessage": "me sale el total tres veces: 6, 12 y 18, pero solo quería el 18",
     "expectedCategory": "indentation_scope"
   },
   {
     "exerciseId": "ordenar-suma",
-    "answer": "total = 0\nfor n in range(1, 4):\ntotal = total + n\nprint(total)\n",
+    "answer": "cromos = 0\nfor pagina in range(1, 4):\ncromos = cromos + 6\nprint(\"Cromos en el álbum:\", cromos)\n",
     "studentMessage": "me da un error de indent, qué es eso",
     "expectedCategory": "indentation_scope"
   },
   {
     "exerciseId": "suma-del-1-al-10",
-    "answer": "total = 0\nfor n in range(1, 11):\n    total = total + n\n    print(total)\n",
-    "studentMessage": "el 55 sale al final pero también salen un montón de números antes",
+    "answer": "total = 0\nfor letra in \"cocodrilo\":\n    if letra == \"o\":\n        total = total + 1\n    print(total)\n",
+    "studentMessage": "el 3 sale al final pero también salen un montón de números antes",
     "expectedCategory": "indentation_scope"
   },
   {
     "exerciseId": "ordenar-pares",
-    "answer": "pares = 0\nfor n in range(1, 11):\n    if n % 2 == 0:\n    pares = pares + 1\nprint(pares)\n",
+    "answer": "fundidas = 0\nfor farola in range(1, 11):\n    if farola % 2 == 0:\n    fundidas = fundidas + 1\nprint(\"Bombillas que cambiar:\", fundidas)\n",
     "studentMessage": "",
     "expectedCategory": "indentation_scope"
   },
   {
     "exerciseId": "suma-del-1-al-10",
-    "answer": "for n in range(1, 11):\n    total = 0\n    total = total + n\nprint(total)\n",
-    "studentMessage": "sale 10 y no lo entiendo, estoy sumando todo",
+    "answer": "for letra in \"cocodrilo\":\n    total = 0\n    if letra == \"o\":\n        total = total + 1\nprint(total)\n",
+    "studentMessage": "sale 1 y no lo entiendo, estoy contando todas las oes",
     "expectedCategory": "accumulator_reset"
   },
   {
     "exerciseId": "suma-del-1-al-10",
-    "answer": "for n in range(1, 11):\n    total = 0\n    total += n\nprint(total)\n",
+    "answer": "for letra in \"cocodrilo\":\n    total = 0\n    if letra == \"o\":\n        total += 1\nprint(total)\n",
     "studentMessage": "lo he cambiado a += que me dijeron que suma, pero sigue igual",
     "expectedCategory": "accumulator_reset"
   },
   {
     "exerciseId": "ordenar-pares",
-    "answer": "for n in range(1, 11):\n    pares = 0\n    if n % 2 == 0:\n        pares = pares + 1\nprint(pares)\n",
-    "studentMessage": "me sale 1 y deberían ser 5 pares",
+    "answer": "for farola in range(1, 11):\n    fundidas = 0\n    if farola % 2 == 0:\n        fundidas = fundidas + 1\nprint(\"Bombillas que cambiar:\", fundidas)\n",
+    "studentMessage": "me sale 0 y deberían ser 5 bombillas",
     "expectedCategory": "accumulator_reset"
   },
   {
     "exerciseId": "ordenar-suma",
-    "answer": "for n in range(1, 4):\n    total = 0\n    total = total + n\nprint(total)\n",
+    "answer": "for pagina in range(1, 4):\n    cromos = 0\n    cromos = cromos + 6\nprint(\"Cromos en el álbum:\", cromos)\n",
     "studentMessage": "",
     "expectedCategory": "accumulator_reset"
   },
   {
     "exerciseId": "doblar-4-veces",
-    "answer": "for i in range(4):\n    x = 1\n    x = x * 2\nprint(x)\n",
-    "studentMessage": "he puesto x = 1 dentro porque si no x no existe, pero sale 2",
+    "answer": "for recreo in range(5):\n    saben = 1\n    saben = saben * 2\nprint(\"Lo saben\", saben)\n",
+    "studentMessage": "he puesto saben = 1 dentro porque si no saben no existe, pero sale 2",
     "expectedCategory": "accumulator_reset"
   },
   {
     "exerciseId": "suma-del-1-al-10",
-    "answer": "for n in range(1, 11):\n    total = 0\n    total = total + n\n    print(total)\n",
-    "studentMessage": "he puesto un print dentro y siempre sale el mismo número que n",
+    "answer": "for letra in \"cocodrilo\":\n    total = 0\n    if letra == \"o\":\n        total = total + 1\n    print(total)\n",
+    "studentMessage": "he puesto un print dentro y sale 0 o 1 todo el rato",
     "expectedCategory": "accumulator_reset"
   },
   {
     "exerciseId": "doblar-4-veces",
-    "answer": "x = 1\nfor i in range(4):\n    x == x * 2\nprint(x)\n",
+    "answer": "saben = 1\nfor recreo in range(5):\n    saben == saben * 2\nprint(\"Lo saben\", saben)\n",
     "studentMessage": "sale 1, ¿no está multiplicando?",
     "expectedCategory": "assign_vs_compare"
   },
   {
     "exerciseId": "doblar-4-veces",
-    "answer": "x = 1\nfor i in range(4):\n    x == x * 2\n    print(x)\n",
-    "studentMessage": "he puesto un print y x vale 1 todo el rato",
+    "answer": "saben = 1\nfor recreo in range(5):\n    saben == saben * 2\n    print(\"Lo saben\", saben)\n",
+    "studentMessage": "he puesto un print y saben vale 1 todo el rato",
     "expectedCategory": "assign_vs_compare"
   },
   {
     "exerciseId": "doblar-4-veces",
-    "answer": "x == 1\nfor i in range(4):\n    x == x * 2\nprint(x)\n",
+    "answer": "saben == 1\nfor recreo in range(5):\n    saben == saben * 2\nprint(\"Lo saben\", saben)\n",
     "studentMessage": "",
     "expectedCategory": "assign_vs_compare"
   },
   {
     "exerciseId": "doblar-4-veces",
-    "answer": "x = 1\nfor i in range(4):\n    x == x * 4\nprint(x)\n",
+    "answer": "saben = 1\nfor recreo in range(5):\n    saben == saben * 4\nprint(\"Lo saben\", saben)\n",
     "studentMessage": "le he puesto *4 a ver si cambia algo, pero nada",
     "expectedCategory": "assign_vs_compare"
   },
   {
     "exerciseId": "suma-del-1-al-10",
-    "answer": "total = 0\nfor n in range(1, 11):\n    total == total + n\nprint(total)\n",
-    "studentMessage": "ahora sale 0 en vez de 10, peor que antes jaja",
+    "answer": "total = 0\nfor letra in \"cocodrilo\":\n    if letra == \"o\":\n        total == total + 1\nprint(total)\n",
+    "studentMessage": "ahora sale 0 en vez de 1, peor que antes jaja",
     "expectedCategory": "assign_vs_compare"
   }
 ]

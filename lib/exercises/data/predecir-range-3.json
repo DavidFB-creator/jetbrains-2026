@@ -1,15 +1,15 @@
 {
   "id": "predecir-range-3",
   "type": "predict",
-  "title": "El robot aspirador cuenta sus vueltas",
-  "statement": "El robot aspirador cuenta sus vueltas al salón con este programa. Léelo y escribe exactamente lo que imprimirá, una línea por cada print.",
+  "title": "El perro que ladra cada vez más",
+  "statement": "Un perro ladra un poco más cada vez y luego se duerme. Cada línea empieza por el número de la vuelta. Lee el programa y escribe exactamente lo que imprimirá, una línea por cada print.",
   "targetMisconception": "range_starts_at_one",
-  "code": "for i in range(3):\n    print(i)\n",
-  "expectedOutput": "0\n1\n2\n",
+  "code": "for i in range(3):\n    print(i, \"guau\" * i)\nprint(\"zzz\")\n",
+  "expectedOutput": "0 \n1 guau\n2 guauguau\nzzz\n",
   "hints": [
     "Si a range solo le pasas un número, ¿desde qué número empieza a contar?",
-    "Cuenta cuántas vueltas da el bucle y qué vale i en la primera.",
-    "Ejemplo parecido: en una lista, el primer elemento está en la posición 0. range(2) también empieza ahí."
+    "Multiplicar un texto por un número lo repite: \"ja\" * 2 es \"jaja\". ¿Qué sale con el primer valor de i?",
+    "Ejemplo parecido: \"ja\" * 0 no escribe nada, así que en esa vuelta solo sale el número."
   ],
   "entendidoFamilia": "Sabe prever, solo leyéndolo, desde qué número empieza a contar un programa."
 }

@@ -1,15 +1,15 @@
 {
   "id": "ordenar-suma",
   "type": "parsons",
-  "title": "Las canicas de los tres bolsillos",
-  "statement": "Llevas 1 canica en un bolsillo, 2 en otro y 3 en el último. Ordena las líneas y ponles la sangría correcta para que el programa sume las canicas e imprima el total una sola vez.",
+  "title": "Los cromos del álbum",
+  "statement": "El álbum tiene 3 páginas con 6 cromos cada una. Ordena las líneas para que el programa sume los cromos y diga el total una sola vez, al final: 18.",
   "targetMisconception": "indentation_scope",
-  "code": "total = 0\nfor n in range(1, 4):\n    total = total + n\nprint(total)\n",
-  "expectedOutput": "6\n",
+  "code": "cromos = 0\nfor pagina in range(1, 4):\n    cromos = cromos + 6\nprint(\"Cromos en el álbum:\", cromos)\n",
+  "expectedOutput": "Cromos en el álbum: 18\n",
   "hints": [
-    "¿Qué tiene que pasar antes de empezar a sumar, qué se repite y qué va al final?",
-    "Piensa qué líneas necesitan sangría para estar dentro del for. El total solo se imprime una vez.",
-    "Ejemplo parecido: primero coges una cesta vacía, luego metes las manzanas una a una y al final cuentas lo que hay."
+    "¿Cuántas veces tiene que salir el total? ¿Dónde va la línea que lo imprime?",
+    "Las líneas con sangría debajo del for se repiten en cada página; las que no, solo una vez.",
+    "Ejemplo parecido: si sumas la compra producto a producto, dices el total al final, no después de cada producto."
   ],
-  "entendidoFamilia": "Sabe ordenar los pasos de un programa y decidir cuáles se repiten y cuál va una sola vez al final."
+  "entendidoFamilia": "Sabe distinguir qué se repite en cada vuelta y qué se hace una sola vez al final."
 }
