@@ -38,17 +38,17 @@ describe("GET /api/clase/resumen", () => {
     await db.insert(schema.students).values({ id: ANA, name: "Ana" });
     const [a] = await db
       .insert(schema.attempts)
-      .values({ studentId: ANA, exerciseId: "e1", answer: "x", output: "", passed: false, timedOut: false })
+      .values({ studentId: ANA, exerciseId: "contar-hasta-5", answer: "x", output: "", passed: false, timedOut: false })
       .returning({ id: schema.attempts.id });
     await db.insert(schema.diagnoses).values({
       studentId: ANA,
-      exerciseId: "e1",
+      exerciseId: "contar-hasta-5",
       attemptId: a.id,
       category: "range_includes_end",
       confidence: 0.9,
       evidence: "…",
     });
-    await db.insert(schema.teachingMarks).values({ category: "range_includes_end", explanationId: null, members: [{ studentId: ANA, exerciseIds: ["e1"] }] });
+    await db.insert(schema.teachingMarks).values({ category: "range_includes_end", explanationId: null, members: [{ studentId: ANA, exerciseIds: ["contar-hasta-5"] }] });
     await db.insert(schema.plans).values({ proposal, status: "draft" });
 
     const draft = await summary();

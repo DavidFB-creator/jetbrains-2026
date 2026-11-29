@@ -44,7 +44,7 @@ const pass = (student: string, exerciseId: string) =>
 beforeAll(async () => {
   ({ db, schema } = await pushTestSchema());
   await db.insert(schema.students).values(Object.entries(IDS).map(([name, id]) => ({ id, name })));
-  for (const s of [IDS.ana, IDS.bea, IDS.carlos]) await fail(s, "e1");
+  for (const s of [IDS.ana, IDS.bea, IDS.carlos]) await fail(s, "contar-hasta-5");
   // A chosen explanation for the group.
   await db.insert(schema.explanations).values({
     category: "range_includes_end",
@@ -79,16 +79,16 @@ describe("/api/clase/explicado", () => {
   });
 
   it("solo cuentan los que estaban en el grupo y aprueban después", async () => {
-    await fail(IDS.dani, "e1"); // joins the group after the explanation
-    await pass(IDS.ana, "e1");
-    await pass(IDS.dani, "e1");
+    await fail(IDS.dani, "contar-hasta-5"); // joins the group after the explanation
+    await pass(IDS.ana, "contar-hasta-5");
+    await pass(IDS.dani, "contar-hasta-5");
     expect((await marks())[0]).toMatchObject({ total: 3, solved: 1 });
-    await pass(IDS.bea, "e1");
+    await pass(IDS.bea, "contar-hasta-5");
     expect((await marks())[0]).toMatchObject({ total: 3, solved: 2 });
   });
 
   it("marcar otra vez sustituye a la marca anterior, con el grupo de ahora", async () => {
-    await fail(IDS.carlos, "e2");
+    await fail(IDS.carlos, "cuenta-atras");
     await POST(request("POST", { category: "range_includes_end" }));
     const now = await marks();
     expect(now).toHaveLength(1);

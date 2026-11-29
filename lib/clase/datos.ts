@@ -7,6 +7,7 @@ import { studentMoods } from "./animo-servidor";
 import { buildStudentFile, type StudentFile } from "./ficha";
 import { buildClassGroups, type ClassGroup, type GroupDiagnosis, type PassedAttempt } from "./grupos";
 import { buildClassMap, type ClassMap } from "./mapa";
+import { soloDeClase } from "./parecido";
 
 /**
  * One student's file (#69), or null if the student does not exist.
@@ -55,12 +56,14 @@ export async function getStudentFile(studentId: string): Promise<StudentFile | n
       .where(eq(tutorMessages.studentId, studentId)),
     studentMoods(studentId),
   ]);
+  // The bank's retos (#262) are not class work: the file only shows the class's exercises.
+  const ids = new Set(exercises.map((exercise) => exercise.id));
   const file = buildStudentFile({
     student,
     exercises: exercises.map(({ id, title }) => ({ id, title })),
-    attempts: attemptRows,
-    diagnoses: diagnosisRows,
-    messages: messageRows,
+    attempts: soloDeClase(attemptRows, ids),
+    diagnoses: soloDeClase(diagnosisRows, ids),
+    messages: soloDeClase(messageRows, ids),
     misconceptions,
     marks,
     now: new Date(), // read after connection(): only at request time
@@ -82,10 +85,14 @@ export async function getClassGroups(): Promise<ClassGroup[]> {
   return buildClassGroups({ diagnoses, misconceptions, passedAttempts });
 }
 
-/** Every diagnosis (with the student's name and answer) and every passing attempt: what the groups are made of. */
+/**
+ * Every diagnosis (with the student's name and answer) and every passing attempt: what the groups are made of.
+ * Only the class's exercises: a reto of the bank (#262) never puts a student in a group or in «Para mañana».
+ */
 export async function loadGroupData(): Promise<{ diagnoses: GroupDiagnosis[]; passedAttempts: PassedAttempt[] }> {
   const { diagnoses, students, attempts } = schema;
-  const [rows, passedAttempts] = await Promise.all([
+  const [exercises, rows, passedAttempts] = await Promise.all([
+    getExercises(),
     db
       .select({
         id: diagnoses.id,
@@ -113,7 +120,8 @@ export async function loadGroupData(): Promise<{ diagnoses: GroupDiagnosis[]; pa
       .from(attempts)
       .where(eq(attempts.passed, true)),
   ]);
-  return { diagnoses: rows, passedAttempts };
+  const ids = new Set(exercises.map((exercise) => exercise.id));
+  return { diagnoses: soloDeClase(rows, ids), passedAttempts: soloDeClase(passedAttempts, ids) };
 }
 
 /** Current class map from the database. Always read at request time: it is live data. */
@@ -137,7 +145,8 @@ export async function getClassMap(now?: Date): Promise<ClassMap> {
   return buildClassMap({
     students,
     exercises: exercises.map(({ id, title }) => ({ id, title })),
-    attempts,
+    // The columns are the class's exercises; the bank's retos (#262) do not count in it.
+    attempts: soloDeClase(attempts, new Set(exercises.map((exercise) => exercise.id))),
     now: now ?? new Date(), // read after connection(): only at request time
   });
 }
