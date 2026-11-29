@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BotonSalir } from "@/components/profesor/BotonSalir";
-import { InterruptorProyector } from "@/components/profesor/InterruptorProyector";
 import { SesionCaducada } from "@/components/profesor/SesionCaducada";
 import { VistaClase } from "@/components/profesor/VistaClase";
 import { BARRA, FOCO, FONDO } from "@/components/ui/estilos";
@@ -54,7 +53,6 @@ export default async function ClasePage() {
         <div className="flex flex-wrap items-end justify-between gap-6">
           <h1 className="text-4xl font-bold tracking-tight">{t("profesor.paginas.clase")}</h1>
           <div className="flex flex-wrap items-center gap-3">
-            <InterruptorProyector />
             <BotonSalir />
           </div>
         </div>
