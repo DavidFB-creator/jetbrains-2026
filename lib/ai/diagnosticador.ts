@@ -3,6 +3,7 @@ import { and, desc, eq } from "drizzle-orm";
 import { zodTextFormat } from "openai/helpers/zod";
 import { z } from "zod";
 import { aiErrorHint, AiUnavailableError, getAiClient, reasoningParams, type AiClient } from "@/lib/ai/client";
+import { literal, REGLA_LITERAL, REGLA_SALIDAS, salida } from "@/lib/ai/literal";
 import { db, schema } from "@/lib/db";
 import { getExercise, getMisconceptions } from "@/lib/exercises";
 import { MISCONCEPTION_IDS, type Diagnosis, type Exercise, type Misconception, type MisconceptionId } from "@/lib/types";
@@ -61,6 +62,8 @@ const instructions = (confidenceRule: string) => `Eres el Diagnosticador de Rada
 No hablas con el alumno: tu diagnóstico lo usan el sistema y el profesor.
 
 Tu tarea: identificar la idea equivocada de fondo que explica el error del alumno, no solo el síntoma. Usa el ejercicio, la respuesta del alumno, la salida de su código, su conversación con el Tutor y sus diagnósticos anteriores.
+
+${REGLA_LITERAL} ${REGLA_SALIDAS}
 
 Reglas:
 1. category: uno de los ids de la lista de errores típicos. Si ninguno encaja con claridad, usa "other".
@@ -209,28 +212,30 @@ function protectSolution(diagnosis: Diagnosis, input: DiagnoseInput): Diagnosis 
   return { ...diagnosis, evidence: "La respuesta del alumno encaja con este error típico." };
 }
 
-function buildPrompt(input: DiagnoseInput): string {
+/** The prompt for one attempt. Code and outputs go between tags, literal (#269): see lib/ai/literal.ts. */
+export function buildPrompt(input: DiagnoseInput): string {
   const { exercise } = input;
-  const cut = (text: string) => (text.length > MAX_TEXT ? `${text.slice(0, MAX_TEXT)}\n[…recortado]` : text);
   const reference =
     exercise.type === "fix"
-      ? `## Solución de referencia (solo para ti: no la cites)\n${exercise.solution}`
+      ? `## Solución de referencia (solo para ti: no la cites)\n${literal("solucion", exercise.solution)}`
       : exercise.type === "parsons"
         ? "## El código de arriba es el programa correcto: el alumno tenía que ordenar sus líneas"
         : "## El alumno tenía que predecir la salida de este código sin ejecutarlo";
   const answerTitle = exercise.type === "predict" ? "Predicción del alumno" : "Código del alumno";
+  // A prediction is an output: line by line, like the expected one.
+  const answer = exercise.type === "predict" ? salida("prediccion_del_alumno", input.answer, MAX_TEXT) : literal("codigo_del_alumno", input.answer, MAX_TEXT);
 
   return [
     `## Ejercicio (${exercise.type}): ${exercise.title}`,
     exercise.statement,
-    `## Código del ejercicio\n${exercise.code}`,
+    `## Código del ejercicio\n${literal("codigo_del_ejercicio", exercise.code)}`,
     reference,
-    `## Salida esperada\n${exercise.expectedOutput}`,
+    `## Salida esperada\n${salida("salida_esperada", exercise.expectedOutput)}`,
     `## Error típico que trabaja el ejercicio\n${exercise.targetMisconception}`,
-    `## ${answerTitle}\n${cut(input.answer) || "(vacío)"}`,
+    `## ${answerTitle}\n${answer}`,
     exercise.type === "predict"
       ? null
-      : `## Salida de su código${input.timedOut ? " (se cortó por tiempo: posible bucle infinito)" : ""}\n${cut(input.output) || "(sin salida)"}`,
+      : `## Salida de su código${input.timedOut ? " (se cortó por tiempo: posible bucle infinito)" : ""}\n${salida("salida_del_alumno", input.output, MAX_TEXT)}`,
     `## Conversación con el Tutor\n${
       input.conversation.map((m) => `${m.role === "student" ? "Alumno" : "Tutor"}: ${m.text}`).join("\n") ||
       "(sin conversación)"
