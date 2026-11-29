@@ -5,7 +5,6 @@ import { findStudent } from "@/app/alumno/datos";
 import { ElegirEntrada, SIN_SESION, type Sesiones } from "@/components/alumno/portada";
 import { BARRA, FOCO, FONDO } from "@/components/ui/estilos";
 import { fuenteTexto } from "@/components/ui/fuentes";
-import { IconoTutor } from "@/components/ui/iconos";
 import { RadarIlustracion } from "@/components/ui/radar";
 import { SelectorIdioma } from "@/components/ui/selector-idioma";
 import { getFamily } from "@/lib/familia/servidor";
@@ -88,23 +87,15 @@ export default async function Home() {
           </div>
 
           <ul className="order-last flex flex-col gap-3 md:order-none">
-            {QUE_HACES.map((id) => {
-              const tipo = TIPOS[id];
-              return (
-                <li key={id} className="flex items-start gap-3">
-                  <span className={`mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md ${tipo.chip}`}>
-                    <tipo.Icon className="size-4" />
-                  </span>
-                  <p className="text-sm text-zinc-700">
-                    <span className="font-semibold text-zinc-900">{t(`portada.tipos.${id}.titulo`)}.</span> {t(`portada.tipos.${id}.texto`)}
-                  </p>
-                </li>
-              );
-            })}
-            <li className="flex items-start gap-3">
-              <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md bg-sky-100 text-sky-900">
-                <IconoTutor className="size-4" />
-              </span>
+            {/* Just the bold title and its sentence, without icons (#288). */}
+            {QUE_HACES.map((id) => (
+              <li key={id}>
+                <p className="text-sm text-zinc-700">
+                  <span className="font-semibold text-zinc-900">{t(`portada.tipos.${id}.titulo`)}.</span> {t(`portada.tipos.${id}.texto`)}
+                </p>
+              </li>
+            ))}
+            <li>
               <p className="text-sm text-zinc-700">
                 <span className="font-semibold text-zinc-900">{t("portada.tutor.titulo")}</span> {t("portada.tutor.texto")}
               </p>
