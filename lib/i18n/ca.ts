@@ -360,7 +360,7 @@ export const ca = {
       mano: "Des d'aquí pots aixecar la mà i el docent ho veurà.",
     },
     pizarra: {
-      usando: "El docent fa servir la pissarra",
+      usando: "El docent està fent servir la pissarra",
       ver: "Mira la pissarra",
       titulo: "Pissarra del docent",
       vacia: "El docent encara no hi ha dibuixat res",
