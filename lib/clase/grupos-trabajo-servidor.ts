@@ -6,6 +6,7 @@ import { getMisconceptions } from "@/lib/exercises";
 import { getClassMap, loadGroupData } from "./datos";
 import { activeDiagnoses } from "./grupos";
 import { buildWorkGroups, type WorkGroup } from "./grupos-trabajo";
+import { idiomaContenido } from "@/lib/i18n/servidor";
 
 export type WorkGroupWithLooks = Omit<WorkGroup, "members"> & {
   members: { id: string; name: string; appearance: Apariencia }[];
@@ -17,11 +18,12 @@ export type WorkGroupWithLooks = Omit<WorkGroup, "members"> & {
  * Callers with a try/catch must await connection() before it.
  */
 export async function getWorkGroups(seed: number): Promise<WorkGroupWithLooks[]> {
+  const idioma = await idiomaContenido();
   await connection();
   const [map, { diagnoses, passedAttempts }, misconceptions, looks] = await Promise.all([
     getClassMap(),
     loadGroupData(),
-    getMisconceptions(),
+    getMisconceptions(idioma),
     aparienciasDeLaClase(),
   ]);
   const solved = new Set(map.cells.filter((c) => c.state === "solved").map((c) => `${c.studentId} ${c.exerciseId}`));

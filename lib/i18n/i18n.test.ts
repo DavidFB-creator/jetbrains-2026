@@ -2,14 +2,18 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { idiomaDeCookies, IDIOMA_POR_DEFECTO } from "./idiomas";
 import { DICCIONARIOS, tDe, traducir } from "./traducir";
 
-const cookie = { valor: undefined as string | undefined };
+const cookie = { valor: undefined as string | undefined, sinPeticion: false };
 vi.mock("next/headers", () => ({
-  cookies: async () => ({ get: (nombre: string) => (nombre === "idioma" && cookie.valor ? { value: cookie.valor } : undefined) }),
+  cookies: async () => {
+    if (cookie.sinPeticion) throw new Error("`cookies` was called outside a request scope");
+    return { get: (nombre: string) => (nombre === "idioma" && cookie.valor ? { value: cookie.valor } : undefined) };
+  },
 }));
 
 describe("idioma y t() (#265)", () => {
   beforeEach(() => {
     cookie.valor = undefined;
+    cookie.sinPeticion = false;
   });
 
   it("sin cookie, catalán, aunque el navegador diga otra cosa; con ella, el de la cookie", () => {
@@ -30,6 +34,15 @@ describe("idioma y t() (#265)", () => {
   it("una clave que no existe se ve tal cual (y el test de claves impide que pase)", () => {
     // @ts-expect-error «portada.nada» is not a key.
     expect(traducir(DICCIONARIOS.es, "portada.nada")).toBe("portada.nada");
+  });
+
+  it("el contenido (#273): en una petición, el idioma de la cookie (catalán sin ella); fuera, castellano", async () => {
+    const { idiomaContenido } = await import("./servidor");
+    expect(await idiomaContenido()).toBe("ca");
+    cookie.valor = "en";
+    expect(await idiomaContenido()).toBe("en");
+    cookie.sinPeticion = true; // a script or a test: no request
+    expect(await idiomaContenido()).toBe("es");
   });
 
   it("getIdioma() y jsonErrorT() leen la cookie de la petición", async () => {

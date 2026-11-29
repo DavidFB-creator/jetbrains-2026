@@ -5,17 +5,19 @@ import { db, schema } from "@/lib/db";
 import { getExercises, getMisconceptions } from "@/lib/exercises";
 import { buildStuckWithoutHelp, type StuckWithoutHelp } from "./atascados";
 import { soloDeClase } from "./parecido";
+import { idiomaContenido } from "@/lib/i18n/servidor";
 
 /**
  * «Atascados sin pedir ayuda», read now from the database.
  * Callers with a try/catch must await connection() before it.
  */
 export async function getStuckWithoutHelp(): Promise<StuckWithoutHelp[]> {
+  const idioma = await idiomaContenido();
   await connection();
   const { students, attempts, tutorMessages, diagnoses } = schema;
   const [exercises, misconceptions, studentRows, attemptRows, messageRows, diagnosisRows] = await Promise.all([
-    getExercises(),
-    getMisconceptions(),
+    getExercises(idioma),
+    getMisconceptions(idioma),
     db
       .select({ id: students.id, name: students.name })
       .from(students)

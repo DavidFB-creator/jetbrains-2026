@@ -5,6 +5,7 @@ import { getClassGroups } from "@/lib/clase/datos";
 import { db, schema } from "@/lib/db";
 import { getMisconceptions } from "@/lib/exercises";
 import type { ExplanationOption, MisconceptionId } from "@/lib/types";
+import { idiomaContenido } from "@/lib/i18n/servidor";
 
 /** A saved proposal. `chosenIndex` stays null until the teacher picks one: the AI never does. */
 export type SavedExplanation = {
@@ -40,7 +41,8 @@ export async function getLatestExplanations(): Promise<Partial<Record<string, Sa
 
 /** Asks the Analista for 2–3 explanations of `category` and saves them, with nothing chosen. */
 export async function createExplanation(category: MisconceptionId): Promise<{ id: number; options: ExplanationOption[] }> {
-  const [misconceptions, groups] = await Promise.all([getMisconceptions(), getClassGroups()]);
+  const idioma = await idiomaContenido();
+  const [misconceptions, groups] = await Promise.all([getMisconceptions(idioma), getClassGroups()]);
   const misconception = misconceptions.find((m) => m.id === category);
   if (!misconception) throw new UnknownMisconceptionError(category);
   const group = groups.find((g) => g.category === category);

@@ -2,6 +2,7 @@ import "server-only";
 import { getExercise, getExercises } from "@/lib/exercises";
 import { getBanco } from "@/lib/exercises/banco";
 import type { Exercise } from "@/lib/types";
+import { idiomaContenido } from "@/lib/i18n/servidor";
 
 /**
  * A class exercise or a reto of the bank (#262): what /api/intento, /api/tutor and the
@@ -14,7 +15,8 @@ export async function buscarEjercicio(id: string): Promise<Exercise | undefined>
 
 /** One reto of the bank, or undefined (also for a class exercise). */
 export async function getReto(id: string): Promise<Exercise | undefined> {
-  return (await getBanco()).find((reto) => reto.id === id);
+  const idioma = await idiomaContenido();
+  return (await getBanco(idioma)).find((reto) => reto.id === id);
 }
 
 /** The ids of the class's exercises: the only ones the teacher's views count. */

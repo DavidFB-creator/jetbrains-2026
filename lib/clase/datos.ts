@@ -8,12 +8,14 @@ import { buildStudentFile, type StudentFile } from "./ficha";
 import { buildClassGroups, type ClassGroup, type GroupDiagnosis, type PassedAttempt } from "./grupos";
 import { buildClassMap, type ClassMap } from "./mapa";
 import { soloDeClase } from "./parecido";
+import { idiomaContenido } from "@/lib/i18n/servidor";
 
 /**
  * One student's file (#69), or null if the student does not exist.
  * Always read at request time. Callers with a try/catch must await connection() before it.
  */
 export async function getStudentFile(studentId: string): Promise<StudentFile | null> {
+  const idioma = await idiomaContenido();
   await connection();
   const { students, attempts, diagnoses, tutorMessages } = schema;
   const [student] = await db
@@ -24,8 +26,8 @@ export async function getStudentFile(studentId: string): Promise<StudentFile | n
 
   const t = schema.teachingMarks;
   const [exercises, misconceptions, marks, attemptRows, diagnosisRows, messageRows, moods] = await Promise.all([
-    getExercises(),
-    getMisconceptions(),
+    getExercises(idioma),
+    getMisconceptions(idioma),
     db.select({ id: t.id, category: t.category, members: t.members, createdAt: t.createdAt }).from(t).orderBy(t.id),
     db
       .select({
@@ -80,8 +82,9 @@ export async function getStudentFile(studentId: string): Promise<StudentFile | n
  * Always read at request time. Callers with a try/catch must await connection() before it.
  */
 export async function getClassGroups(): Promise<ClassGroup[]> {
+  const idioma = await idiomaContenido();
   await connection();
-  const [misconceptions, { diagnoses, passedAttempts }] = await Promise.all([getMisconceptions(), loadGroupData()]);
+  const [misconceptions, { diagnoses, passedAttempts }] = await Promise.all([getMisconceptions(idioma), loadGroupData()]);
   return buildClassGroups({ diagnoses, misconceptions, passedAttempts });
 }
 
@@ -90,9 +93,10 @@ export async function getClassGroups(): Promise<ClassGroup[]> {
  * Only the class's exercises: a reto of the bank (#262) never puts a student in a group or in «Para mañana».
  */
 export async function loadGroupData(): Promise<{ diagnoses: GroupDiagnosis[]; passedAttempts: PassedAttempt[] }> {
+  const idioma = await idiomaContenido();
   const { diagnoses, students, attempts } = schema;
   const [exercises, rows, passedAttempts] = await Promise.all([
-    getExercises(),
+    getExercises(idioma),
     db
       .select({
         id: diagnoses.id,
@@ -126,9 +130,10 @@ export async function loadGroupData(): Promise<{ diagnoses: GroupDiagnosis[]; pa
 
 /** Current class map from the database. Always read at request time: it is live data. */
 export async function getClassMap(now?: Date): Promise<ClassMap> {
+  const idioma = await idiomaContenido();
   await connection(); // callers with a try/catch must await connection() before it (see the route)
   const [exercises, students, attempts] = await Promise.all([
-    getExercises(),
+    getExercises(idioma),
     db
       .select({ id: schema.students.id, name: schema.students.name })
       .from(schema.students)

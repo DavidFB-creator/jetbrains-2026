@@ -4,6 +4,7 @@ import { NotEnoughDataError, proposeWarmUp, warmUpSchema, type WarmUp } from "@/
 import { getClassGroups } from "@/lib/clase/datos";
 import { db, schema } from "@/lib/db";
 import { getMisconceptions } from "@/lib/exercises";
+import { idiomaContenido } from "@/lib/i18n/servidor";
 
 /** The largest group needs at least this many students: one student alone is not a class pattern. */
 export const PLAN_MIN_STUDENTS = 2;
@@ -36,6 +37,7 @@ export async function getLatestPlan(): Promise<SavedPlan | null> {
  * Throws NotEnoughDataError (without calling the AI) when the class data is too thin.
  */
 export async function createPlan(): Promise<{ id: number; proposal: WarmUp }> {
+  const idioma = await idiomaContenido();
   const groups = await getClassGroups();
   const target = groups[0];
   if (!target) {
@@ -49,7 +51,7 @@ export async function createPlan(): Promise<{ id: number; proposal: WarmUp }> {
         `Hace falta que al menos ${PLAN_MIN_STUDENTS} alumnos compartan un error para proponer un calentamiento con fundamento.`,
     );
   }
-  const misconception = (await getMisconceptions()).find((m) => m.id === target.category);
+  const misconception = (await getMisconceptions(idioma)).find((m) => m.id === target.category);
   if (!misconception) throw new NotEnoughDataError(`No se encuentra el error típico «${target.category}».`);
 
   const proposal = await proposeWarmUp({ target, groups, misconception });

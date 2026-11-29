@@ -11,6 +11,18 @@ export async function getIdioma(): Promise<Idioma> {
   return esIdioma(valor) ? valor : IDIOMA_POR_DEFECTO;
 }
 
+/**
+ * The language for the content (exercises, retos, typical errors): the request's, or Spanish (the
+ * content's own default) outside a request, for the scripts and the tests.
+ */
+export async function idiomaContenido(): Promise<Idioma> {
+  try {
+    return await getIdioma();
+  } catch {
+    return "es";
+  }
+}
+
 /** t() in the language of this request. */
 export async function getT(): Promise<T> {
   return tDe(await getIdioma());
