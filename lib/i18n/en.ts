@@ -491,6 +491,10 @@ export const en: Diccionario = {
     },
     salir: "Sign out",
     entrar: {
+      textoNombre: "Type your child's name to see what they've understood and write to the teacher.",
+      etiquetaNombre: "What's your child's name?",
+      ayudaNombre: "Type their name and, if it appears in the list, pick it.",
+      vacioNombre: "Type your child's name.",
       hola: "Hello, family",
       texto: "With your code you'll see what your child has understood, and you'll be able to write to the teacher.",
       etiqueta: "Family code",
@@ -536,6 +540,9 @@ export const en: Diccionario = {
       },
     },
     api: {
+      escribeNombre: "Type your child's name.",
+      nombreNoVale: "There's no student with that name in the class.",
+      nombreRepetido: "There's more than one student with that name: type it in full.",
       escribeCodigo: "Type in the family code.",
       demasiados: "Too many tries with a wrong code. Wait {segundos} s and try again.",
       codigoNoVale: "That code isn't valid. It may have been copied wrongly, or the teacher may have made a new one.",

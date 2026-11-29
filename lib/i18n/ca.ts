@@ -72,7 +72,7 @@ export const ca = {
     },
     quienEres: "Qui ets?",
     alumno: {
-      titulo: "Soc alumne o alumna",
+      titulo: "Soc alumne/a",
       texto: "Practica Python amb un tutor",
       seguir: "Continua com a {nombre}",
       volver: "Torna als teus exercicis",
@@ -85,7 +85,7 @@ export const ca = {
       texto: "Mira com va la classe",
     },
     familia: {
-      titulo: "Soc de la família",
+      titulo: "Soc família",
       seguir: "Continua com a família de {nombre}",
       texto: "Mireu què ha après el vostre fill o filla",
     },
@@ -492,6 +492,10 @@ export const ca = {
     },
     salir: "Surt",
     entrar: {
+      textoNombre: "Escriviu el nom del vostre fill o filla per veure què ha entès i escriure al docent.",
+      etiquetaNombre: "Com es diu el vostre fill o filla?",
+      ayudaNombre: "Escriviu el nom i, si surt a la llista, trieu-lo.",
+      vacioNombre: "Escriviu el nom del vostre fill o filla.",
       hola: "Hola, família",
       texto: "Amb el vostre codi veureu què ha entès el vostre fill o filla i podreu escriure al docent.",
       etiqueta: "Codi de la família",
@@ -537,6 +541,9 @@ export const ca = {
       },
     },
     api: {
+      escribeNombre: "Escriviu el nom del vostre fill o filla.",
+      nombreNoVale: "No hi ha cap alumne amb aquest nom a la classe.",
+      nombreRepetido: "Hi ha més d'un alumne amb aquest nom: escriviu-lo sencer.",
       escribeCodigo: "Escriviu el codi de la família.",
       demasiados: "Massa intents amb un codi incorrecte. Espereu {segundos} s i torneu-ho a provar.",
       codigoNoVale: "Aquest codi no és vàlid. Potser està mal copiat o el docent n'ha fet un de nou.",

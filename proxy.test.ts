@@ -128,3 +128,41 @@ describe("familias (#198)", () => {
     expect(res.status).toBe(401);
   });
 });
+
+describe("MODO_DEMO: el docente entra sin código (#285)", () => {
+  beforeEach(() => vi.stubEnv("MODO_DEMO", "1"));
+  const teacherCookie = (res: Response) => res.headers.get("set-cookie")?.match(new RegExp(`${PROFESOR_COOKIE}=([^;]+)`))?.[1];
+
+  it("/profesor/entrar da la cookie firmada y lleva al panel, o adonde iba", () => {
+    const res = proxy(req("/profesor/entrar"));
+    expect(res.status).toBe(307);
+    expect(new URL(res.headers.get("location")!).pathname).toBe("/profesor");
+    const token = teacherCookie(res);
+    expect(token).toBeTruthy();
+    // The same signed cookie as with the code: it opens the API.
+    expect(passes(proxy(req("/api/clase/mapa", { cookie: token })))).toBe(true);
+    const next = proxy(req("/profesor/entrar?siguiente=/profesor/resumen?proyector=1"));
+    expect(new URL(next.headers.get("location")!).pathname + new URL(next.headers.get("location")!).search).toBe("/profesor/resumen?proyector=1");
+  });
+
+  it("nunca lleva fuera del panel", () => {
+    for (const siguiente of ["https://evil.example", "//evil.example", "/alumno", "/\evil.example"]) {
+      const res = proxy(req(`/profesor/entrar?siguiente=${encodeURIComponent(siguiente)}`));
+      expect(new URL(res.headers.get("location")!).pathname, siguiente).toBe("/profesor");
+      expect(new URL(res.headers.get("location")!).origin).toBe("http://localhost:3000");
+    }
+  });
+
+  it("una página del panel sin cookie se abre y la recibe; la API sigue pidiéndola", async () => {
+    const page = proxy(req("/profesor/tutorias"));
+    expect(passes(page)).toBe(true);
+    expect(teacherCookie(page)).toBeTruthy();
+    expect(proxy(req("/api/clase/mapa")).status).toBe(401);
+  });
+
+  it("con MODO_DEMO a 0, como siempre: la puerta pide el código", () => {
+    vi.stubEnv("MODO_DEMO", "0");
+    expect(passes(proxy(req("/profesor/entrar")))).toBe(true);
+    expect(proxy(req("/profesor")).status).toBe(307);
+  });
+});

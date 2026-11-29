@@ -65,6 +65,30 @@ export async function listFamilyAccess(): Promise<{ id: string; name: string; ha
   }));
 }
 
+/** The students' names and ids, for the family's door in MODO_DEMO (#285). */
+export async function classStudents(): Promise<{ id: string; name: string }[]> {
+  return db.select({ id: schema.students.id, name: schema.students.name }).from(schema.students).orderBy(asc(schema.students.name));
+}
+
+/**
+ * The family's access in MODO_DEMO (#285): the student's active one, so a family entering by name
+ * doesn't revoke the link the teacher printed, or a new one if there is none. Null if the
+ * student doesn't exist.
+ */
+export async function demoFamilyAccess(studentId: string, now = new Date()): Promise<FamilyAccessRow | null> {
+  const active = async () => {
+    const [row] = await db
+      .select()
+      .from(schema.familyAccess)
+      .where(and(eq(schema.familyAccess.studentId, studentId), isNull(schema.familyAccess.revokedAt)));
+    return row ?? null;
+  };
+  const found = await active();
+  if (found) return found;
+  if ((await createFamilyCode(studentId, now)) === null) return null;
+  return active();
+}
+
 /** The active access for a code the family typed (already normalized), or null. */
 export async function findActiveAccess(code: string): Promise<FamilyAccessRow | null> {
   const [row] = await db

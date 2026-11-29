@@ -6,6 +6,7 @@ import {
   familyTokenMatches,
   generateFamilyCode,
   hashFamilyCode,
+  matchStudentByName,
   normalizeFamilyCode,
   parseFamilyToken,
 } from "./acceso";
@@ -65,5 +66,38 @@ describe("cookie familia (#198)", () => {
     for (const bad of [undefined, "", "a.b.c", `x.${ANA}.${now + 1000}.${"a".repeat(43)}`, `3.no-uuid.${now + 1000}.${"a".repeat(43)}`]) {
       expect(parseFamilyToken(bad, now)).toBeNull();
     }
+  });
+});
+
+describe("entrar por nombre en MODO_DEMO (#285)", () => {
+  const clase = [
+    { id: "1", name: "Hugo Medina" },
+    { id: "2", name: "Óscar Vega" },
+    { id: "3", name: "Marta Soler" },
+    { id: "4", name: "Marta Solé Ruiz" },
+    { id: "5", name: "Ana" },
+    { id: "6", name: "Ana Belén Ríos" },
+  ];
+  const id = (input: string) => {
+    const m = matchStudentByName(input, clase);
+    return m.kind === "one" ? m.student.id : m.kind;
+  };
+
+  it("el nombre de pila basta si solo hay uno, sin tildes ni mayúsculas y con espacios de más", () => {
+    expect(id("Hugo")).toBe("1");
+    expect(id("  oscar ")).toBe("2");
+    expect(id("hugo   medina")).toBe("1");
+  });
+
+  it("si el nombre de pila es de varios, hay que escribirlo entero; el nombre exacto gana", () => {
+    expect(id("Marta")).toBe("many");
+    expect(id("marta soler")).toBe("3");
+    expect(id("Ana")).toBe("5");
+  });
+
+  it("lo que no es el principio de un nombre, o está vacío, no vale", () => {
+    expect(id("Hug")).toBe("none");
+    expect(id("Medina")).toBe("none");
+    expect(id("")).toBe("none");
   });
 });

@@ -149,3 +149,33 @@ export function isProfesor(request: TeacherRequest, now: number, limiter: Attemp
   const access = checkAccess(request, now, limiter);
   return access === "cookie" || access === "header";
 }
+
+// ── Demo access (#285) ────────────────────────────────────────────────────────────────
+
+/**
+ * MODO_DEMO=1: the teacher enters without the code and the families by the student's name.
+ * The cookies are the same signed ones as always; only how they are obtained changes. Read on
+ * every request, so turning it off is changing the variable and restarting.
+ */
+export const modoDemo = (): boolean => process.env.MODO_DEMO?.trim() === "1";
+
+const HERE = "http://radar.invalid";
+
+/**
+ * Where the teacher goes after entering: only a teacher page of this app, resolved the way the
+ * browser resolves it (the same rule as nextPath in app/profesor/entrar/formulario.tsx, which is
+ * a client module and can't be imported here).
+ */
+export function teacherNextPath(next: string | null): string {
+  if (!next?.startsWith("/")) return "/profesor";
+  let url: URL;
+  try {
+    url = new URL(next, HERE);
+  } catch {
+    return "/profesor";
+  }
+  if (url.origin !== HERE) return "/profesor";
+  if (url.pathname === "/profesor/entrar") return "/profesor";
+  if (url.pathname !== "/profesor" && !url.pathname.startsWith("/profesor/")) return "/profesor";
+  return `${url.pathname}${url.search}${url.hash}`;
+}

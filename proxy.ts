@@ -1,12 +1,22 @@
 // Teacher code (#159): /profesor/** and /api/clase/** only with the teacher's cookie (or, for
 // the scripts, the code in the x-profesor-codigo header). The student's pages and routes, and
 // /api/salud, are not matched and stay open.
+// Demo (#285): with MODO_DEMO=1 the teacher gets the cookie without typing the code (see below).
 // Families (#198): /familia/** and /api/familia/** only with the `familia` cookie.
 import { NextResponse, type NextRequest } from "next/server";
 import { FAMILIA_COOKIE, FAMILY_LOGIN_PATH, parseFamilyToken } from "@/lib/familia/acceso";
 import { idiomaDeCookies } from "@/lib/i18n/idiomas";
 import { tDe } from "@/lib/i18n/traducir";
-import { attemptLimiter, checkAccess, LIMIT_KEY } from "@/lib/profesor/acceso";
+import {
+  attemptLimiter,
+  checkAccess,
+  LIMIT_KEY,
+  modoDemo,
+  profesorCode,
+  sessionCookie,
+  sessionToken,
+  teacherNextPath,
+} from "@/lib/profesor/acceso";
 
 export const LOGIN_PATH = "/profesor/entrar";
 
@@ -18,11 +28,25 @@ export function proxy(request: NextRequest) {
   if (pathname === "/familia" || pathname.startsWith("/familia/") || pathname.startsWith("/api/familia/")) {
     return familyProxy(request);
   }
-  if (pathname === LOGIN_PATH) return NextResponse.next();
-
   const now = Date.now();
+  if (pathname === LOGIN_PATH) {
+    if (!modoDemo()) return NextResponse.next();
+    // Demo (#285): no code to type. The door gives the cookie and goes where the teacher was going.
+    const res = NextResponse.redirect(new URL(teacherNextPath(request.nextUrl.searchParams.get("siguiente")), request.url));
+    res.cookies.set(sessionCookie(sessionToken(profesorCode(), now)));
+    return res;
+  }
+
   const access = checkAccess(request, now);
   if (access === "cookie" || access === "header") return NextResponse.next();
+
+  // Demo (#285): a teacher page without the cookie opens and gets it. The API still asks for it
+  // (the page has just given it), and the scripts keep sending the code in the header.
+  if (modoDemo() && !pathname.startsWith("/api/")) {
+    const res = NextResponse.next();
+    res.cookies.set(sessionCookie(sessionToken(profesorCode(), now)));
+    return res;
+  }
 
   if (access === "blocked") {
     const wait = attemptLimiter.retryAfter(LIMIT_KEY, now);

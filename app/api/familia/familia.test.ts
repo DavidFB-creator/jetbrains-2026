@@ -1,6 +1,6 @@
 // Families (#198), through the real routes: the teacher makes a code, the family enters with it
 // and only ever sees its own child, without the diagnosis, the solution, the hints or the code.
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { POST as postFamilyCode, DELETE as deleteFamilyCode } from "@/app/api/clase/familias/[studentId]/route";
 import { GET as getFamilies } from "@/app/api/clase/familias/route";
 import { POST as postProfesorEntrar } from "@/app/api/profesor/entrar/route";
@@ -212,5 +212,40 @@ describe("límite de intentos de las familias (#198)", () => {
   it("sin código, 400 (y no cuenta como intento)", async () => {
     for (let i = 0; i < 12; i++) expect((await postEntrar(json("http://localhost/api/familia/entrar", { codigo: "  " }))).status).toBe(400);
     expect((await enter(await newCode(ANA))).status).toBe(200);
+  });
+});
+
+describe("MODO_DEMO: la familia entra con el nombre del alumno (#285)", () => {
+  beforeEach(() => familyLimiter.resetAll());
+  afterEach(() => vi.unstubAllEnvs());
+  const byName = (nombre: unknown) => postEntrar(json("http://localhost/api/familia/entrar", { nombre }));
+
+  it("«ana» (sin mayúsculas) entra en la vista de Ana Alfa, con su acceso activo si ya lo tenía", async () => {
+    vi.stubEnv("MODO_DEMO", "1");
+    const code = await newCode(ANA);
+    const res = await byName("ana");
+    expect(res.status).toBe(200);
+    const cookie = res.headers.get("set-cookie")!.split(";")[0];
+    expect(cookie.startsWith(`${FAMILIA_COOKIE}=`)).toBe(true);
+    const summary = await resumen(cookie);
+    expect(((await summary.json()) as { student: { name: string } }).student.name).toBe("Ana Alfa");
+    // Entering by name doesn't revoke the code the teacher printed.
+    expect((await enter(code)).status).toBe(200);
+  });
+
+  it("sin acceso previo, crea uno; el nombre entero y sin tildes también vale", async () => {
+    vi.stubEnv("MODO_DEMO", "1");
+    await deleteFamilyCode(new Request(`http://localhost/api/clase/familias/${BRUNO}`, { method: "DELETE" }), params(BRUNO));
+    expect((await byName("bruno  ZETA")).status).toBe(200);
+  });
+
+  it("un nombre que no es de la clase da 401; vacío, 400", async () => {
+    vi.stubEnv("MODO_DEMO", "1");
+    expect((await byName("Carla")).status).toBe(401);
+    expect((await byName("  ")).status).toBe(400);
+  });
+
+  it("sin MODO_DEMO el nombre no sirve: hace falta el código", async () => {
+    expect((await byName("ana")).status).toBe(400);
   });
 });
