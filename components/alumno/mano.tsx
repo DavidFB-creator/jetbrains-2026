@@ -14,10 +14,24 @@ import { FOCO } from "@/components/ui/estilos";
 type Estado = { raised: boolean; cargando: boolean; error: string | null };
 const EN_EL_SERVIDOR: Estado = { raised: false, cargando: true, error: null };
 const CADA_MS = 15_000;
+/** While the hand is up, the page says it is still open this often (HAND_PRESENCE_MS on the server). */
+const PRESENCIA_MS = 20_000;
 
 let estado: Estado = EN_EL_SERVIDOR;
 const listeners = new Set<() => void>();
 let timer: ReturnType<typeof setInterval> | undefined;
+let latido: ReturnType<typeof setInterval> | undefined;
+
+/** «Still here» while the hand is up, even with the tab in the background; never raises it. */
+async function seguirAqui() {
+  if (!estado.raised) return;
+  try {
+    const res = await fetch("/api/mano", { method: "PATCH", cache: "no-store" });
+    if (res.ok) set({ raised: ((await res.json()) as { raised: boolean }).raised });
+  } catch {
+    // Next time. If the page has really gone, the hand goes down on the server by itself.
+  }
+}
 
 function set(cambio: Partial<Estado>) {
   estado = { ...estado, ...cambio };
@@ -40,10 +54,14 @@ function subscribe(listener: () => void) {
     timer = setInterval(() => {
       if (document.visibilityState === "visible") void cargar();
     }, CADA_MS);
+    latido = setInterval(() => void seguirAqui(), PRESENCIA_MS);
   }
   return () => {
     listeners.delete(listener);
-    if (listeners.size === 0) clearInterval(timer);
+    if (listeners.size === 0) {
+      clearInterval(timer);
+      clearInterval(latido);
+    }
   };
 }
 
@@ -58,6 +76,8 @@ async function cambiar(raised: boolean) {
     });
     if (!res.ok) throw new Error();
     set({ raised: ((await res.json()) as { raised: boolean }).raised });
+    // From now on this hand follows the page: the first sign of life goes at once.
+    if (raised) void seguirAqui();
   } catch {
     // A key of lib/i18n (#272): the store has no t(); AvisoMano says it in the student's language.
     set({ raised: antes, error: raised ? "alumno.mano.noLevanta" : "alumno.mano.noBaja" });

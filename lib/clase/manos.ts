@@ -4,11 +4,25 @@
 /** A raised hand goes down by itself after this time. */
 export const HAND_EXPIRY_MS = 30 * 60_000;
 
+/**
+ * Once the student's page has said it is open (seenAt), the hand also goes down if it stops
+ * saying so for this long: the student has left. The page says it every 20 s; a background tab
+ * may slow that to about once a minute, hence the margin.
+ */
+export const HAND_PRESENCE_MS = 90_000;
+
 export type RaisedHand = { studentId: string; name: string; since: Date };
 
-/** A hand counts while it is not lowered and was raised less than 30 minutes ago. */
-export function isHandUp(hand: { createdAt: Date; loweredAt: Date | null }, now: Date): boolean {
-  return hand.loweredAt === null && now.getTime() - hand.createdAt.getTime() < HAND_EXPIRY_MS;
+/**
+ * A hand counts while it is not lowered, was raised less than 30 minutes ago and, if the student's
+ * page has been sending signs of life, the last one is recent (the student has not left).
+ */
+export function isHandUp(hand: { createdAt: Date; loweredAt: Date | null; seenAt?: Date | null }, now: Date): boolean {
+  return (
+    hand.loweredAt === null &&
+    now.getTime() - hand.createdAt.getTime() < HAND_EXPIRY_MS &&
+    (hand.seenAt == null || now.getTime() - hand.seenAt.getTime() < HAND_PRESENCE_MS)
+  );
 }
 
 export const NOBODY_RAISED = "Nadie ha levantado la mano.";
