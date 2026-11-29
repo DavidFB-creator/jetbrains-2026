@@ -3,15 +3,20 @@
 // Excel shows broken accents), CRLF line ends, quotes only where needed.
 import type { ClassMap } from "@/lib/clase/mapa";
 import type { CellState } from "@/lib/types";
+import type { Clave, T } from "@/lib/i18n/tipos";
+import { tDe } from "@/lib/i18n/traducir";
 
 export const CSV_SEPARATOR = ";";
 const BOM = "﻿";
 
-const STATE_TEXT: Record<CellState, string> = {
-  solved: "resuelto",
-  in_progress: "trabajando",
-  stuck: "atascado",
-  not_started: "sin empezar",
+const ES = tDe("es");
+
+/** The same names as the map, in lower case. */
+const STATE_TEXT: Record<CellState, Clave> = {
+  solved: "profesor.mapa.estado.solved",
+  in_progress: "profesor.mapa.estado.in_progress",
+  stuck: "profesor.mapa.estado.stuck",
+  not_started: "profesor.mapa.estado.not_started",
 };
 
 /**
@@ -46,20 +51,25 @@ export type CsvInput = {
   /** The name to write: the real one, or the alias in projector mode if the teacher chose so. */
   nameOf: (student: { id: string; name: string }) => string;
   now: Date;
+  /** The teacher's language for the headers and the words (#273); Spanish by default. */
+  t?: T;
 };
 
 /** The whole file, BOM included. One row per student, in the order of the names written. */
-export function buildClassCsv({ map, errors, stuckWithoutHelp, nameOf, now }: CsvInput): string {
+export function buildClassCsv({ map, errors, stuckWithoutHelp, nameOf, now, t = ES }: CsvInput): string {
   const needsSupport = new Set(map.needsSupport.map((s) => s.id));
   const cells = new Map(map.cells.map((c) => [`${c.studentId}\u0000${c.exerciseId}`, c]));
   const header = [
-    "Alumno",
-    `Resueltos (de ${map.exercises.length})`,
-    ...map.exercises.flatMap((e, i) => [`Ej. ${i + 1} ${e.title}: estado`, `Ej. ${i + 1} ${e.title}: intentos`]),
-    "Error más repetido",
-    "Necesita apoyo",
-    "Atascado sin pedir ayuda",
-    "Datos de",
+    t("profesor.csv.col.alumno"),
+    t("profesor.csv.col.resueltos", { n: map.exercises.length }),
+    ...map.exercises.flatMap((e, i) => [
+      t("profesor.csv.col.estado", { n: i + 1, titulo: e.title }),
+      t("profesor.csv.col.intentos", { n: i + 1, titulo: e.title }),
+    ]),
+    t("profesor.csv.col.error"),
+    t("profesor.csv.col.apoyo"),
+    t("profesor.csv.col.atascado"),
+    t("profesor.csv.col.datos"),
   ];
   const students = [...map.students].sort((a, b) => nameOf(a).localeCompare(nameOf(b), "es", { numeric: true }));
   const rows = students.map((student) => {
@@ -67,10 +77,10 @@ export function buildClassCsv({ map, errors, stuckWithoutHelp, nameOf, now }: Cs
     return [
       nameOf(student),
       own.filter((c) => c?.state === "solved").length,
-      ...own.flatMap((c) => [STATE_TEXT[c?.state ?? "not_started"], c?.attempts ?? 0]),
+      ...own.flatMap((c) => [t(STATE_TEXT[c?.state ?? "not_started"]).toLowerCase(), c?.attempts ?? 0]),
       errors.get(student.id) ?? "",
-      needsSupport.has(student.id) ? "sí" : "no",
-      stuckWithoutHelp.has(student.id) ? "sí" : "no",
+      t(needsSupport.has(student.id) ? "profesor.csv.si" : "profesor.csv.no"),
+      t(stuckWithoutHelp.has(student.id) ? "profesor.csv.si" : "profesor.csv.no"),
       csvDate(now),
     ];
   });

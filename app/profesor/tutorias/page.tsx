@@ -7,12 +7,17 @@ import { SesionCaducada } from "@/components/profesor/SesionCaducada";
 import { BARRA, FOCO, FONDO } from "@/components/ui/estilos";
 import { SelectorIdioma } from "@/components/ui/selector-idioma";
 import { fuenteCodigo, fuenteTexto } from "@/components/ui/fuentes";
+import { getT } from "@/lib/i18n/servidor";
 
-export const metadata: Metadata = { title: "Tutorías · Radar de clase" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: `${t("profesor.paginas.tutorias")} · ${t("comun.app")}` };
+}
 
 // Office hours and the inbox (#199). A page of its own, so the projected panel (#172) stays as it is.
 // Same canvas, title bar and theme switch as the panel.
-export default function TutoriasPage() {
+export default async function TutoriasPage() {
+  const t = await getT();
   return (
     <main
       className={`flex flex-1 flex-col ${FONDO} ${fuenteCodigo.variable} ${fuenteTexto.className}`}
@@ -21,18 +26,18 @@ export default function TutoriasPage() {
         <div className="mx-auto flex w-full max-w-6xl items-center gap-3 px-6 py-2.5 sm:px-10 md:py-3">
           <p className="hidden text-sm font-semibold whitespace-nowrap text-zinc-700 sm:block">Radar de clase</p>
           <span aria-hidden className="hidden h-4 w-px bg-zinc-300 sm:block" />
-          <nav aria-label="Estás en" className="min-w-0 flex-1">
+          <nav aria-label={t("profesor.comun.estasEn")} className="min-w-0 flex-1">
             <ol className="flex items-center gap-2 text-sm font-semibold">
               <li>
                 <Link href="/profesor" className={`rounded text-zinc-700 underline-offset-4 hover:text-zinc-950 hover:underline ${FOCO}`}>
-                  Profesor
+                  {t("profesor.comun.profesor")}
                 </Link>
               </li>
               <li aria-hidden className="text-zinc-500">
                 /
               </li>
               <li aria-current="page" className="truncate">
-                Tutorías
+                {t("profesor.paginas.tutorias")}
               </li>
             </ol>
           </nav>
@@ -45,7 +50,7 @@ export default function TutoriasPage() {
         <SesionCaducada />
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
-            <h1 className="text-4xl font-bold tracking-tight">Tutorías</h1>
+            <h1 className="text-4xl font-bold tracking-tight">{t("profesor.paginas.tutorias")}</h1>
           </div>
           <BotonSalir />
         </div>
