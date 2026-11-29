@@ -447,6 +447,7 @@ export const ca = {
         varita: "una vareta d'estrella",
         molinillo: "un molinet de vent",
         pincel: "un pinzell",
+        "logo-hackeps": "un cartell de la HackEPS",
         "capucha-capibara": "caputxa de capibara",
         mandarina: "una mandarina",
       },

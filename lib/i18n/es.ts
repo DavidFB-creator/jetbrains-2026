@@ -445,6 +445,7 @@ export const es: Diccionario = {
         varita: "una varita de estrella",
         molinillo: "un molinillo de viento",
         pincel: "un pincel",
+        "logo-hackeps": "un cartel de la HackEPS",
         "capucha-capibara": "capucha de capibara",
         mandarina: "una mandarina",
       },
