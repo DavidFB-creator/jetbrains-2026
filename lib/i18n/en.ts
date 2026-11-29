@@ -603,6 +603,15 @@ export const en: Diccionario = {
     clase: {
       cargando: "Loading the class…",
       vacio: "No students have joined yet.",
+      todaLaClase: "Whole class",
+      resueltos: "{n|# exercise solved|# exercises solved}",
+      abrir: "{nombre}: {n|# exercise solved|# exercises solved} ({estado}). Open their file.",
+      herramientas: "Class tools",
+      azar: "Pick at random",
+      temporizador: "Timer",
+      pizarra: "Whiteboard",
+      pantallaCompleta: "Full screen",
+      salirPantallaCompleta: "Exit full screen",
     },
     panel: {
       meta: "Teacher",

@@ -605,6 +605,15 @@ export const ca = {
     clase: {
       cargando: "S'està carregant la classe…",
       vacio: "Encara no ha entrat cap alumne.",
+      todaLaClase: "Tota la classe",
+      resueltos: "{n|# exercici resolt|# exercicis resolts}",
+      abrir: "{nombre}: {n|# exercici resolt|# exercicis resolts} ({estado}). Obre'n la fitxa.",
+      herramientas: "Eines de la classe",
+      azar: "A l'atzar",
+      temporizador: "Temporitzador",
+      pizarra: "Pissarra",
+      pantallaCompleta: "Pantalla completa",
+      salirPantallaCompleta: "Surt de la pantalla completa",
     },
     panel: {
       meta: "Docent",
