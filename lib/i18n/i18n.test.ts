@@ -25,6 +25,16 @@ describe("idioma y t() (#265)", () => {
     expect(idiomaDeCookies("idioma=fr")).toBe("ca"); // an unknown one: the default
   });
 
+  it("plurales (#307): {n|uno|varios} elige la forma por el número y # es el número", () => {
+    const dic = { prueba: { intentos: "fa {min|# minut|# minuts}, amb {n} intents" } } as unknown as Parameters<typeof traducir>[0];
+    const t = (min: number) => traducir(dic, "prueba.intentos" as Parameters<typeof traducir>[1], { min, n: 3 });
+    expect(t(1)).toBe("fa 1 minut, amb 3 intents");
+    expect(t(0)).toBe("fa 0 minuts, amb 3 intents");
+    expect(t(14)).toBe("fa 14 minuts, amb 3 intents");
+    // Without the value, the mark stays (as with {nombre}): it shows what is missing.
+    expect(traducir(dic, "prueba.intentos" as Parameters<typeof traducir>[1], { n: 3 })).toBe("fa {min|# minut|# minuts}, amb 3 intents");
+  });
+
   it("t() pone los valores de los {marcadores}", () => {
     expect(tDe("ca")("portada.alumno.seguir", { nombre: "Laura" })).toBe("Continua com a Laura");
     expect(tDe("es")("portada.alumno.seguir", { nombre: "Laura" })).toBe("Seguir como Laura");
