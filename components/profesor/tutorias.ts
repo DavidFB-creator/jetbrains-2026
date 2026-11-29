@@ -119,3 +119,66 @@ export function familySheetHtml({
 <p>${t("profesor.tutorias.hoja.texto")}</p>
 </body></html>`;
 }
+
+// ── Conversations (#306): the inbox as a messaging app ─────────────────────────────────────────
+
+/** A student's or a family's messages, as one conversation. */
+export type Conversation = {
+  /** «studentId alumno» or «studentId familia». */
+  key: string;
+  studentId: string;
+  studentName: string;
+  from: InboxMessage["from"];
+  /** Oldest first, like any chat. */
+  messages: InboxMessage[];
+  /** The last thing said, by either side: for the list and its order. */
+  last: { text: string; mine: boolean; at: string };
+  unread: number;
+};
+
+const REPLY_MAX = 1000;
+
+/** The inbox grouped by who writes, the most recent conversation first. */
+export function conversations(messages: readonly InboxMessage[]): Conversation[] {
+  const byKey = new Map<string, InboxMessage[]>();
+  for (const m of messages) {
+    const key = `${m.studentId} ${m.from}`;
+    byKey.set(key, [...(byKey.get(key) ?? []), m]);
+  }
+  return [...byKey.entries()]
+    .map(([key, list]) => {
+      const sorted = [...list].sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id - b.id);
+      const said = sorted.flatMap((m) => [
+        { text: m.body, mine: false, at: m.createdAt },
+        ...(m.reply !== null ? [{ text: m.reply, mine: true, at: m.repliedAt ?? m.createdAt }] : []),
+      ]);
+      const last = said.reduce((a, b) => (b.at >= a.at ? b : a));
+      const { studentId, studentName, from } = sorted[0];
+      return { key, studentId, studentName, from, messages: sorted, last, unread: unreadCount(sorted) };
+    })
+    .sort((a, b) => b.last.at.localeCompare(a.last.at));
+}
+
+/**
+ * Where the teacher's answer goes: each message has one reply, so it goes to the latest message,
+ * after the reply it already had (if any), never over it. The API does not change (#306).
+ */
+export function replyTarget(conversation: Pick<Conversation, "messages">): { id: number; base: string | null; room: number } {
+  const latest = conversation.messages.at(-1)!;
+  const base = latest.reply;
+  return { id: latest.id, base, room: Math.max(0, REPLY_MAX - (base ? base.length + 2 : 0)) };
+}
+
+/** The reply to save: the new text after the one there was, with a blank line between. */
+export function joinReply(base: string | null, text: string): string {
+  return base ? `${base}\n\n${text.trim()}` : text.trim();
+}
+
+/** «16:05» today; «30/11» on another day (the list); with `hour`, «30/11 16:05» (the bubbles). */
+export function shortWhen(iso: string, now: Date = new Date(), idioma: Idioma = "es", hour = false): string {
+  const date = new Date(iso);
+  const hora = date.toLocaleTimeString(LOCALE[idioma], { hour: "2-digit", minute: "2-digit" });
+  if (date.toDateString() === now.toDateString()) return hora;
+  const dia = date.toLocaleDateString(LOCALE[idioma], { day: "2-digit", month: "2-digit" });
+  return hour ? `${dia} ${hora}` : dia;
+}

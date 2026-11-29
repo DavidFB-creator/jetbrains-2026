@@ -6,7 +6,18 @@ import { ListaMensajes } from "./BandejaTutorias";
 import { EnlaceTutoriasVista } from "./EnlaceTutorias";
 import { FamiliaVista } from "./FamiliaAlumno";
 import { HorarioEditor } from "./HorarioTutorias";
-import { apiError, familySheetHtml, familyStatus, nextSlot, senderLabel, unreadCount, type InboxMessage } from "./tutorias";
+import {
+  apiError,
+  conversations,
+  familySheetHtml,
+  familyStatus,
+  joinReply,
+  nextSlot,
+  replyTarget,
+  senderLabel,
+  unreadCount,
+  type InboxMessage,
+} from "./tutorias";
 import { enIdioma } from "@/lib/i18n/pruebas";
 
 /** Rendered in Spanish, the language these tests were written in (#273). */
@@ -26,10 +37,18 @@ const message = (over: Partial<InboxMessage> = {}): InboxMessage => ({
   repliedAt: null,
   ...over,
 });
-const lista = (messages: InboxMessage[] | null, loadFailed = false) =>
+const lista = (messages: InboxMessage[] | null, loadFailed = false, abierta: string | null = null) =>
   enEs(
-    <ListaMensajes messages={messages} loadFailed={loadFailed} nameOf={(m) => m.studentName} onReply={asyncNoop} onRead={asyncNoop} />,
+    <ListaMensajes
+      messages={messages}
+      loadFailed={loadFailed}
+      nameOf={(m) => m.studentName}
+      onReply={asyncNoop}
+      onRead={asyncNoop}
+      abierta={abierta}
+    />,
   );
+const LUCIA = "0b0e7c1e-6a3f-4c55-9d2e-5f1a2b3c4d5e";
 
 describe("bandeja de tutorías (#199)", () => {
   it("vacía: lo dice, con Kodee «Relaxing»", () => {
@@ -38,22 +57,56 @@ describe("bandeja de tutorías (#199)", () => {
     expect(html).toContain('data-kodee="relajado"');
   });
 
-  it("el mensaje se muestra como texto plano: nada de HTML ni enlaces activos", () => {
-    const html = lista([message({ body: '<b>hola</b> <script>alert(1)</script> <a href="https://malo.example">pincha</a> https://malo.example' })]);
-    expect(html).toContain("&lt;b&gt;hola&lt;/b&gt;");
-    expect(html).toContain("&lt;script&gt;");
-    expect(html).not.toContain("<script>");
-    expect(html).not.toMatch(/<a\s/);
-    expect(html).not.toContain('href="https://malo.example"');
+  it("el mensaje se muestra como texto plano: nada de HTML ni enlaces activos, en la lista ni en la conversación", () => {
+    const evil = message({ body: '<b>hola</b> <script>alert(1)</script> <a href="https://malo.example">pincha</a> https://malo.example' });
+    for (const html of [lista([evil]), lista([evil], false, `${LUCIA} alumno`)]) {
+      expect(html).toContain("&lt;b&gt;hola&lt;/b&gt;");
+      expect(html).toContain("&lt;script&gt;");
+      expect(html).not.toContain("<script>");
+      expect(html).not.toMatch(/<a\s/);
+      expect(html).not.toContain('href="https://malo.example"');
+    }
   });
 
-  it("dice quién escribe, la hora y si está sin leer; la respuesta del profe también en texto plano", () => {
-    const html = lista([message({ from: "familia", readAt: "2026-11-30T15:10:00.000Z", reply: "<i>Sí</i>, el jueves.", repliedAt: "2026-11-30T15:12:00.000Z" })]);
-    expect(html).toContain("La familia de Lucía");
-    expect(html).toContain("&lt;i&gt;Sí&lt;/i&gt;, el jueves.");
-    expect(html).not.toContain("Sin leer");
-    expect(html).not.toContain("Marcar como leído");
-    expect(lista([message()])).toContain("Marcar como leído");
+  it("la lista (#306): una fila por alumno o familia, con la inicial, lo último que se dijo y los no leídos", () => {
+    const html = lista([
+      message({ id: 1, body: "Primero", createdAt: "2026-11-30T15:00:00.000Z" }),
+      message({ id: 2, body: "Segundo", createdAt: "2026-11-30T15:05:00.000Z" }),
+      message({ id: 3, from: "familia", body: "Somos la familia", readAt: "x", reply: "<i>Sí</i>, el jueves.", repliedAt: "2026-11-30T15:12:00.000Z" }),
+    ]);
+    expect(html.match(/<li>/g)).toHaveLength(2);
+    // The family wrote last (the reply at 15:12): first, with «Tú:» before the reply, escaped.
+    expect(html.indexOf("La familia de Lucía")).toBeLessThan(html.indexOf("Segundo"));
+    expect(html).toContain("Tú: </span>&lt;i&gt;Sí&lt;/i&gt;, el jueves.");
+    expect(html).toContain("2 sin leer");
+    expect(html).not.toContain("Primero");
+    // Nothing open yet: the hint to choose one, and no box to write.
+    expect(html).toContain("Elige una conversación para leerla y contestar.");
+    expect(html).not.toContain("<textarea");
+  });
+
+  it("la conversación abierta (#306): burbujas de cada lado, «Volver» y la caja para contestar", () => {
+    const html = lista(
+      [message({ readAt: "x", reply: "Sí, el jueves.", repliedAt: "2026-11-30T15:12:00.000Z" }), message({ id: 2, body: "¡Gracias!", createdAt: "2026-11-30T15:20:00.000Z" })],
+      false,
+      `${LUCIA} alumno`,
+    );
+    expect(html).toContain('role="log"');
+    expect(html).toContain("Lucía: </span>¿Mañana hay examen?");
+    expect(html).toContain("Tú: </span>Sí, el jueves.");
+    expect(html).toContain("Enviado");
+    expect(html).toContain("Volver");
+    expect(html).toContain("Respuesta para Lucía");
+    expect(html).toContain("<textarea");
+  });
+
+  it("la respuesta va al último mensaje, detrás de la que ya tenía: nunca la borra", () => {
+    const [conv] = conversations([message({ id: 1, reply: "Hola", repliedAt: "2026-11-30T15:06:00.000Z" }), message({ id: 7, createdAt: "2026-11-30T15:30:00.000Z" })]);
+    expect(replyTarget(conv)).toEqual({ id: 7, base: null, room: 1000 });
+    const [answered] = conversations([message({ id: 1, reply: "Hola", repliedAt: "2026-11-30T15:06:00.000Z" })]);
+    expect(replyTarget(answered)).toEqual({ id: 1, base: "Hola", room: 994 });
+    expect(joinReply("Hola", "  Y otra cosa ")).toBe("Hola\n\nY otra cosa");
+    expect(joinReply(null, " Hola ")).toBe("Hola");
   });
 
   it("si no carga, lo dice (y reintenta)", () => {
