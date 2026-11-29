@@ -2,11 +2,12 @@
 // (Oxford: colour, behaviour, practise as a verb; dates like «29 November»), with double quotes
 // everywhere. Students are «you». Glossary and guide: lib/i18n/README.md.
 import type { Diccionario } from "./tipos";
+import { NOMBRE_APP } from "../marca";
 
 export const en: Diccionario = {
   // ── comun ────────────────────────────────────────────────────────────────────────────────────
   comun: {
-    app: "Radar de clase",
+    app: NOMBRE_APP,
     descripcion: "The teacher sees the whole class's mistakes, and students learn without being given the answer.",
     volverInicio: "Back to the home page",
     cargando: "Loading…",
@@ -102,7 +103,7 @@ export const en: Diccionario = {
   // ── alumno (#272, Jan) ───────────────────────────────────────────────────────────────────────
   alumno: {
     meta: {
-      titulo: "Your exercises · Radar de clase",
+      titulo: `Your exercises · ${NOMBRE_APP}`,
     },
     api: {
       sinSesion: "Your student session is missing. Sign in again with your name.",
@@ -453,8 +454,8 @@ export const en: Diccionario = {
   // ── familia (#272, Jan) ──────────────────────────────────────────────────────────────────────
   familia: {
     meta: {
-      titulo: "Family · Radar de clase",
-      entrar: "Family sign-in · Radar de clase",
+      titulo: `Family · ${NOMBRE_APP}`,
+      entrar: `Family sign-in · ${NOMBRE_APP}`,
     },
     barra: "{nombre}'s family",
     hola: "Hello, {nombre}'s family",
@@ -949,7 +950,7 @@ export const en: Diccionario = {
       enlaceActivo: "Has an active link",
       hoja: {
         titulo: "Link for the family",
-        para: "Radar de clase · Link for the family of",
+        para: `${NOMBRE_APP} · Link for the family of`,
         codigo: "Code",
         texto: "With this code you'll see what they've solved and what they're working on. Keep it safe: it won't be shown again.",
       },

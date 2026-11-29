@@ -5,6 +5,7 @@ import { fuenteCodigo, fuenteTexto } from "./fuentes";
 import { Kodee, type KodeePose } from "./kodee";
 import { RadarIlustracion } from "./radar";
 import { SelectorIdioma } from "./selector-idioma";
+import { NOMBRE_APP } from "@/lib/marca";
 
 /**
  * A whole page that only says something went wrong (page not found, error),
@@ -33,7 +34,7 @@ export function PaginaAviso({
       <header className={BARRA}>
         <div className="mx-auto flex w-full max-w-6xl items-center gap-3 px-6 py-2.5 sm:px-10 md:py-3">
           <Link href="/" className={`flex items-center gap-3 rounded ${FOCO}`}>
-            <span className="text-sm font-semibold">Radar de clase</span>
+            <span className="text-sm font-semibold">{NOMBRE_APP}</span>
           </Link>
           <span className="flex-1" />
           <SelectorIdioma />

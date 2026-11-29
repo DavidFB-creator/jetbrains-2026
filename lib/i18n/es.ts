@@ -2,11 +2,12 @@
 // 2010: «solo» y los demostrativos sin tilde; ¿ y ¡ siempre). Al alumno, de tú; a las familias, de
 // vosotros. Glosario y guía: lib/i18n/README.md.
 import type { Diccionario } from "./tipos";
+import { NOMBRE_APP } from "../marca";
 
 export const es: Diccionario = {
   // ── comun ────────────────────────────────────────────────────────────────────────────────────
   comun: {
-    app: "Radar de clase",
+    app: NOMBRE_APP,
     descripcion: "El profesor ve los errores de toda la clase y el alumno aprende sin que le den la solución.",
     volverInicio: "Volver al inicio",
     cargando: "Cargando…",
@@ -102,7 +103,7 @@ export const es: Diccionario = {
   // ── alumno (#272, Jan) ───────────────────────────────────────────────────────────────────────
   alumno: {
     meta: {
-      titulo: "Tus ejercicios · Radar de clase",
+      titulo: `Tus ejercicios · ${NOMBRE_APP}`,
     },
     api: {
       sinSesion: "Falta la sesión del alumno. Vuelve a entrar con tu nombre.",
@@ -453,8 +454,8 @@ export const es: Diccionario = {
   // ── familia (#272, Jan) ──────────────────────────────────────────────────────────────────────
   familia: {
     meta: {
-      titulo: "Familia · Radar de clase",
-      entrar: "Entrada de la familia · Radar de clase",
+      titulo: `Familia · ${NOMBRE_APP}`,
+      entrar: `Entrada de la familia · ${NOMBRE_APP}`,
     },
     barra: "Familia de {nombre}",
     hola: "Hola, familia de {nombre}",
@@ -949,7 +950,7 @@ export const es: Diccionario = {
       enlaceActivo: "Tiene enlace activo",
       hoja: {
         titulo: "Enlace para la familia",
-        para: "Radar de clase · Enlace para la familia de",
+        para: `${NOMBRE_APP} · Enlace para la familia de`,
         codigo: "Código",
         texto: "Con este código veréis lo que ha resuelto y en qué está trabajando. Guardadlo: no se vuelve a enseñar.",
       },

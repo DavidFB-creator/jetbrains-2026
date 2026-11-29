@@ -1,4 +1,4 @@
-# Radar de clase · Guía para las familias
+# BrainStorm · Guía para las familias
 
 En clase de programación, vuestro hijo o hija aprende a hacer programas que repiten cosas (bucles) en Python. Desde el móvil o el ordenador podéis ver **lo que ya ha entendido**, **lo que ha aprendido la clase** (el diario de clase) y **escribir al profe** en su horario de tutorías.
 

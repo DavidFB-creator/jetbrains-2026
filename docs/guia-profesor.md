@@ -1,4 +1,4 @@
-# Radar de clase · Guía para el profesor
+# BrainStorm · Guía para el profesor
 
 Para una clase de bucles y `range` en Python. Tú ves a toda la clase; tus alumnos arreglan, predicen u ordenan código, y un tutor les ayuda **sin darles nunca la solución**.
 
