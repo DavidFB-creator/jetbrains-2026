@@ -101,8 +101,7 @@ export function AnimoEjercicio({ exerciseId }: { exerciseId: string }) {
   return (
     <form onSubmit={enviar} noValidate className="mt-4 border-t border-emerald-200 pt-3" aria-labelledby={`${id}-titulo`}>
       <p id={`${id}-titulo`} className="text-sm font-semibold text-zinc-900">
-        {t("alumno.animo.pregunta")}{" "}
-        <span className="font-normal text-zinc-700">{t("alumno.animo.paraQue")}</span>
+        {t("alumno.animo.pregunta")}
       </p>
       <fieldset className="mt-2">
         <legend className="sr-only">{t("alumno.animo.leyenda")}</legend>

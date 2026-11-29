@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { CargandoEnlace } from "@/components/ui/cargando-enlace";
 import { APARECE, BOTON_PRIMARIO, CODIGO, FOCO, HUECO } from "@/components/ui/estilos";
-import { IconoAviso, IconoCerrar, IconoCheck, IconoError, IconoFlecha, IconoPlay, IconoReloj } from "@/components/ui/iconos";
+import { IconoAviso, IconoCerrar, IconoCheck, IconoError, IconoPlay, IconoReloj } from "@/components/ui/iconos";
 import { Kodee, type KodeePose } from "@/components/ui/kodee";
 import { useT } from "@/lib/i18n/cliente";
 import type { Clave } from "@/lib/i18n/tipos";
@@ -173,7 +173,6 @@ export function Correcto({
             className={`mt-3 inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-3.5 py-2 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 ${FOCO}`}
           >
             {t("alumno.resultado.siguiente")}
-            <IconoFlecha className="size-4" />
             <CargandoEnlace />
           </Link>
         )}

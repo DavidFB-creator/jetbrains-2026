@@ -5,7 +5,6 @@ import Link from "next/link";
 import { createContext, useContext, type ReactNode } from "react";
 import { CargandoEnlace } from "@/components/ui/cargando-enlace";
 import { FOCO } from "@/components/ui/estilos";
-import { IconoFlecha } from "@/components/ui/iconos";
 import { AnimoEjercicio } from "./animo";
 
 type Parecido = {
@@ -45,7 +44,6 @@ export function BotonOtroParecido() {
       className={`mt-3 inline-flex items-center gap-2 rounded-lg border border-emerald-700/40 bg-white px-3.5 py-2 text-sm font-semibold text-emerald-800 transition-colors hover:bg-emerald-50 ${FOCO}`}
     >
       {t("alumno.otroParecido")}
-      <IconoFlecha className="size-4" />
       <CargandoEnlace />
     </Link>
   );
