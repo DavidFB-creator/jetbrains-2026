@@ -1,4 +1,7 @@
+"use client";
+
 import { BARRA, CABECERA_ISLA, ISLA } from "@/components/ui/estilos";
+import { useT } from "@/lib/i18n/cliente";
 
 /** A grey block that stands for content still loading. It pulses softly (not with reduced motion). */
 function Bloque({ className }: { className: string }) {
@@ -10,10 +13,12 @@ function Bloque({ className }: { className: string }) {
  * Tutor), so nothing jumps when the content arrives. Screen readers hear one line.
  */
 export function EsqueletoAlumno() {
+  // A client component (#272): the Suspense fallback reads the language from the provider of the layout.
+  const t = useT();
   return (
     <>
       <p role="status" className="sr-only">
-        Cargando tus ejercicios…
+        {t("alumno.cargando")}
       </p>
       <div aria-hidden className="flex flex-1 flex-col">
         <div className={BARRA}>

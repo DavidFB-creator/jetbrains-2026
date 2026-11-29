@@ -1,12 +1,23 @@
+import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { describirApariencia, type Apariencia } from "@/lib/alumnitos/apariencia";
 import { MiAlumnito } from "./mi-alumnito";
+import { ProveedorIdioma } from "@/lib/i18n/cliente";
+import { es } from "@/lib/i18n/es";
+
+// These tests read the Spanish texts: the components get them from the language provider (#272).
+const enCastellano = (node: ReactNode) =>
+  renderToStaticMarkup(
+    <ProveedorIdioma idioma="es" diccionario={es}>
+      {node}
+    </ProveedorIdioma>,
+  );
 
 const ROJO: Apariencia = { color: "rojo", sombrero: "gorro-lana", cuello: "pajarita", zapatos: "zapatos-claque", mano: "globo" };
 
 describe("vestidor «Mi alumnito» (#257)", () => {
-  const html = renderToStaticMarkup(
+  const html = enCastellano(
     <MiAlumnito inicial={ROJO} elegido>
       <span />
     </MiAlumnito>,
@@ -24,7 +35,7 @@ describe("vestidor «Mi alumnito» (#257)", () => {
 
 describe("disfraz secreto de capibara en el vestidor (#259)", () => {
   const vestidor = (secreto: boolean) =>
-    renderToStaticMarkup(
+    enCastellano(
       <MiAlumnito inicial={ROJO} elegido secreto={secreto}>
         <span />
       </MiAlumnito>,

@@ -1,3 +1,4 @@
+import type { T } from "@/lib/i18n/tipos";
 import type { PublicExercise } from "@/lib/types";
 import { EjercicioFix } from "./ejercicio-fix";
 import { EjercicioParsons } from "./ejercicio-parsons";
@@ -21,6 +22,8 @@ type Props = {
   solvedCount?: number;
   /** A reto of the bank (#262): not one of the class, so it has no number in the list. */
   extra?: boolean;
+  /** t() of the page, in the student's language (#272): this header renders on the server. */
+  t: T;
 };
 
 /** The current exercise: what kind it is, its statement and the part the student works on. */
@@ -33,6 +36,7 @@ export function EjercicioActual({
   pendingPrediction,
   solvedCount = 0,
   extra = false,
+  t,
 }: Props) {
   const tipo = TIPOS[exercise.type];
   // A reto of the bank does not move the class's count: Kodee is just Happy, no milestones.
@@ -43,13 +47,13 @@ export function EjercicioActual({
   const resuelto = solved && (
     <p className={`${ETIQUETA} text-xs ${TONO.exito}`}>
       <IconoCheck className="size-3.5" />
-      Ya lo resolviste
+      {t("alumno.ejercicio.yaResuelto")}
     </p>
   );
   // A reto of the bank: said with a label instead of «03 de 08», which only counts the class's.
   const reto = extra && (
     <p className={`${ETIQUETA} bg-zinc-100 text-zinc-700 ring-1 ring-zinc-200`}>
-      Reto extra
+      {t("alumno.ejercicio.retoExtra")}
     </p>
   );
   return (
@@ -59,7 +63,7 @@ export function EjercicioActual({
       <div className={`${CABECERA_ISLA} max-sm:hidden`}>
         <p className={`${ETIQUETA} text-xs ${tipo.chip}`}>
           <tipo.Icon className="size-3.5" />
-          {tipo.label}
+          {t(tipo.label)}
         </p>
         {reto}
         {resuelto}
@@ -69,13 +73,13 @@ export function EjercicioActual({
           <div className="flex flex-wrap items-center gap-1.5">
             <p className={`${ETIQUETA} text-xs ${tipo.chip}`}>
               <tipo.Icon className="size-3.5" />
-              {tipo.label}
+              {t(tipo.label)}
             </p>
             {reto}
             {resuelto}
           </div>
           <p className={`${CODIGO} text-sm font-semibold tabular-nums ${extra ? "hidden" : ""}`}>
-            <span className="sr-only">Ejercicio {position} de {total}</span>
+            <span className="sr-only">{t("alumno.ejercicio.posicion", { n: position, total })}</span>
             <span aria-hidden>{String(position).padStart(2, "0")}</span>
             <span aria-hidden className="text-zinc-600">
               /{String(total).padStart(2, "0")}
@@ -85,12 +89,12 @@ export function EjercicioActual({
         <header className="flex items-start gap-4">
           {/* The number, big and in the code font: where you are in the class at a glance (from sm). */}
           <p className={`${CODIGO} shrink-0 pt-0.5 leading-none tabular-nums max-sm:hidden ${extra ? "hidden" : ""}`}>
-            <span className="sr-only">Ejercicio {position} de {total}</span>
+            <span className="sr-only">{t("alumno.ejercicio.posicion", { n: position, total })}</span>
             <span aria-hidden className={`text-4xl font-semibold tracking-tight sm:text-5xl ${tipo.numero}`}>
               {String(position).padStart(2, "0")}
             </span>
             <span aria-hidden className="block pt-1 text-xs font-medium text-zinc-600">
-              de {String(total).padStart(2, "0")}
+              {t("alumno.ejercicio.deTotal", { total: String(total).padStart(2, "0") })}
             </span>
           </p>
           <div className="flex min-w-0 flex-col gap-1.5">

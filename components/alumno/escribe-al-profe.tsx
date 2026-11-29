@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/lib/i18n/cliente";
 import { useRef } from "react";
 import { PanelEscribir, useTutorias } from "@/components/familia/escribir-al-profe";
 import { IconoCerrar, IconoSobre } from "@/components/familia/iconos";
@@ -12,6 +13,7 @@ import { BOTON_SECUNDARIO, FOCO } from "@/components/ui/estilos";
  * and it closes. A dot on the link when the teacher has answered and it has not been seen.
  */
 export function EscribeAlProfe({ quien, aviso }: { quien: string; aviso?: string }) {
+  const t = useT();
   const tutorias = useTutorias(false);
   const dialogo = useRef<HTMLDialogElement>(null);
   const nuevas = tutorias.sinVer.length;
@@ -30,11 +32,11 @@ export function EscribeAlProfe({ quien, aviso }: { quien: string; aviso?: string
         className={`relative inline-flex size-8 shrink-0 items-center justify-center gap-1.5 rounded-md text-sm text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 xl:size-auto xl:px-2 xl:py-1.5 ${FOCO}`}
       >
         <IconoSobre className="size-4" />
-        <span className="max-xl:sr-only">Escribe al profe</span>
+        <span className="max-xl:sr-only">{t("alumno.escribe.titulo")}</span>
         {nuevas > 0 && (
           <>
             <span aria-hidden className="absolute top-1 right-1 size-2 rounded-full bg-emerald-500 ring-2 ring-white" />
-            <span className="sr-only">: el profe te ha contestado</span>
+            <span className="sr-only">: {t("familia.chat.alumno.contestado")}</span>
           </>
         )}
       </button>
@@ -49,12 +51,12 @@ export function EscribeAlProfe({ quien, aviso }: { quien: string; aviso?: string
           <div className="flex items-center justify-between gap-3 border-b border-zinc-300/70 bg-white px-4 py-3">
             <h2 id="escribe-titulo" className="flex items-center gap-2 text-lg font-bold">
               <IconoSobre className="size-5 text-violet-700" />
-              Escribe al profe
+              {t("alumno.escribe.titulo")}
             </h2>
             <form method="dialog">
               <button className={`${BOTON_SECUNDARIO} px-3 py-1.5 text-sm`}>
                 <IconoCerrar className="size-4" />
-                Cerrar
+                {t("alumno.cerrar")}
               </button>
             </form>
           </div>

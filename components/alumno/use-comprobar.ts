@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import type { RunResult } from "@/lib/pyodide";
+import { useT } from "@/lib/i18n/cliente";
 import { usePythonRunner } from "@/lib/pyodide/use-python-runner";
 import { saveAttempt, useAfterAttempt } from "./intento";
 import { attemptOutput, judge, type Verdict } from "./resultado";
@@ -12,6 +13,7 @@ import { attemptOutput, judge, type Verdict } from "./resultado";
  * the attempt.
  */
 export function useComprobar(exercise: { id: string; expectedOutput: string }) {
+  const t = useT();
   const { status, run } = usePythonRunner();
   const afterAttempt = useAfterAttempt(exercise.id);
   const [checking, setChecking] = useState(false);
@@ -29,7 +31,7 @@ export function useComprobar(exercise: { id: string; expectedOutput: string }) {
     try {
       result = await run(program);
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : "No se ha podido ejecutar el programa.");
+      setNotice(error instanceof Error ? error.message : t("alumno.intento.noEjecuta"));
       setChecking(false);
       return;
     }
@@ -47,7 +49,7 @@ export function useComprobar(exercise: { id: string; expectedOutput: string }) {
       timedOut: result.timedOut,
     };
     saving.current = saving.current.then(async () => {
-      const saved = await saveAttempt(attempt);
+      const saved = await saveAttempt(attempt, t);
       if (!saved.ok) setNotice(saved.error);
       else afterAttempt(passed);
     });

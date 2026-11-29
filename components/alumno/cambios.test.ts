@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { tDe } from "@/lib/i18n/traducir";
 import { compararCodigo, resumenCambios } from "./cambios";
 
 const original = "for i in range(1, 5):\n    print(i)\n";
@@ -35,8 +36,11 @@ describe("compararCodigo", () => {
 
 describe("resumenCambios", () => {
   it("says how many lines changed, in Spanish", () => {
-    expect(resumenCambios(0)).toBeNull();
-    expect(resumenCambios(1)).toBe("1 línea cambiada");
-    expect(resumenCambios(3)).toBe("3 líneas cambiadas");
+    expect(resumenCambios(0, tDe("es"))).toBeNull();
+    expect(resumenCambios(1, tDe("es"))).toBe("1 línea cambiada");
+    expect(resumenCambios(3, tDe("es"))).toBe("3 líneas cambiadas");
+    // #272
+    expect(resumenCambios(3, tDe("ca"))).toBe("3 línies canviades");
+    expect(resumenCambios(1, tDe("en"))).toBe("1 line changed");
   });
 });

@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/lib/i18n/cliente";
 import { useEffect, useId, useState, type FormEvent } from "react";
 import { BOTON_PRIMARIO, CAMPO, FOCO } from "@/components/ui/estilos";
 import { Kodee } from "@/components/ui/kodee";
@@ -14,6 +15,7 @@ type Saved = { mood: MoodId; note: string | null };
 type State = { kind: "loading" } | { kind: "asking" } | { kind: "saved"; saved: Saved; justSent: boolean };
 
 export function AnimoEjercicio({ exerciseId }: { exerciseId: string }) {
+  const t = useT();
   const [state, setState] = useState<State>({ kind: "loading" });
   const [mood, setMood] = useState<MoodId | null>(null);
   const [nota, setNota] = useState("");
@@ -42,7 +44,7 @@ export function AnimoEjercicio({ exerciseId }: { exerciseId: string }) {
   async function enviar(event: FormEvent) {
     event.preventDefault();
     if (!mood) {
-      setError("Elige una de las caras.");
+      setError(t("alumno.animo.eligeCara"));
       return;
     }
     setEnviando(true);
@@ -54,10 +56,10 @@ export function AnimoEjercicio({ exerciseId }: { exerciseId: string }) {
         body: JSON.stringify({ exerciseId, mood, note: nota.trim() || null }),
       });
       const data = (await res.json().catch(() => null)) as { error?: string; mood?: MoodId; note?: string | null } | null;
-      if (!res.ok) throw new Error(data?.error ?? "No se ha podido enviar. Prueba otra vez.");
+      if (!res.ok) throw new Error(data?.error ?? t("familia.chat.alumno.noEnviado"));
       setState({ kind: "saved", saved: { mood, note: data?.note ?? null }, justSent: true });
     } catch (e) {
-      setError(e instanceof Error && e.message ? e.message : "No se ha podido conectar. Prueba otra vez.");
+      setError(e instanceof Error && e.message ? e.message : t("familia.chat.alumno.sinConexion"));
     } finally {
       setEnviando(false);
     }
@@ -72,11 +74,11 @@ export function AnimoEjercicio({ exerciseId }: { exerciseId: string }) {
         <Kodee pose={justSent ? "corazon" : MOODS[saved.mood].pose} size="sm" className="-my-1" />
         <div className="min-w-0 flex-1 text-sm">
           <p className="font-semibold text-zinc-900">
-            {justSent ? "¡Gracias! Se lo hemos contado al profe." : "Le has contado al profe cómo te ha ido."}
+            {justSent ? t("alumno.animo.gracias") : t("alumno.animo.yaContado")}
           </p>
           <p className="text-zinc-700">
-            {MOODS[saved.mood].label}
-            {saved.note ? ` · «${saved.note}»` : ""} · Solo lo ve tu profe.
+            {t(`alumno.animo.caras.${saved.mood}`)}
+            {saved.note ? ` · «${saved.note}»` : ""} · {t("alumno.animo.soloProfe")}
           </p>
         </div>
         <button
@@ -87,10 +89,10 @@ export function AnimoEjercicio({ exerciseId }: { exerciseId: string }) {
             setError(null);
             setState({ kind: "asking" });
           }}
-          aria-label="Cambiar tu respuesta"
+          aria-label={t("alumno.animo.cambiarRespuesta")}
           className={`rounded-md text-sm font-semibold text-emerald-800 underline underline-offset-4 hover:text-emerald-950 ${FOCO}`}
         >
-          Cambiar
+          {t("alumno.animo.cambiar")}
         </button>
       </div>
     );
@@ -99,11 +101,11 @@ export function AnimoEjercicio({ exerciseId }: { exerciseId: string }) {
   return (
     <form onSubmit={enviar} noValidate className="mt-4 border-t border-emerald-200 pt-3" aria-labelledby={`${id}-titulo`}>
       <p id={`${id}-titulo`} className="text-sm font-semibold text-zinc-900">
-        ¿Cómo te ha ido con este ejercicio?{" "}
-        <span className="font-normal text-zinc-700">Solo lo ve tu profe, para saber a quién acercarse.</span>
+        {t("alumno.animo.pregunta")}{" "}
+        <span className="font-normal text-zinc-700">{t("alumno.animo.paraQue")}</span>
       </p>
       <fieldset className="mt-2">
-        <legend className="sr-only">Cómo te ha ido</legend>
+        <legend className="sr-only">{t("alumno.animo.leyenda")}</legend>
         <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
           {MOOD_IDS.map((m) => (
             <button
@@ -117,7 +119,7 @@ export function AnimoEjercicio({ exerciseId }: { exerciseId: string }) {
               className={`flex flex-col items-center gap-0.5 rounded-lg border border-zinc-300 bg-white px-1 py-1.5 hover:bg-zinc-50 aria-pressed:border-sky-700 aria-pressed:bg-sky-50 aria-pressed:ring-2 aria-pressed:ring-sky-700 ${FOCO}`}
             >
               <Kodee pose={MOODS[m].pose} size="sm" />
-              <span className="text-sm font-semibold">{MOODS[m].label}</span>
+              <span className="text-sm font-semibold">{t(`alumno.animo.caras.${m}`)}</span>
             </button>
           ))}
         </div>
@@ -126,7 +128,7 @@ export function AnimoEjercicio({ exerciseId }: { exerciseId: string }) {
       {mood && (
         <div className="mt-3">
           <label htmlFor={`${id}-nota`} className="block text-sm font-semibold">
-            Si quieres, cuéntalo en una frase <span className="font-normal text-zinc-600">(opcional)</span>
+            {t("alumno.animo.frase")} <span className="font-normal text-zinc-600">{t("alumno.animo.opcional")}</span>
           </label>
           <textarea
             id={`${id}-nota`}
@@ -142,7 +144,7 @@ export function AnimoEjercicio({ exerciseId }: { exerciseId: string }) {
               {nota.length}/{MOOD_NOTE_MAX}
             </p>
             <button type="submit" disabled={enviando} className={`${BOTON_PRIMARIO} px-4 py-2 text-sm`}>
-              {enviando ? "Enviando…" : "Enviar al profe"}
+              {enviando ? t("comun.chat.enviando") : t("alumno.animo.enviar")}
             </button>
           </div>
         </div>

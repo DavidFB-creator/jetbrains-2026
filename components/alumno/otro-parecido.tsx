@@ -1,5 +1,6 @@
 "use client";
 
+import { useT } from "@/lib/i18n/cliente";
 import Link from "next/link";
 import { createContext, useContext, type ReactNode } from "react";
 import { CargandoEnlace } from "@/components/ui/cargando-enlace";
@@ -35,6 +36,7 @@ export function useEsReto(): boolean {
  * when there is no reto left to do.
  */
 export function BotonOtroParecido() {
+  const t = useT();
   const { retoId } = useContext(ParecidoContext);
   if (!retoId) return null;
   return (
@@ -42,7 +44,7 @@ export function BotonOtroParecido() {
       href={`/alumno?reto=${encodeURIComponent(retoId)}`}
       className={`mt-3 inline-flex items-center gap-2 rounded-lg border border-emerald-700/40 bg-white px-3.5 py-2 text-sm font-semibold text-emerald-800 transition-colors hover:bg-emerald-50 ${FOCO}`}
     >
-      Otro parecido
+      {t("alumno.otroParecido")}
       <IconoFlecha className="size-4" />
       <CargandoEnlace />
     </Link>

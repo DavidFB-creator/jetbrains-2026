@@ -1,8 +1,8 @@
 "use client";
 
+import { useT } from "@/lib/i18n/cliente";
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { MAX_MESSAGE_LENGTH } from "@/app/api/tutor/limites";
-import { TUTOR_OPENING } from "@/lib/ai/tutor-escalera";
 import { APARECE, BOTON_PRIMARIO, CABECERA_ISLA, CAMPO, ISLA, TITULO_ISLA } from "@/components/ui/estilos";
 import { IconoEnviar } from "@/components/ui/iconos";
 import { Kodee } from "@/components/ui/kodee";
@@ -21,6 +21,7 @@ type Props = {
 
 /** Chat with the Tutor, next to the exercise. Questions and hints, never the solution. */
 export function TutorChat({ exerciseId, initialMessages, hasFailed }: Props) {
+  const t = useT();
   const [messages, setMessages] = useState<ChatMessage[]>(initialMessages);
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
@@ -30,7 +31,7 @@ export function TutorChat({ exerciseId, initialMessages, hasFailed }: Props) {
   const inputId = useId();
 
   const shown: ChatMessage[] =
-    messages.length === 0 && hasFailed ? [{ role: "tutor", text: TUTOR_OPENING }] : messages;
+    messages.length === 0 && hasFailed ? [{ role: "tutor", text: t("alumno.tutor.apertura") }] : messages;
 
   useEffect(() => {
     logRef.current?.scrollTo({ top: logRef.current.scrollHeight });
@@ -68,13 +69,13 @@ export function TutorChat({ exerciseId, initialMessages, hasFailed }: Props) {
       });
       const body = (await response.json().catch(() => null)) as { reply?: string; error?: string } | null;
       if (!response.ok || !body?.reply) {
-        giveBack(text, body?.error ?? "El tutor no ha podido contestar. Inténtalo otra vez.");
+        giveBack(text, body?.error ?? t("alumno.tutor.noContesta"));
       } else {
         setMessages((current) => [...current, { role: "tutor", text: body.reply! }]);
         tutorMessageSent(exerciseId);
       }
     } catch {
-      giveBack(text, "No hay conexión con el servidor. Inténtalo otra vez.");
+      giveBack(text, t("alumno.tutor.sinConexion"));
     } finally {
       setSending(false);
     }
@@ -105,7 +106,7 @@ export function TutorChat({ exerciseId, initialMessages, hasFailed }: Props) {
           {/* The Tutor's face is the app's radar: it sweeps while the Tutor thinks. */}
           <RadarTutor pensando={sending} className="size-6" />
           <h2 id={`${inputId}-title`} className={TITULO_ISLA}>
-            Tutor
+            {t("alumno.tutor.titulo")}
           </h2>
         </div>
       </header>
@@ -115,7 +116,7 @@ export function TutorChat({ exerciseId, initialMessages, hasFailed }: Props) {
           <div className="m-auto flex max-w-60 flex-col items-center gap-3 text-center">
             <RadarTutor className="size-10" />
             <p className="text-sm text-zinc-600">
-              Soy tu tutor. Si te atascas, cuéntame qué crees que pasa y lo pensamos juntos. La solución la pones tú.
+              {t("alumno.tutor.bienvenida")}
             </p>
           </div>
         )}
@@ -128,7 +129,7 @@ export function TutorChat({ exerciseId, initialMessages, hasFailed }: Props) {
                 : "self-start bg-zinc-100 text-zinc-900"
             }`}
           >
-            <span className="sr-only">{message.role === "student" ? "Tú: " : "Tutor: "}</span>
+            <span className="sr-only">{message.role === "student" ? t("alumno.tutor.srTu") : t("alumno.tutor.srTutor")} </span>
             {message.text}
           </p>
         ))}
@@ -137,14 +138,14 @@ export function TutorChat({ exerciseId, initialMessages, hasFailed }: Props) {
             className={`flex items-center gap-2 self-start rounded-lg bg-zinc-100 px-3 py-2 text-sm text-zinc-600 italic ${APARECE}`}
           >
             <Kodee pose="corriendo-1" size="sm" />
-            El tutor está pensando…
+            {t("alumno.tutor.pensando")}
           </p>
         )}
       </div>
 
       <form onSubmit={send} className="flex flex-col gap-2 border-t border-zinc-200 p-3">
         <label htmlFor={inputId} className="sr-only">
-          Mensaje para el tutor
+          {t("alumno.tutor.etiqueta")}
         </label>
         <textarea
           ref={inputRef}
@@ -154,13 +155,13 @@ export function TutorChat({ exerciseId, initialMessages, hasFailed }: Props) {
           onKeyDown={onKeyDown}
           rows={2}
           maxLength={MAX_MESSAGE_LENGTH}
-          placeholder="Escribe aquí"
+          placeholder={t("comun.chat.placeholder")}
           aria-describedby={`${inputId}-teclas`}
           className={`resize-none text-sm ${CAMPO}`}
         />
         {/* The keys were in the placeholder (#235): screen readers still hear them. */}
         <p id={`${inputId}-teclas`} className="sr-only">
-          Enter envía; Mayús + Enter, salto de línea.
+          {t("comun.chat.teclas")}
         </p>
         {error && (
           <div className="flex items-center gap-2">
@@ -177,7 +178,7 @@ export function TutorChat({ exerciseId, initialMessages, hasFailed }: Props) {
           className={`${BOTON_PRIMARIO} self-end px-4 py-2 text-sm`}
         >
           <IconoEnviar className="size-4" />
-          Enviar
+          {t("comun.chat.enviar")}
         </button>
       </form>
     </section>

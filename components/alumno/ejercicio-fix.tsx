@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useMemo, useState } from "react";
+import { useT } from "@/lib/i18n/cliente";
 import { usePythonRunner } from "@/lib/pyodide/use-python-runner";
 import type { PublicExercise } from "@/lib/types";
 import { compararCodigo, resumenCambios } from "./cambios";
@@ -22,6 +23,7 @@ type Props = {
 
 /** «Arregla el bug»: edit the code, run it with Pyodide and compare with the expected output. */
 export function EjercicioFix({ exercise, nextExerciseId, kodeeAcierto }: Props) {
+  const t = useT();
   // Frozen at mount (#197): after a correct answer the page refreshes and this exercise already
   // counts as solved, which would turn «the first one» into an ordinary Happy.
   const [kodee] = useState(kodeeAcierto);
@@ -33,7 +35,7 @@ export function EjercicioFix({ exercise, nextExerciseId, kodeeAcierto }: Props) 
   const resultRef = useVerAlAparecer<HTMLDivElement>(verdict);
   const helpId = useId();
   // «Cambia lo mínimo»: how many lines the student has touched, like an IDE's changes.
-  const resumen = useMemo(() => resumenCambios(compararCodigo(exercise.code, code).total), [exercise.code, code]);
+  const resumen = useMemo(() => resumenCambios(compararCodigo(exercise.code, code).total, t), [exercise.code, code, t]);
 
   function restaurar() {
     setCode(exercise.code);
@@ -47,7 +49,7 @@ export function EjercicioFix({ exercise, nextExerciseId, kodeeAcierto }: Props) 
           key={version}
           initialCode={exercise.code}
           onChange={setCode}
-          label="Código del ejercicio"
+          label={t("alumno.fix.codigo")}
           describedBy={helpId}
           estadoPython={status}
           enfocar={version > 0}
@@ -57,12 +59,12 @@ export function EjercicioFix({ exercise, nextExerciseId, kodeeAcierto }: Props) 
         />
         <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
           <p id={helpId} className="text-xs text-zinc-600">
-            Cambia lo mínimo para arreglarlo.
+            {t("alumno.fix.minimo")}
             {/* Keyboard keys: not on touch screens. */}
             <span className="hidden sm:inline">
               {" "}
-              <Tecla>Tab</Tecla> sangra; <Tecla>Esc</Tecla> y luego <Tecla>Tab</Tecla> sale del editor;{" "}
-              <Tecla>Ctrl</Tecla> + <Tecla>Enter</Tecla> comprueba.
+              <Tecla>Tab</Tecla> {t("alumno.fix.teclas.tab")} <Tecla>Esc</Tecla> {t("alumno.fix.teclas.yLuego")} <Tecla>Tab</Tecla>{" "}
+              {t("alumno.fix.teclas.sale")} <Tecla>Ctrl</Tecla> + <Tecla>Enter</Tecla> {t("alumno.fix.teclas.comprueba")}
             </span>
           </p>
           {resumen && (
@@ -79,7 +81,7 @@ export function EjercicioFix({ exercise, nextExerciseId, kodeeAcierto }: Props) 
                 onClick={restaurar}
                 className={`rounded font-semibold text-sky-800 underline-offset-2 hover:underline ${FOCO}`}
               >
-                Restaurar el original
+                {t("alumno.fix.restaurar")}
               </button>
             </p>
           )}

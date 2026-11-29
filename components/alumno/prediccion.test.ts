@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import type { RunResult } from "@/lib/pyodide";
+import { tDe } from "@/lib/i18n/traducir";
 import { checkPrediction, explanationMessage, type RealOutput } from "./prediccion";
+
+const es = tDe("es");
 
 const input = { exerciseId: "predecir-range-3", prediction: "0\n1\n2" };
 const ran: RunResult = { output: "0\n1\n2\n", error: null, timedOut: false };
@@ -53,20 +56,20 @@ describe("checkPrediction", () => {
 
 describe("explanationMessage", () => {
   it("says what the student expected and what the program printed, in one line each", () => {
-    expect(explanationMessage("1\n2\n3", { kind: "ran", result: ran })).toBe(
+    expect(explanationMessage("1\n2\n3", { kind: "ran", result: ran }, es)).toBe(
       "Yo esperaba «1, 2, 3» y sale «0, 1, 2». ¿Por qué?",
     );
   });
 
   it("still asks when the real output is not available", () => {
-    expect(explanationMessage("1\n2\n3", { kind: "failed" })).toBe(
+    expect(explanationMessage("1\n2\n3", { kind: "failed" }, es)).toBe(
       "Yo esperaba «1, 2, 3», pero no es lo que imprime. ¿Por qué?",
     );
-    expect(explanationMessage("1\n2\n3", { kind: "running" })).toContain("pero no es lo que imprime");
+    expect(explanationMessage("1\n2\n3", { kind: "running" }, es)).toContain("pero no es lo que imprime");
   });
 
   it("keeps the message short with a long prediction", () => {
-    const message = explanationMessage("hola\n".repeat(500), { kind: "ran", result: ran });
+    const message = explanationMessage("hola\n".repeat(500), { kind: "ran", result: ran }, es);
     expect(message.length).toBeLessThan(500);
     expect(message).toContain("…");
   });

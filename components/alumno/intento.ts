@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback } from "react";
+import type { T } from "@/lib/i18n/tipos";
 
 export type AttemptBody = {
   exerciseId: string;
@@ -13,8 +14,8 @@ export type AttemptBody = {
 
 export type SaveResult = { ok: true; passed: boolean } | { ok: false; error: string };
 
-/** Saves one «Comprobar» with POST /api/intento. In `predict`, the server decides `passed`. */
-export async function saveAttempt(body: AttemptBody): Promise<SaveResult> {
+/** Saves one «Comprobar» with POST /api/intento. In `predict`, the server decides `passed`. Errors in `t`'s language (#272). */
+export async function saveAttempt(body: AttemptBody, t: T): Promise<SaveResult> {
   try {
     const response = await fetch("/api/intento", {
       method: "POST",
@@ -23,11 +24,11 @@ export async function saveAttempt(body: AttemptBody): Promise<SaveResult> {
     });
     const data = (await response.json().catch(() => null)) as { passed?: boolean; error?: string } | null;
     if (!response.ok) {
-      return { ok: false, error: `No se ha podido guardar el intento. ${data?.error ?? ""}`.trim() };
+      return { ok: false, error: `${t("alumno.intento.noGuarda")} ${data?.error ?? ""}`.trim() };
     }
     return { ok: true, passed: data?.passed === true };
   } catch {
-    return { ok: false, error: "No se ha podido guardar el intento: no hay conexión con el servidor." };
+    return { ok: false, error: t("alumno.intento.sinConexion") };
   }
 }
 
