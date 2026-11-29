@@ -564,6 +564,7 @@ export const es: Diccionario = {
       pizarra: "Pizarra",
       tutorias: "Tutorías",
       resumen: "Resumen",
+      clase: "La clase",
       salir: "Salir",
       saliendo: "Saliendo…",
       salirFallo: "No se ha podido salir. Prueba otra vez.",
@@ -598,10 +599,15 @@ export const es: Diccionario = {
       gruposTrabajo: "Grupos de trabajo",
       manana: "Para mañana",
     },
+    clase: {
+      cargando: "Cargando la clase…",
+      vacio: "Todavía no ha entrado ningún alumno.",
+    },
     panel: {
       meta: "Profesor",
       titulo: "Mapa de la clase",
       resumen: "Resumen de la clase",
+      clase: "La clase",
       saltar: "Saltar a una sección",
       irA: "Ir a «{seccion}»",
       cargandoManana: "Cargando «Para mañana»…",
@@ -1037,6 +1043,7 @@ export const es: Diccionario = {
     },
     paginas: {
       resumen: "Resumen de la clase",
+      clase: "La clase",
       tutorias: "Tutorías",
       pizarra: "Pizarra",
       cargandoPizarra: "Cargando la pizarra…",

@@ -564,6 +564,7 @@ export const en: Diccionario = {
       pizarra: "Whiteboard",
       tutorias: "Office hours",
       resumen: "Summary",
+      clase: "The class",
       salir: "Sign out",
       saliendo: "Signing out…",
       salirFallo: "Couldn't sign out. Please try again.",
@@ -598,10 +599,15 @@ export const en: Diccionario = {
       gruposTrabajo: "Work groups",
       manana: "For tomorrow",
     },
+    clase: {
+      cargando: "Loading the class…",
+      vacio: "No students have joined yet.",
+    },
     panel: {
       meta: "Teacher",
       titulo: "Class map",
       resumen: "Class summary",
+      clase: "The class",
       saltar: "Skip to a section",
       irA: "Go to “{seccion}”",
       cargandoManana: "Loading “For tomorrow”…",
@@ -1037,6 +1043,7 @@ export const en: Diccionario = {
     },
     paginas: {
       resumen: "Class summary",
+      clase: "The class",
       tutorias: "Office hours",
       pizarra: "Whiteboard",
       cargandoPizarra: "Loading the whiteboard…",
