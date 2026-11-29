@@ -60,8 +60,11 @@ type Name = "Ana" | "Bruno" | "Carla" | "David" | "Elena" | "Fran";
 const ids = {} as Record<Name, string>;
 let exercises: Exercise[] = [];
 
+// The students of the script work in Spanish (#357): the code they see, the outputs the server
+// checks and the exercise the Diagnosticador reads are in the language of the `idioma` cookie,
+// and the answers and the simulated AI above are written for the Spanish exercises.
 const json = (url: string, method: string, body: unknown) =>
-  new Request(url, { method, headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  new Request(url, { method, headers: { "content-type": "application/json", cookie: "idioma=es" }, body: JSON.stringify(body) });
 const as = (name: Name) => vi.mocked(getStudentId).mockResolvedValue(ids[name]);
 /** The clock moves only when the test says so: one second per action unless told otherwise. */
 const tick = (ms = 1_000) => vi.setSystemTime(Date.now() + ms);
