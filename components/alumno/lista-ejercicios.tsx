@@ -114,8 +114,9 @@ export function ListaEjercicios({ exercises, solvedIds, currentId, t }: Props) {
           </span>
         </div>
         {/* Like the Tutor: the box never scrolls, so its heading stays put. Only the list inside
-            scrolls, and only when it does not fit on the screen. */}
-        <div className="max-h-[calc(100dvh-var(--alto-barra,0px)-6.5rem)] overflow-y-auto overscroll-contain p-2">{list}</div>
+            scrolls, and only when it does not fit on the screen. The whole box gets the Tutor's budget
+            (screen − bar − 7.5rem), so on a short screen it is never taller than the page and never pushed up. */}
+        <div className="max-h-[calc(100dvh-var(--alto-barra,0px)-10.5rem)] overflow-y-auto overscroll-contain p-2">{list}</div>
       </nav>
     </>
   );
