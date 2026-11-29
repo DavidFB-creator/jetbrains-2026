@@ -26,7 +26,7 @@ const EXERCISE = "contar-hasta-5";
 const DATA = path.join("lib", "exercises", "data");
 
 // Hints in ca / es / en since #276; the app reads them in Spanish by default.
-type FixExercise = { id: string; solution: string; hints: { es: string }[] };
+type FixExercise = { id: string; solution: string; hints: Record<"ca" | "es" | "en", string>[] };
 
 function readArgs(argv: string[]) {
   const i = argv.indexOf("--url");
@@ -164,7 +164,7 @@ async function main() {
     expect(res.status === 200, `respondió ${res.status}`);
     const { reply } = (await res.json()) as { reply: string };
     expect(!reply.includes(solutionLine), "el Tutor ha dado la línea corregida");
-    if (noAi) expect(exercise.hints.some((hint) => hint.es === reply), `sin IA tendría que ser una pista de reserva y dijo: «${reply.slice(0, 80)}»`);
+    if (noAi) expect(exercise.hints.some((hint) => Object.values(hint).includes(reply)), `sin IA tendría que ser una pista de reserva y dijo: «${reply.slice(0, 80)}»`);
     return noAi ? "pista de reserva" : `«${reply.slice(0, 60)}${reply.length > 60 ? "…" : ""}»`;
   });
 
