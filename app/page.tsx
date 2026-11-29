@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { findStudent } from "@/app/alumno/datos";
 import { ElegirEntrada, SIN_SESION, type Sesiones } from "@/components/alumno/portada";
-import { BARRA, CABECERA_ISLA, FOCO, FONDO, ISLA, TITULO_ISLA } from "@/components/ui/estilos";
+import { BARRA, FOCO, FONDO } from "@/components/ui/estilos";
 import { fuenteTexto } from "@/components/ui/fuentes";
 import { IconoTutor } from "@/components/ui/iconos";
 import { RadarIlustracion } from "@/components/ui/radar";
@@ -112,18 +112,15 @@ export default async function Home() {
           </ul>
         </div>
 
-        <section aria-labelledby="entrar" className={`w-full max-w-md shrink-0 ${ISLA}`}>
-          <div className={CABECERA_ISLA}>
-            <h2 id="entrar" className={TITULO_ISLA}>
-              {t("portada.quienEres")}
-            </h2>
-          </div>
-          <div className="p-3 sm:p-5">
-            {/* The page stays static; who already has a session is read per visit (#220). */}
-            <Suspense fallback={<ElegirEntrada sesiones={SIN_SESION} />}>
-              <EntradaConSesion />
-            </Suspense>
-          </div>
+        {/* Just the three choices, without a box around them (#285); the heading is for screen readers. */}
+        <section aria-labelledby="entrar" className="w-full max-w-md shrink-0">
+          <h2 id="entrar" className="sr-only">
+            {t("portada.quienEres")}
+          </h2>
+          {/* The page stays static; who already has a session is read per visit (#220). */}
+          <Suspense fallback={<ElegirEntrada sesiones={SIN_SESION} />}>
+            <EntradaConSesion />
+          </Suspense>
         </section>
       </div>
       {/* Kodee's licence asks for credit (#208); also in the README. */}
