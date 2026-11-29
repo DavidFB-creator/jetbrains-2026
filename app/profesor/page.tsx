@@ -97,6 +97,9 @@ export default async function ProfesorPage() {
               <Link href="/profesor/resumen" className={`${BOTON_SECUNDARIO} px-3 py-1.5 text-base`}>
                 {t("profesor.panel.resumen")}
               </Link>
+              <Link href="/profesor/clase" className={`${BOTON_SECUNDARIO} px-3 py-1.5 text-base`}>
+                {t("profesor.panel.clase")}
+              </Link>
               {/* Projecting in class: hide the names (also with ?proyector=1). */}
               <InterruptorProyector />
               <BotonSalir />

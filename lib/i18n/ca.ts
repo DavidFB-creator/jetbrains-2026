@@ -566,6 +566,7 @@ export const ca = {
       pizarra: "Pissarra",
       tutorias: "Tutories",
       resumen: "Resum",
+      clase: "La classe",
       salir: "Surt",
       saliendo: "S'està sortint…",
       salirFallo: "No s'ha pogut sortir. Torna-ho a provar.",
@@ -600,10 +601,15 @@ export const ca = {
       gruposTrabajo: "Grups de treball",
       manana: "Per a demà",
     },
+    clase: {
+      cargando: "S'està carregant la classe…",
+      vacio: "Encara no ha entrat cap alumne.",
+    },
     panel: {
       meta: "Docent",
       titulo: "Mapa de la classe",
       resumen: "Resum de la classe",
+      clase: "La classe",
       saltar: "Salta a una secció",
       irA: "Ves a «{seccion}»",
       cargandoManana: "S'està carregant «Per a demà»…",
@@ -1039,6 +1045,7 @@ export const ca = {
     },
     paginas: {
       resumen: "Resum de la classe",
+      clase: "La classe",
       tutorias: "Tutories",
       pizarra: "Pissarra",
       cargandoPizarra: "S'està carregant la pissarra…",
