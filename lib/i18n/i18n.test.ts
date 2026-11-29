@@ -1,0 +1,47 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { idiomaDeCookies, IDIOMA_POR_DEFECTO } from "./idiomas";
+import { DICCIONARIOS, tDe, traducir } from "./traducir";
+
+const cookie = { valor: undefined as string | undefined };
+vi.mock("next/headers", () => ({
+  cookies: async () => ({ get: (nombre: string) => (nombre === "idioma" && cookie.valor ? { value: cookie.valor } : undefined) }),
+}));
+
+describe("idioma y t() (#265)", () => {
+  beforeEach(() => {
+    cookie.valor = undefined;
+  });
+
+  it("sin cookie, catalán, aunque el navegador diga otra cosa; con ella, el de la cookie", () => {
+    expect(IDIOMA_POR_DEFECTO).toBe("ca");
+    expect(idiomaDeCookies(null)).toBe("ca");
+    expect(idiomaDeCookies("other=1")).toBe("ca");
+    expect(idiomaDeCookies("a=1; idioma=es; b=2")).toBe("es");
+    expect(idiomaDeCookies("idioma=en")).toBe("en");
+    expect(idiomaDeCookies("idioma=fr")).toBe("ca"); // an unknown one: the default
+  });
+
+  it("t() pone los valores de los {marcadores}", () => {
+    expect(tDe("ca")("portada.alumno.seguir", { nombre: "Laura" })).toBe("Continua com a Laura");
+    expect(tDe("es")("portada.alumno.seguir", { nombre: "Laura" })).toBe("Seguir como Laura");
+    expect(tDe("en")("errores.demasiadosIntentos", { segundos: 30 })).toBe("Too many tries with a wrong code. Wait 30 s and try again.");
+  });
+
+  it("una clave que no existe se ve tal cual (y el test de claves impide que pase)", () => {
+    // @ts-expect-error «portada.nada» is not a key.
+    expect(traducir(DICCIONARIOS.es, "portada.nada")).toBe("portada.nada");
+  });
+
+  it("getIdioma() y jsonErrorT() leen la cookie de la petición", async () => {
+    const { getIdioma, jsonErrorT } = await import("./servidor");
+    expect(await getIdioma()).toBe("ca");
+    const sin = await jsonErrorT("errores.faltaFamilia", 401);
+    expect(sin.status).toBe(401);
+    expect(await sin.json()).toEqual({ error: "Cal el codi de la família. Entra a /familia/entrar." });
+    cookie.valor = "en";
+    expect(await getIdioma()).toBe("en");
+    const res = await jsonErrorT("errores.demasiadosIntentos", 429, { variables: { segundos: 5 }, headers: { "retry-after": "5" } });
+    expect(res.headers.get("retry-after")).toBe("5");
+    expect(await res.json()).toEqual({ error: "Too many tries with a wrong code. Wait 5 s and try again." });
+  });
+});

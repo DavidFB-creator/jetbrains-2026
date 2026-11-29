@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { FormularioFamilia } from "@/components/familia/entrar-form";
 import { FONDO, ISLA } from "@/components/ui/estilos";
+import { SelectorIdioma } from "@/components/ui/selector-idioma";
 import { fuenteCodigo, fuenteTexto } from "@/components/ui/fuentes";
 import { Kodee } from "@/components/ui/kodee";
 
@@ -15,6 +16,8 @@ export default function EntrarFamiliaPage() {
       className={`flex flex-1 flex-col items-center justify-center px-4 py-10 ${FONDO} ${fuenteCodigo.variable} ${fuenteTexto.className}`}
     >
       <div className={`flex w-full max-w-md flex-col items-center gap-5 p-6 sm:p-8 ${ISLA}`}>
+        {/* No title bar on this door: the language selector goes at the top of the panel (#265). */}
+        <SelectorIdioma className="self-end" />
         <Kodee pose="mono" size="md" />
         <header className="text-center">
           <p className="text-sm font-semibold text-zinc-600">Radar de clase</p>

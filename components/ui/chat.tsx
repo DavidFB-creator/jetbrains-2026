@@ -2,6 +2,7 @@
 
 import { forwardRef, useEffect, useRef, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { APARECE, BOTON_PRIMARIO, CAMPO } from "./estilos";
+import { useT } from "@/lib/i18n/cliente";
 import { IconoEnviar } from "./iconos";
 
 // A chat that looks like the Tutor's (components/alumno/tutor-chat.tsx), for the messages with
@@ -99,6 +100,7 @@ export const ChatCaja = forwardRef<HTMLTextAreaElement, CajaProps>(function Chat
   { id, etiqueta, value, onChange, onSend, maxLength, enviando, error, antes, estado },
   ref,
 ) {
+  const t = useT();
   function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
     if (event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
@@ -124,13 +126,13 @@ export const ChatCaja = forwardRef<HTMLTextAreaElement, CajaProps>(function Chat
         onKeyDown={onKeyDown}
         rows={2}
         maxLength={maxLength}
-        placeholder="Escribe aquí"
+        placeholder={t("comun.chat.placeholder")}
         aria-invalid={error ? true : undefined}
         aria-describedby={`${id}-teclas ${id}-cuenta${error ? ` ${id}-error` : ""}`}
         className={`resize-none text-sm ${CAMPO}`}
       />
       <p id={`${id}-teclas`} className="sr-only">
-        Enter envía; Mayús + Enter, salto de línea.
+        {t("comun.chat.teclas")}
       </p>
       {error && (
         <p id={`${id}-error`} role="alert" className="text-sm font-medium text-red-700">
@@ -146,7 +148,7 @@ export const ChatCaja = forwardRef<HTMLTextAreaElement, CajaProps>(function Chat
         </div>
         <button type="submit" aria-disabled={enviando || value.trim() === "" || undefined} className={`${BOTON_PRIMARIO} px-4 py-2 text-sm`}>
           <IconoEnviar className="size-4" />
-          {enviando ? "Enviando…" : "Enviar"}
+          {enviando ? t("comun.chat.enviando") : t("comun.chat.enviar")}
         </button>
       </div>
     </form>

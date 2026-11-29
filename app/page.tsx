@@ -7,16 +7,14 @@ import { BARRA, CABECERA_ISLA, FOCO, FONDO, ISLA, TITULO_ISLA } from "@/componen
 import { fuenteTexto } from "@/components/ui/fuentes";
 import { IconoTutor } from "@/components/ui/iconos";
 import { RadarIlustracion } from "@/components/ui/radar";
+import { SelectorIdioma } from "@/components/ui/selector-idioma";
 import { getFamily } from "@/lib/familia/servidor";
+import { getT } from "@/lib/i18n/servidor";
 import { PROFESOR_COOKIE, profesorCode, validSession } from "@/lib/profesor/acceso";
 import { getStudentId } from "@/lib/session";
 import { TIPOS } from "@/components/alumno/tipos";
 
-const QUE_HACES = [
-  { tipo: TIPOS.fix, texto: "Encuentra el fallo y cambia lo mínimo para que funcione." },
-  { tipo: TIPOS.predict, texto: "Lee el programa sin ejecutarlo y di qué imprimirá." },
-  { tipo: TIPOS.parsons, texto: "Pon las líneas en orden y con la sangría correcta." },
-];
+const QUE_HACES = ["fix", "predict", "parsons"] as const;
 
 /** The three choices, with «Seguir como …» for the sessions this browser already has. */
 async function EntradaConSesion() {
@@ -42,14 +40,16 @@ async function sesiones(): Promise<Sesiones> {
   };
 }
 
-export default function Home() {
+export default async function Home() {
+  const t = await getT();
   return (
     <main
       className={`relative flex flex-1 flex-col overflow-hidden ${FONDO} ${fuenteTexto.className}`}
     >
       <header className={BARRA}>
         <div className="mx-auto flex w-full max-w-5xl items-center gap-3 px-4 py-2.5 sm:px-6">
-          <span className="flex-1 text-sm font-semibold">Radar de clase</span>
+          <span className="flex-1 text-sm font-semibold">{t("comun.app")}</span>
+          <SelectorIdioma />
         </div>
         <div aria-hidden className="h-0.5 bg-linear-to-r from-sky-700 via-sky-400 to-cyan-300" />
       </header>
@@ -82,31 +82,31 @@ export default function Home() {
                 { angulo: 250, distancia: 0.5, color: TIPOS.parsons.blip },
               ]}
             />
-            <p className="text-sm font-semibold text-sky-800">Clase de Python</p>
-            <h1 className="text-4xl font-bold tracking-tight text-balance sm:text-5xl">Radar de clase</h1>
-            <p className="text-lg text-zinc-700">
-              Practica con programas de verdad. Nunca escribes desde cero: arreglas, predices u ordenas código.
-            </p>
+            <p className="text-sm font-semibold text-sky-800">{t("portada.clase")}</p>
+            <h1 className="text-4xl font-bold tracking-tight text-balance sm:text-5xl">{t("comun.app")}</h1>
+            <p className="text-lg text-zinc-700">{t("portada.lema")}</p>
           </div>
 
           <ul className="order-last flex flex-col gap-3 md:order-none">
-            {QUE_HACES.map(({ tipo, texto }) => (
-              <li key={tipo.label} className="flex items-start gap-3">
-                <span className={`mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md ${tipo.chip}`}>
-                  <tipo.Icon className="size-4" />
-                </span>
-                <p className="text-sm text-zinc-700">
-                  <span className="font-semibold text-zinc-900">{tipo.label}.</span> {texto}
-                </p>
-              </li>
-            ))}
+            {QUE_HACES.map((id) => {
+              const tipo = TIPOS[id];
+              return (
+                <li key={id} className="flex items-start gap-3">
+                  <span className={`mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md ${tipo.chip}`}>
+                    <tipo.Icon className="size-4" />
+                  </span>
+                  <p className="text-sm text-zinc-700">
+                    <span className="font-semibold text-zinc-900">{t(`portada.tipos.${id}.titulo`)}.</span> {t(`portada.tipos.${id}.texto`)}
+                  </p>
+                </li>
+              );
+            })}
             <li className="flex items-start gap-3">
               <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md bg-sky-100 text-sky-900">
                 <IconoTutor className="size-4" />
               </span>
               <p className="text-sm text-zinc-700">
-                <span className="font-semibold text-zinc-900">Un tutor a tu lado.</span> Si te
-                atascas, te guía con preguntas y pistas. Nunca te da la solución.
+                <span className="font-semibold text-zinc-900">{t("portada.tutor.titulo")}</span> {t("portada.tutor.texto")}
               </p>
             </li>
           </ul>
@@ -115,7 +115,7 @@ export default function Home() {
         <section aria-labelledby="entrar" className={`w-full max-w-md shrink-0 ${ISLA}`}>
           <div className={CABECERA_ISLA}>
             <h2 id="entrar" className={TITULO_ISLA}>
-              ¿Quién eres?
+              {t("portada.quienEres")}
             </h2>
           </div>
           <div className="p-3 sm:p-5">
@@ -128,7 +128,7 @@ export default function Home() {
       </div>
       {/* Kodee's licence asks for credit (#208); also in the README. */}
       <p className="relative mx-auto w-full max-w-5xl px-4 pb-4 text-xs text-zinc-600 sm:px-6">
-        Kodee, la mascota de Kotlin, es de JetBrains s.r.o. y tiene licencia{" "}
+        {t("comun.kodee.credito")}{" "}
         <a
           href="https://creativecommons.org/licenses/by/4.0/"
           rel="license"

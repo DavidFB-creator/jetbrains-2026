@@ -5,6 +5,7 @@ import { useId, useState, type ReactNode } from "react";
 import { FOCO } from "@/components/ui/estilos";
 import { IconoFlecha } from "@/components/ui/iconos";
 import { Kodee, type KodeePose } from "@/components/ui/kodee";
+import { useT } from "@/lib/i18n/cliente";
 import { EntradaForm } from "./entrada-form";
 
 /** Who already has a session in this browser (read on the server from the cookies). */
@@ -19,6 +20,7 @@ export const SIN_SESION: Sesiones = { alumno: null, profe: false, familia: null 
  * to their doors. With a session, the choice says «Seguir como …» and goes straight in.
  */
 export function ElegirEntrada({ sesiones }: { sesiones: Sesiones }) {
+  const t = useT();
   return (
     <ul className="flex flex-col gap-3">
       <li>
@@ -29,8 +31,8 @@ export function ElegirEntrada({ sesiones }: { sesiones: Sesiones }) {
           href={sesiones.profe ? "/profesor" : "/profesor/entrar"}
           icono={<IconoProfe className="size-5 sm:size-6" />}
           tesela="bg-violet-100 text-violet-800"
-          titulo={sesiones.profe ? "Seguir como profe" : "Soy profe"}
-          texto="Mira cómo va la clase"
+          titulo={sesiones.profe ? t("portada.profe.seguir") : t("portada.profe.titulo")}
+          texto={t("portada.profe.texto")}
           kodee="tarjeta-profe"
         />
       </li>
@@ -39,8 +41,8 @@ export function ElegirEntrada({ sesiones }: { sesiones: Sesiones }) {
           href={sesiones.familia ? "/familia" : "/familia/entrar"}
           icono={<IconoFamilia className="size-5 sm:size-6" />}
           tesela="bg-emerald-100 text-emerald-800"
-          titulo={sesiones.familia ? `Seguir como la familia de ${sesiones.familia}` : "Soy familia"}
-          texto="Mira lo que ha aprendido vuestro hijo o hija"
+          titulo={sesiones.familia ? t("portada.familia.seguir", { nombre: sesiones.familia }) : t("portada.familia.titulo")}
+          texto={t("portada.familia.texto")}
           kodee="tarjeta-familia"
         />
       </li>
@@ -105,6 +107,7 @@ function Opcion(props: { href: string; icono: ReactNode; tesela: string; titulo:
  * «Seguir como Laura» (a link to /alumno) and «Entrar con otro nombre», which opens the form.
  */
 function Alumno({ nombre }: { nombre: string | null }) {
+  const t = useT();
   const [otro, setOtro] = useState(false);
   const formId = useId();
   const cabecera = { icono: <IconoAlumno className="size-5 sm:size-6" />, tesela: TESELA_ALUMNO, kodee: "tarjeta-alumno" as const };
@@ -113,7 +116,7 @@ function Alumno({ nombre }: { nombre: string | null }) {
     return (
       <section aria-labelledby={`${formId}-titulo`} className={TARJETA}>
         <div className="flex items-center gap-3 p-3 sm:gap-4 sm:p-4">
-          <Contenido {...cabecera} titulo="Soy alumno o alumna" texto="Practica Python con un tutor" tituloId={`${formId}-titulo`} />
+          <Contenido {...cabecera} titulo={t("portada.alumno.titulo")} texto={t("portada.alumno.texto")} tituloId={`${formId}-titulo`} />
         </div>
         <div className="border-t border-zinc-200 p-3 sm:p-4">
           <EntradaForm />
@@ -125,7 +128,7 @@ function Alumno({ nombre }: { nombre: string | null }) {
   return (
     <div className="flex flex-col gap-2">
       <Link href="/alumno" className={OPCION}>
-        <Contenido {...cabecera} titulo={`Seguir como ${nombre}`} texto="Vuelve a tus ejercicios" flecha />
+        <Contenido {...cabecera} titulo={t("portada.alumno.seguir", { nombre })} texto={t("portada.alumno.volver")} flecha />
       </Link>
       <button
         type="button"
@@ -134,7 +137,7 @@ function Alumno({ nombre }: { nombre: string | null }) {
         onClick={() => setOtro((o) => !o)}
         className={`self-start rounded px-1 text-sm font-medium text-sky-800 underline underline-offset-4 hover:text-sky-950 ${FOCO}`}
       >
-        {otro ? "Mejor sigo como " + nombre : "Entrar con otro nombre"}
+        {otro ? t("portada.alumno.mejorSigo", { nombre }) : t("portada.alumno.otroNombre")}
       </button>
       {/* Mounted when it opens, so the field gets the focus (autoFocus) at that moment. */}
       <div id={formId}>{otro && <div className={`${TARJETA} p-3 sm:p-4`}><EntradaForm /></div>}</div>

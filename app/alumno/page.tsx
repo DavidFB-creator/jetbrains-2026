@@ -10,6 +10,7 @@ import { AvisoMano, BotonMano } from "@/components/alumno/mano";
 import { BotonAlumnito, InvitacionAlumnito, MiAlumnito } from "@/components/alumno/mi-alumnito";
 import { EsqueletoAlumno } from "@/components/alumno/esqueleto";
 import { BARRA, FOCO, FONDO, ISLA } from "@/components/ui/estilos";
+import { SelectorIdioma } from "@/components/ui/selector-idioma";
 import { fuenteCodigo, fuenteTexto } from "@/components/ui/fuentes";
 import { RadarIlustracion } from "@/components/ui/radar";
 import { ListaEjercicios } from "@/components/alumno/lista-ejercicios";
@@ -104,10 +105,12 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
             {/* Up to 1280 px the bar is full (the projector is 1024): «No soy yo», short. */}
             <NoSoy name={student.name} className="hidden md:inline xl:hidden" corto />
             <NoSoy name={student.name} className="hidden xl:inline" />
+            <SelectorIdioma className="max-sm:hidden" />
           </div>
         </div>
         <div className="flex items-center gap-2 px-4 pb-2.5 sm:hidden">
           <BotonMano texto />
+          <SelectorIdioma className="ml-auto" />
         </div>
         {/* Brand signature: a thin line in Air's blues. */}
         <div aria-hidden className="h-0.5 bg-linear-to-r from-sky-700 via-sky-400 to-cyan-300" />
