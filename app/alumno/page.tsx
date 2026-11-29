@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { AnimoAlumno, BotonAnimo } from "@/components/alumno/animo";
 import { AvisoPizarra } from "@/components/alumno/aviso-pizarra";
 import { EjercicioActual } from "@/components/alumno/ejercicio-actual";
 import { EscribeAlProfe } from "@/components/alumno/escribe-al-profe";
@@ -86,10 +85,10 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
             <NoSoy name={student.name} className="md:hidden" corto />
           </div>
           <div className="flex shrink-0 items-center gap-2 md:gap-4">
-            {/* #222: raise the hand and «¿Cómo te ha ido?», compact (the text only on very wide screens). On phones, in a row of their own below. */}
+            {/* #222: raise the hand, compact (the text only on very wide screens). On phones, in a row of its own below.
+                «¿Cómo te ha ido?» is no longer here: it comes after each solved exercise (#237). */}
             <div className="flex items-center gap-2 max-sm:hidden md:gap-4">
               <BotonMano />
-              <BotonAnimo />
             </div>
             <EscribeAlProfe quien={escribe.quien} aviso={escribe.aviso} />
             <BuscarEjercicio
@@ -104,14 +103,12 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
         </div>
         <div className="flex items-center gap-2 px-4 pb-2.5 sm:hidden">
           <BotonMano texto />
-          <BotonAnimo texto />
         </div>
         {/* Brand signature: a thin line in Air's blues. */}
         <div aria-hidden className="h-0.5 bg-linear-to-r from-sky-700 via-sky-400 to-cyan-300" />
       </header>
       <AvisoMano />
       <InvitacionAlumnito />
-      <AnimoAlumno todoResuelto={exercises.length > 0 && exercises.every((e) => solvedIds.has(e.id))} />
       <AvisoPizarra />
 
       <div className="mx-auto w-full max-w-7xl flex-1 px-4 py-4 sm:px-6 sm:py-6">

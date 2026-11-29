@@ -4,6 +4,7 @@ import { CargandoEnlace } from "@/components/ui/cargando-enlace";
 import { APARECE, BOTON_PRIMARIO, CODIGO, FOCO, HUECO } from "@/components/ui/estilos";
 import { IconoAviso, IconoCheck, IconoError, IconoFlecha, IconoPlay, IconoReloj } from "@/components/ui/iconos";
 import { Kodee, type KodeePose } from "@/components/ui/kodee";
+import { AnimoEjercicio } from "./animo";
 import { compararLineas, type Verdict } from "./resultado";
 
 type Props = {
@@ -133,7 +134,10 @@ function fraseAcierto(semilla: string): string {
   return FRASES_ACIERTO[hash % FRASES_ACIERTO.length];
 }
 
-/** Solved: the reward moment, a radar ping from the check, and the next exercise one click away. */
+/**
+ * Solved: the reward moment, a radar ping from the check, and the next exercise one click away.
+ * Below, «¿Cómo te ha ido con este ejercicio?» (#237): only here, once it is solved.
+ */
 export function Correcto({
   children,
   nextExerciseId,
@@ -160,6 +164,7 @@ export function Correcto({
           <CargandoEnlace />
         </Link>
       )}
+      <AnimoEjercicio exerciseId={semilla} />
     </Caja>
   );
 }
