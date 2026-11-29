@@ -88,7 +88,7 @@ export function ChatLog({ burbujas, vacio, className = "" }: { burbujas: readonl
         <div key={b.key} className={`flex max-w-[85%] flex-col gap-0.5 ${APARECE} ${b.mia ? "items-end self-end" : "items-start self-start"}`}>
           <p
             className={`rounded-lg px-3 py-2 text-sm leading-relaxed break-words whitespace-pre-wrap ${
-              b.mia ? "bg-sky-700 text-white" : "bg-zinc-100 text-zinc-900"
+              b.mia ? "bg-sky-700 text-white" : "border border-zinc-300 bg-zinc-200 text-zinc-950"
             }`}
           >
             <span className="sr-only">{b.quien}: </span>

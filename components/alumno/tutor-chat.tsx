@@ -118,7 +118,7 @@ export function TutorChat({ exerciseId, initialMessages, hasFailed }: Props) {
             className={`max-w-[85%] rounded-lg px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap ${APARECE} ${
               message.role === "student"
                 ? "self-end bg-sky-700 text-white"
-                : "self-start bg-zinc-100 text-zinc-900"
+                : "self-start border border-zinc-300 bg-zinc-200 text-zinc-950"
             }`}
           >
             <span className="sr-only">{message.role === "student" ? t("alumno.tutor.srTu") : t("alumno.tutor.srTutor")} </span>
