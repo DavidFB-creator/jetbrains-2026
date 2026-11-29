@@ -203,7 +203,8 @@ export function PanelEscribir({
       mia: true,
       quien: persona("yo"),
       text: m.body,
-      pie: `${cuando(m.createdAt, idioma, horario.timeZone)} · ${m.readAt ? t("familia.chat.leido") : t("familia.chat.sinLeer")}`,
+      pie: cuando(m.createdAt, idioma, horario.timeZone),
+      estado: { leido: m.readAt !== null, texto: m.readAt ? t("familia.chat.leido") : t("familia.chat.estadoEnviado") },
     },
     ...(m.reply !== null
       ? [
