@@ -172,31 +172,35 @@ export function Temporizador({ plegable = true }: { plegable?: boolean }) {
   const customOk = Number.isInteger(customMinutes) && customMinutes >= 1 && customMinutes <= CUSTOM_MAX;
 
   return (
-    // Folded (#241). While it runs, the heading shows the time left, so it can stay closed.
+    // Folded in the panel (#241); on its own page, open. The heading is just the name.
     <Seccion
       id={TIMER_HEADING_ID}
       plegable={plegable}
       titulo={
         <>
           {t("profesor.secciones.temporizador")}
-          {busy && <span className="ml-2 font-(family-name:--font-codigo) font-normal tabular-nums text-zinc-600">{formatTimer(leftMs)}</span>}
           {timer.kind === "done" && <span className="ml-2 rounded-md bg-amber-300 px-2 py-0.5 text-base text-zinc-950">{t("profesor.temporizador.tiempo")}</span>}
         </>
       }
     >
 
-      {/* flex-wrap: with the big projector digits, Kodee goes on its own line instead of spilling out. */}
-      <div className="flex flex-wrap items-center justify-center gap-x-6">
-        {timer.kind === "running" && <Kodee pose="corriendo-2" size={grande ? "md" : "sm"} />}
-        {timer.kind === "done" && <Kodee pose="saltando-1" size={grande ? "md" : "sm"} />}
-        {/* Not live: reading every second aloud would drown everything else. The end is announced below. */}
-        <p
-          className={`font-(family-name:--font-codigo) leading-none font-bold tabular-nums tracking-tight transition-colors ${
-            lastMinute ? "text-amber-600" : timer.kind === "paused" ? "text-zinc-500" : "text-zinc-950"
-          } ${grande ? "text-8xl sm:text-9xl lg:text-[12rem]" : "text-6xl"}`}
-        >
-          {formatTimer(leftMs)}
-        </p>
+      {/* The number exactly in the middle; Kodee stands to its left without pushing it aside. */}
+      <div className="flex justify-center">
+        <div className="relative">
+          {/* Not live: reading every second aloud would drown everything else. The end is announced below. */}
+          <p
+            className={`font-(family-name:--font-codigo) leading-none font-bold tabular-nums tracking-tight transition-colors ${
+              lastMinute ? "text-amber-600" : timer.kind === "paused" ? "text-zinc-500" : "text-zinc-950"
+            } ${grande ? "text-8xl sm:text-9xl lg:text-[12rem]" : "text-6xl"}`}
+          >
+            {formatTimer(leftMs)}
+          </p>
+          {(timer.kind === "running" || timer.kind === "done") && (
+            <span aria-hidden className="absolute top-1/2 right-full mr-4 hidden -translate-y-1/2 sm:block">
+              <Kodee pose={timer.kind === "running" ? "corriendo-2" : "saltando-1"} size={grande ? "md" : "sm"} />
+            </span>
+          )}
+        </div>
       </div>
 
       {/* How much is left, at a glance from the back of the room: it empties as time runs out. */}
