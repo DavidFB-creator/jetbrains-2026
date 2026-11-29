@@ -2,7 +2,6 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { BARRA, CODIGO, FOCO_SOBRE_BARRA, FONDO } from "./estilos";
 import { fuenteCodigo, fuenteTexto } from "./fuentes";
-import { LogoRadar } from "./iconos";
 import { Kodee, type KodeePose } from "./kodee";
 import { RadarIlustracion } from "./radar";
 import { BotonTema } from "./tema";
@@ -39,7 +38,6 @@ export function PaginaAviso({
       <header className={BARRA}>
         <div className="mx-auto flex w-full max-w-6xl items-center gap-3 px-6 py-2.5 sm:px-10 md:py-3">
           <Link href="/" className={`flex items-center gap-3 rounded ${FOCO_SOBRE_BARRA}`}>
-            <LogoRadar className="size-7 shrink-0" />
             <span className="text-sm font-semibold">Radar de clase</span>
           </Link>
           <span className="flex-1" />
