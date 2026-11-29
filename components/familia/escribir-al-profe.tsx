@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import { BOTON_PRIMARIO, CAMPO, HUECO } from "@/components/ui/estilos";
+import { useEffect, useId, useRef, useState } from "react";
+import { ChatCaja, ChatLog, type Burbuja } from "@/components/ui/chat";
+import { HUECO } from "@/components/ui/estilos";
 import { Kodee } from "@/components/ui/kodee";
 import {
   cuando,
@@ -125,11 +126,24 @@ export function useTutorias(siempreVisible = false): Tutorias {
 }
 
 /**
- * «Escribir al profe» (#200): the timetable, who is writing, the form (only within office
- * hours) and the messages sent with their replies. Messages and replies are plain text: React
- * escapes them (never dangerouslySetInnerHTML).
+ * «Escribir al profe» (#200), as a chat (#238): the timetable on top, then the conversation —
+ * the student's or the family's messages on the right and the teacher's replies on the left —
+ * and the box to write at the bottom (only within office hours). Messages and replies are plain
+ * text: React escapes them (never dangerouslySetInnerHTML).
+ * `llenar`: it fills the height of its parent (the student's side panel); if not, the
+ * conversation has a height of its own and scrolls (the family's page).
  */
-export function PanelEscribir({ quien, tutorias, aviso }: { quien: string; tutorias: Tutorias; aviso?: string }) {
+export function PanelEscribir({
+  quien,
+  tutorias,
+  aviso,
+  llenar = false,
+}: {
+  quien: string;
+  tutorias: Tutorias;
+  aviso?: string;
+  llenar?: boolean;
+}) {
   const { horario, mensajes, fallo, destacadas } = tutorias;
   const id = useId();
   const [texto, setTexto] = useState("");
@@ -138,8 +152,8 @@ export function PanelEscribir({ quien, tutorias, aviso }: { quien: string; tutor
   const [enviado, setEnviado] = useState(false);
   const campo = useRef<HTMLTextAreaElement>(null);
 
-  async function enviar(event: FormEvent) {
-    event.preventDefault();
+  async function enviar() {
+    if (enviando) return;
     if (!texto.trim()) {
       setError("Escribe el mensaje.");
       campo.current?.focus();
@@ -154,8 +168,9 @@ export function PanelEscribir({ quien, tutorias, aviso }: { quien: string; tutor
       setEnviado(true);
     } else {
       setError(result.error);
-      campo.current?.focus();
     }
+    // Like in the Tutor: the focus stays in the box, ready for the next one.
+    campo.current?.focus();
   }
 
   if (fallo === "sesion") {
@@ -171,10 +186,33 @@ export function PanelEscribir({ quien, tutorias, aviso }: { quien: string; tutor
 
   const estado = estadoHorario(horario);
   const nuevas = mensajes.filter((m) => destacadas.has(m.id));
+  // Oldest first, like any chat: each message, and the teacher's reply right after it.
+  const burbujas: Burbuja[] = mensajes.flatMap((m) => [
+    { key: `m${m.id}`, mia: true, quien: "Tú", text: m.body, pie: `${cuando(m.createdAt, horario.timeZone)} · ${m.readAt ? "Leído" : "Sin leer"}` },
+    ...(m.reply !== null
+      ? [
+          {
+            key: `r${m.id}`,
+            mia: false,
+            quien: "El profe",
+            text: m.reply,
+            pie: (
+              <>
+                El profe{m.repliedAt ? ` · ${cuando(m.repliedAt, horario.timeZone)}` : ""}
+                {destacadas.has(m.id) && (
+                  <span className="ml-1.5 rounded bg-sky-700 px-1.5 py-0.5 text-[11px] font-semibold text-white dark:bg-sky-400 dark:text-zinc-950">Nueva</span>
+                )}
+              </>
+            ),
+          },
+        ]
+      : []),
+  ]);
+
   return (
-    <div className="flex flex-col gap-5">
+    <div className={`flex flex-col gap-3 ${llenar ? "h-full min-h-0" : ""}`}>
       {/* The timetable: open now, or when it opens next. */}
-      <div className={`${HUECO} flex flex-col gap-1.5 p-3`}>
+      <div className={`${HUECO} flex flex-col gap-1 p-3`}>
         <p className="flex items-center gap-2 font-semibold">
           <span
             aria-hidden
@@ -189,54 +227,48 @@ export function PanelEscribir({ quien, tutorias, aviso }: { quien: string; tutor
         )}
       </div>
 
+      {nuevas.length > 0 && (
+        <p className="flex items-center gap-3 rounded-lg bg-sky-50 p-2.5 text-sm font-semibold text-sky-950 ring-1 ring-sky-200 dark:bg-sky-400/10 dark:text-sky-100 dark:ring-sky-400/30">
+          <Kodee pose="enamorado-2" size="sm" className="-my-2" />
+          {nuevas.length === 1 ? "El profe te ha contestado." : `El profe te ha contestado ${nuevas.length} mensajes.`}
+        </p>
+      )}
+
+      <h3 className="sr-only">Tus mensajes con el profe</h3>
+      <ChatLog
+        burbujas={burbujas}
+        vacio="Todavía no has escrito ningún mensaje."
+        className={llenar ? "min-h-40 flex-1 py-1" : "max-h-[28rem] min-h-40 py-1"}
+      />
+
       {estado.abierto ? (
-        <form onSubmit={enviar} noValidate className="flex flex-col gap-2">
-          {/* With a family cookie and a student's in the same browser, the family writes (API): say it. */}
-          <p className="text-sm text-zinc-700 dark:text-zinc-300">
-            Escribes como: <strong className="font-semibold text-zinc-950 dark:text-zinc-50">{quien}</strong>
-          </p>
-          {aviso && <p className="text-sm text-amber-800 dark:text-amber-300">{aviso}</p>}
-          <label htmlFor={`${id}-mensaje`} className="text-sm font-semibold">
-            Tu mensaje
-          </label>
-          <textarea
-            ref={campo}
-            id={`${id}-mensaje`}
-            value={texto}
-            maxLength={MAX}
-            rows={4}
-            onChange={(e) => {
-              setTexto(e.target.value);
-              setEnviado(false);
-            }}
-            aria-invalid={error !== null || undefined}
-            aria-describedby={`${id}-cuenta${error ? ` ${id}-error` : ""}`}
-            className={`${CAMPO} resize-y`}
-          />
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p id={`${id}-cuenta`} className="text-xs text-zinc-600 tabular-nums dark:text-zinc-400">
-              {texto.length}/{MAX}
-            </p>
-            <button type="submit" aria-disabled={enviando || undefined} disabled={enviando} className={`${BOTON_PRIMARIO} px-4 py-2`}>
-              {enviando ? "Enviando…" : "Enviar al profe"}
-            </button>
-          </div>
-          {error && (
-            <p id={`${id}-error`} role="alert" className="rounded-md bg-red-50 p-3 text-sm font-medium text-red-800 ring-1 ring-red-300 dark:bg-red-400/10 dark:text-red-300 dark:ring-red-400/30">
-              {error}
-            </p>
-          )}
-          <div role="status">
-            {enviado && (
-              <p className="flex items-center gap-3 rounded-lg bg-emerald-50 p-3 text-emerald-900 ring-1 ring-emerald-200 dark:bg-emerald-400/10 dark:text-emerald-200 dark:ring-emerald-400/30">
-                <Kodee pose="corazon" size="sm" />
-                ¡Enviado! El profe lo leerá en su horario de tutorías.
+        <ChatCaja
+          ref={campo}
+          id={`${id}-mensaje`}
+          etiqueta="Mensaje para el profe"
+          value={texto}
+          onChange={(value) => {
+            setTexto(value);
+            setEnviado(false);
+            if (error) setError(null);
+          }}
+          onSend={() => void enviar()}
+          maxLength={MAX}
+          enviando={enviando}
+          error={error}
+          antes={
+            <>
+              {/* With a family cookie and a student's in the same browser, the family writes (API): say it. */}
+              <p className="text-sm text-zinc-700 dark:text-zinc-300">
+                Escribes como: <strong className="font-semibold text-zinc-950 dark:text-zinc-50">{quien}</strong>
               </p>
-            )}
-          </div>
-        </form>
+              {aviso && <p className="text-sm text-amber-800 dark:text-amber-300">{aviso}</p>}
+            </>
+          }
+          estado={enviado && <span className="text-emerald-800 dark:text-emerald-300">¡Enviado! Lo leerá en su horario.</span>}
+        />
       ) : (
-        <p className={`${HUECO} p-3 text-zinc-700 dark:text-zinc-300`}>
+        <p className={`${HUECO} p-3 text-sm text-zinc-700 dark:text-zinc-300`}>
           Ahora no se pueden mandar mensajes: el profe los atiende en su horario de tutorías.
           {error && (
             <span role="alert" className="mt-2 block font-medium text-red-800 dark:text-red-300">
@@ -245,41 +277,6 @@ export function PanelEscribir({ quien, tutorias, aviso }: { quien: string; tutor
           )}
         </p>
       )}
-
-      <div className="flex flex-col gap-3">
-        <h3 className="text-base font-bold">Tus mensajes</h3>
-        {nuevas.length > 0 && (
-          <p className="flex items-center gap-3 rounded-lg bg-sky-50 p-3 font-semibold text-sky-950 ring-1 ring-sky-200 dark:bg-sky-400/10 dark:text-sky-100 dark:ring-sky-400/30">
-            <Kodee pose="enamorado-2" size="sm" />
-            {nuevas.length === 1 ? "El profe te ha contestado." : `El profe te ha contestado ${nuevas.length} mensajes.`}
-          </p>
-        )}
-        {mensajes.length === 0 ? (
-          <p className="text-sm text-zinc-600 dark:text-zinc-400">Todavía no has escrito ningún mensaje.</p>
-        ) : (
-          <ul className="flex flex-col gap-3">
-            {[...mensajes].reverse().map((m) => (
-              <li key={m.id} className={`${HUECO} flex flex-col gap-2 p-3`}>
-                <p className="break-words whitespace-pre-wrap">{m.body}</p>
-                <p className="text-xs text-zinc-600 dark:text-zinc-400">
-                  Enviado el {cuando(m.createdAt, horario.timeZone)} · {m.readAt ? "Leído" : "Sin leer"}
-                </p>
-                {m.reply !== null && (
-                  <div className="rounded-md border-l-4 border-sky-600 bg-white p-3 dark:border-sky-400 dark:bg-[#1b1c20]">
-                    <p className="flex flex-wrap items-center gap-2 text-xs font-semibold text-sky-800 dark:text-sky-300">
-                      El profe ha contestado{m.repliedAt ? ` el ${cuando(m.repliedAt, horario.timeZone)}` : ""}
-                      {destacadas.has(m.id) && (
-                        <span className="rounded bg-sky-700 px-1.5 py-0.5 text-[11px] text-white dark:bg-sky-400 dark:text-zinc-950">Nueva</span>
-                      )}
-                    </p>
-                    <p className="mt-1 break-words whitespace-pre-wrap">{m.reply}</p>
-                  </div>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
     </div>
   );
 }

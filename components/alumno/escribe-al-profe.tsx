@@ -58,11 +58,15 @@ export function EscribeAlProfe({ quien, aviso }: { quien: string; aviso?: string
               </button>
             </form>
           </div>
-          <div className="flex-1 overflow-y-auto p-4">
-            <p className="mb-4 text-sm text-zinc-700 dark:text-zinc-300">
+          {/* A chat (#238): the conversation scrolls, and the box stays at the bottom. On a short
+              screen (1280×720 at 125 %) the whole panel scrolls instead, so «Enviar» is never cut off. */}
+          <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
+            <p className="text-sm text-zinc-700 dark:text-zinc-300">
               Para dudas que no resuelve el Tutor o para contarle algo al profe. Lo lee en su horario de tutorías.
             </p>
-            <PanelEscribir quien={quien} tutorias={tutorias} aviso={aviso} />
+            <div className="min-h-0 flex-1">
+              <PanelEscribir quien={quien} tutorias={tutorias} aviso={aviso} llenar />
+            </div>
           </div>
         </div>
       </dialog>
