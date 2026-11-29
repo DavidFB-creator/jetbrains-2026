@@ -105,7 +105,7 @@ export const ca = {
   // ── alumno (#272, Jan) ───────────────────────────────────────────────────────────────────────
   alumno: {
     meta: {
-      titulo: `Els teus exercicis · ${NOMBRE_APP}`,
+      titulo: `Els teus exercicis - ${NOMBRE_APP}`,
     },
     api: {
       sinSesion: "No trobem la teva sessió. Torna a entrar amb el teu nom.",
@@ -457,8 +457,8 @@ export const ca = {
   // ── familia (#272, Jan) ──────────────────────────────────────────────────────────────────────
   familia: {
     meta: {
-      titulo: `Família · ${NOMBRE_APP}`,
-      entrar: `Entrada de la família · ${NOMBRE_APP}`,
+      titulo: `Família - ${NOMBRE_APP}`,
+      entrar: `Entrada de la família - ${NOMBRE_APP}`,
     },
     barra: "Família de {nombre}",
     hola: "Hola, família de {nombre}",

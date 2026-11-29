@@ -14,7 +14,7 @@ export default function ErrorPantalla({ retry }: { error: unknown; retry: () => 
   const t = useT();
   return (
     <>
-      <title>{`${t("aviso.error.meta")} · ${t("comun.app")}`}</title>
+      <title>{`${t("aviso.error.meta")} - ${t("comun.app")}`}</title>
       <PaginaAviso codigo={t("aviso.error.codigo")} titulo={t("aviso.error.titulo")} texto={t("aviso.error.texto")} kodee="asustado">
         <button type="button" onClick={() => retry()} className={`${BOTON_PRIMARIO} px-5 py-2.5`}>
           {t("aviso.error.reintentar")}

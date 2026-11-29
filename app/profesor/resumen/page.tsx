@@ -12,7 +12,7 @@ import { NOMBRE_APP } from "@/lib/marca";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
-  return { title: `${t("profesor.paginas.resumen")} · ${t("comun.app")}` };
+  return { title: `${t("profesor.paginas.resumen")} - ${t("comun.app")}` };
 }
 
 // A document to print: always light (no theme switch), same canvas, title bar

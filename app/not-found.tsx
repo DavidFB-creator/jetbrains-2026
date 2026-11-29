@@ -6,7 +6,7 @@ import { getT } from "@/lib/i18n/servidor";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
-  return { title: `${t("aviso.noEncontrada.meta")} · ${t("comun.app")}` };
+  return { title: `${t("aviso.noEncontrada.meta")} - ${t("comun.app")}` };
 }
 
 /** Any address that does not exist: same look as the app, in the chosen language, with a way back. */
