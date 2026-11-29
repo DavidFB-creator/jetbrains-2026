@@ -438,7 +438,6 @@ export const en: Diccionario = {
         silbato: "whistle",
         "collar-flores": "flower necklace",
         "zapatillas-deportivas": "trainers",
-        "botas-agua": "yellow wellies",
         "botas-montana": "walking boots",
         patines: "roller skates",
         "zapatos-claque": "tap shoes",

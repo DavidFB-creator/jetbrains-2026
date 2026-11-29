@@ -99,7 +99,7 @@ export function resolverApariencia(guardada: unknown, studentId: string, secreto
   return { color, sombrero: ranura("sombrero"), cuello: ranura("cuello"), zapatos: ranura("zapatos"), mano: ranura("mano") };
 }
 
-/** «Kodee verde con gorra de béisbol, pajarita y botas de agua», for screen readers when it is not decorative. */
+/** «Kodee verde con gorra de béisbol, pajarita y botas de montaña», for screen readers when it is not decorative. */
 export function describirApariencia(a: Apariencia): string {
   const cosas = RANURAS.map((r) => objetoDe(r, a[r])?.nombre).filter((n): n is string => Boolean(n));
   const base = `Kodee ${colorDe(a.color).nombre}`;

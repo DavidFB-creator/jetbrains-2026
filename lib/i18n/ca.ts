@@ -440,7 +440,6 @@ export const ca = {
         silbato: "xiulet",
         "collar-flores": "collaret de flors",
         "zapatillas-deportivas": "sabatilles esportives",
-        "botas-agua": "botes d'aigua grogues",
         "botas-montana": "botes de muntanya",
         patines: "patins de rodes",
         "zapatos-claque": "sabates de claqué",
