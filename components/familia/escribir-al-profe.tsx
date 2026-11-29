@@ -233,7 +233,7 @@ export function PanelEscribir({
     // student's panel each split when they are wide enough; on a phone, one column, as before.
     <div className={`@container ${llenar ? "h-full min-h-0" : ""}`}>
     <div
-      className={`flex flex-col gap-3 @2xl:grid @2xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] @2xl:gap-5 ${llenar ? "h-full min-h-0" : "@2xl:items-start"}`}
+      className={`flex flex-col gap-3 @xl:grid @xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] @xl:gap-5 ${llenar ? "h-full min-h-0" : "@xl:items-start"}`}
     >
       <div className="flex flex-col gap-3">
       {/* The timetable: open now, or when it opens next. */}
@@ -260,7 +260,7 @@ export function PanelEscribir({
       )}
       </div>
 
-      <div className={`flex flex-col gap-3 ${llenar ? "min-h-0 flex-1 @2xl:h-full" : ""}`}>
+      <div className={`flex flex-col gap-3 ${llenar ? "min-h-0 flex-1 @xl:h-full" : ""}`}>
       <h3 className="sr-only">{persona("mensajes")}</h3>
       <ChatLog
         burbujas={burbujas}
