@@ -10,7 +10,7 @@ import { usePolling } from "./use-polling";
 import { useT } from "@/lib/i18n/cliente";
 import type { T } from "@/lib/i18n/tipos";
 
-/** «3.er fallo hace 7 min», measured against the moment the data arrived. */
+/** «3.er fallo hace 7 min.», measured against the moment the data arrived. */
 function since(iso: string, now: Date, t: T): string {
   const minutes = Math.max(0, Math.floor((now.getTime() - new Date(iso).getTime()) / 60_000));
   if (minutes < 1) return t("profesor.atascados.falloMenos");
@@ -71,16 +71,19 @@ export function AtascadosSinAyuda({
                 {nameOf(student)}
               </button>
               </ConAlumnito>
-              <ul className="flex flex-col gap-0.5 px-2 text-base text-zinc-800">
+              {/* #287: one readable sentence per exercise, not data joined with «·»:
+                  «L'escala de blocs: 3r intent fallit fa 14 min. Darrer diagnòstic: Creu que range(n) inclou n.» */}
+              <ul className="flex flex-col gap-1 px-2 text-base text-zinc-800">
                 {exercises.map((e) => (
                   <li key={e.exerciseId}>
-                    <span className="font-semibold">{e.title}</span> · {since(e.stuckSince, now, t)}
+                    <span className="font-semibold text-zinc-950">{e.title}:</span> {since(e.stuckSince, now, t)}
                     {e.diagnosis && (
-                      <span className="text-zinc-700">
-                        {" · "}
-                        <span className="sr-only">{t("profesor.atascados.ultimoDiagnostico")}</span>
-                        {e.diagnosis}
-                      </span>
+                      <>
+                        {" "}
+                        <span className="text-zinc-700">
+                          {t("profesor.atascados.ultimoDiagnostico", { diagnostico: e.diagnosis })}
+                        </span>
+                      </>
                     )}
                   </li>
                 ))}

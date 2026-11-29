@@ -671,13 +671,13 @@ export const ca = {
       verFicha: "Veure la fitxa de {nombre}",
     },
     atascados: {
-      falloMenos: "3r intent fallit fa menys d'1 min",
-      falloMin: "3r intent fallit fa {min} min",
-      falloHoras: "3r intent fallit fa {h} h {min} min",
+      falloMenos: "3r intent fallit fa menys d'1 min.",
+      falloMin: "3r intent fallit fa {min} min.",
+      falloHoras: "3r intent fallit fa {h} h {min} min.",
       ayuda: "Han fallat 3 vegades el mateix exercici i no n'han escrit res al tutor. Amb el darrer diagnòstic.",
       cargando: "S'estan carregant els encallats…",
       vacio: "Ningú encallat sense demanar ajuda.",
-      ultimoDiagnostico: "darrer diagnòstic: ",
+      ultimoDiagnostico: "Darrer diagnòstic: {diagnostico}.",
     },
     manos: {
       haSalido: "Ha sortit {nombre}.",
@@ -810,13 +810,8 @@ export const ca = {
     },
     acceso: {
       boton: "Com entren els alumnes",
-      red: "Des de qualsevol equip o mòbil connectat a la mateixa xarxa que aquest ordinador.",
-      buscando: "S'està cercant l'adreça de la xarxa…",
-      sinRed: "No hi ha xarxa local: els alumnes no podran entrar des d'altres equips",
-      sinRedTexto: "Aquest ordinador no té cap adreça en una xarxa. Tan bon punt es connecti a la wifi o a un cable de la classe, l'adreça apareixerà aquí sola.",
+      red: "Des de qualsevol ordinador o mòbil amb internet: que obrin aquesta adreça o escanegin el codi.",
       direccion: "Adreça per als alumnes",
-      varias: "Aquest ordinador té diverses xarxes. La primera sol ser la de la classe.",
-      vpn: " (VPN o adaptador virtual: des d'altres equips no sol funcionar)",
     },
     manana: {
       tipo: {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import { FOCO, ISLA } from "@/components/ui/estilos";
 import { useT } from "@/lib/i18n/cliente";
 
@@ -28,28 +28,56 @@ type Props = {
 export const TITULO_SECCION = "text-xl font-bold tracking-tight text-zinc-950";
 
 export function Seccion({ id, titulo, ayuda, acciones, plegable = false, abierta = false, className = "", children }: Props) {
+  const [ayudaAbierta, setAyudaAbierta] = useState(false);
+  const ayudaId = useId();
+  const plegado = useRef<HTMLDetailsElement>(null);
+  const explicacion = ayuda && (
+    <p id={ayudaId} hidden={!ayudaAbierta} className="text-base text-zinc-600">
+      {ayuda}
+    </p>
+  );
+  // #287: the «?» right after the last word of the heading, centred on its line, also when a long
+  // heading wraps on a phone (it used to drop to a line of its own). The <h2> is inline so the «?»
+  // can follow it, and stays outside it, so the heading's name is only the heading.
+  const cabecera = (
+    <div className="min-w-0 text-balance">
+      <h2 id={id} tabIndex={-1} className={`inline ${TITULO_SECCION}`}>
+        {titulo}
+      </h2>
+      {ayuda && (
+        <>
+          {/* A no-break space: the «?» never starts a line on its own. */}
+          {"\u00a0"}
+          <BotonAyuda
+            id={ayudaId}
+            abierta={ayudaAbierta}
+            onToggle={() => {
+              // Folded and closed: open it too, or the sentence would stay hidden inside.
+              if (plegado.current && !ayudaAbierta) plegado.current.open = true;
+              setAyudaAbierta((a) => !a);
+            }}
+          />
+        </>
+      )}
+    </div>
+  );
+
   if (plegable) {
     return (
       // Like the student's folded list of exercises: the panel, the chevron on the right, a line under the title.
-      <details open={abierta} className={`group ${ISLA} ${className}`}>
-        {/* The heading goes inside <summary>: closed, it is still there for the skip links. */}
+      <details ref={plegado} open={abierta} className={`group ${ISLA} ${className}`}>
+        {/* The heading goes inside <summary>: closed, it is still there for the skip links.
+            The «?» too, next to it like in the other blocks (#287); it does not fold the block. */}
         <summary
           className={`flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-3 sm:px-5 [&::-webkit-details-marker]:hidden ${FOCO}`}
         >
-          <h2 id={id} tabIndex={-1} className={TITULO_SECCION}>
-            {titulo}
-          </h2>
+          {cabecera}
           <span aria-hidden className="text-zinc-600 transition-transform group-open:rotate-180 motion-reduce:transition-none">
             ▾
           </span>
         </summary>
         <div className="flex flex-col gap-3 border-t border-zinc-200 px-4 py-4 sm:px-5">
-          {/* #257: behind its «?», as in the other blocks: open, the block itself is what matters. */}
-          {ayuda && (
-            <div className="flex flex-wrap items-center gap-2">
-              <Ayuda texto={ayuda} />
-            </div>
-          )}
+          {explicacion}
           {children}
         </div>
       </details>
@@ -58,39 +86,35 @@ export function Seccion({ id, titulo, ayuda, acciones, plegable = false, abierta
   return (
     <section aria-labelledby={id} className={`flex flex-col gap-3 ${ISLA} p-4 sm:p-5 ${className}`}>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <h2 id={id} tabIndex={-1} className={TITULO_SECCION}>
-          {titulo}
-        </h2>
-        {ayuda && <Ayuda texto={ayuda} />}
+        {cabecera}
         {acciones && <div className="ml-auto flex flex-wrap items-center gap-2">{acciones}</div>}
       </div>
+      {explicacion}
       {children}
     </section>
   );
 }
 
 /** The «?» next to a heading: opens and closes one sentence that says what the block is. */
-function Ayuda({ texto }: { texto: string }) {
+function BotonAyuda({ id, abierta, onToggle }: { id: string; abierta: boolean; onToggle: () => void }) {
   const t = useT();
-  const [abierta, setAbierta] = useState(false);
-  const id = useId();
   return (
-    <>
-      <button
-        type="button"
-        aria-expanded={abierta}
-        aria-controls={id}
-        aria-label={t("profesor.comun.queEsEsto")}
-        title={t("profesor.comun.queEsEsto")}
-        onClick={() => setAbierta((a) => !a)}
-        className={`grid size-6 place-items-center rounded-full border border-zinc-300 text-xs font-bold text-zinc-600 hover:border-zinc-500 hover:text-zinc-900 aria-expanded:border-sky-700 aria-expanded:text-sky-800 ${FOCO}`}
-      >
-        ?
-      </button>
-      <p id={id} hidden={!abierta} className="basis-full text-base text-zinc-600">
-        {texto}
-      </p>
-    </>
+    <button
+      type="button"
+      aria-expanded={abierta}
+      aria-controls={id}
+      aria-label={t("profesor.comun.queEsEsto")}
+      title={t("profesor.comun.queEsEsto")}
+      onClick={(e) => {
+        // Inside a <summary>: without this, the click would also fold or unfold the block.
+        e.preventDefault();
+        onToggle();
+      }}
+      // Inline, in the heading's line, and centred on it: the same height as the text's x-height band.
+      className={`relative -top-0.5 inline-grid size-6 place-items-center rounded-full border border-zinc-300 align-middle text-xs font-bold text-zinc-600 hover:border-zinc-500 hover:text-zinc-900 aria-expanded:border-sky-700 aria-expanded:text-sky-800 ${FOCO}`}
+    >
+      ?
+    </button>
   );
 }
 

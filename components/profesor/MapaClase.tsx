@@ -217,84 +217,109 @@ function Grid({
 }) {
   const t = useT();
   const cells = new Map<string, MapCell>(map.cells.map((c) => [`${c.studentId}/${c.exerciseId}`, c]));
+  // #287: the column under the pointer or the focus. Its whole title goes in a line of its own above the
+  // table, which always keeps its height: the table never moves or changes size for it.
+  const [encima, setEncima] = useState<number | null>(null);
+  const columna = encima === null ? null : map.exercises[encima];
   return (
-    // relative: the screen-reader texts of the cells (absolute, sr-only) stay inside this
-    // scroll box; without it they widened the whole page on a narrow screen (#134).
-    // No box of its own (#258): the table lives in the block's panel, like the student's list.
-    <div className="relative -mx-1.5 overflow-x-auto">
-      <table className="w-full border-separate border-spacing-1.5 text-lg">
-        <caption className="sr-only">
-          {t("profesor.mapa.caption")}
-        </caption>
-        <thead>
-          <tr>
-            <th scope="col" className="sticky left-0 bg-white px-3 py-2 text-left font-semibold text-zinc-950">
-              {t("profesor.mapa.alumno")}
-            </th>
-            {map.exercises.map((exercise, i) => (
-              <th
-                key={exercise.id}
-                scope="col"
-                className="min-w-20 px-0.5 py-1 text-center align-bottom font-semibold text-zinc-950"
-              >
-                {/* A button: what the class answered in this exercise (#154). */}
-                <button
-                  type="button"
-                  onClick={() => onOpenExercise({ id: exercise.id, title: exercise.title })}
-                  title={t("profesor.mapa.verEjercicio", { titulo: exercise.title })}
-                  className="w-full rounded-md px-1 py-1 underline decoration-zinc-400 decoration-2 underline-offset-4 hover:bg-sky-50 hover:decoration-sky-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700"
-                >
-                  <span className="block text-base text-zinc-600">{t("profesor.mapa.ej", { n: i + 1 })}</span>
-                  <span className="line-clamp-2 text-base leading-tight">{exercise.title}</span>
-                </button>
-              </th>
+    <div className="flex flex-col gap-1">
+      <p aria-hidden className="h-7 truncate text-base text-zinc-700">
+        {columna ? (
+          <>
+            <span className="font-semibold text-zinc-950">{t("profesor.mapa.ej", { n: encima! + 1 })}:</span>{" "}
+            {t("profesor.mapa.verEjercicio", { titulo: columna.title })}
+          </>
+        ) : (
+          "\u00a0"
+        )}
+      </p>
+      {/* relative: the screen-reader texts of the cells (absolute, sr-only) stay inside this
+          scroll box; without it they widened the whole page on a narrow screen (#134).
+          No box of its own (#258): the table lives in the block's panel, like the student's list. */}
+      <div className="relative -mx-1.5 overflow-x-auto">
+        {/* #287: a fixed size. table-fixed with the name column set and the exercise columns sharing the
+            rest: every exercise column is as wide as the others, whatever its title. The minimum width
+            keeps them readable on a phone, where the box scrolls sideways. */}
+        <table
+          className="w-full table-fixed border-separate border-spacing-1.5 text-lg"
+          style={{ minWidth: `calc(12rem + ${map.exercises.length} * 5.5rem)` }}
+        >
+          <colgroup>
+            <col className="w-48" />
+            {map.exercises.map((exercise) => (
+              <col key={exercise.id} />
             ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((student) => (
-            <tr key={student.id}>
-              <th
-                scope="row"
-                className="sticky left-0 max-w-48 bg-white px-1 text-left text-lg font-semibold text-zinc-950"
-              >
-                {/* The alumnito (#214), never when projecting (#217): see ConAlumnito. */}
-                <ConAlumnito apariencia={(student as MapStudentLook).appearance}>
-                  <StudentButton student={student} onOpen={onOpen} nameOf={nameOf} />
-                </ConAlumnito>
+          </colgroup>
+          <caption className="sr-only">
+            {t("profesor.mapa.caption")}
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col" className="sticky left-0 bg-white px-3 py-2 text-left font-semibold text-zinc-950">
+                {t("profesor.mapa.alumno")}
               </th>
-              {map.exercises.map((exercise) => {
-                const cell = cells.get(`${student.id}/${exercise.id}`);
-                const state = cell?.state ?? "not_started";
-                const attempts = cell?.attempts ?? 0;
-                const style = STATE_STYLE[state];
-                return (
-                  // The symbol is hidden from screen readers and its name is read instead
-                  // («Atascado, 3 intentos»). Student and exercise come from the row and
-                  // column headers, so they are not repeated in every cell (#134).
-                  <td
-                    key={exercise.id}
-                    className={`h-12 rounded-md text-center text-xl font-bold tabular-nums ${style.className}`}
+              {map.exercises.map((exercise, i) => (
+                <th key={exercise.id} scope="col" className="h-16 px-0.5 py-1 text-center align-bottom font-semibold text-zinc-950">
+                  {/* A button: what the class answered in this exercise (#154). One line, cut with «…»: the
+                      whole title is still its text for screen readers, and shows in the line above (#287). */}
+                  <button
+                    type="button"
+                    onClick={() => onOpenExercise({ id: exercise.id, title: exercise.title })}
+                    onPointerEnter={() => setEncima(i)}
+                    onPointerLeave={() => setEncima((n) => (n === i ? null : n))}
+                    onFocus={() => setEncima(i)}
+                    onBlur={() => setEncima((n) => (n === i ? null : n))}
+                    className="block w-full rounded-md px-1 py-1 underline decoration-zinc-400 decoration-2 underline-offset-4 hover:bg-sky-50 hover:decoration-sky-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700"
                   >
-                    {state === "not_started" ? (
-                      <span className="sr-only">{t(style.label)}</span>
-                    ) : (
-                      <>
-                        <span aria-hidden className="mr-1">
-                          {style.symbol}
-                        </span>
-                        <span className="sr-only">{t(style.label)}, </span>
-                        {attempts}
-                        <span className="sr-only"> {t(attempts === 1 ? "profesor.mapa.intentoUno" : "profesor.mapa.intentos")}</span>
-                      </>
-                    )}
-                  </td>
-                );
-              })}
+                    <span className="block text-base text-zinc-600">{t("profesor.mapa.ej", { n: i + 1 })}</span>
+                    <span className="block truncate text-base leading-tight">{exercise.title}</span>
+                  </button>
+                </th>
+              ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {rows.map((student) => (
+              <tr key={student.id}>
+                <th scope="row" className="sticky left-0 h-12 bg-white px-1 text-left text-lg font-semibold text-zinc-950">
+                  {/* The alumnito (#214), never when projecting (#217): see ConAlumnito. */}
+                  <ConAlumnito apariencia={(student as MapStudentLook).appearance}>
+                    <StudentButton student={student} onOpen={onOpen} nameOf={nameOf} />
+                  </ConAlumnito>
+                </th>
+                {map.exercises.map((exercise) => {
+                  const cell = cells.get(`${student.id}/${exercise.id}`);
+                  const state = cell?.state ?? "not_started";
+                  const attempts = cell?.attempts ?? 0;
+                  const style = STATE_STYLE[state];
+                  return (
+                    // The symbol is hidden from screen readers and its name is read instead
+                    // («Atascado, 3 intentos»). Student and exercise come from the row and
+                    // column headers, so they are not repeated in every cell (#134).
+                    <td
+                      key={exercise.id}
+                      className={`h-12 rounded-md text-center text-xl font-bold tabular-nums ${style.className}`}
+                    >
+                      {state === "not_started" ? (
+                        <span className="sr-only">{t(style.label)}</span>
+                      ) : (
+                        <>
+                          <span aria-hidden className="mr-1">
+                            {style.symbol}
+                          </span>
+                          <span className="sr-only">{t(style.label)}, </span>
+                          {attempts}
+                          <span className="sr-only"> {t(attempts === 1 ? "profesor.mapa.intentoUno" : "profesor.mapa.intentos")}</span>
+                        </>
+                      )}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

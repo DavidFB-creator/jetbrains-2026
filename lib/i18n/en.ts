@@ -670,13 +670,13 @@ export const en: Diccionario = {
       verFicha: "See {nombre}'s file",
     },
     atascados: {
-      falloMenos: "3rd failed try less than 1 min ago",
-      falloMin: "3rd failed try {min} min ago",
-      falloHoras: "3rd failed try {h} h {min} min ago",
+      falloMenos: "3rd failed try less than 1 min ago.",
+      falloMin: "3rd failed try {min} min ago.",
+      falloHoras: "3rd failed try {h} h {min} min ago.",
       ayuda: "They've failed the same exercise 3 times and haven't written to the Tutor about it. With their latest diagnosis.",
       cargando: "Loading the stuck students…",
       vacio: "Nobody stuck without asking for help.",
-      ultimoDiagnostico: "latest diagnosis: ",
+      ultimoDiagnostico: "Latest diagnosis: {diagnostico}.",
     },
     manos: {
       haSalido: "{nombre} it is.",
@@ -809,13 +809,8 @@ export const en: Diccionario = {
     },
     acceso: {
       boton: "How students join",
-      red: "From any computer or phone on the same network as this computer.",
-      buscando: "Looking for the network address…",
-      sinRed: "No local network: students won't be able to join from other computers",
-      sinRedTexto: "This computer has no address on a network. As soon as it connects to the class Wi-Fi or a cable, the address will appear here by itself.",
+      red: "From any computer or phone with internet access: they open this address or scan the code.",
       direccion: "Address for students",
-      varias: "This computer has several networks. The first one is usually the class's.",
-      vpn: " (VPN or virtual adapter: it usually doesn't work from other computers)",
     },
     manana: {
       tipo: {
