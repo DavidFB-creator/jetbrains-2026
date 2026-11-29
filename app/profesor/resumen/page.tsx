@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BotonImprimir } from "@/components/profesor/BotonImprimir";
 import { BotonSalir } from "@/components/profesor/BotonSalir";
 import { InterruptorProyector } from "@/components/profesor/InterruptorProyector";
 import { ResumenClase } from "@/components/profesor/ResumenClase";
@@ -8,7 +7,6 @@ import { SesionCaducada } from "@/components/profesor/SesionCaducada";
 import { BARRA, FOCO, FONDO } from "@/components/ui/estilos";
 import { SelectorIdioma } from "@/components/ui/selector-idioma";
 import { fuenteCodigo, fuenteTexto } from "@/components/ui/fuentes";
-import { RadarIlustracion } from "@/components/ui/radar";
 import { getT } from "@/lib/i18n/servidor";
 import { NOMBRE_APP } from "@/lib/marca";
 
@@ -56,22 +54,10 @@ export default async function ResumenPage() {
       <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-10 px-6 py-8 sm:px-10 print:max-w-none print:px-1 print:py-0">
         <SesionCaducada />
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <div className="flex items-center gap-5">
-            <RadarIlustracion
-              className="hidden size-20 shrink-0 sm:block print:hidden"
-              blips={[
-                { angulo: 50, distancia: 0.55, color: "#10b981" },
-                { angulo: 160, distancia: 0.75, color: "#10b981" },
-                { angulo: 250, distancia: 0.5, color: "#dc2626" },
-              ]}
-            />
-            <div>
-              <h1 className="text-4xl font-bold tracking-tight">{t("profesor.paginas.resumen")}</h1>
-            </div>
-          </div>
+          {/* #302: only the title, no logo next to it. */}
+          <h1 className="text-4xl font-bold tracking-tight">{t("profesor.paginas.resumen")}</h1>
           <div className="flex flex-wrap items-center gap-3 print:hidden">
             <InterruptorProyector />
-            <BotonImprimir />
             <BotonSalir />
           </div>
         </div>

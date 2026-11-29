@@ -3,12 +3,10 @@
 import { useState } from "react";
 import { Kodee } from "@/components/ui/kodee";
 import { CODIGO, FOCO, ISLA } from "@/components/ui/estilos";
-import { IconoCalendario, IconoCheck, IconoCifras, IconoGrupo, IconoReloj } from "@/components/ui/iconos";
 import type { ClassSummaryWithPlan } from "@/lib/clase/resumen-servidor";
 import type { SummaryStudent } from "@/lib/clase/resumen";
 import type { ExerciseType } from "@/lib/types";
 import { hideName } from "./alias";
-import { DescargarCsv } from "./DescargarCsv";
 import { FichaAlumno } from "./FichaAlumno";
 import { formatClock } from "./LoHeExplicado";
 import { useStudentName } from "./modo-proyector";
@@ -58,15 +56,13 @@ export function ResumenClase() {
 
   return (
     <div className="flex flex-col gap-12">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <p className="flex items-start gap-2.5 text-xl text-zinc-700">
-          <IconoReloj className="mt-1 size-5 shrink-0 text-zinc-500 print:hidden" />
-          <span>
-            {t("profesor.resumen.claseDel", { dia: day, hora: formatClock(status.updatedAt.toISOString(), idioma) })}
-            {status.error && <span className="print:hidden">{t("profesor.resumen.sinConexion")}</span>}
-          </span>
+      {/* #302: the day, and under it, on a line of its own, when the data is from. No icon. */}
+      <div className="flex flex-col gap-1">
+        <p className="text-xl text-zinc-700">{t("profesor.resumen.claseDel", { dia: day })}</p>
+        <p className="text-base text-zinc-600">
+          {t("profesor.resumen.actualizado", { hora: formatClock(status.updatedAt.toISOString(), idioma) })}
+          {status.error && <span className="print:hidden">{t("profesor.resumen.sinConexion")}</span>}
         </p>
-        {summary.students > 0 && <DescargarCsv nameOf={nameOf} />}
       </div>
 
       {summary.students === 0 ? (
@@ -90,30 +86,13 @@ export function ResumenClase() {
   );
 }
 
-function Section({
-  id,
-  title,
-  icon,
-  children,
-}: {
-  id: string;
-  title: string;
-  icon: React.ReactNode;
-  children: React.ReactNode;
-}) {
+/** A block of the summary: just its title, like the panel's (#302: no icon tiles). */
+function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
     <section aria-labelledby={id} className="flex flex-col gap-4 break-inside-avoid-page">
-      <div className="flex items-center gap-3">
-        <span
-          aria-hidden
-          className="grid size-10 shrink-0 place-items-center rounded-lg bg-sky-100 text-sky-800 ring-1 ring-sky-200 print:hidden"
-        >
-          {icon}
-        </span>
-        <h2 id={id} className="text-3xl font-bold tracking-tight text-zinc-950">
-          {title}
-        </h2>
-      </div>
+      <h2 id={id} className="text-3xl font-bold tracking-tight text-zinc-950">
+        {title}
+      </h2>
       {children}
     </section>
   );
@@ -126,7 +105,7 @@ function Cifras({ summary, nameOf }: { summary: ClassSummaryWithPlan; nameOf: Na
   const t = useT();
   const cells = summary.students * summary.exercises;
   return (
-    <Section id="resumen-cifras" title={t("profesor.resumen.cifras")} icon={<IconoCifras />}>
+    <Section id="resumen-cifras" title={t("profesor.resumen.cifras")}>
       <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Figure
           label={summary.students === 1 ? t("profesor.vista.alumnoUno") : t("profesor.vista.alumnos")}
@@ -188,7 +167,7 @@ function Figure({
 function Errores({ summary }: { summary: ClassSummaryWithPlan }) {
   const { idioma, t } = useIdioma();
   return (
-    <Section id="resumen-errores" title={t("profesor.resumen.errores")} icon={<IconoGrupo />}>
+    <Section id="resumen-errores" title={t("profesor.resumen.errores")}>
       {summary.errors.length === 0 ? (
         <div className="flex items-center gap-3">
           <Kodee pose="relajado" size="sm" />
@@ -225,7 +204,6 @@ function Errores({ summary }: { summary: ClassSummaryWithPlan }) {
                   <td className="px-5 py-3.5 text-base">
                     {e.mark ? (
                       <span className={`${CHIP} bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200`}>
-                        <IconoCheck className="size-4 shrink-0 print:hidden" />
                         <span>
                           {t(e.mark.solved === 1 ? "profesor.resumen.explicadoUno" : "profesor.resumen.explicado", {
                             hora: formatClock(e.mark.explainedAt, idioma),
@@ -260,7 +238,7 @@ function Manana({ summary, nameOf }: { summary: ClassSummaryWithPlan; nameOf: Na
       return shown === s.name ? acc : hideName(acc, s.name, shown);
     }, text);
   return (
-    <Section id="resumen-manana" title={t("profesor.secciones.manana")} icon={<IconoCalendario />}>
+    <Section id="resumen-manana" title={t("profesor.secciones.manana")}>
       {!plan ? (
         <p className={VACIO}>{t("profesor.resumen.sinPlan")}</p>
       ) : (
@@ -306,7 +284,7 @@ function PorAlumno({
 }) {
   const t = useT();
   return (
-    <Section id="resumen-alumnos" title={t("profesor.resumen.porAlumno")} icon={<IconoGrupo />}>
+    <Section id="resumen-alumnos" title={t("profesor.resumen.porAlumno")}>
       <ul className={`flex flex-col divide-y divide-zinc-200 ${ISLA}`}>
         {/* By what is shown: alphabetical, or Alumno 1, 2, 3… in projector mode (the order of the real names would hint at them). */}
         {[...summary.perStudent]
