@@ -107,7 +107,7 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
             <BuscarEjercicio
               exercises={exercises.map(({ id, title, type }) => ({ id, title, type, solved: solvedIds.has(id) }))}
             />
-            <Progreso exercises={exercises} solvedIds={solvedIds} currentId={current?.id ?? null} t={t} />
+            <Progreso exercises={exercises} solvedIds={solvedIds} t={t} />
             {/* Up to 1280 px the bar is full (the projector is 1024): «No soy yo», short. */}
             <NoSoy name={student.name} className="hidden md:inline xl:hidden" corto t={t} />
             <NoSoy name={student.name} className="hidden xl:inline" t={t} />
@@ -197,12 +197,10 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
 function Progreso({
   exercises,
   solvedIds,
-  currentId,
   t,
 }: {
   exercises: Exercise[];
   solvedIds: ReadonlySet<string>;
-  currentId: string | null;
   t: T;
 }) {
   const solved = exercises.filter((exercise) => solvedIds.has(exercise.id)).length;
@@ -216,20 +214,13 @@ function Progreso({
         aria-valuemax={total}
         aria-valuenow={solved}
         aria-valuetext={t("alumno.progreso.valor", { n: solved, total })}
-        className="flex flex-1 gap-1"
+        // One continuous bar, not one piece per exercise: it fills as the class goes.
+        className="h-2 flex-1 overflow-hidden rounded-full bg-zinc-200"
       >
-        {exercises.map((exercise) => (
-          <span
-            key={exercise.id}
-            className={`h-1.5 flex-1 rounded-full transition-colors duration-500 motion-reduce:transition-none ${
-              solvedIds.has(exercise.id)
-                ? "bg-emerald-600"
-                : exercise.id === currentId
-                  ? "bg-sky-600"
-                  : "bg-zinc-200"
-            }`}
-          />
-        ))}
+        <div
+          className="h-full rounded-full bg-emerald-600 transition-[width] duration-500 motion-reduce:transition-none"
+          style={{ width: `${total === 0 ? 0 : (solved / total) * 100}%` }}
+        />
       </div>
       <span className="shrink-0 text-sm font-semibold tabular-nums">
         {solved}/{total}
