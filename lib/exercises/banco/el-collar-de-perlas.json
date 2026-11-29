@@ -1,16 +1,40 @@
 {
   "id": "el-collar-de-perlas",
   "type": "fix",
-  "title": "El collar de perlas",
-  "statement": "El programa ensarta 5 perlas azules en un collar, una en cada vuelta, y al final lo enseña. Ahora el collar sale con una sola perla. Arréglalo cambiando lo mínimo.",
+  "title": {
+    "ca": "El collaret de perles",
+    "es": "El collar de perlas",
+    "en": "The pearl necklace"
+  },
+  "statement": {
+    "ca": "El programa enfila 5 perles blaves en un collaret, una a cada volta, i al final l'ensenya. Ara el collaret surt amb una sola perla. Arregla-ho canviant el mínim.",
+    "es": "El programa ensarta 5 perlas azules en un collar, una en cada vuelta, y al final lo enseña. Ahora el collar sale con una sola perla. Arréglalo cambiando lo mínimo.",
+    "en": "The program threads 5 blue pearls onto a necklace, one each time round, and shows it at the end. Right now the necklace comes out with just one pearl. Fix it by changing as little as possible."
+  },
   "targetMisconception": "accumulator_reset",
   "code": "for perla in range(5):\n    collar = \"\"\n    collar = collar + \"🔵\"\nprint(\"Collar:\", collar)\n",
   "solution": "collar = \"\"\nfor perla in range(5):\n    collar = collar + \"🔵\"\nprint(\"Collar:\", collar)\n",
   "expectedOutput": "Collar: 🔵🔵🔵🔵🔵\n",
   "hints": [
-    "Ejecútalo: ¿cuántas perlas tiene el collar? ¿Qué le pasa al collar en cada vuelta?",
-    "Mira dónde se prepara el collar vacío: ¿una vez, o cada vez que el bucle da una vuelta?",
-    "Ejemplo parecido: si vacías la mochila antes de meter cada libro, al final solo llevas el último."
+    {
+      "ca": "Executa'l: quantes perles té el collaret? Què li passa al collaret a cada volta?",
+      "es": "Ejecútalo: ¿cuántas perlas tiene el collar? ¿Qué le pasa al collar en cada vuelta?",
+      "en": "Run it: how many pearls does the necklace have? What happens to the necklace each time round?"
+    },
+    {
+      "ca": "Mira on es prepara el collaret buit: una vegada, o cada vegada que el bucle fa una volta?",
+      "es": "Mira dónde se prepara el collar vacío: ¿una vez, o cada vez que el bucle da una vuelta?",
+      "en": "Look at where the empty necklace is set up: once, or every time the loop goes round?"
+    },
+    {
+      "ca": "Exemple semblant: si buides la motxilla abans de posar-hi cada llibre, al final només portes l'últim.",
+      "es": "Ejemplo parecido: si vacías la mochila antes de meter cada libro, al final solo llevas el último.",
+      "en": "A similar example: if you empty your school bag before putting in each book, in the end you only have the last one."
+    }
   ],
-  "entendidoFamilia": "Sabe preparar lo que se va llenando antes del bucle, para que no se vacíe en cada vuelta."
+  "entendidoFamilia": {
+    "ca": "Sap preparar el que es va omplint abans del bucle, perquè no es buidi a cada volta.",
+    "es": "Sabe preparar lo que se va llenando antes del bucle, para que no se vacíe en cada vuelta.",
+    "en": "Can set up what is being filled before the loop, so that it is not emptied each time round."
+  }
 }

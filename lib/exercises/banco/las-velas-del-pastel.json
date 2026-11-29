@@ -1,16 +1,40 @@
 {
   "id": "las-velas-del-pastel",
   "type": "fix",
-  "title": "Las velas del pastel",
-  "statement": "Es un cumpleaños de 6 años: el programa enciende las velas una a una y luego invita a soplarlas. Ahora se enciende una vela de menos. Arréglalo cambiando lo mínimo.",
+  "title": {
+    "ca": "Les espelmes del pastís",
+    "es": "Las velas del pastel",
+    "en": "The birthday candles"
+  },
+  "statement": {
+    "ca": "És un aniversari de 6 anys: el programa encén les espelmes una a una i després convida a bufar-les. Ara s'encén una espelma de menys. Arregla-ho canviant el mínim.",
+    "es": "Es un cumpleaños de 6 años: el programa enciende las velas una a una y luego invita a soplarlas. Ahora se enciende una vela de menos. Arréglalo cambiando lo mínimo.",
+    "en": "It is a sixth birthday: the program lights the candles one by one and then invites everyone to blow them out. Right now one candle too few is lit. Fix it by changing as little as possible."
+  },
   "targetMisconception": "range_includes_end",
   "code": "edad = 6\nfor vela in range(1, edad):\n    print(\"🕯️ Vela\", vela)\nprint(\"¡A soplar las\", edad, \"velas!\")\n",
   "solution": "edad = 6\nfor vela in range(1, edad + 1):\n    print(\"🕯️ Vela\", vela)\nprint(\"¡A soplar las\", edad, \"velas!\")\n",
   "expectedOutput": "🕯️ Vela 1\n🕯️ Vela 2\n🕯️ Vela 3\n🕯️ Vela 4\n🕯️ Vela 5\n🕯️ Vela 6\n¡A soplar las 6 velas!\n",
   "hints": [
-    "Ejecútalo y cuenta las velas encendidas. ¿Coinciden con las que dice el último mensaje?",
-    "Mira el segundo número de range: ¿llega la variable vela a tomar ese valor?",
-    "Ejemplo parecido: range(1, 3) da 1 y 2. El 3 solo marca dónde parar."
+    {
+      "ca": "Executa'l i compta les espelmes enceses. Coincideixen amb les que diu l'últim missatge?",
+      "es": "Ejecútalo y cuenta las velas encendidas. ¿Coinciden con las que dice el último mensaje?",
+      "en": "Run it and count the lit candles. Do they match what the last message says?"
+    },
+    {
+      "ca": "Mira el segon nombre de range: arriba la variable vela a prendre aquest valor?",
+      "es": "Mira el segundo número de range: ¿llega la variable vela a tomar ese valor?",
+      "en": "Look at the second number in range: does the variable vela ever take that value?"
+    },
+    {
+      "ca": "Exemple semblant: range(1, 3) dona 1 i 2. El 3 només marca on parar.",
+      "es": "Ejemplo parecido: range(1, 3) da 1 y 2. El 3 solo marca dónde parar.",
+      "en": "A similar example: range(1, 3) gives 1 and 2. The 3 only marks where to stop."
+    }
   ],
-  "entendidoFamilia": "Sabe hacer que un bucle llegue justo hasta el número que necesita, sin quedarse a uno."
+  "entendidoFamilia": {
+    "ca": "Sap fer que un bucle arribi just fins al nombre que necessita, sense que en falti cap.",
+    "es": "Sabe hacer que un bucle llegue justo hasta el número que necesita, sin quedarse a uno.",
+    "en": "Can make a loop go right up to the number it needs, without stopping one short."
+  }
 }

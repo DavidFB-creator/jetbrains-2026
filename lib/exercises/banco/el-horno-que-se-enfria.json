@@ -1,16 +1,40 @@
 {
   "id": "el-horno-que-se-enfria",
   "type": "fix",
-  "title": "El horno que se enfría",
-  "statement": "Un horno está a 200 grados y en cada una de sus 3 pausas baja 20 grados, así que al final tendría que marcar 140. Ahora no baja nada. Arréglalo cambiando lo mínimo.",
+  "title": {
+    "ca": "El forn que es refreda",
+    "es": "El horno que se enfría",
+    "en": "The oven that cools down"
+  },
+  "statement": {
+    "ca": "Un forn és a 200 graus i a cadascuna de les seves 3 pauses baixa 20 graus, així que al final hauria de marcar 140. Ara no baixa gens. Arregla-ho canviant el mínim.",
+    "es": "Un horno está a 200 grados y en cada una de sus 3 pausas baja 20 grados, así que al final tendría que marcar 140. Ahora no baja nada. Arréglalo cambiando lo mínimo.",
+    "en": "An oven is at 200 degrees and drops 20 degrees in each of its 3 pauses, so at the end it should show 140. Right now it does not drop at all. Fix it by changing as little as possible."
+  },
   "targetMisconception": "assign_vs_compare",
   "code": "temperatura = 200\nfor pausa in range(3):\n    temperatura == temperatura - 20\nprint(\"Temperatura final:\", temperatura)\n",
   "solution": "temperatura = 200\nfor pausa in range(3):\n    temperatura = temperatura - 20\nprint(\"Temperatura final:\", temperatura)\n",
   "expectedOutput": "Temperatura final: 140\n",
   "hints": [
-    "Ejecútalo: ¿cambia la temperatura en alguna vuelta?",
-    "Mira la línea de dentro del for: ¿guarda un valor nuevo en temperatura o solo pregunta algo?",
-    "Ejemplo parecido: x == 5 pregunta si x vale 5, pero no cambia x."
+    {
+      "ca": "Executa'l: canvia la temperatura en alguna volta?",
+      "es": "Ejecútalo: ¿cambia la temperatura en alguna vuelta?",
+      "en": "Run it: does the temperature change at any point in the loop?"
+    },
+    {
+      "ca": "Mira la línia de dins del for: desa un valor nou a temperatura o només pregunta alguna cosa?",
+      "es": "Mira la línea de dentro del for: ¿guarda un valor nuevo en temperatura o solo pregunta algo?",
+      "en": "Look at the line inside the for: does it store a new value in temperatura, or does it only ask something?"
+    },
+    {
+      "ca": "Exemple semblant: x == 5 pregunta si x val 5, però no canvia x.",
+      "es": "Ejemplo parecido: x == 5 pregunta si x vale 5, pero no cambia x.",
+      "en": "A similar example: x == 5 asks whether x is 5, but it does not change x."
+    }
   ],
-  "entendidoFamilia": "Sabe distinguir entre guardar un valor en una variable y preguntar si vale algo."
+  "entendidoFamilia": {
+    "ca": "Sap distingir entre desar un valor en una variable i preguntar si val alguna cosa.",
+    "es": "Sabe distinguir entre guardar un valor en una variable y preguntar si vale algo.",
+    "en": "Can tell the difference between storing a value in a variable and asking whether it equals something."
+  }
 }

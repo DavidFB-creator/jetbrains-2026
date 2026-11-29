@@ -1,15 +1,39 @@
 {
   "id": "la-guirnalda-de-la-fiesta",
   "type": "parsons",
-  "title": "La guirnalda de la fiesta",
-  "statement": "Ordena las líneas y ponles la sangría correcta para que el programa cuelgue un globo en cada una de 4 vueltas y enseñe la guirnalda entera una sola vez, al final.",
+  "title": {
+    "ca": "La garlanda de la festa",
+    "es": "La guirnalda de la fiesta",
+    "en": "The party garland"
+  },
+  "statement": {
+    "ca": "Ordena les línies i posa'ls el sagnat correcte perquè el programa pengi un globus a cada volta, 4 vegades, i ensenyi la garlanda sencera una sola vegada, al final.",
+    "es": "Ordena las líneas y ponles la sangría correcta para que el programa cuelgue un globo en cada una de 4 vueltas y enseñe la guirnalda entera una sola vez, al final.",
+    "en": "Put the lines in order and indent them correctly so that the program hangs one balloon each time round, 4 times, and shows the whole garland just once, at the end."
+  },
   "targetMisconception": "accumulator_reset",
   "code": "guirnalda = \"\"\nfor globo in range(4):\n    guirnalda = guirnalda + \"🎈\"\nprint(\"Guirnalda:\", guirnalda)\n",
   "expectedOutput": "Guirnalda: 🎈🎈🎈🎈\n",
   "hints": [
-    "¿Qué tiene que existir antes de empezar a colgar globos?",
-    "Piensa qué línea se hace una sola vez al principio, cuál se repite y cuál va al final.",
-    "Ejemplo parecido: primero sacas una cuerda vacía, luego ensartas las cuentas una a una y al final enseñas la pulsera."
+    {
+      "ca": "Què ha d'existir abans de començar a penjar globus?",
+      "es": "¿Qué tiene que existir antes de empezar a colgar globos?",
+      "en": "What has to exist before you start hanging balloons?"
+    },
+    {
+      "ca": "Pensa quina línia es fa una sola vegada al principi, quina es repeteix i quina va al final.",
+      "es": "Piensa qué línea se hace una sola vez al principio, cuál se repite y cuál va al final.",
+      "en": "Think about which line is done just once at the start, which one repeats and which one goes at the end."
+    },
+    {
+      "ca": "Exemple semblant: primer agafes un cordill buit, després hi enfiles els grans un a un i al final ensenyes la polsera.",
+      "es": "Ejemplo parecido: primero sacas una cuerda vacía, luego ensartas las cuentas una a una y al final enseñas la pulsera.",
+      "en": "A similar example: first you take an empty string, then you thread the beads on one by one and at the end you show the bracelet."
+    }
   ],
-  "entendidoFamilia": "Sabe ordenar un programa que va juntando cosas: preparar antes, añadir dentro del bucle y enseñar al final."
+  "entendidoFamilia": {
+    "ca": "Sap ordenar un programa que va ajuntant coses: preparar abans, afegir dins del bucle i ensenyar al final.",
+    "es": "Sabe ordenar un programa que va juntando cosas: preparar antes, añadir dentro del bucle y enseñar al final.",
+    "en": "Can put in order a program that collects things: set up before, add inside the loop and show at the end."
+  }
 }

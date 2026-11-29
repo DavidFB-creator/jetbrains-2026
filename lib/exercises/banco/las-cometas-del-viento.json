@@ -1,15 +1,39 @@
 {
   "id": "las-cometas-del-viento",
   "type": "predict",
-  "title": "Las cometas del viento",
-  "statement": "Las cometas deberían colocarse en las posiciones 2, 5, 8 y 11. Lee el programa y escribe exactamente lo que imprimirá: ¿salen todas?",
+  "title": {
+    "ca": "Els estels del vent",
+    "es": "Las cometas del viento",
+    "en": "The kites in the wind"
+  },
+  "statement": {
+    "ca": "Els estels s'haurien de col·locar a les posicions 2, 5, 8 i 11. Llegeix el programa i escriu exactament el que imprimirà: surten tots?",
+    "es": "Las cometas deberían colocarse en las posiciones 2, 5, 8 y 11. Lee el programa y escribe exactamente lo que imprimirá: ¿salen todas?",
+    "en": "The kites should be placed at positions 2, 5, 8 and 11. Read the program and write exactly what it will print: do they all come out?"
+  },
   "targetMisconception": "off_by_one",
   "code": "for posicion in range(2, 11, 3):\n    print(\"🪁 Cometa en\", posicion)\nprint(\"¡Viento listo!\")\n",
   "expectedOutput": "🪁 Cometa en 2\n🪁 Cometa en 5\n🪁 Cometa en 8\n¡Viento listo!\n",
   "hints": [
-    "¿Qué posiciones salen de verdad antes del último mensaje?",
-    "Sigue el paso de tres en tres y compara el último número que saldría con el límite de range.",
-    "Ejemplo parecido: con range(3, 12, 3) salen el 3, el 6 y el 9; el 12 no llega a salir."
+    {
+      "ca": "Quines posicions surten de debò abans de l'últim missatge?",
+      "es": "¿Qué posiciones salen de verdad antes del último mensaje?",
+      "en": "Which positions really come out before the last message?"
+    },
+    {
+      "ca": "Segueix el pas de tres en tres i compara l'últim nombre que sortiria amb el límit de range.",
+      "es": "Sigue el paso de tres en tres y compara el último número que saldría con el límite de range.",
+      "en": "Follow the steps of three and compare the last number that would come out with the limit in range."
+    },
+    {
+      "ca": "Exemple semblant: amb range(3, 12, 3) surten el 3, el 6 i el 9; el 12 no arriba a sortir.",
+      "es": "Ejemplo parecido: con range(3, 12, 3) salen el 3, el 6 y el 9; el 12 no llega a salir.",
+      "en": "A similar example: with range(3, 12, 3) you get 3, 6 and 9; 12 never comes out."
+    }
   ],
-  "entendidoFamilia": "Sabe prever dónde se para un bucle que avanza a saltos."
+  "entendidoFamilia": {
+    "ca": "Sap preveure on s'atura un bucle que avança a salts.",
+    "es": "Sabe prever dónde se para un bucle que avanza a saltos.",
+    "en": "Can predict where a loop that moves in jumps stops."
+  }
 }

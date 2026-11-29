@@ -1,15 +1,39 @@
 {
   "id": "la-maquina-de-burbujas",
   "type": "predict",
-  "title": "La máquina de burbujas",
-  "statement": "Una máquina sopla tres veces para hacer burbujas. Lee el programa y escribe exactamente lo que imprimirá, una línea por cada print.",
+  "title": {
+    "ca": "La màquina de bombolles",
+    "es": "La máquina de burbujas",
+    "en": "The bubble machine"
+  },
+  "statement": {
+    "ca": "Una màquina bufa tres vegades per fer bombolles. Llegeix el programa i escriu exactament el que imprimirà, una línia per cada print.",
+    "es": "Una máquina sopla tres veces para hacer burbujas. Lee el programa y escribe exactamente lo que imprimirá, una línea por cada print.",
+    "en": "A machine blows three times to make bubbles. Read the program and write exactly what it will print, one line for each print."
+  },
   "targetMisconception": "assign_vs_compare",
   "code": "burbujas = 2\nfor soplido in range(3):\n    burbujas == burbujas + 1\n    print(\"Burbujas:\", burbujas)\nprint(\"Fin\")\n",
   "expectedOutput": "Burbujas: 2\nBurbujas: 2\nBurbujas: 2\nFin\n",
   "hints": [
-    "¿Qué valor tiene burbujas justo antes de cada print?",
-    "Mira con atención la línea del bucle que tiene dos signos iguales: ¿cambia el valor de burbujas?",
-    "Ejemplo parecido: si x vale 5, la línea x == x + 1 pregunta algo, pero x sigue valiendo 5."
+    {
+      "ca": "Quin valor té burbujas just abans de cada print?",
+      "es": "¿Qué valor tiene burbujas justo antes de cada print?",
+      "en": "What is the value of burbujas just before each print?"
+    },
+    {
+      "ca": "Mira amb atenció la línia del bucle que té dos signes d'igual: canvia el valor de burbujas?",
+      "es": "Mira con atención la línea del bucle que tiene dos signos iguales: ¿cambia el valor de burbujas?",
+      "en": "Look carefully at the line in the loop with two equals signs: does it change the value of burbujas?"
+    },
+    {
+      "ca": "Exemple semblant: si x val 5, la línia x == x + 1 pregunta una cosa, però x continua valent 5.",
+      "es": "Ejemplo parecido: si x vale 5, la línea x == x + 1 pregunta algo, pero x sigue valiendo 5.",
+      "en": "A similar example: if x is 5, the line x == x + 1 asks something, but x is still 5."
+    }
   ],
-  "entendidoFamilia": "Sabe prever que una comparación no cambia el valor de una variable."
+  "entendidoFamilia": {
+    "ca": "Sap preveure que una comparació no canvia el valor d'una variable.",
+    "es": "Sabe prever que una comparación no cambia el valor de una variable.",
+    "en": "Can predict that a comparison does not change the value of a variable."
+  }
 }

@@ -1,15 +1,39 @@
 {
   "id": "los-aplausos-del-teatro",
   "type": "predict",
-  "title": "Los aplausos del teatro",
-  "statement": "Al acabar la función, el público aplaude en varias rondas y la última es especial. Lee el programa y escribe exactamente lo que imprimirá.",
+  "title": {
+    "ca": "Els aplaudiments del teatre",
+    "es": "Los aplausos del teatro",
+    "en": "The theatre applause"
+  },
+  "statement": {
+    "ca": "En acabar la funció, el públic aplaudeix en diverses rondes i l'última és especial. Llegeix el programa i escriu exactament el que imprimirà.",
+    "es": "Al acabar la función, el público aplaude en varias rondas y la última es especial. Lee el programa y escribe exactamente lo que imprimirá.",
+    "en": "When the show ends, the audience claps in several rounds and the last one is special. Read the program and write exactly what it will print."
+  },
   "targetMisconception": "range_includes_end",
   "code": "for ronda in range(1, 5):\n    if ronda == 4:\n        print(\"👏 ¡Bravo!\")\n    else:\n        print(\"👏\", ronda)\n",
   "expectedOutput": "👏 1\n👏 2\n👏 3\n👏 ¡Bravo!\n",
   "hints": [
-    "¿Qué valores llega a tomar ronda en este programa?",
-    "Fíjate en cuál es la última ronda de verdad y en qué parte del if entra.",
-    "Ejemplo parecido: con range(2, 6), la última vuelta es la del 5, no la del 6."
+    {
+      "ca": "Quins valors arriba a prendre ronda en aquest programa?",
+      "es": "¿Qué valores llega a tomar ronda en este programa?",
+      "en": "Which values does ronda take in this program?"
+    },
+    {
+      "ca": "Fixa't en quina és l'última ronda de debò i en quina part de l'if entra.",
+      "es": "Fíjate en cuál es la última ronda de verdad y en qué parte del if entra.",
+      "en": "Look at which round is really the last one and which part of the if it goes into."
+    },
+    {
+      "ca": "Exemple semblant: amb range(2, 6), l'última volta és la del 5, no la del 6.",
+      "es": "Ejemplo parecido: con range(2, 6), la última vuelta es la del 5, no la del 6.",
+      "en": "A similar example: with range(2, 6), the last time round is 5, not 6."
+    }
   ],
-  "entendidoFamilia": "Sabe prever qué hace un bucle con una condición dentro, vuelta a vuelta, hasta la última."
+  "entendidoFamilia": {
+    "ca": "Sap preveure què fa un bucle amb una condició a dins, volta a volta, fins a l'última.",
+    "es": "Sabe prever qué hace un bucle con una condición dentro, vuelta a vuelta, hasta la última.",
+    "en": "Can predict what a loop with a condition inside does, time after time, right up to the last one."
+  }
 }

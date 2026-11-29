@@ -1,16 +1,40 @@
 {
   "id": "el-salto-de-la-rana",
   "type": "fix",
-  "title": "El salto de la rana",
-  "statement": "Una rana cruza el río saltando por las piedras 1, 4, 7 y 10, y dice el número de cada una. Ahora se queda antes de la última. Arréglalo cambiando lo mínimo.",
+  "title": {
+    "ca": "El salt de la granota",
+    "es": "El salto de la rana",
+    "en": "The frog's leap"
+  },
+  "statement": {
+    "ca": "Una granota travessa el riu saltant per les pedres 1, 4, 7 i 10, i diu el número de cadascuna. Ara s'atura abans de l'última. Arregla-ho canviant el mínim.",
+    "es": "Una rana cruza el río saltando por las piedras 1, 4, 7 y 10, y dice el número de cada una. Ahora se queda antes de la última. Arréglalo cambiando lo mínimo.",
+    "en": "A frog crosses the river by jumping on stones 1, 4, 7 and 10, and says the number of each one. Right now it stops before the last one. Fix it by changing as little as possible."
+  },
   "targetMisconception": "off_by_one",
   "code": "for piedra in range(1, 10, 3):\n    print(\"🐸 Salto a la piedra\", piedra)\nprint(\"¡A salvo en la orilla!\")\n",
   "solution": "for piedra in range(1, 11, 3):\n    print(\"🐸 Salto a la piedra\", piedra)\nprint(\"¡A salvo en la orilla!\")\n",
   "expectedOutput": "🐸 Salto a la piedra 1\n🐸 Salto a la piedra 4\n🐸 Salto a la piedra 7\n🐸 Salto a la piedra 10\n¡A salvo en la orilla!\n",
   "hints": [
-    "Ejecútalo: ¿en qué piedra se queda la rana? ¿Es la última de la historia?",
-    "Mira el tercer número de range y el límite final: piensa si el siguiente salto cabe antes del límite.",
-    "Ejemplo parecido: range(0, 9, 4) da 0 y 4, pero no el 8: el límite nunca llega a salir."
+    {
+      "ca": "Executa'l: a quina pedra s'atura la granota? És l'última de la història?",
+      "es": "Ejecútalo: ¿en qué piedra se queda la rana? ¿Es la última de la historia?",
+      "en": "Run it: which stone does the frog stop on? Is it the last one in the story?"
+    },
+    {
+      "ca": "Mira el tercer nombre de range i el límit final: pensa si el salt següent cap abans del límit.",
+      "es": "Mira el tercer número de range y el límite final: piensa si el siguiente salto cabe antes del límite.",
+      "en": "Look at the third number in range and the end limit: think about whether the next jump fits before the limit."
+    },
+    {
+      "ca": "Exemple semblant: range(0, 8, 4) dona 0 i 4, però no el 8: el límit no arriba a sortir mai.",
+      "es": "Ejemplo parecido: range(0, 8, 4) da 0 y 4, pero no el 8: el límite nunca llega a salir.",
+      "en": "A similar example: range(0, 8, 4) gives 0 and 4, but not 8: the limit itself never comes out."
+    }
   ],
-  "entendidoFamilia": "Sabe ajustar el final de un bucle que avanza a saltos para que no se quede corto."
+  "entendidoFamilia": {
+    "ca": "Sap ajustar el final d'un bucle que avança a salts perquè no faci curt.",
+    "es": "Sabe ajustar el final de un bucle que avanza a saltos para que no se quede corto.",
+    "en": "Can adjust the end of a loop that moves in jumps so that it does not stop short."
+  }
 }

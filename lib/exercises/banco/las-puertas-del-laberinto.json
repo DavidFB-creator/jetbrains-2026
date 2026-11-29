@@ -1,16 +1,40 @@
 {
   "id": "las-puertas-del-laberinto",
   "type": "fix",
-  "title": "Las puertas del laberinto",
-  "statement": "Para salir del laberinto hay que abrir las puertas 1, 2, 3, 4 y 5, en ese orden. Ahora el programa se salta una. Arréglalo cambiando lo mínimo.",
+  "title": {
+    "ca": "Les portes del laberint",
+    "es": "Las puertas del laberinto",
+    "en": "The maze doors"
+  },
+  "statement": {
+    "ca": "Per sortir del laberint cal obrir les portes 1, 2, 3, 4 i 5, en aquest ordre. Ara el programa se'n salta una. Arregla-ho canviant el mínim.",
+    "es": "Para salir del laberinto hay que abrir las puertas 1, 2, 3, 4 y 5, en ese orden. Ahora el programa se salta una. Arréglalo cambiando lo mínimo.",
+    "en": "To get out of the maze you have to open doors 1, 2, 3, 4 and 5, in that order. Right now the program skips one. Fix it by changing as little as possible."
+  },
   "targetMisconception": "off_by_one",
   "code": "for puerta in range(2, 6):\n    print(\"🚪 Abro la puerta\", puerta)\nprint(\"¡Salida del laberinto!\")\n",
   "solution": "for puerta in range(1, 6):\n    print(\"🚪 Abro la puerta\", puerta)\nprint(\"¡Salida del laberinto!\")\n",
   "expectedOutput": "🚪 Abro la puerta 1\n🚪 Abro la puerta 2\n🚪 Abro la puerta 3\n🚪 Abro la puerta 4\n🚪 Abro la puerta 5\n¡Salida del laberinto!\n",
   "hints": [
-    "Ejecútalo: ¿qué puerta falta en la salida?",
-    "Mira el primer número de range: es la primera puerta que se abre.",
-    "Ejemplo parecido: range(3, 6) empieza en el 3, así que el 1 y el 2 no salen."
+    {
+      "ca": "Executa'l: quina porta falta a la sortida?",
+      "es": "Ejecútalo: ¿qué puerta falta en la salida?",
+      "en": "Run it: which door is missing from the output?"
+    },
+    {
+      "ca": "Mira el primer nombre de range: és la primera porta que s'obre.",
+      "es": "Mira el primer número de range: es la primera puerta que se abre.",
+      "en": "Look at the first number in range: it is the first door that gets opened."
+    },
+    {
+      "ca": "Exemple semblant: range(3, 6) comença pel 3, així que l'1 i el 2 no surten.",
+      "es": "Ejemplo parecido: range(3, 6) empieza en el 3, así que el 1 y el 2 no salen.",
+      "en": "A similar example: range(3, 6) starts at 3, so 1 and 2 do not come out."
+    }
   ],
-  "entendidoFamilia": "Sabe revisar dónde empieza un bucle para que no se salte el primer paso."
+  "entendidoFamilia": {
+    "ca": "Sap revisar on comença un bucle perquè no se salti el primer pas.",
+    "es": "Sabe revisar dónde empieza un bucle para que no se salte el primer paso.",
+    "en": "Can check where a loop starts so that it does not skip the first step."
+  }
 }
