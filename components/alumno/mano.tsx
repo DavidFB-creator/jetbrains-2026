@@ -1,5 +1,7 @@
 "use client";
 
+import { Globo, useUnaVez } from "@/components/ui/globo";
+import { GLOBO_ALUMNITO, useMiAlumnito } from "./mi-alumnito";
 import type { Clave } from "@/lib/i18n/tipos";
 import { useT } from "@/lib/i18n/cliente";
 import { useSyncExternalStore } from "react";
@@ -64,55 +66,65 @@ async function cambiar(raised: boolean) {
 
 const useMano = () => useSyncExternalStore(subscribe, () => estado, () => EN_EL_SERVIDOR);
 
-/**
- * In the student's bar: a toggle button with one name, «Levantar la mano», and aria-pressed
- * (pressed = the hand is up). The text shows from very wide screens; before, the ✋ and its tooltip.
- */
-export function BotonMano({ texto = false }: { texto?: boolean }) {
-  const t = useT();
-  const { raised, cargando } = useMano();
+/** A raised hand (outline, like the app's other icons). Decorative: the button says it in words. */
+function IconoMano({ className }: { className?: string }) {
   return (
-    <button
-      type="button"
-      aria-pressed={raised}
-      aria-disabled={cargando || undefined}
-      onClick={() => !cargando && void cambiar(!raised)}
-      title={raised ? t("alumno.mano.levantada") : t("alumno.mano.levantar")}
-      className={`inline-flex min-w-8 shrink-0 items-center justify-center gap-1.5 rounded-md text-sm text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 aria-pressed:bg-amber-400 aria-pressed:font-semibold aria-pressed:text-zinc-950 aria-pressed:hover:bg-amber-300 ${texto ? "h-10 border border-zinc-300 px-3" : "h-8 px-1.5 2xl:px-2"} ${FOCO}`}
-    >
-      <span aria-hidden className="text-base leading-none">
-        ✋
-      </span>
-      <span className={texto ? "" : "max-2xl:sr-only"}>{t("alumno.mano.levantar")}</span>
-    </button>
+    <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className={className}>
+      <path d="M18 11V6a2 2 0 0 0-4 0" />
+      <path d="M14 10V4a2 2 0 0 0-4 0v2" />
+      <path d="M10 10.5V6a2 2 0 0 0-4 0v8" />
+      <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.83L7 15" />
+    </svg>
   );
 }
 
-/** Under the bar, while the hand is up (or if raising it failed): what is going on, and lowering it. */
-export function AvisoMano() {
+/** localStorage key: the hand's bubble has been seen (closed, or the hand raised once). */
+const GLOBO_MANO = "radar.globo.mano";
+
+/**
+ * «Aixeca la mà» (#290): a big floating button, bottom left (the Tutor is on the right), with a hand
+ * and the words, instead of the ✋ of the bar. Amber while the hand is up. The words say what a
+ * press will do; a status line tells screen readers that the teacher sees it. The first time, a
+ * bubble next to it, but never at the same time as the alumnito's: after that one is gone.
+ */
+export function ManoFlotante() {
   const t = useT();
-  const { raised, error } = useMano();
+  const { raised, cargando, error } = useMano();
+  const { elegido } = useMiAlumnito();
+  const [alumnitoVisto] = useUnaVez(GLOBO_ALUMNITO);
+  const [visto, marcar] = useUnaVez(GLOBO_MANO);
+  const globo = !visto && (elegido || alumnitoVisto);
   return (
-    <div role="status">
-      {(raised || error) && (
-        <div
-          className={`border-b ${error ? "border-red-200 bg-red-50 text-red-900" : "border-amber-200 bg-amber-50 text-amber-950"}`}
-        >
-          <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 sm:px-6">
-            <span aria-hidden>{error ? "⚠️" : "✋"}</span>
-            <p className="flex-1 text-sm font-semibold">{error ? t(error as Clave) : t("alumno.mano.ve")}</p>
-            {raised && (
-              <button
-                type="button"
-                onClick={() => void cambiar(false)}
-                className={`rounded-md text-sm font-semibold text-amber-900 underline underline-offset-4 hover:text-amber-950 ${FOCO}`}
-              >
-                {t("alumno.mano.bajar")}
-              </button>
-            )}
-          </div>
-        </div>
+    <div className="fixed bottom-4 left-4 z-30 flex flex-col items-start gap-3 sm:bottom-6 sm:left-6">
+      {globo && (
+        <Globo data-globo="mano" flecha="abajo" onCerrar={marcar} etiquetaCerrar={t("alumno.cerrar")}>
+          {t("alumno.globos.mano")}
+        </Globo>
       )}
+      {error && (
+        <p role="alert" className="max-w-[16rem] rounded-lg bg-red-50 px-3 py-2 text-sm font-semibold text-red-900 shadow ring-1 ring-red-200">
+          {t(error as Clave)}
+        </p>
+      )}
+      <button
+        type="button"
+        data-mano
+        aria-disabled={cargando || undefined}
+        onClick={() => {
+          if (cargando) return;
+          marcar();
+          void cambiar(!raised);
+        }}
+        className={`inline-flex h-14 items-center gap-2.5 rounded-full px-5 text-base font-bold shadow-lg ring-1 transition-colors ${
+          raised ? "bg-amber-400 text-zinc-950 ring-amber-500 hover:bg-amber-300" : "bg-white text-zinc-900 ring-zinc-300 hover:bg-zinc-50"
+        } aria-disabled:opacity-60 ${FOCO}`}
+      >
+        <IconoMano className="size-6" />
+        {raised ? t("alumno.mano.bajar") : t("alumno.mano.levantar")}
+      </button>
+      <p role="status" className="sr-only">
+        {raised ? t("alumno.mano.ve") : ""}
+      </p>
     </div>
   );
 }

@@ -6,7 +6,7 @@ import { AvisoPizarra } from "@/components/alumno/aviso-pizarra";
 import { EjercicioActual } from "@/components/alumno/ejercicio-actual";
 import { OtroParecidoProvider } from "@/components/alumno/otro-parecido";
 import { EscribeAlProfe } from "@/components/alumno/escribe-al-profe";
-import { AvisoMano, BotonMano } from "@/components/alumno/mano";
+import { ManoFlotante } from "@/components/alumno/mano";
 import { BotonAlumnito, InvitacionAlumnito, MiAlumnito } from "@/components/alumno/mi-alumnito";
 import { EsqueletoAlumno } from "@/components/alumno/esqueleto";
 import { BARRA, FOCO, FONDO, ISLA } from "@/components/ui/estilos";
@@ -93,17 +93,16 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
             {/* The name of the app only on very wide screens: «Hola, …» needs the room (#221). No logo (#236). */}
             <p className="hidden text-sm font-semibold whitespace-nowrap text-zinc-700 2xl:block">{t("comun.app")}</p>
             <span aria-hidden className="hidden h-4 w-px bg-zinc-300 2xl:block" />
-            <BotonAlumnito />
+            {/* The alumnito and, the first time, its bubble under it (#290). */}
+            <span className="relative flex shrink-0">
+              <BotonAlumnito />
+              <InvitacionAlumnito />
+            </span>
             <h1 className="min-w-0 truncate text-sm font-semibold">{t("alumno.barra.hola", { nombre: student.name })}</h1>
             {/* On phones the link goes next to the name; from md, at the end of the bar. */}
             <NoSoy name={student.name} className="md:hidden" corto t={t} />
           </div>
           <div className="flex shrink-0 items-center gap-2 md:gap-4">
-            {/* #222: raise the hand, compact (the text only on very wide screens). On phones, in a row of its own below.
-                «¿Cómo te ha ido?» is no longer here: it comes after each solved exercise (#237). */}
-            <div className="flex items-center gap-2 max-sm:hidden md:gap-4">
-              <BotonMano />
-            </div>
             <EscribeAlProfe quien={escribe.quien} aviso={escribe.aviso} />
             <BuscarEjercicio
               exercises={exercises.map(({ id, title, type }) => ({ id, title, type, solved: solvedIds.has(id) }))}
@@ -116,17 +115,16 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
           </div>
         </div>
         <div className="flex items-center gap-2 px-4 pb-2.5 sm:hidden">
-          <BotonMano texto />
           <SelectorIdioma className="ml-auto" />
         </div>
         {/* Brand signature: a thin line in Air's blues. */}
         <div aria-hidden className="h-0.5 bg-linear-to-r from-sky-700 via-sky-400 to-cyan-300" />
       </header>
-      <AvisoMano />
-      <InvitacionAlumnito />
+      {/* Raising the hand: a floating button of its own (#290). */}
+      <ManoFlotante />
       <AvisoPizarra />
 
-      <div className="mx-auto w-full max-w-7xl flex-1 px-4 py-4 sm:px-6 sm:py-6">
+      <div className="mx-auto w-full max-w-7xl flex-1 px-4 pt-4 pb-24 sm:px-6 sm:pt-6">
         {exercises.length === 0 ? (
           <section className={`${ISLA} p-8 text-center`}>
             <h2 className="text-lg font-bold">{t("alumno.vacio.titulo")}</h2>
