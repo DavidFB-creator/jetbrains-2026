@@ -74,6 +74,28 @@ export function PizarraProfesor({ initial }: { initial: { strokes: Stroke[]; sha
     guardador.cambiar({ strokes, shared }, before.shared !== shared);
   }, [strokes, shared, guardador]);
 
+  // Presence: while this page is open and the board is shared, say so every 20 s; on leaving,
+  // say it has closed. The students' notice only shows while both are true.
+  useEffect(() => {
+    if (!shared) return;
+    const decir = (presente: boolean) =>
+      fetch("/api/clase/pizarra", {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ presente }),
+        keepalive: true,
+      }).catch(() => {});
+    void decir(true);
+    const id = setInterval(() => void decir(true), 20_000);
+    const salir = () => void decir(false);
+    window.addEventListener("pagehide", salir);
+    return () => {
+      clearInterval(id);
+      window.removeEventListener("pagehide", salir);
+      salir();
+    };
+  }, [shared]);
+
   // Leaving the page (or the app): what is left goes now.
   useEffect(() => {
     const flush = () => guardador.vaciar();
