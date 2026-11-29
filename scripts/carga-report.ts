@@ -142,7 +142,7 @@ export function renderCargaReport(runs: readonly CargaRun[], meta: CargaMeta): s
     `- Modelo: \`${meta.model}\` · esfuerzo \`${meta.effort}\``,
     `- Servidor: \`next start\` (build de producción) en ${meta.url}, con su propia base de datos`,
     "",
-    "Generado con `npm run carga`. En cada ronda se crean N alumnos y, **todos a la vez**, cada uno manda un intento fallido de «Contar hasta 5» (`POST /api/intento`, que espera al Diagnosticador, con un límite de 8 s). Después, también a la vez, cada uno escribe al Tutor (`POST /api/tutor`). Las latencias son las que ve el navegador.",
+    "Generado con `npm run carga`. En cada ronda se crean N alumnos y, **todos a la vez**, cada uno manda un intento fallido de «Los escalones del tobogán» (`POST /api/intento`, que espera al Diagnosticador, con un límite de 8 s). Después, también a la vez, cada uno escribe al Tutor (`POST /api/tutor`). Las latencias son las que ve el navegador.",
     "",
     "## Resultados",
     "",

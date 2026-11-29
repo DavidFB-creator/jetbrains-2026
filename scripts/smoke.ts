@@ -13,7 +13,7 @@
  *           with a failed attempt, so by default it refuses: it would show up in the demo's map.
  *
  * It only uses the public API, and reads the expected exercises and the solution of
- * «Contar hasta 5» from lib/exercises/data, to check they never reach the student.
+ * «Los escalones del tobogán» from lib/exercises/data, to check they never reach the student.
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";

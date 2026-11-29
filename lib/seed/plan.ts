@@ -182,7 +182,7 @@ export function planClass(exercises: SeedExercise[], attempts: SeedAttempt[], op
 
 /**
  * The scripted student of the demo: their file shows the diagnosis changing when they talk to
- * the Tutor. First try, ambiguous: «Cuenta atrás» unchanged (it stops at 2). With the code alone
+ * the Tutor. First try, ambiguous: «El cohete de papel» unchanged (it stops at 2). With the code alone
  * the Diagnosticador said `off_by_one`; after the message, `range_includes_end` (3 of 3 runs, #86).
  * Then they solve it, so the demo groups do not change.
  */
