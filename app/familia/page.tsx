@@ -9,7 +9,6 @@ import { BotonSalirFamilia } from "@/components/familia/salir";
 import { ultimoDia } from "@/components/familia/tutorias";
 import { BARRA, FONDO, ISLA } from "@/components/ui/estilos";
 import { fuenteCodigo, fuenteTexto } from "@/components/ui/fuentes";
-import { LogoRadar } from "@/components/ui/iconos";
 import { BotonTema } from "@/components/ui/tema";
 import { ScriptTema } from "@/components/ui/tema-script";
 import { listarEntradas } from "@/lib/diario/servidor";
@@ -51,7 +50,6 @@ async function AreaFamilia() {
     <>
       <header className={BARRA}>
         <div className="mx-auto flex w-full max-w-3xl items-center gap-2 px-4 py-2.5 sm:gap-3 sm:px-6">
-          <LogoRadar className="size-7 shrink-0" />
           <p className="hidden text-sm font-semibold whitespace-nowrap text-zinc-300 sm:block">Radar de clase</p>
           <span aria-hidden className="hidden h-4 w-px bg-white/15 sm:block" />
           <p className="min-w-0 flex-1 truncate text-sm font-semibold">Familia de {nombre}</p>

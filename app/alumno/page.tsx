@@ -11,7 +11,6 @@ import { BotonAlumnito, InvitacionAlumnito, MiAlumnito } from "@/components/alum
 import { EsqueletoAlumno } from "@/components/alumno/esqueleto";
 import { BARRA, FOCO_SOBRE_BARRA, FONDO, ISLA } from "@/components/ui/estilos";
 import { fuenteCodigo, fuenteTexto } from "@/components/ui/fuentes";
-import { LogoRadar } from "@/components/ui/iconos";
 import { RadarIlustracion } from "@/components/ui/radar";
 import { ListaEjercicios } from "@/components/alumno/lista-ejercicios";
 import { BuscarEjercicio } from "@/components/alumno/buscar";
@@ -78,9 +77,7 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
         {/* One row on every screen. On phones the progress is in the folded exercise list instead. */}
         <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-2 px-4 py-2.5 sm:px-6 md:gap-8 md:py-3">
           <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
-            {/* On phones the alumnito takes the logo's place, so the greeting still fits. */}
-            <LogoRadar className="size-7 shrink-0 max-sm:hidden" />
-            {/* The name of the app only on very wide screens: the logo says it, and «Hola, …» needs the room (#221). */}
+            {/* The name of the app only on very wide screens: «Hola, …» needs the room (#221). No logo (#236). */}
             <p className="hidden text-sm font-semibold whitespace-nowrap text-zinc-300 2xl:block">Radar de clase</p>
             <span aria-hidden className="hidden h-4 w-px bg-white/15 2xl:block" />
             <BotonAlumnito />
