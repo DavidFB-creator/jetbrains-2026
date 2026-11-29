@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 import { BARRA, CODIGO, FOCO, FONDO } from "./estilos";
 import { fuenteCodigo, fuenteTexto } from "./fuentes";
 import { Kodee, type KodeePose } from "./kodee";
-import { RadarIlustracion } from "./radar";
 import { SelectorIdioma } from "./selector-idioma";
 import { NOMBRE_APP } from "@/lib/marca";
 
@@ -42,7 +41,7 @@ export function PaginaAviso({
         <div aria-hidden className="h-0.5 bg-linear-to-r from-sky-700 via-sky-400 to-cyan-300" />
       </header>
       <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center justify-center gap-5 px-6 py-16 text-center">
-        {kodee ? <Kodee pose={kodee} size="lg" /> : <RadarIlustracion blips={[]} className="size-36 sm:size-44" />}
+        {kodee ? <Kodee pose={kodee} size="lg" /> : <Kodee pose="saltando-2" size="lg" />}
         <p className={`${CODIGO} text-sm font-semibold tracking-wide text-sky-800`}>{codigo}</p>
         <h1 className="text-4xl font-bold tracking-tight text-balance">{titulo}</h1>
         <p className="max-w-xl text-lg text-zinc-700">{texto}</p>
