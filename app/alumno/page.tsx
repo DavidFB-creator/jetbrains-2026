@@ -134,7 +134,9 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
           </section>
         ) : (
           <div className="flex flex-col gap-3 sm:gap-4 md:flex-row">
-            <aside className="md:w-60 md:shrink-0">
+            {/* #301: in view while the student scrolls down the exercise, like the Tutor. On a phone it
+                stays folded on top, as before. Taller than the screen (projector), it scrolls inside. */}
+            <aside className="md:sticky md:top-4 md:max-h-[calc(100dvh-2rem)] md:w-60 md:shrink-0 md:self-start md:overflow-y-auto">
               <ListaEjercicios exercises={publicExercises} solvedIds={solvedIds} currentId={current?.id ?? null} t={t} />
             </aside>
             {/* The Tutor is a third column only when it fits; below that it goes under the exercise. */}
