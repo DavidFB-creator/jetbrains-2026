@@ -21,6 +21,21 @@ function Icono({ children, className = "size-5" }: { children: ReactNode; classN
 
 type Props = { className?: string };
 
+/** A message to the teacher: an envelope (from components/familia/iconos.tsx, #286). */
+export const IconoSobre = ({ className }: Props) => (
+  <Icono className={className}>
+    <rect x="3" y="5" width="18" height="14" rx="2" />
+    <path d="M3.5 6.5L12 13l8.5-6.5" />
+  </Icono>
+);
+
+/** Close: a cross. */
+export const IconoCerrar = ({ className }: Props) => (
+  <Icono className={className}>
+    <path d="M6 6l12 12M18 6L6 18" />
+  </Icono>
+);
+
 /** Fix: a pencil. */
 export const IconoArreglar = ({ className }: Props) => (
   <Icono className={className}>

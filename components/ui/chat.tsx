@@ -16,9 +16,33 @@ export type Burbuja = {
   /** Who it is, for screen readers: «Tú», «El profe». */
   quien: string;
   text: string;
-  /** Under the bubble, small: «12 dic, 16:20 · Leído». */
+  /** Under the bubble, small: «12 dic, 16:20». */
   pie?: ReactNode;
+  /**
+   * Only on mine (#286): sent (one grey tick) or read (two blue ticks), like WhatsApp. `texto`
+   * is what a screen reader says instead of the ticks: «Enviat», «Llegit».
+   */
+  estado?: { leido: boolean; texto: string };
 };
+
+/** One tick (sent) or two (read), drawn here: 16×11 px, the colour from the text. */
+function Ticks({ leido, texto }: { leido: boolean; texto: string }) {
+  return (
+    <span className={`inline-flex items-center ${leido ? "text-sky-600" : "text-zinc-500"}`}>
+      <svg aria-hidden viewBox="0 0 16 11" className="h-[11px] w-4" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round">
+        {leido ? (
+          <>
+            <path d="M1 5.8l3 3L10.5 1.5" />
+            <path d="M6.5 8.3l.5.5L13.5 1.5" />
+          </>
+        ) : (
+          <path d="M3.5 5.8l3 3L13 1.5" />
+        )}
+      </svg>
+      <span className="sr-only">{texto}</span>
+    </span>
+  );
+}
 
 /**
  * The conversation, oldest first. `role="log"` with `aria-live="polite"`: new bubbles are read
@@ -69,7 +93,12 @@ export function ChatLog({ burbujas, vacio, className = "" }: { burbujas: readonl
             <span className="sr-only">{b.quien}: </span>
             {b.text}
           </p>
-          {b.pie && <p className="px-1 text-xs text-zinc-600">{b.pie}</p>}
+          {(b.pie || b.estado) && (
+            <p className="flex items-center gap-1 px-1 text-xs text-zinc-600">
+              {b.pie}
+              {b.estado && <Ticks {...b.estado} />}
+            </p>
+          )}
         </div>
       ))}
     </div>

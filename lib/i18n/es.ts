@@ -459,7 +459,7 @@ export const es: Diccionario = {
     },
     barra: "Familia de {nombre}",
     hola: "Hola, familia de {nombre}",
-    ultimoDia: "El último día que {nombre} trabajó en clase fue {dia}.",
+    ultimoDia: "{nombre} trabajó en clase por última vez {dia}.",
     sinEmpezar: "{nombre} todavía no ha empezado a trabajar en clase.",
     secciones: {
       diario: "Diario de clase",
@@ -468,8 +468,7 @@ export const es: Diccionario = {
       escribir: "Escribir al profe",
     },
     quien: "la familia de {nombre}",
-    soloSuyo: "Aquí solo aparece lo de {nombre}: nunca se compara con el resto de la clase.",
-    entendidoVacio: "Todavía no ha resuelto ningún ejercicio. Aquí irá apareciendo lo que vaya entendiendo.",
+    entendidoVacio: "Todavía no ha resuelto ningún ejercicio. Aquí irá saliendo lo que vaya entendiendo.",
     enEjercicio: "En «{titulo}»",
     entreComillas: "«{titulo}»",
     trabajandoVacio: "Ahora mismo no tiene nada a medias.",
@@ -481,7 +480,7 @@ export const es: Diccionario = {
     },
     tutorias: {
       tramo: "{dia} de {inicio} a {fin}",
-      abierto: "Ahora está atendiendo",
+      abierto: "Ahora atiende mensajes",
       sinHorario: "El profe todavía no ha puesto horario de tutorías",
       proxima: "Próxima tutoría: {cuando}",
     },
@@ -507,14 +506,13 @@ export const es: Diccionario = {
     },
     chat: {
       hayQueEntrar: "Hace falta volver a entrar para escribir al profe.",
-      noCarga: "No se ha podido cargar. Lo vuelvo a intentar…",
+      noCarga: "No se ha podido cargar. Reintentando…",
       leido: "Leído",
-      sinLeer: "Sin leer",
       elProfe: "El profe",
       nueva: "Nueva",
       horario: "Horario de tutorías: {tramos}.",
       etiqueta: "Mensaje para el profe",
-      enviado: "¡Enviado! Lo leerá en su horario.",
+      enviado: "¡Enviado! El profe lo leerá en su horario de tutorías.",
       cerrado: "Ahora no se pueden mandar mensajes: el profe los atiende en su horario de tutorías.",
       alumno: {
         yo: "Tú",
@@ -538,6 +536,7 @@ export const es: Diccionario = {
         noEnviado: "No se ha podido enviar. Probad otra vez.",
         sinConexion: "No se ha podido conectar con el servidor. Probad otra vez.",
       },
+      estadoEnviado: "Enviado",
     },
     api: {
       escribeNombre: "Escribid el nombre de vuestro hijo o hija.",
