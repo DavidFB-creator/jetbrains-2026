@@ -17,7 +17,8 @@ describe("Kodee escribe mientras el alumno escribe en el Tutor (#323)", () => {
 
   it("es decorativo: no se lee ni se anuncia nada", () => {
     for (const escribiendo of [false, true]) {
-      const html = renderToStaticMarkup(<KodeeEscribe escribiendo={escribiendo} />);
+      // React 19 puts a <link rel="preload"> for the image first: the component starts after it.
+      const html = renderToStaticMarkup(<KodeeEscribe escribiendo={escribiendo} />).replace(/^(<link[^>]*>)+/, "");
       expect(html.startsWith('<span aria-hidden="true"')).toBe(true);
       expect(html).not.toMatch(/aria-live|role=/);
     }
