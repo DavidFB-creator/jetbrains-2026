@@ -41,6 +41,7 @@ import {
   seedSummary,
   type DbPlan,
 } from "./demo-report";
+import { liveClassSummary, prepareLiveClass } from "./demo-clase-viva";
 import { familiesSummary, prepareFamilies } from "./demo-familias";
 import { generateCode } from "../lib/profesor/acceso";
 import { portBusy } from "./demo-puerto";
@@ -314,6 +315,18 @@ async function main() {
       seedOk = false;
       console.log(`  ❌ ${(error as Error).message}`);
       console.log("  La demo sigue sin la parte de familias: mira «Plan B» en docs/demo.md.");
+    }
+
+    // #223: what the new teacher's tools show (only in the demo, like the families).
+    step("Ánimo, manos y diario (#218, #219, #216)");
+    try {
+      const { lines, ok } = liveClassSummary(await prepareLiveClass(base, profesorHeaders(process.env.PROFESOR_CODIGO ?? null)));
+      for (const line of lines) console.log(`  ${line}`);
+      if (!ok) seedOk = false;
+    } catch (error) {
+      seedOk = false;
+      console.log(`  ❌ ${(error as Error).message}`);
+      console.log("  La demo sigue sin ánimo, mano o diario: mira «Plan B» en docs/demo.md.");
     }
   } else {
     step("Alumnos (/api/clase/mapa)");
