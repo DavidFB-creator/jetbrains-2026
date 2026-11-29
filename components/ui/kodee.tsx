@@ -1,8 +1,9 @@
 // Kodee, the Kotlin mascot (#197), from the official files of JetBrains (kotlin_mascot_2.zip,
 // https://kotlinlang.org/docs/kotlin-brand-assets.html#kotlin-mascot), copied to public/kodee/
 // unchanged: no redrawing, no recoloring, no cropping (the PNGs as lossless WebP, with the same
-// pixels). It only keeps someone company: no points,
-// badges or comparisons. Decorative: the text next to it already says what is going on.
+// pixels). Two exceptions, below: «Drawing» and the home page's cards, reframed. It only keeps
+// someone company: no points, badges or comparisons. Decorative: the text next to it already says
+// what is going on.
 
 /** Each pose and its official file. `quieto`: a still image for «reduce motion» (the animated GIFs). */
 const POSES = {
@@ -31,6 +32,13 @@ const POSES = {
   // Mascot Returns»: cropped and without the black background, colours untouched (see the README).
   // 276 × 258 px, bigger than any size here, so it is never shown enlarged.
   dibujando: { src: "/kodee/dibujando.webp" },
+  // The three role cards of the home page (#243): Jumping, Greeting and Sharing, the 800 × 800 SVGs
+  // of the zip (Digital/SVG), drawn at the same scale. Only the viewBox changes: the same 704-unit
+  // square for the three, centred on each figure and with their feet on the same line, so they look
+  // the same size and sit the same way in their cards. The drawing is untouched.
+  "tarjeta-alumno": { src: "/kodee/tarjeta-alumno.svg" }, // Jumping
+  "tarjeta-profe": { src: "/kodee/tarjeta-profe.svg" }, // Greeting
+  "tarjeta-familia": { src: "/kodee/tarjeta-familia.svg" }, // Sharing
 } as const satisfies Record<string, { src: string; quieto?: string }>;
 
 export type KodeePose = keyof typeof POSES;
