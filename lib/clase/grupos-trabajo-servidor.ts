@@ -7,6 +7,7 @@ import { getClassMap, loadGroupData } from "./datos";
 import { activeDiagnoses } from "./grupos";
 import { buildWorkGroups, type WorkGroup } from "./grupos-trabajo";
 import { idiomaContenido } from "@/lib/i18n/servidor";
+import { tDe } from "@/lib/i18n/traducir";
 
 export type WorkGroupWithLooks = Omit<WorkGroup, "members"> & {
   members: { id: string; name: string; appearance: Apariencia }[];
@@ -34,6 +35,7 @@ export async function getWorkGroups(seed: number): Promise<WorkGroupWithLooks[]>
     solved,
     misconceptions,
     seed,
+    t: tDe(idioma),
   });
   return groups.map((g) => ({
     ...g,

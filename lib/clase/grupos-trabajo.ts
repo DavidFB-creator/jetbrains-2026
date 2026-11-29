@@ -4,6 +4,10 @@
 // members are listed by name, and only the teacher's note says who has solved it.
 import type { Misconception, MisconceptionId } from "@/lib/types";
 import { GROUP_MIN_CONFIDENCE, type GroupDiagnosis } from "./grupos";
+import { tDe } from "@/lib/i18n/traducir";
+import type { T } from "@/lib/i18n/tipos";
+
+const ES = tDe("es");
 
 export const WORK_GROUP_MIN = 2;
 export const WORK_GROUP_MAX = 4;
@@ -45,10 +49,10 @@ function shuffle<T>(items: readonly T[], random: () => number): T[] {
 
 const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name, "es", { numeric: true });
 
-/** «Ana», «Ana y Bea», «Ana, Bea y Carlos». */
-export function listNames(names: readonly string[]): string {
+/** «Ana», «Ana y Bea», «Ana, Bea y Carlos» (in the chosen language, #273; Spanish by default). */
+export function listNames(names: readonly string[], t: T = ES): string {
   if (names.length <= 1) return names.join("");
-  return `${names.slice(0, -1).join(", ")} y ${names[names.length - 1]}`;
+  return t("profesor.trabajo.y", { a: names.slice(0, -1).join(", "), b: names[names.length - 1] });
 }
 
 /**
@@ -83,6 +87,8 @@ export function buildWorkGroups(input: {
   solved: ReadonlySet<string>;
   misconceptions: readonly Misconception[];
   seed: number;
+  /** The teacher's language for the notes (#273); Spanish by default. */
+  t?: T;
 }): WorkGroup[] {
   const random = seededRandom(input.seed);
   const byId = new Map(input.students.map((s) => [s.id, s]));
@@ -148,7 +154,7 @@ export function buildWorkGroups(input: {
   }
   if (rest.length === 1) placeAlone(rest[0], drafts);
 
-  return drafts.map(toGroup);
+  return drafts.map((d) => toGroup(d, input.t ?? ES));
 }
 
 /** The only one left: into the smallest group with room, or a pair with a classmate of a full group. */
@@ -166,14 +172,16 @@ function placeAlone(alone: WorkGroupMember, drafts: Draft[]) {
   drafts.push({ helper: null, stuck: [], others: [moved, alone], exercise: null, error: null });
 }
 
-function toGroup(d: Draft): WorkGroup {
+function toGroup(d: Draft, t: T): WorkGroup {
   const members = [...(d.helper ? [d.helper] : []), ...d.stuck, ...d.others].sort(byName);
   if (!d.helper || d.stuck.length === 0) return { members, exercise: d.exercise, note: null };
-  const stuckNames = listNames(d.stuck.map((m) => m.name).sort((a, b) => a.localeCompare(b, "es")));
-  const verb = d.stuck.length === 1 ? "tiene" : "tienen";
-  const error = d.error ? ` este error: «${d.error}»` : " un error en este ejercicio";
-  const extra = d.others.length > 0 ? ` También va ${listNames(d.others.map((m) => m.name))}.` : "";
-  return { members, exercise: d.exercise, note: `${d.helper.name} ya lo ha resuelto. ${stuckNames} ${verb}${error}.${extra}` };
+  const atascados = listNames(d.stuck.map((m) => m.name).sort((a, b) => a.localeCompare(b, "es")), t);
+  const uno = d.stuck.length === 1;
+  const tiene = d.error
+    ? t(uno ? "profesor.trabajo.tieneError" : "profesor.trabajo.tienenError", { atascados, error: d.error })
+    : t(uno ? "profesor.trabajo.tieneFallo" : "profesor.trabajo.tienenFallo", { atascados });
+  const extra = d.others.length > 0 ? ` ${t("profesor.trabajo.tambien", { nombres: listNames(d.others.map((m) => m.name), t) })}` : "";
+  return { members, exercise: d.exercise, note: `${t("profesor.trabajo.yaResuelto", { ayudante: d.helper.name })} ${tiene}${extra}` };
 }
 
 /** What can be projected: names (or aliases) and the exercise. Never the note. */
@@ -189,8 +197,8 @@ export function projectableGroups(
 }
 
 /** «Grupo 1: Ana, Bea y Carlos · Contar hasta 5», one line per group. What «Copiar» copies: never the note. */
-export function workGroupsText(groups: readonly { members: { name: string }[]; exercise: { title: string } | null }[]): string {
+export function workGroupsText(groups: readonly { members: { name: string }[]; exercise: { title: string } | null }[], t: T = ES): string {
   return groups
-    .map((g, i) => `Grupo ${i + 1}: ${listNames(g.members.map((m) => m.name))}${g.exercise ? ` · ${g.exercise.title}` : ""}`)
+    .map((g, i) => `${t("profesor.trabajo.lineaCopia", { n: i + 1, nombres: listNames(g.members.map((m) => m.name), t) })}${g.exercise ? ` · ${g.exercise.title}` : ""}`)
     .join("\n");
 }
