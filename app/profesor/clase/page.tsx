@@ -44,6 +44,7 @@ export default async function ClasePage() {
             </ol>
           </nav>
           <SelectorIdioma className="ml-auto" />
+          <BotonSalir />
         </div>
         <div aria-hidden className="h-0.5 bg-linear-to-r from-sky-700 via-sky-400 to-cyan-300" />
       </header>
@@ -53,7 +54,6 @@ export default async function ClasePage() {
         <div className="flex flex-wrap items-end justify-between gap-6">
           <h1 className="text-4xl font-bold tracking-tight">{t("profesor.paginas.clase")}</h1>
           <div className="flex flex-wrap items-center gap-3">
-            <BotonSalir />
           </div>
         </div>
         <VistaClase />

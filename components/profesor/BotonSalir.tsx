@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { BOTON_SECUNDARIO } from "@/components/ui/estilos";
+import { FOCO } from "@/components/ui/estilos";
 import { useT } from "@/lib/i18n/cliente";
 import { Boton } from "./Boton";
 
@@ -36,13 +36,13 @@ export function BotonSalir() {
         type="button"
         inactive={busy}
         onClick={salir}
-        // Like the other header buttons (#173, #241): compact and grey.
-        className={`${BOTON_SECUNDARIO} px-3 py-1.5 text-base aria-disabled:cursor-not-allowed aria-disabled:opacity-50`}
+        // Quiet, in the top bar next to the language switch.
+        className={`rounded-md px-2 py-1 text-sm font-medium text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 ${FOCO}`}
       >
         {busy ? t("profesor.comun.saliendo") : t("profesor.comun.salir")}
       </Boton>
       {error && (
-        <span role="alert" className="text-base text-red-800">
+        <span role="alert" className="text-sm text-red-800">
           {t("profesor.comun.salirFallo")}
         </span>
       )}
