@@ -9,6 +9,7 @@ import { NOMBRE_APP } from "../marca";
 export const ca = {
   // ── comun: el que comparteixen totes les pantalles ───────────────────────────────────────────
   comun: {
+    diarioDemo: "Avui hem vist que `range(5)` compta 5 nombres començant pel 0: del 0 al 4, i el 5 no hi entra.",
     app: NOMBRE_APP,
     descripcion: "El docent veu els errors de tota la classe i l'alumne aprèn sense que li donin la solució.",
     volverInicio: "Torna a l'inici",
@@ -157,6 +158,7 @@ export const ca = {
       },
     },
     python: {
+      archivo: "programa.py",
       preparando: "S'està preparant Python…",
       noDisponible: "Python no disponible",
       soloLectura: "Només lectura",

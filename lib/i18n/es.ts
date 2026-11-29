@@ -7,6 +7,7 @@ import { NOMBRE_APP } from "../marca";
 export const es: Diccionario = {
   // ── comun ────────────────────────────────────────────────────────────────────────────────────
   comun: {
+    diarioDemo: "Hoy hemos visto que `range(5)` cuenta 5 números empezando en 0: del 0 al 4, y el 5 no entra.",
     app: NOMBRE_APP,
     descripcion: "El docente ve los errores de toda la clase y el alumno aprende sin que le den la solución.",
     volverInicio: "Volver al inicio",
@@ -155,6 +156,7 @@ export const es: Diccionario = {
       },
     },
     python: {
+      archivo: "programa.py",
       preparando: "Preparando Python…",
       noDisponible: "Python no disponible",
       soloLectura: "Solo lectura",
