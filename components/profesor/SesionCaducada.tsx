@@ -1,6 +1,7 @@
 "use client";
 
 import { Kodee } from "@/components/ui/kodee";
+import { useT } from "@/lib/i18n/cliente";
 import { loginUrl, useSessionExpired } from "./sesion";
 
 /**
@@ -9,6 +10,7 @@ import { loginUrl, useSessionExpired } from "./sesion";
  * role="alert": read out as soon as it appears. The data on screen stays as it was.
  */
 export function SesionCaducada() {
+  const t = useT();
   const expired = useSessionExpired();
   if (!expired) return null;
   return (
@@ -18,13 +20,13 @@ export function SesionCaducada() {
     >
       <Kodee pose="triste-2" size="sm" />
       <p className="flex-1 text-lg font-semibold">
-        La sesión de profesor ha caducado: vuelve a entrar. Lo que ves no se está actualizando.
+        {t("profesor.comun.sesionCaducada")}
       </p>
       <a
         href={loginUrl()}
         className="rounded-md bg-amber-900 px-4 py-2 text-lg font-semibold text-white hover:bg-amber-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-900 focus-visible:ring-offset-2"
       >
-        Volver a entrar
+        {t("profesor.comun.volverEntrar")}
       </a>
     </div>
   );

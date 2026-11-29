@@ -541,9 +541,67 @@ export const es: Diccionario = {
     },
   },
 
-  // ── profesor (#273, Alvaro) ──────────────────────────────────────────────────────────────────
-  profesor: {},
+  // ── profesor (#273) ──────── ──────────────────────────────────────────────────────────────────
+  profesor: {
+    comun: {
+      profesor: "Profesor",
+      pizarra: "Pizarra",
+      tutorias: "Tutorías",
+      resumen: "Resumen",
+      salir: "Salir",
+      saliendo: "Saliendo…",
+      salirFallo: "No se ha podido salir. Prueba otra vez.",
+      queEsEsto: "Qué es esto",
+      proyector: "Modo proyector",
+      proyectorOculto: "Modo proyector: nombres ocultos",
+      sesionCaducada: "La sesión de profesor ha caducado: vuelve a entrar. Lo que ves no se está actualizando.",
+      volverEntrar: "Volver a entrar",
+      qr: "Código QR de {url}",
+      imprimir: "Imprimir o guardar como PDF",
+      alumnosEnClaseUno: "{n} alumno en clase",
+      alumnosEnClase: "{n} alumnos en clase",
+      migas: "Ruta",
+      sinLeerUno: " mensaje sin leer",
+      sinLeer: " mensajes sin leer",
+    },
+    secciones: {
+      temporizador: "Temporizador",
+      manos: "Manos levantadas",
+      atascados: "Atascados sin pedir ayuda",
+      apoyo: "Necesitan apoyo",
+      mapa: "Alumno por ejercicio",
+      animo: "¿Cómo os ha ido?",
+      grupos: "Errores repetidos",
+      gruposTrabajo: "Grupos de trabajo",
+      manana: "Para mañana",
+    },
+    panel: {
+      meta: "Profesor",
+      titulo: "Mapa de la clase",
+      resumen: "Resumen de la clase",
+      saltar: "Saltar a una sección",
+      irA: "Ir a «{seccion}»",
+      cargandoManana: "Cargando «Para mañana»…",
+    },
+    entrar: {
+      meta: "Entrar como profesor",
+      titulo: "Panel del profesor",
+      texto: "El mapa de la clase, los errores repetidos y las fichas solo los ve el profesor.",
+      volverPortada: "← Volver a la portada",
+      codigo: "Código de profesor",
+      ayuda: "Lo escribe {comando} al arrancar, junto a la dirección del panel. También puede estar en {variable}, en {fichero}.",
+      vacio: "Escribe el código de profesor.",
+      fallo: "No se ha podido entrar. Prueba otra vez.",
+      sinConexion: "No se ha podido conectar con el servidor. Prueba otra vez.",
+      boton: "Entrar",
+      entrando: "Entrando…",
+      despues: "Después irás {destino}.",
+      destinoPanel: "al panel de la clase",
+      destinoResumen: "al resumen de la clase",
+      destinoOtro: "a {ruta}",
+    },
+  }, // fin de profesor
 
-  // ── ejercicios (#273, Alvaro) ────────────────────────────────────────────────────────────────
+  // ── ejercicios (#273) ────── ────────────────────────────────────────────────────────────────
   ejercicios: {},
 };

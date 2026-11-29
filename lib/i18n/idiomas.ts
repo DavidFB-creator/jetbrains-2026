@@ -24,3 +24,6 @@ export const LANG_HTML: Record<Idioma, string> = { ca: "ca", es: "es", en: "en-G
 
 /** Each language's name in that language, for the selector (the same in every dictionary). */
 export const NOMBRE_IDIOMA: Record<Idioma, string> = { ca: "Català", es: "Castellano", en: "English" };
+
+/** For dates and numbers (Intl): «dissabte, 29 de novembre», «sábado, 29 de noviembre», «Saturday 29 November». */
+export const LOCALE: Record<Idioma, string> = { ca: "ca-ES", es: "es-ES", en: "en-GB" };

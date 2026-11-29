@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { tDe } from "@/lib/i18n/traducir";
 import { describePath, nextPath } from "./formulario";
 
 describe("nextPath", () => {
@@ -31,9 +32,12 @@ describe("nextPath", () => {
 
 describe("describePath", () => {
   it("dice en palabras adónde irá el profesor", () => {
-    expect(describePath("/profesor")).toBe("al panel de la clase");
-    expect(describePath("/profesor?proyector=1")).toBe("al panel de la clase");
-    expect(describePath("/profesor/resumen")).toBe("al resumen de la clase");
-    expect(describePath("/profesor/otra")).toBe("a /profesor/otra");
+    const es = tDe("es");
+    expect(describePath("/profesor", es)).toBe("al panel de la clase");
+    expect(describePath("/profesor?proyector=1", es)).toBe("al panel de la clase");
+    expect(describePath("/profesor/resumen", es)).toBe("al resumen de la clase");
+    expect(describePath("/profesor/otra", es)).toBe("a /profesor/otra");
+    expect(describePath("/profesor", tDe("ca"))).toBe("al tauler de la classe");
+    expect(describePath("/profesor/resumen", tDe("en"))).toBe("to the class summary");
   });
 });

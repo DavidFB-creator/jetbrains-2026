@@ -541,9 +541,67 @@ export const en: Diccionario = {
     },
   },
 
-  // ── profesor (#273, Alvaro) ──────────────────────────────────────────────────────────────────
-  profesor: {},
+  // ── profesor (#273) ──────── ──────────────────────────────────────────────────────────────────
+  profesor: {
+    comun: {
+      profesor: "Teacher",
+      pizarra: "Whiteboard",
+      tutorias: "Office hours",
+      resumen: "Summary",
+      salir: "Sign out",
+      saliendo: "Signing out…",
+      salirFallo: "Couldn't sign out. Please try again.",
+      queEsEsto: "What's this?",
+      proyector: "Projector mode",
+      proyectorOculto: "Projector mode: names hidden",
+      sesionCaducada: "Your teacher session has expired: sign in again. What you see isn't being updated.",
+      volverEntrar: "Sign in again",
+      qr: "QR code for {url}",
+      imprimir: "Print or save as PDF",
+      alumnosEnClaseUno: "{n} student in class",
+      alumnosEnClase: "{n} students in class",
+      migas: "Breadcrumbs",
+      sinLeerUno: " unread message",
+      sinLeer: " unread messages",
+    },
+    secciones: {
+      temporizador: "Timer",
+      manos: "Raised hands",
+      atascados: "Stuck without asking for help",
+      apoyo: "Need support",
+      mapa: "Student by exercise",
+      animo: "How did it go?",
+      grupos: "Repeated mistakes",
+      gruposTrabajo: "Work groups",
+      manana: "For tomorrow",
+    },
+    panel: {
+      meta: "Teacher",
+      titulo: "Class map",
+      resumen: "Class summary",
+      saltar: "Skip to a section",
+      irA: "Go to “{seccion}”",
+      cargandoManana: "Loading “For tomorrow”…",
+    },
+    entrar: {
+      meta: "Sign in as the teacher",
+      titulo: "Teacher's panel",
+      texto: "Only the teacher sees the class map, the repeated mistakes and the student files.",
+      volverPortada: "← Back to the home page",
+      codigo: "Teacher code",
+      ayuda: "{comando} prints it when it starts, next to the panel's address. It can also be in {variable}, in {fichero}.",
+      vacio: "Type the teacher code.",
+      fallo: "Couldn't sign in. Please try again.",
+      sinConexion: "Couldn't reach the server. Please try again.",
+      boton: "Sign in",
+      entrando: "Signing in…",
+      despues: "Then you'll go {destino}.",
+      destinoPanel: "to the class panel",
+      destinoResumen: "to the class summary",
+      destinoOtro: "to {ruta}",
+    },
+  }, // fin de profesor
 
-  // ── ejercicios (#273, Alvaro) ────────────────────────────────────────────────────────────────
+  // ── ejercicios (#273) ────── ────────────────────────────────────────────────────────────────
   ejercicios: {},
 };

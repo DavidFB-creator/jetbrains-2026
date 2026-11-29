@@ -542,9 +542,67 @@ export const ca = {
     },
   },
 
-  // ── profesor (#273, Alvaro) ──────────────────────────────────────────────────────────────────
-  profesor: {},
+  // ── profesor (#273) ──────── ──────────────────────────────────────────────────────────────────
+  profesor: {
+    comun: {
+      profesor: "Docent",
+      pizarra: "Pissarra",
+      tutorias: "Tutories",
+      resumen: "Resum",
+      salir: "Surt",
+      saliendo: "S'està sortint…",
+      salirFallo: "No s'ha pogut sortir. Torna-ho a provar.",
+      queEsEsto: "Què és això?",
+      proyector: "Mode projector",
+      proyectorOculto: "Mode projector: noms amagats",
+      sesionCaducada: "La sessió de docent ha caducat: torna a entrar. El que veus no s'està actualitzant.",
+      volverEntrar: "Torna a entrar",
+      qr: "Codi QR de {url}",
+      imprimir: "Imprimeix o desa com a PDF",
+      alumnosEnClaseUno: "{n} alumne a classe",
+      alumnosEnClase: "{n} alumnes a classe",
+      migas: "Ruta",
+      sinLeerUno: " missatge sense llegir",
+      sinLeer: " missatges sense llegir",
+    },
+    secciones: {
+      temporizador: "Temporitzador",
+      manos: "Mans aixecades",
+      atascados: "Encallats sense demanar ajuda",
+      apoyo: "Necessiten suport",
+      mapa: "Alumne per exercici",
+      animo: "Com us ha anat?",
+      grupos: "Errors repetits",
+      gruposTrabajo: "Grups de treball",
+      manana: "Per a demà",
+    },
+    panel: {
+      meta: "Docent",
+      titulo: "Mapa de la classe",
+      resumen: "Resum de la classe",
+      saltar: "Salta a una secció",
+      irA: "Vés a «{seccion}»",
+      cargandoManana: "S'està carregant «Per a demà»…",
+    },
+    entrar: {
+      meta: "Entra com a docent",
+      titulo: "Tauler del docent",
+      texto: "El mapa de la classe, els errors repetits i les fitxes només els veu el docent.",
+      volverPortada: "← Torna a la portada",
+      codigo: "Codi del docent",
+      ayuda: "L'escriu {comando} en arrencar, al costat de l'adreça del tauler. També pot ser a {variable}, a {fichero}.",
+      vacio: "Escriu el codi del docent.",
+      fallo: "No s'ha pogut entrar. Torna-ho a provar.",
+      sinConexion: "No s'ha pogut connectar amb el servidor. Torna-ho a provar.",
+      boton: "Entra",
+      entrando: "S'està entrant…",
+      despues: "Després aniràs {destino}.",
+      destinoPanel: "al tauler de la classe",
+      destinoResumen: "al resum de la classe",
+      destinoOtro: "a {ruta}",
+    },
+  }, // fin de profesor
 
-  // ── ejercicios (#273, Alvaro) ────────────────────────────────────────────────────────────────
+  // ── ejercicios (#273) ────── ────────────────────────────────────────────────────────────────
   ejercicios: {},
 } as const;

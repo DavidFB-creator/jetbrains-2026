@@ -4,6 +4,9 @@ import { useSearchParams } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import { Boton } from "@/components/profesor/Boton";
 import { Kodee } from "@/components/ui/kodee";
+import { useT } from "@/lib/i18n/cliente";
+import { piezas } from "@/lib/i18n/piezas";
+import type { T } from "@/lib/i18n/tipos";
 
 /** A made-up origin to resolve against: only "is it still this origin?" matters. */
 const HERE = "http://radar.invalid";
@@ -28,11 +31,11 @@ export function nextPath(next: string | null): string {
 }
 
 /** Where the teacher goes after entering, in words («al resumen de la clase»). */
-export function describePath(path: string): string {
+export function describePath(path: string, t: T): string {
   const pathname = path.split(/[?#]/)[0];
-  if (pathname === "/profesor" || pathname === "/profesor/") return "al panel de la clase";
-  if (pathname === "/profesor/resumen") return "al resumen de la clase";
-  return `a ${path}`;
+  if (pathname === "/profesor" || pathname === "/profesor/") return t("profesor.entrar.destinoPanel");
+  if (pathname === "/profesor/resumen") return t("profesor.entrar.destinoResumen");
+  return t("profesor.entrar.destinoOtro", { ruta: path });
 }
 
 const ERROR_ID = "codigo-error";
@@ -40,10 +43,11 @@ const HINT_ID = "codigo-ayuda";
 
 /**
  * «Código de profesor» (#159, polished in #161). Big enough to be projected. A wrong code
- * or too many attempts give a message in Spanish, read out (role="alert"), and the focus
+ * or too many attempts give a message in the chosen language, read out (role="alert"), and the focus
  * goes back to the field with its text selected, ready to type again.
  */
 export function FormularioEntrar() {
+  const t = useT();
   const next = nextPath(useSearchParams().get("siguiente"));
   const [codigo, setCodigo] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -61,7 +65,7 @@ export function FormularioEntrar() {
   async function entrar(event: FormEvent) {
     event.preventDefault();
     if (!codigo.trim()) {
-      fail("Escribe el código de profesor.");
+      fail(t("profesor.entrar.vacio"));
       return;
     }
     setEnviando(true);
@@ -80,9 +84,9 @@ export function FormularioEntrar() {
       }
       const body = (await res.json().catch(() => null)) as { error?: string } | null;
       setBloqueado(res.status === 429);
-      fail(body?.error ?? "No se ha podido entrar. Prueba otra vez.");
+      fail(body?.error ?? t("profesor.entrar.fallo"));
     } catch {
-      fail("No se ha podido conectar con el servidor. Prueba otra vez.");
+      fail(t("profesor.entrar.sinConexion"));
     }
     setEnviando(false);
   }
@@ -90,7 +94,7 @@ export function FormularioEntrar() {
   return (
     <form onSubmit={entrar} noValidate className="flex w-full flex-col gap-4">
       <label htmlFor="codigo" className="text-2xl font-semibold">
-        Código de profesor
+        {t("profesor.entrar.codigo")}
       </label>
       <input
         ref={inputRef}
@@ -108,9 +112,11 @@ export function FormularioEntrar() {
         className="w-full rounded-lg bg-white px-4 py-3 text-center font-(family-name:--font-codigo) text-4xl font-bold tracking-[0.3em] text-zinc-950 ring-2 ring-zinc-400 focus:outline-none focus:ring-4 focus:ring-sky-700 aria-invalid:ring-red-700"
       />
       <p id={HINT_ID} className="text-lg text-zinc-700">
-        Lo escribe <code className="font-(family-name:--font-codigo)">npm run demo:preparar</code> al arrancar, junto a la dirección del
-        panel. También puede estar en <code className="font-(family-name:--font-codigo)">PROFESOR_CODIGO</code>, en{" "}
-        <code className="font-(family-name:--font-codigo)">.env.local</code>.
+        {piezas(t("profesor.entrar.ayuda"), {
+          comando: <code className="font-(family-name:--font-codigo)">npm run demo:preparar</code>,
+          variable: <code className="font-(family-name:--font-codigo)">PROFESOR_CODIGO</code>,
+          fichero: <code className="font-(family-name:--font-codigo)">.env.local</code>,
+        })}
       </p>
       {error && bloqueado && <Kodee pose="enfadado" size="sm" className="self-center" />}
       {error && (
@@ -123,10 +129,10 @@ export function FormularioEntrar() {
         inactive={enviando}
         className="rounded-lg bg-sky-800 px-6 py-3 text-2xl font-semibold text-white hover:bg-sky-900 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-700 focus-visible:ring-offset-2 aria-disabled:cursor-not-allowed aria-disabled:opacity-60"
       >
-        {enviando ? "Entrando…" : "Entrar"}
+        {enviando ? t("profesor.entrar.entrando") : t("profesor.entrar.boton")}
       </Boton>
       <p className="text-lg text-zinc-700">
-        Después irás <span className="font-semibold text-zinc-950">{describePath(next)}</span>.
+        {piezas(t("profesor.entrar.despues"), { destino: <span className="font-semibold text-zinc-950">{describePath(next, t)}</span> })}
       </p>
     </form>
   );
