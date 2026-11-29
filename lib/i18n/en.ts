@@ -787,7 +787,7 @@ export const en: Diccionario = {
       hechos: "{n} groups made.",
       copiada: "List copied.",
       noCopiar: "Couldn't copy: the browser doesn't allow it.",
-      ayuda: "Groups of 2 to 4 that put someone who has already solved an exercise with classmates stuck on that same mistake. Everyone else is placed at random.",
+      ayuda: "Groups of the size you choose, putting someone who has already solved an exercise with classmates stuck on that same mistake. Everyone else is placed at random, and if the numbers don't divide exactly, the last group is whoever is left.",
       tamano: "Pupils per group",
       rehacer: "Redo",
       hacer: "Make work groups",

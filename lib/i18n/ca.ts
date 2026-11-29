@@ -789,7 +789,7 @@ export const ca = {
       hechos: "{n} grups fets.",
       copiada: "Llista copiada.",
       noCopiar: "No s'ha pogut copiar: el navegador no ho permet.",
-      ayuda: "Grups de 2 a 4 que ajunten qui ja ha resolt un exercici amb companys encallats en aquest mateix error. La resta es reparteix a l'atzar.",
+      ayuda: "Grups de la mida que triïs, que ajunten qui ja ha resolt un exercici amb companys encallats en aquest mateix error. La resta es reparteix a l'atzar i, si no surt exacte, l'últim grup és el dels que sobren.",
       tamano: "Alumnes per grup",
       rehacer: "Refés",
       hacer: "Fes grups de treball",
