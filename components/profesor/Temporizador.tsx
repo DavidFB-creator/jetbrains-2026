@@ -43,6 +43,8 @@ function beep() {
 }
 
 const TIMER_KEY = "radar:temporizador";
+// «So en acabar»: on unless the teacher turned it off in this browser ("0").
+const SOUND_KEY = "radar:temporizador:sonido";
 
 function storedTimer(): Timer | null {
   try {
@@ -61,7 +63,15 @@ function storedTimer(): Timer | null {
 export function useTemporizador() {
   const [timer, setTimerState] = useState<Timer>({ kind: "ready", durationMs: 5 * 60_000 });
   const [now, setNow] = useState(0); // only read while running: start() sets it (no Date.now() while prerendering)
-  const [sound, setSound] = useState(false);
+  const [sound, setSoundState] = useState(true);
+  const setSound = (on: boolean) => {
+    setSoundState(on);
+    try {
+      window.localStorage.setItem(SOUND_KEY, on ? "1" : "0");
+    } catch {
+      // Without storage it still works, only until the page closes.
+    }
+  };
   const soundRef = useRef(sound);
 
   const setTimer = (update: Timer | ((prev: Timer) => Timer)) =>
@@ -89,6 +99,17 @@ export function useTemporizador() {
     };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
+  }, []);
+  // The teacher's choice for the sound, as this browser remembers it.
+  useEffect(() => {
+    const load = () => {
+      try {
+        setSoundState(window.localStorage.getItem(SOUND_KEY) !== "0");
+      } catch {
+        // Keep the default (on).
+      }
+    };
+    load();
   }, []);
   useEffect(() => {
     soundRef.current = sound;
@@ -135,7 +156,7 @@ export function useTemporizador() {
 /**
  * «Temporizador» (#219): 1, 3, 5 or 10 minutes or a custom time; start, pause, reset. Big MM:SS
  * with projector mode on. Kodee runs while it runs and jumps when it ends, with a visual notice;
- * sound only if turned on. With «reduce motion», the countdown goes on, Kodee stays still (<Kodee>
+ * sound on by default (the browser remembers if the teacher turns it off). With «reduce motion», the countdown goes on, Kodee stays still (<Kodee>
  * uses its still image) and nothing blinks.
  */
 export function Temporizador({ plegable = true }: { plegable?: boolean }) {
