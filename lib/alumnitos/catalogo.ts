@@ -78,6 +78,8 @@ export const OBJETOS: Record<Ranura, readonly Objeto[]> = {
     objeto("mano", "varita", "una varita de estrella"),
     objeto("mano", "molinillo", "un molinillo de viento"),
     objeto("mano", "pincel", "un pincel"),
+    // #304: the official logo of HackEPS's 10th edition (hackeps.dev), on a small placard.
+    objeto("mano", "logo-hackeps", "un cartel de la HackEPS"),
   ],
 };
 

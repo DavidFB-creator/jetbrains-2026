@@ -10,8 +10,8 @@ const PUBLIC = path.join(process.cwd(), "public");
 const todos = RANURAS.flatMap((r) => [...OBJETOS[r], ...OBJETOS_SECRETOS[r]]);
 
 describe("disfraces de los alumnitos (#215)", () => {
-  it("28 objetos: 8 sombreros, 8 para el cuello, 6 zapatos y 6 para la mano, con ids únicos", () => {
-    expect(RANURAS.map((r) => OBJETOS[r].length)).toEqual([8, 8, 6, 6]);
+  it("29 objetos: 8 sombreros, 8 para el cuello, 6 zapatos y 7 para la mano (con el logo de la HackEPS, #304), con ids únicos", () => {
+    expect(RANURAS.map((r) => OBJETOS[r].length)).toEqual([8, 8, 6, 7]);
     expect(RANURAS.map((r) => OBJETOS_SECRETOS[r].map((o) => o.id))).toEqual([["capucha-capibara"], [], [], ["mandarina"]]); // #259
     expect(new Set(todos.map((o) => o.id)).size).toBe(todos.length);
   });

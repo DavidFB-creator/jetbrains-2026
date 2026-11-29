@@ -93,3 +93,5 @@ Los seis Kodees de «¿Cómo te ha ido?» (#244) son poses oficiales del zip:
 Para que se vean del mismo tamaño, cada una está escalada para que la cara negra mida lo mismo, centrada y con los pies a la misma altura, en un lienzo transparente de 256 × 256 (WebP sin pérdida). El dibujo y los colores no se tocan.
 
 El Kodee de cada alumno (los «alumnitos», #214) está adaptado con permiso de JetBrains: es el Kodee oficial de pie (`Kodee-regular-156px-more.svg`), con el morado del cuerpo cambiado por el color que elige cada alumno. Los disfraces de los alumnitos (sombreros, cosas para el cuello, zapatos y cosas para la mano, #215) están generados con IA (Codex) a partir de nuestra plantilla (`public/alumnitos/plantilla-anclas.svg`).
+
+El cartel de la HackEPS que puede sostener un alumnito (#304) lleva el logo oficial de la **10.ª edición de la HackEPS** (2026), de [hackeps.dev](https://hackeps.dev), el evento de LleidaHack donde presentamos el proyecto. La web no publica licencia para el logo: lo usamos tal cual, reducido, solo como guiño al evento.
