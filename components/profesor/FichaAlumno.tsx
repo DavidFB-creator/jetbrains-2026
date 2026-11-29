@@ -187,7 +187,7 @@ function moodWhen(iso: string): string {
   return `${date.toLocaleDateString("es-ES", { weekday: "short", day: "2-digit", month: "2-digit" })}, ${time}`;
 }
 
-/** «¿Cómo os ha ido?» (#218): their latest answers, to know whether to go to them. Never a score. */
+/** «¿Cómo te ha ido?» (#218, #237): their latest answers and after which exercise. Never a score. */
 function MoodHistory({ moods, clean }: { moods: FileMood[]; clean: Clean }) {
   return (
     <section aria-labelledby="ficha-animo-titulo" className="rounded-xl bg-white p-5 ring-1 ring-zinc-300 dark:bg-[#1b1c20] dark:ring-white/10">
@@ -200,7 +200,8 @@ function MoodHistory({ moods, clean }: { moods: FileMood[]; clean: Clean }) {
             <Kodee pose={MOODS[m.mood].pose} size="sm" />
             <div className="min-w-0">
               <p className="text-lg">
-                <span className="font-semibold">{MOODS[m.mood].label}</span>{" "}
+                <span className="font-semibold">{MOODS[m.mood].label}</span>
+                {m.exercise && <span className="text-zinc-800 dark:text-zinc-200"> tras «{m.exercise}»</span>}{" "}
                 <span className="text-base text-zinc-600 dark:text-zinc-400">· {moodWhen(String(m.createdAt))}</span>
               </p>
               {m.note && <p className="text-base text-zinc-800 dark:text-zinc-200">«{clean(m.note)}»</p>}
