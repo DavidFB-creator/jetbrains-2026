@@ -177,20 +177,22 @@ export function BuscarEjercicio({ exercises }: { exercises: EjercicioBuscable[] 
                   index === activeIndex ? "bg-sky-50" : ""
                 }`}
               >
+                {/* Like the exercise list: just the number (a tick once solved), no type icons. */}
                 <span
                   aria-hidden
-                  className={`flex size-7 shrink-0 items-center justify-center rounded-md ${tipo.chip}`}
+                  className={`flex size-6 shrink-0 items-center justify-center text-sm tabular-nums ${
+                    exercise.solved ? "text-emerald-700" : "font-semibold text-zinc-600"
+                  }`}
                 >
-                  <tipo.Icon className="size-3.5" />
+                  {exercise.solved ? <IconoCheck className="size-4" /> : number}
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="text-sm font-semibold">{exercise.title}</span>
                   <span className="text-xs text-zinc-600">
-                    {number}. {t(tipo.label)}
+                    {t(tipo.label)}
                     {exercise.solved && ` · ${t("alumno.buscar.resuelto")}`}
                   </span>
                 </span>
-                {exercise.solved && <IconoCheck className="size-4 shrink-0 text-emerald-700" />}
               </li>
             );
           })}
