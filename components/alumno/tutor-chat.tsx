@@ -1,5 +1,6 @@
 "use client";
 
+import { TextoConCodigo } from "@/components/ui/texto-con-codigo";
 import { useT } from "@/lib/i18n/cliente";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { MAX_MESSAGE_LENGTH } from "@/app/api/tutor/limites";
@@ -117,7 +118,7 @@ export function TutorChat({ exerciseId, initialMessages, hasFailed }: Props) {
             }`}
           >
             <span className="sr-only">{message.role === "student" ? t("alumno.tutor.srTu") : t("alumno.tutor.srTutor")} </span>
-            {message.text}
+            <TextoConCodigo>{message.text}</TextoConCodigo>
           </p>
         ))}
         {sending && (

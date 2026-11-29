@@ -7,9 +7,9 @@
     "en": "The dog that barks more and more"
   },
   "statement": {
-    "ca": "Un gos borda una mica més cada vegada i després s'adorm. Cada línia comença pel número de la volta. Llegeix el programa i escriu exactament el que imprimirà, una línia per cada print.",
-    "es": "Un perro ladra un poco más cada vez y luego se duerme. Cada línea empieza por el número de la vuelta. Lee el programa y escribe exactamente lo que imprimirá, una línea por cada print.",
-    "en": "A dog barks a bit more each time and then falls asleep. Each line starts with the number of that time round the loop. Read the program and write exactly what it will print, one line for each print."
+    "ca": "Un gos borda una mica més cada vegada i després s'adorm. Cada línia comença pel número de la volta. Llegeix el programa i escriu exactament el que imprimirà, una línia per cada `print`.",
+    "es": "Un perro ladra un poco más cada vez y luego se duerme. Cada línea empieza por el número de la vuelta. Lee el programa y escribe exactamente lo que imprimirá, una línea por cada `print`.",
+    "en": "A dog barks a bit more each time and then falls asleep. Each line starts with the number of that time round the loop. Read the program and write exactly what it will print, one line for each `print`."
   },
   "targetMisconception": "range_starts_at_one",
   "code": "for i in range(3):\n    print(i, \"guau\" * i)\nprint(\"zzz\")\n",

@@ -1,5 +1,6 @@
 "use client";
 
+import { TextoConCodigo } from "@/components/ui/texto-con-codigo";
 import { useId, useRef, useState, useSyncExternalStore } from "react";
 import type { WorkGroupWithLooks } from "@/lib/clase/grupos-trabajo-servidor";
 import { parseWorkGroupSize, projectableGroups, WORK_GROUP_SIZES, workGroupsText, type WorkGroupSize } from "@/lib/clase/grupos-trabajo";
@@ -174,7 +175,7 @@ export function GruposTrabajo() {
                     )}
                     {note && (
                       <p className="text-base text-zinc-700">
-                        <span className="font-semibold">{t("profesor.trabajo.soloTi")}</span> {note}
+                        <span className="font-semibold">{t("profesor.trabajo.soloTi")}</span> <TextoConCodigo>{note}</TextoConCodigo>
                       </p>
                     )}
                   </li>

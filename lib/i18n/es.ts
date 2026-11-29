@@ -580,8 +580,6 @@ export const es: Diccionario = {
       sinLeer: " mensajes sin leer",
       sinServidor: "No se puede conectar con el servidor. Reintentando…",
       sinConexionServidor: "No se ha podido conectar con el servidor.",
-      srAlumnoUno: " alumno",
-      srAlumnos: " alumnos",
       alias: "Alumno {n}",
       cerrar: "Cerrar",
       sinConexionOtraVez: "No hay conexión con el servidor. Prueba otra vez.",
@@ -698,6 +696,36 @@ export const es: Diccionario = {
       quien: "Quién ha dicho qué ({n})",
     },
     grupos: {
+      quien: {
+        uno: "{n} alumno",
+        varios: "{n} alumnos",
+      },
+      frase: {
+        range_includes_end: {
+          uno: "cree que `range(n)` incluye `n`",
+          varios: "creen que `range(n)` incluye `n`",
+        },
+        range_starts_at_one: {
+          uno: "cree que `range` empieza en 1",
+          varios: "creen que `range` empieza en 1",
+        },
+        off_by_one: {
+          uno: "se pasa o se queda corto por uno",
+          varios: "se pasan o se quedan cortos por uno",
+        },
+        indentation_scope: {
+          uno: "mete o saca una línea del bucle con la sangría",
+          varios: "meten o sacan una línea del bucle con la sangría",
+        },
+        accumulator_reset: {
+          uno: "reinicia el acumulador dentro del bucle",
+          varios: "reinician el acumulador dentro del bucle",
+        },
+        assign_vs_compare: {
+          uno: "confunde `=` con `==`",
+          varios: "confunden `=` con `==`",
+        },
+      },
       ayuda: "Cada grupo reúne a los alumnos con la misma idea equivocada, según el Diagnosticador, cuando está seguro al {pct} % o más.",
       caducada: "La sesión ha caducado: estos son los últimos datos que llegaron.",
       sinConexion: "Sin conexión: estos son los últimos datos que llegaron.",

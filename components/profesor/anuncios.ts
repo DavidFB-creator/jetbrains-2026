@@ -1,6 +1,7 @@
 // What a screen reader hears when the panel refreshes (#134): only the changes that
 // matter, in one short sentence, never the whole panel or the clock every 3 s.
 // Never a student's name: the panel can be projected (#88). In the chosen language (#273).
+import { sinCodigo } from "@/components/ui/texto-con-codigo";
 import type { T } from "@/lib/i18n/tipos";
 
 const alumnos = (n: number, t: T) => t(n === 1 ? "profesor.anuncios.alumnosUno" : "profesor.anuncios.alumnos", { n });
@@ -12,11 +13,11 @@ export function groupChanges(prev: readonly GroupSize[], next: readonly GroupSiz
   const out: string[] = [];
   for (const g of next) {
     const before = prev.find((p) => p.category === g.category);
-    if (!before) out.push(t("profesor.anuncios.nuevoGrupo", { nombre: g.name, alumnos: alumnos(g.size, t) }));
-    else if (before.size !== g.size) out.push(t("profesor.anuncios.grupoAhora", { nombre: g.name, alumnos: alumnos(g.size, t) }));
+    if (!before) out.push(t("profesor.anuncios.nuevoGrupo", { nombre: sinCodigo(g.name), alumnos: alumnos(g.size, t) }));
+    else if (before.size !== g.size) out.push(t("profesor.anuncios.grupoAhora", { nombre: sinCodigo(g.name), alumnos: alumnos(g.size, t) }));
   }
   for (const p of prev) {
-    if (!next.some((g) => g.category === p.category)) out.push(t("profesor.anuncios.grupoVacio", { nombre: p.name }));
+    if (!next.some((g) => g.category === p.category)) out.push(t("profesor.anuncios.grupoVacio", { nombre: sinCodigo(p.name) }));
   }
   return out;
 }
@@ -30,7 +31,7 @@ export function markChanges(prev: readonly MarkProgress[], next: readonly MarkPr
     const before = prev.find((p) => p.category === m.category && p.explainedAt === m.explainedAt);
     if (before && before.solved !== m.solved) {
       const clave = m.solved === 1 ? "profesor.anuncios.marcaUno" : "profesor.anuncios.marca";
-      out.push(t(clave, { nombre: m.name, resueltos: m.solved, total: m.total }));
+      out.push(t(clave, { nombre: sinCodigo(m.name), resueltos: m.solved, total: m.total }));
     }
   }
   return out;

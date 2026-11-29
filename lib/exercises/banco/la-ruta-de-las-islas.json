@@ -7,9 +7,9 @@
     "en": "The island route"
   },
   "statement": {
-    "ca": "Un vaixell surt del port i visita unes illes numerades abans de tornar. Llegeix el programa i escriu exactament el que imprimirà, una línia per cada print.",
-    "es": "Un barco sale de puerto y visita unas islas numeradas antes de volver. Lee el programa y escribe exactamente lo que imprimirá, una línea por cada print.",
-    "en": "A boat leaves port and visits some numbered islands before coming back. Read the program and write exactly what it will print, one line for each print."
+    "ca": "Un vaixell surt del port i visita unes illes numerades abans de tornar. Llegeix el programa i escriu exactament el que imprimirà, una línia per cada `print`.",
+    "es": "Un barco sale de puerto y visita unas islas numeradas antes de volver. Lee el programa y escribe exactamente lo que imprimirá, una línea por cada `print`.",
+    "en": "A boat leaves port and visits some numbered islands before coming back. Read the program and write exactly what it will print, one line for each `print`."
   },
   "targetMisconception": "range_includes_end",
   "code": "print(\"⛵ Zarpamos\")\nfor isla in range(1, 4):\n    print(\"Isla\", isla)\nprint(\"⚓ De vuelta a puerto\")\n",

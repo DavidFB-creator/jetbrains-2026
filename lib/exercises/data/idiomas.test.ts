@@ -73,7 +73,7 @@ describe("contenido en català, castellano e inglés (#276)", () => {
     expect((await getExercise("contar-hasta-5"))?.title).toBe("La escalera de bloques");
     expect((await getExercise("contar-hasta-5", "ca"))?.title).toBe("L'escala de blocs");
     expect((await getExercise("contar-hasta-5", "en"))?.title).toBe("The block staircase");
-    expect((await getMisconceptions("en")).find((m) => m.id === "assign_vs_compare")?.name).toBe("Mixes up = and ==");
+    expect((await getMisconceptions("en")).find((m) => m.id === "assign_vs_compare")?.name).toBe("Mixes up `=` and `==`");
   });
 
   it("en ningún idioma una pista da la solución (el filtro del Tutor)", async () => {

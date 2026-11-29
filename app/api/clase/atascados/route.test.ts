@@ -53,7 +53,7 @@ describe("GET /api/clase/atascados", () => {
             exerciseId,
             title: expect.any(String),
             stuckSince: expect.any(String),
-            diagnosis: "Cree que range(n) incluye n",
+            diagnosis: "Cree que `range(n)` incluye `n`",
           },
         ],
       },

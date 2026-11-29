@@ -1,5 +1,6 @@
 "use client";
 
+import { TextoConCodigo } from "@/components/ui/texto-con-codigo";
 import { forwardRef, useEffect, useRef, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { APARECE, BOTON_PRIMARIO, CAMPO } from "./estilos";
 import { useT } from "@/lib/i18n/cliente";
@@ -91,7 +92,7 @@ export function ChatLog({ burbujas, vacio, className = "" }: { burbujas: readonl
             }`}
           >
             <span className="sr-only">{b.quien}: </span>
-            {b.text}
+            <TextoConCodigo>{b.text}</TextoConCodigo>
           </p>
           {(b.pie || b.estado) && (
             <p className="flex items-center gap-1 px-1 text-xs text-zinc-600">

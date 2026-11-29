@@ -1,5 +1,6 @@
 "use client";
 
+import { TextoConCodigo } from "@/components/ui/texto-con-codigo";
 import type { StuckWithoutHelp } from "@/lib/clase/atascados";
 import type { MapStudent } from "@/lib/clase/mapa";
 import { ConAlumnito, Vacio, type AparienciaDe } from "./Alumno";
@@ -82,7 +83,7 @@ export function AtascadosSinAyuda({
                       <>
                         {" "}
                         <span className="text-zinc-700">
-                          {t("profesor.atascados.ultimoDiagnostico", { diagnostico: e.diagnosis })}
+                          <TextoConCodigo>{t("profesor.atascados.ultimoDiagnostico", { diagnostico: e.diagnosis })}</TextoConCodigo>
                         </span>
                       </>
                     )}

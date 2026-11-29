@@ -7,9 +7,9 @@
     "en": "The crocodile's letter o"
   },
   "statement": {
-    "ca": "El programa compta quantes vegades surt la lletra «o» a la paraula «cocodrilo». Hi surt 3 vegades, però el programa diu que 1.",
-    "es": "El programa cuenta cuántas letras «o» tiene la palabra «cocodrilo». Tiene 3, pero el programa dice que 1.",
-    "en": "The program counts how many times the letter ‘o’ appears in the word ‘cocodrilo’ (Spanish for crocodile). It appears 3 times, but the program says 1."
+    "ca": "El programa compta quantes vegades surt la lletra `o` a la paraula `cocodrilo`. Hi surt 3 vegades, però el programa diu que 1.",
+    "es": "El programa cuenta cuántas letras `o` tiene la palabra `cocodrilo`. Tiene 3, pero el programa dice que 1.",
+    "en": "The program counts how many times the letter `o` appears in the word `cocodrilo` (Spanish for crocodile). It appears 3 times, but the program says 1."
   },
   "targetMisconception": "accumulator_reset",
   "code": "for letra in \"cocodrilo\":\n    total = 0\n    if letra == \"o\":\n        total = total + 1\nprint(total)\n",

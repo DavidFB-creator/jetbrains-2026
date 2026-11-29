@@ -582,8 +582,6 @@ export const ca = {
       sinLeer: " missatges sense llegir",
       sinServidor: "No es pot connectar amb el servidor. S'està tornant a provar…",
       sinConexionServidor: "No s'ha pogut connectar amb el servidor.",
-      srAlumnoUno: " alumne",
-      srAlumnos: " alumnes",
       alias: "Alumne {n}",
       cerrar: "Tanca",
       sinConexionOtraVez: "No hi ha connexió amb el servidor. Torna-ho a provar.",
@@ -700,6 +698,36 @@ export const ca = {
       quien: "Qui ha dit què ({n})",
     },
     grupos: {
+      quien: {
+        uno: "{n} alumne",
+        varios: "{n} alumnes",
+      },
+      frase: {
+        range_includes_end: {
+          uno: "creu que `range(n)` inclou `n`",
+          varios: "creuen que `range(n)` inclou `n`",
+        },
+        range_starts_at_one: {
+          uno: "creu que `range` comença per 1",
+          varios: "creuen que `range` comença per 1",
+        },
+        off_by_one: {
+          uno: "se'n passa o fa curt per un",
+          varios: "se'n passen o fan curt per un",
+        },
+        indentation_scope: {
+          uno: "posa o treu una línia del bucle amb el sagnat",
+          varios: "posen o treuen una línia del bucle amb el sagnat",
+        },
+        accumulator_reset: {
+          uno: "reinicia l'acumulador dins del bucle",
+          varios: "reinicien l'acumulador dins del bucle",
+        },
+        assign_vs_compare: {
+          uno: "confon `=` amb `==`",
+          varios: "confonen `=` amb `==`",
+        },
+      },
       ayuda: "Cada grup reuneix els alumnes que tenen la mateixa idea equivocada, segons el Diagnosticador, quan n'està segur al {pct} % o més.",
       caducada: "La sessió ha caducat: aquestes són les darreres dades que han arribat.",
       sinConexion: "Sense connexió: aquestes són les darreres dades que han arribat.",
