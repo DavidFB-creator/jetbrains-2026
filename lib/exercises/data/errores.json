@@ -1,50 +1,170 @@
 [
   {
     "id": "range_includes_end",
-    "name": "Cree que range(n) incluye n",
-    "description": "Piensa que el último número de range también se recorre, cuando range se para justo antes.",
-    "example": "Espera que for i in range(1, 5) imprima del 1 al 5, pero imprime del 1 al 4.",
-    "temaFamilia": "Repetir algo un número exacto de veces",
-    "consejoFamilia": "Poned cinco objetos en fila y pedidle que os explique, antes de contarlos, en cuál empieza y en cuál termina la cuenta. Después contadlos juntos en voz alta y comprobad si acertó."
+    "name": {
+      "ca": "Creu que range(n) inclou n",
+      "es": "Cree que range(n) incluye n",
+      "en": "Thinks range(n) includes n"
+    },
+    "description": {
+      "ca": "Pensa que l'últim nombre de range també es recorre, quan range s'atura just abans.",
+      "es": "Piensa que el último número de range también se recorre, cuando range se para justo antes.",
+      "en": "Thinks range also goes through its last number, when range stops just before it."
+    },
+    "example": {
+      "ca": "Espera que for i in range(1, 5) imprimeixi de l'1 al 5, però imprimeix de l'1 al 4.",
+      "es": "Espera que for i in range(1, 5) imprima del 1 al 5, pero imprime del 1 al 4.",
+      "en": "Expects for i in range(1, 5) to print 1 to 5, but it prints 1 to 4."
+    },
+    "temaFamilia": {
+      "ca": "Repetir una cosa un nombre exacte de vegades",
+      "es": "Repetir algo un número exacto de veces",
+      "en": "Repeating something an exact number of times"
+    },
+    "consejoFamilia": {
+      "ca": "Poseu cinc objectes en fila i demaneu-li que us expliqui, abans de comptar-los, en quin comença i en quin acaba el compte. Després compteu-los junts en veu alta i comproveu si l'ha encertat.",
+      "es": "Poned cinco objetos en fila y pedidle que os explique, antes de contarlos, en cuál empieza y en cuál termina la cuenta. Después contadlos juntos en voz alta y comprobad si acertó.",
+      "en": "Put five objects in a row and ask your child to explain, before counting them, which one the count starts on and which one it ends on. Then count them together out loud and check whether they got it right."
+    }
   },
   {
     "id": "range_starts_at_one",
-    "name": "Cree que range empieza en 1",
-    "description": "Piensa que range(n) empieza a contar en 1, cuando sin otro inicio empieza en 0.",
-    "example": "Predice que for i in range(3) imprime 1, 2 y 3, pero imprime 0, 1 y 2.",
-    "temaFamilia": "Desde qué número empieza a contar un programa",
-    "consejoFamilia": "Preguntadle en qué piso está la planta baja de un ascensor y cuántos pisos sube hasta el tercero. Es una buena excusa para hablar de desde dónde se empieza a contar."
+    "name": {
+      "ca": "Creu que range comença per 1",
+      "es": "Cree que range empieza en 1",
+      "en": "Thinks range starts at 1"
+    },
+    "description": {
+      "ca": "Pensa que range(n) comença a comptar per 1, quan sense un altre inici comença per 0.",
+      "es": "Piensa que range(n) empieza a contar en 1, cuando sin otro inicio empieza en 0.",
+      "en": "Thinks range(n) starts counting at 1, when without another start it starts at 0."
+    },
+    "example": {
+      "ca": "Prediu que for i in range(3) imprimeix 1, 2 i 3, però imprimeix 0, 1 i 2.",
+      "es": "Predice que for i in range(3) imprime 1, 2 y 3, pero imprime 0, 1 y 2.",
+      "en": "Predicts that for i in range(3) prints 1, 2 and 3, but it prints 0, 1 and 2."
+    },
+    "temaFamilia": {
+      "ca": "Des de quin nombre comença a comptar un programa",
+      "es": "Desde qué número empieza a contar un programa",
+      "en": "Which number a program starts counting from"
+    },
+    "consejoFamilia": {
+      "ca": "Pregunteu-li en quin pis és la planta baixa d'un ascensor i quants pisos puja fins al tercer. És una bona excusa per parlar de des d'on es comença a comptar.",
+      "es": "Preguntadle en qué piso está la planta baja de un ascensor y cuántos pisos sube hasta el tercero. Es una buena excusa para hablar de desde dónde se empieza a contar.",
+      "en": "Ask your child what number the ground floor is in a lift, and how many floors the lift goes up to reach the third. It is a good excuse to talk about where counting starts."
+    }
   },
   {
     "id": "off_by_one",
-    "name": "Se pasa o se queda corto por uno",
-    "description": "Pone mal un límite del bucle y hace una vuelta de más o de menos.",
-    "example": "Para una cuenta atrás del 10 al 1 escribe range(10, 1, -1), que se para en el 2.",
-    "temaFamilia": "Contar sin pasarse ni quedarse corto",
-    "consejoFamilia": "Haced juntos una cuenta atrás en voz alta, como antes de un despegue, y fijaos en cuál es el último número que decís. Luego pedidle que cuente cuántos números habéis dicho en total."
+    "name": {
+      "ca": "Se'n passa o fa curt per un",
+      "es": "Se pasa o se queda corto por uno",
+      "en": "Goes one too far or stops one short"
+    },
+    "description": {
+      "ca": "Posa malament un límit del bucle i fa una volta de més o de menys.",
+      "es": "Pone mal un límite del bucle y hace una vuelta de más o de menos.",
+      "en": "Gets one of the loop's limits wrong and goes round once too often or once too few."
+    },
+    "example": {
+      "ca": "Per a un compte enrere del 10 a l'1 escriu range(10, 1, -1), que s'atura al 2.",
+      "es": "Para una cuenta atrás del 10 al 1 escribe range(10, 1, -1), que se para en el 2.",
+      "en": "For a countdown from 10 to 1 writes range(10, 1, -1), which stops at 2."
+    },
+    "temaFamilia": {
+      "ca": "Comptar sense passar-se'n ni fer curt",
+      "es": "Contar sin pasarse ni quedarse corto",
+      "en": "Counting without going too far or stopping short"
+    },
+    "consejoFamilia": {
+      "ca": "Feu junts un compte enrere en veu alta, com abans d'un enlairament, i fixeu-vos en quin és l'últim nombre que dieu. Després demaneu-li que compti quants nombres heu dit en total.",
+      "es": "Haced juntos una cuenta atrás en voz alta, como antes de un despegue, y fijaos en cuál es el último número que decís. Luego pedidle que cuente cuántos números habéis dicho en total.",
+      "en": "Do a countdown together out loud, like before a rocket launch, and notice which is the last number you say. Then ask your child to count how many numbers you said in total."
+    }
   },
   {
     "id": "indentation_scope",
-    "name": "Sangría que mete o saca una línea del bucle",
-    "description": "No ve que la sangría decide qué líneas se repiten dentro del bucle y cuáles van después.",
-    "example": "Pone print(total) con sangría y el total sale en cada vuelta en lugar de una sola vez al final.",
-    "temaFamilia": "Qué partes de un programa se repiten y cuáles no",
-    "consejoFamilia": "Escribid juntos una receta en la que unos pasos se repiten, como «remover tres veces», y otros se hacen una sola vez al final. Preguntadle cómo se ve en la receta qué pasos van dentro de la repetición."
+    "name": {
+      "ca": "Sagnat que posa o treu una línia del bucle",
+      "es": "Sangría que mete o saca una línea del bucle",
+      "en": "Indentation that puts a line in or out of the loop"
+    },
+    "description": {
+      "ca": "No veu que el sagnat decideix quines línies es repeteixen dins del bucle i quines van després.",
+      "es": "No ve que la sangría decide qué líneas se repiten dentro del bucle y cuáles van después.",
+      "en": "Does not see that indentation decides which lines repeat inside the loop and which come after it."
+    },
+    "example": {
+      "ca": "Posa print(total) amb sagnat i el total surt a cada volta en lloc d'una sola vegada al final.",
+      "es": "Pone print(total) con sangría y el total sale en cada vuelta en lugar de una sola vez al final.",
+      "en": "Indents print(total), and the total comes out every time round instead of just once at the end."
+    },
+    "temaFamilia": {
+      "ca": "Quines parts d'un programa es repeteixen i quines no",
+      "es": "Qué partes de un programa se repiten y cuáles no",
+      "en": "Which parts of a program repeat and which do not"
+    },
+    "consejoFamilia": {
+      "ca": "Escriviu junts una recepta en què uns passos es repeteixin, com «remenar tres vegades», i altres es facin una sola vegada al final. Pregunteu-li com es veu a la recepta quins passos van dins de la repetició.",
+      "es": "Escribid juntos una receta en la que unos pasos se repiten, como «remover tres veces», y otros se hacen una sola vez al final. Preguntadle cómo se ve en la receta qué pasos van dentro de la repetición.",
+      "en": "Write a recipe together in which some steps repeat, like ‘stir three times’, and others are done just once at the end. Ask your child how you can tell in the recipe which steps go inside the repetition."
+    }
   },
   {
     "id": "accumulator_reset",
-    "name": "Reinicia el acumulador dentro del bucle",
-    "description": "Inicializa la variable que acumula dentro del bucle, así que se vuelve a poner a cero en cada vuelta.",
-    "example": "Escribe total = 0 dentro del for y al final total solo vale el último número.",
-    "temaFamilia": "Ir sumando poco a poco, como en una hucha",
-    "consejoFamilia": "Jugad a la hucha: meted monedas de una en una y llevad la cuenta en voz alta. Preguntadle qué pasaría con la cuenta si vaciarais la hucha cada vez que entra una moneda."
+    "name": {
+      "ca": "Reinicia l'acumulador dins del bucle",
+      "es": "Reinicia el acumulador dentro del bucle",
+      "en": "Resets the running total inside the loop"
+    },
+    "description": {
+      "ca": "Inicialitza la variable que acumula dins del bucle, així que es torna a posar a zero a cada volta.",
+      "es": "Inicializa la variable que acumula dentro del bucle, así que se vuelve a poner a cero en cada vuelta.",
+      "en": "Sets up the variable that adds things up inside the loop, so it goes back to zero each time round."
+    },
+    "example": {
+      "ca": "Escriu total = 0 dins del for i al final total només val l'últim nombre.",
+      "es": "Escribe total = 0 dentro del for y al final total solo vale el último número.",
+      "en": "Writes total = 0 inside the for, and at the end total is only the last number."
+    },
+    "temaFamilia": {
+      "ca": "Anar sumant de mica en mica, com en una guardiola",
+      "es": "Ir sumando poco a poco, como en una hucha",
+      "en": "Adding up little by little, like in a money box"
+    },
+    "consejoFamilia": {
+      "ca": "Jugueu a la guardiola: poseu-hi monedes d'una en una i porteu el compte en veu alta. Pregunteu-li què passaria amb el compte si buidéssiu la guardiola cada vegada que hi entra una moneda.",
+      "es": "Jugad a la hucha: meted monedas de una en una y llevad la cuenta en voz alta. Preguntadle qué pasaría con la cuenta si vaciarais la hucha cada vez que entra una moneda.",
+      "en": "Play with a money box: put coins in one at a time and keep count out loud. Ask your child what would happen to the count if you emptied the money box every time a coin went in."
+    }
   },
   {
     "id": "assign_vs_compare",
-    "name": "Confunde = con ==",
-    "description": "Mezcla = (guardar un valor) con == (preguntar si dos cosas son iguales), en un sentido o en el otro.",
-    "example": "Escribe x == x * 2 para cambiar x, pero eso solo compara y x se queda igual.",
-    "temaFamilia": "Guardar datos y compararlos",
-    "consejoFamilia": "Haciendo la compra, pedidle que os diga la diferencia entre apuntar un precio en la lista y preguntar si dos precios son iguales. Son dos cosas distintas, y en un programa también se escriben distinto."
+    "name": {
+      "ca": "Confon = amb ==",
+      "es": "Confunde = con ==",
+      "en": "Mixes up = and =="
+    },
+    "description": {
+      "ca": "Barreja = (desar un valor) amb == (preguntar si dues coses són iguals), en un sentit o en l'altre.",
+      "es": "Mezcla = (guardar un valor) con == (preguntar si dos cosas son iguales), en un sentido o en el otro.",
+      "en": "Mixes up = (storing a value) and == (asking whether two things are equal), one way or the other."
+    },
+    "example": {
+      "ca": "Escriu x == x * 2 per canviar x, però això només compara i x es queda igual.",
+      "es": "Escribe x == x * 2 para cambiar x, pero eso solo compara y x se queda igual.",
+      "en": "Writes x == x * 2 to change x, but that only compares, and x stays the same."
+    },
+    "temaFamilia": {
+      "ca": "Desar dades i comparar-les",
+      "es": "Guardar datos y compararlos",
+      "en": "Storing data and comparing it"
+    },
+    "consejoFamilia": {
+      "ca": "Mentre feu la compra, demaneu-li que us digui la diferència entre apuntar un preu a la llista i preguntar si dos preus són iguals. Són dues coses diferents, i en un programa també s'escriuen diferent.",
+      "es": "Haciendo la compra, pedidle que os diga la diferencia entre apuntar un precio en la lista y preguntar si dos precios son iguales. Son dos cosas distintas, y en un programa también se escriben distinto.",
+      "en": "While you are doing the shopping, ask your child to tell you the difference between writing a price on the list and asking whether two prices are equal. They are two different things, and in a program they are written differently too."
+    }
   }
 ]

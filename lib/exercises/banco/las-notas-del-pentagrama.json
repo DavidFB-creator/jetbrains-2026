@@ -1,16 +1,40 @@
 {
   "id": "las-notas-del-pentagrama",
   "type": "fix",
-  "title": "Las notas del pentagrama",
-  "statement": "Una melodía tiene 3 notas, numeradas del 1 al 3, y el programa las anuncia en el ensayo. Ahora los números no son los de la partitura. Arréglalo cambiando lo mínimo.",
+  "title": {
+    "ca": "Les notes del pentagrama",
+    "es": "Las notas del pentagrama",
+    "en": "The notes on the stave"
+  },
+  "statement": {
+    "ca": "Una melodia té 3 notes, numerades de l'1 al 3, i el programa les anuncia a l'assaig. Ara els números no són els de la partitura. Arregla-ho canviant el mínim.",
+    "es": "Una melodía tiene 3 notas, numeradas del 1 al 3, y el programa las anuncia en el ensayo. Ahora los números no son los de la partitura. Arréglalo cambiando lo mínimo.",
+    "en": "A tune has 3 notes, numbered 1 to 3, and the program announces them at the rehearsal. Right now the numbers are not the ones in the score. Fix it by changing as little as possible."
+  },
   "targetMisconception": "range_starts_at_one",
   "code": "print(\"🎼 Ensayo\")\nfor nota in range(3):\n    print(\"🎵 Nota\", nota)\nprint(\"Fin del ensayo\")\n",
   "solution": "print(\"🎼 Ensayo\")\nfor nota in range(1, 4):\n    print(\"🎵 Nota\", nota)\nprint(\"Fin del ensayo\")\n",
   "expectedOutput": "🎼 Ensayo\n🎵 Nota 1\n🎵 Nota 2\n🎵 Nota 3\nFin del ensayo\n",
   "hints": [
-    "Ejecútalo: ¿con qué número sale la primera nota? ¿Y la última?",
-    "Mira el range: con un solo número dentro, ¿desde dónde empieza a contar?",
-    "Ejemplo parecido: range(4) da 0, 1, 2 y 3. Para empezar en otro número, range necesita saber dónde empezar."
+    {
+      "ca": "Executa'l: amb quin número surt la primera nota? I l'última?",
+      "es": "Ejecútalo: ¿con qué número sale la primera nota? ¿Y la última?",
+      "en": "Run it: which number does the first note come out with? And the last one?"
+    },
+    {
+      "ca": "Mira el range: amb un sol nombre a dins, des d'on comença a comptar?",
+      "es": "Mira el range: con un solo número dentro, ¿desde dónde empieza a contar?",
+      "en": "Look at the range: with just one number inside, where does it start counting from?"
+    },
+    {
+      "ca": "Exemple semblant: range(4) dona 0, 1, 2 i 3. Per començar en un altre nombre, range ha de saber on començar.",
+      "es": "Ejemplo parecido: range(4) da 0, 1, 2 y 3. Para empezar en otro número, range necesita saber dónde empezar.",
+      "en": "A similar example: range(4) gives 0, 1, 2 and 3. To start at another number, range needs to know where to start."
+    }
   ],
-  "entendidoFamilia": "Sabe que range empieza en 0 si no se le dice otra cosa, y cómo hacer que empiece donde hace falta."
+  "entendidoFamilia": {
+    "ca": "Sap que range comença per 0 si no se li diu una altra cosa, i com fer que comenci on cal.",
+    "es": "Sabe que range empieza en 0 si no se le dice otra cosa, y cómo hacer que empiece donde hace falta.",
+    "en": "Knows that range starts at 0 unless told otherwise, and how to make it start where it needs to."
+  }
 }

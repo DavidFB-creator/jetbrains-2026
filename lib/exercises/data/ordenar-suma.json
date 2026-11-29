@@ -1,15 +1,39 @@
 {
   "id": "ordenar-suma",
   "type": "parsons",
-  "title": "Los cromos del álbum",
-  "statement": "El álbum tiene 3 páginas con 6 cromos cada una. Ordena las líneas para que el programa sume los cromos y diga el total una sola vez, al final: 18.",
+  "title": {
+    "ca": "Els cromos de l'àlbum",
+    "es": "Los cromos del álbum",
+    "en": "The sticker album"
+  },
+  "statement": {
+    "ca": "L'àlbum té 3 pàgines amb 6 cromos cadascuna. Ordena les línies perquè el programa sumi els cromos i digui el total una sola vegada, al final: 18.",
+    "es": "El álbum tiene 3 páginas con 6 cromos cada una. Ordena las líneas para que el programa sume los cromos y diga el total una sola vez, al final: 18.",
+    "en": "The album has 3 pages with 6 stickers on each. Put the lines in order so that the program adds up the stickers and says the total just once, at the end: 18."
+  },
   "targetMisconception": "indentation_scope",
   "code": "cromos = 0\nfor pagina in range(1, 4):\n    cromos = cromos + 6\nprint(\"Cromos en el álbum:\", cromos)\n",
   "expectedOutput": "Cromos en el álbum: 18\n",
   "hints": [
-    "¿Cuántas veces tiene que salir el total? ¿Dónde va la línea que lo imprime?",
-    "Las líneas con sangría debajo del for se repiten en cada página; las que no, solo una vez.",
-    "Ejemplo parecido: si sumas la compra producto a producto, dices el total al final, no después de cada producto."
+    {
+      "ca": "Quantes vegades ha de sortir el total? On va la línia que l'imprimeix?",
+      "es": "¿Cuántas veces tiene que salir el total? ¿Dónde va la línea que lo imprime?",
+      "en": "How many times should the total come out? Where does the line that prints it go?"
+    },
+    {
+      "ca": "Les línies amb sagnat sota el for es repeteixen a cada pàgina; les altres, només una vegada.",
+      "es": "Las líneas con sangría debajo del for se repiten en cada página; las que no, solo una vez.",
+      "en": "The indented lines under the for repeat for every page; the others run only once."
+    },
+    {
+      "ca": "Exemple semblant: si sumes la compra producte a producte, dius el total al final, no després de cada producte.",
+      "es": "Ejemplo parecido: si sumas la compra producto a producto, dices el total al final, no después de cada producto.",
+      "en": "A similar example: if you add up the shopping item by item, you say the total at the end, not after each item."
+    }
   ],
-  "entendidoFamilia": "Sabe distinguir qué se repite en cada vuelta y qué se hace una sola vez al final."
+  "entendidoFamilia": {
+    "ca": "Sap distingir què es repeteix a cada volta i què es fa una sola vegada al final.",
+    "es": "Sabe distinguir qué se repite en cada vuelta y qué se hace una sola vez al final.",
+    "en": "Can tell what repeats each time round and what is done just once at the end."
+  }
 }

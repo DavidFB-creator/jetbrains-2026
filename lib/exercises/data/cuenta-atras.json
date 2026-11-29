@@ -1,16 +1,40 @@
 {
   "id": "cuenta-atras",
   "type": "fix",
-  "title": "El ascensor que no llega abajo",
-  "statement": "El ascensor baja de la planta 7 a la planta baja, la 0, diciendo cada planta. Al llegar a la 0 debería sonar el timbre de «Planta baja», pero nunca suena.",
+  "title": {
+    "ca": "L'ascensor que no arriba a baix",
+    "es": "El ascensor que no llega abajo",
+    "en": "The lift that never reaches the bottom"
+  },
+  "statement": {
+    "ca": "L'ascensor baixa de la planta 7 a la planta baixa, la 0, i diu cada planta. En arribar a la 0 hauria de sonar el timbre de «Planta baja», però no sona mai.",
+    "es": "El ascensor baja de la planta 7 a la planta baja, la 0, diciendo cada planta. Al llegar a la 0 debería sonar el timbre de «Planta baja», pero nunca suena.",
+    "en": "The lift goes down from floor 7 to the ground floor, floor 0, saying each floor. When it gets to 0, the ‘Planta baja’ (ground floor) bell should ring, but it never does."
+  },
   "targetMisconception": "off_by_one",
   "code": "for planta in range(7, 0, -1):\n    if planta == 0:\n        print(\"🔔 Planta baja\")\n    else:\n        print(\"Planta\", planta)\n",
   "solution": "for planta in range(7, -1, -1):\n    if planta == 0:\n        print(\"🔔 Planta baja\")\n    else:\n        print(\"Planta\", planta)\n",
   "expectedOutput": "Planta 7\nPlanta 6\nPlanta 5\nPlanta 4\nPlanta 3\nPlanta 2\nPlanta 1\n🔔 Planta baja\n",
   "hints": [
-    "Ejecútalo y mira la última planta que sale. ¿Es la que esperabas?",
-    "Mira el segundo número que le pasas a range y la última planta que sale: ¿qué relación tienen?",
-    "Ejemplo parecido: range(5, 2, -1) da 5, 4 y 3. Se para justo antes de llegar al 2."
+    {
+      "ca": "Executa'l i mira l'última planta que surt. És la que esperaves?",
+      "es": "Ejecútalo y mira la última planta que sale. ¿Es la que esperabas?",
+      "en": "Run it and look at the last floor that comes out. Is it the one you expected?"
+    },
+    {
+      "ca": "Mira el segon nombre que passes a range i l'última planta que surt: quina relació tenen?",
+      "es": "Mira el segundo número que le pasas a range y la última planta que sale: ¿qué relación tienen?",
+      "en": "Look at the second number you give range and the last floor that comes out: how are they related?"
+    },
+    {
+      "ca": "Exemple semblant: range(5, 2, -1) dona 5, 4 i 3. S'atura just abans d'arribar al 2.",
+      "es": "Ejemplo parecido: range(5, 2, -1) da 5, 4 y 3. Se para justo antes de llegar al 2.",
+      "en": "A similar example: range(5, 2, -1) gives 5, 4 and 3. It stops just before it reaches 2."
+    }
   ],
-  "entendidoFamilia": "Sabe preparar una cuenta atrás que llega exactamente hasta donde tiene que llegar."
+  "entendidoFamilia": {
+    "ca": "Sap preparar un compte enrere que arriba exactament fins on ha d'arribar.",
+    "es": "Sabe preparar una cuenta atrás que llega exactamente hasta donde tiene que llegar.",
+    "en": "Can set up a countdown that goes exactly as far as it should."
+  }
 }

@@ -1,15 +1,39 @@
 {
   "id": "el-molino-de-viento",
   "type": "parsons",
-  "title": "El molino de viento",
-  "statement": "Ordena las líneas y ponles la sangría correcta para que el molino sople en cada uno de sus 4 giros y, al terminar, diga una sola vez cuántas vueltas ha dado.",
+  "title": {
+    "ca": "El molí de vent",
+    "es": "El molino de viento",
+    "en": "The windmill"
+  },
+  "statement": {
+    "ca": "Ordena les línies i posa'ls el sagnat correcte perquè el molí bufi a cadascun dels seus 4 girs i, en acabar, digui una sola vegada quantes voltes ha fet.",
+    "es": "Ordena las líneas y ponles la sangría correcta para que el molino sople en cada uno de sus 4 giros y, al terminar, diga una sola vez cuántas vueltas ha dado.",
+    "en": "Put the lines in order and indent them correctly so that the windmill blows on each of its 4 turns and, when it finishes, says just once how many turns it has made."
+  },
   "targetMisconception": "indentation_scope",
   "code": "vueltas = 0\nfor giro in range(4):\n    vueltas = vueltas + 1\n    print(\"💨\")\nprint(\"Vueltas del molino:\", vueltas)\n",
   "expectedOutput": "💨\n💨\n💨\n💨\nVueltas del molino: 4\n",
   "hints": [
-    "¿Qué tiene que pasar en cada giro y qué una sola vez al final?",
-    "Piensa qué líneas necesitan sangría para estar dentro del for, y dónde tiene que empezar la cuenta.",
-    "Ejemplo parecido: una noria da 3 vueltas, enseña una señal en cada una y dice el total cuando termina."
+    {
+      "ca": "Què ha de passar a cada gir i què una sola vegada al final?",
+      "es": "¿Qué tiene que pasar en cada giro y qué una sola vez al final?",
+      "en": "What has to happen on every turn, and what just once at the end?"
+    },
+    {
+      "ca": "Pensa quines línies necessiten sagnat per ser dins del for, i on ha de començar el compte.",
+      "es": "Piensa qué líneas necesitan sangría para estar dentro del for, y dónde tiene que empezar la cuenta.",
+      "en": "Think about which lines need indenting to be inside the for, and where the count has to start."
+    },
+    {
+      "ca": "Exemple semblant: una sínia fa 3 voltes, ensenya un senyal a cadascuna i diu el total quan acaba.",
+      "es": "Ejemplo parecido: una noria da 3 vueltas, enseña una señal en cada una y dice el total cuando termina.",
+      "en": "A similar example: a big wheel goes round 3 times, shows a signal each time and says the total when it finishes."
+    }
   ],
-  "entendidoFamilia": "Sabe ordenar un programa y decidir con la sangría qué se repite en el bucle y qué va al final."
+  "entendidoFamilia": {
+    "ca": "Sap ordenar un programa i decidir amb el sagnat què es repeteix al bucle i què va al final.",
+    "es": "Sabe ordenar un programa y decidir con la sangría qué se repite en el bucle y qué va al final.",
+    "en": "Can put a program in order and use indentation to decide what repeats in the loop and what goes at the end."
+  }
 }

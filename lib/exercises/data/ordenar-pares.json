@@ -1,15 +1,39 @@
 {
   "id": "ordenar-pares",
   "type": "parsons",
-  "title": "Las farolas fundidas",
-  "statement": "En la calle hay 10 farolas, numeradas del 1 al 10, y las de número par tienen la bombilla fundida. Ordena las líneas para que el programa diga cuántas bombillas hay que cambiar: 5.",
+  "title": {
+    "ca": "Els fanals fosos",
+    "es": "Las farolas fundidas",
+    "en": "The streetlights that have gone out"
+  },
+  "statement": {
+    "ca": "Al carrer hi ha 10 fanals, numerats de l'1 al 10, i els parells tenen la bombeta fosa. Ordena les línies perquè el programa digui quantes bombetes cal canviar: 5.",
+    "es": "En la calle hay 10 farolas, numeradas del 1 al 10, y las de número par tienen la bombilla fundida. Ordena las líneas para que el programa diga cuántas bombillas hay que cambiar: 5.",
+    "en": "There are 10 streetlights in the street, numbered 1 to 10, and the even-numbered ones have a blown bulb. Put the lines in order so that the program says how many bulbs need changing: 5."
+  },
   "targetMisconception": "accumulator_reset",
   "code": "fundidas = 0\nfor farola in range(1, 11):\n    if farola % 2 == 0:\n        fundidas = fundidas + 1\nprint(\"Bombillas que cambiar:\", fundidas)\n",
   "expectedOutput": "Bombillas que cambiar: 5\n",
   "hints": [
-    "¿Qué línea tiene que ir antes de todo, una sola vez, para empezar la cuenta?",
-    "Fíjate en cuáles van dentro del bucle (con sangría) y cuáles fuera.",
-    "Ejemplo parecido: antes de contar las ventanas encendidas de un edificio, pones el contador a cero una vez, no en cada ventana."
+    {
+      "ca": "Quina línia ha d'anar abans de tot, una sola vegada, per començar el compte?",
+      "es": "¿Qué línea tiene que ir antes de todo, una sola vez, para empezar la cuenta?",
+      "en": "Which line has to go before everything else, just once, to start the count?"
+    },
+    {
+      "ca": "Fixa't en quines van dins del bucle (amb sagnat) i quines fora.",
+      "es": "Fíjate en cuáles van dentro del bucle (con sangría) y cuáles fuera.",
+      "en": "Look at which lines go inside the loop (indented) and which go outside it."
+    },
+    {
+      "ca": "Exemple semblant: abans de comptar les finestres enceses d'un edifici, poses el comptador a zero una vegada, no a cada finestra.",
+      "es": "Ejemplo parecido: antes de contar las ventanas encendidas de un edificio, pones el contador a cero una vez, no en cada ventana.",
+      "en": "A similar example: before counting the lit windows in a building, you set the counter to zero once, not at every window."
+    }
   ],
-  "entendidoFamilia": "Sabe contar solo las cosas que cumplen una condición, empezando la cuenta en el sitio correcto."
+  "entendidoFamilia": {
+    "ca": "Sap comptar només les coses que compleixen una condició i començar el compte al lloc correcte.",
+    "es": "Sabe contar solo las cosas que cumplen una condición, empezando la cuenta en el sitio correcto.",
+    "en": "Can count only the things that meet a condition, starting the count in the right place."
+  }
 }

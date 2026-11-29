@@ -1,16 +1,40 @@
 {
   "id": "contar-hasta-5",
   "type": "fix",
-  "title": "La escalera de bloques",
-  "statement": "Quieres dibujar una escalera de 5 peldaños con bloques: el primero con 1 bloque, el segundo con 2… y el último con 5. Ahora a la escalera le falta un peldaño.",
+  "title": {
+    "ca": "L'escala de blocs",
+    "es": "La escalera de bloques",
+    "en": "The block staircase"
+  },
+  "statement": {
+    "ca": "Vols dibuixar una escala de 5 graons amb blocs: el primer amb 1 bloc, el segon amb 2… i l'últim amb 5. Ara a l'escala li falta un graó.",
+    "es": "Quieres dibujar una escalera de 5 peldaños con bloques: el primero con 1 bloque, el segundo con 2… y el último con 5. Ahora a la escalera le falta un peldaño.",
+    "en": "You want to draw a staircase of 5 steps with blocks: the first with 1 block, the second with 2, and so on up to the last one, with 5. Right now the staircase is one step short."
+  },
   "targetMisconception": "range_includes_end",
   "code": "for peldano in range(1, 5):\n    print(\"🧱\" * peldano)\nprint(\"¡Arriba del todo!\")\n",
   "solution": "for peldano in range(1, 6):\n    print(\"🧱\" * peldano)\nprint(\"¡Arriba del todo!\")\n",
   "expectedOutput": "🧱\n🧱🧱\n🧱🧱🧱\n🧱🧱🧱🧱\n🧱🧱🧱🧱🧱\n¡Arriba del todo!\n",
   "hints": [
-    "Cuenta los peldaños que salen. ¿Cuántos bloques tiene el último? ¿Por qué crees que se para ahí?",
-    "Fíjate en el segundo número que le pasas a range: ¿llega a usarse alguna vez?",
-    "Ejemplo parecido: range(1, 3) da 1 y 2. El segundo número nunca entra."
+    {
+      "ca": "Compta els graons que surten. Quants blocs té l'últim? Per què creus que s'atura aquí?",
+      "es": "Cuenta los peldaños que salen. ¿Cuántos bloques tiene el último? ¿Por qué crees que se para ahí?",
+      "en": "Count the steps that come out. How many blocks does the last one have? Why do you think it stops there?"
+    },
+    {
+      "ca": "Fixa't en el segon nombre que passes a range: s'arriba a fer servir mai?",
+      "es": "Fíjate en el segundo número que le pasas a range: ¿llega a usarse alguna vez?",
+      "en": "Look at the second number you give range: does it ever get used?"
+    },
+    {
+      "ca": "Exemple semblant: range(1, 3) dona 1 i 2. El segon nombre no hi entra mai.",
+      "es": "Ejemplo parecido: range(1, 3) da 1 y 2. El segundo número nunca entra.",
+      "en": "A similar example: range(1, 3) gives 1 and 2. The second number never gets in."
+    }
   ],
-  "entendidoFamilia": "Sabe hacer que un programa repita algo justo las veces que se le pide."
+  "entendidoFamilia": {
+    "ca": "Sap fer que un programa repeteixi una cosa exactament les vegades que se li demana.",
+    "es": "Sabe hacer que un programa repita algo justo las veces que se le pide.",
+    "en": "Can make a program repeat something exactly as many times as it is asked to."
+  }
 }

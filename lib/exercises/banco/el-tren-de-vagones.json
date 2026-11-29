@@ -1,15 +1,39 @@
 {
   "id": "el-tren-de-vagones",
   "type": "predict",
-  "title": "El tren de vagones",
-  "statement": "Una locomotora va enganchando vagones, uno en cada vuelta. Lee el programa y escribe exactamente lo que imprimirá.",
+  "title": {
+    "ca": "El tren de vagons",
+    "es": "El tren de vagones",
+    "en": "The train and its carriages"
+  },
+  "statement": {
+    "ca": "Una locomotora va enganxant vagons, un a cada volta. Llegeix el programa i escriu exactament el que imprimirà.",
+    "es": "Una locomotora va enganchando vagones, uno en cada vuelta. Lee el programa y escribe exactamente lo que imprimirá.",
+    "en": "An engine hooks on carriages, one each time round. Read the program and write exactly what it will print."
+  },
   "targetMisconception": "accumulator_reset",
   "code": "tren = \"🚂\"\nfor vagon in range(3):\n    tren = \"🚂\"\n    tren = tren + \"🚃\"\nprint(tren)\n",
   "expectedOutput": "🚂🚃\n",
   "hints": [
-    "¿Qué vale tren al final de cada vuelta del bucle?",
-    "Fíjate en la primera línea dentro del for: ¿qué le pasa al tren antes de enganchar cada vagón?",
-    "Ejemplo parecido: si cada mañana empiezas el dibujo en una hoja nueva, al final solo tienes el dibujo de hoy."
+    {
+      "ca": "Què val tren al final de cada volta del bucle?",
+      "es": "¿Qué vale tren al final de cada vuelta del bucle?",
+      "en": "What is the value of tren at the end of each time round the loop?"
+    },
+    {
+      "ca": "Fixa't en la primera línia de dins del for: què li passa al tren abans d'enganxar cada vagó?",
+      "es": "Fíjate en la primera línea dentro del for: ¿qué le pasa al tren antes de enganchar cada vagón?",
+      "en": "Look at the first line inside the for: what happens to the train before each carriage is hooked on?"
+    },
+    {
+      "ca": "Exemple semblant: si cada matí comences el dibuix en un full nou, al final només tens el dibuix d'avui.",
+      "es": "Ejemplo parecido: si cada mañana empiezas el dibujo en una hoja nueva, al final solo tienes el dibujo de hoy.",
+      "en": "A similar example: if every morning you start your drawing on a new sheet, in the end you only have today's drawing."
+    }
   ],
-  "entendidoFamilia": "Sabe prever qué le pasa a una variable que se vuelve a preparar en cada vuelta del bucle."
+  "entendidoFamilia": {
+    "ca": "Sap preveure què li passa a una variable que es torna a preparar a cada volta del bucle.",
+    "es": "Sabe prever qué le pasa a una variable que se vuelve a preparar en cada vuelta del bucle.",
+    "en": "Can predict what happens to a variable that is set up again each time round the loop."
+  }
 }

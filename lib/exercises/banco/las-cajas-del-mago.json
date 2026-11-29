@@ -1,15 +1,39 @@
 {
   "id": "las-cajas-del-mago",
   "type": "predict",
-  "title": "Las cajas del mago",
-  "statement": "Un mago abre sus cajas una a una y en cada una hay una sorpresa. Lee el programa y escribe exactamente lo que imprimirá.",
+  "title": {
+    "ca": "Les capses del mag",
+    "es": "Las cajas del mago",
+    "en": "The magician's boxes"
+  },
+  "statement": {
+    "ca": "Un mag obre les seves capses una a una i a cadascuna hi ha una sorpresa. Llegeix el programa i escriu exactament el que imprimirà.",
+    "es": "Un mago abre sus cajas una a una y en cada una hay una sorpresa. Lee el programa y escribe exactamente lo que imprimirá.",
+    "en": "A magician opens their boxes one by one, and there is a surprise in each. Read the program and write exactly what it will print."
+  },
   "targetMisconception": "range_starts_at_one",
   "code": "print(\"🎩 ¡Empieza la magia!\")\nfor caja in range(3):\n    print(\"Caja\", caja)\n    print(\"¡Sorpresa!\")\n",
   "expectedOutput": "🎩 ¡Empieza la magia!\nCaja 0\n¡Sorpresa!\nCaja 1\n¡Sorpresa!\nCaja 2\n¡Sorpresa!\n",
   "hints": [
-    "¿Qué número acompaña a la primera caja que se abre?",
-    "Mira el range: con un solo número, ¿cuál es el primer valor de caja? Y fíjate en que hay dos print dentro del bucle.",
-    "Ejemplo parecido: range(2) da dos vueltas, una con el 0 y otra con el 1."
+    {
+      "ca": "Quin número acompanya la primera capsa que s'obre?",
+      "es": "¿Qué número acompaña a la primera caja que se abre?",
+      "en": "Which number goes with the first box that is opened?"
+    },
+    {
+      "ca": "Mira el range: amb un sol nombre, quin és el primer valor de caja? I fixa't que hi ha dos print dins del bucle.",
+      "es": "Mira el range: con un solo número, ¿cuál es el primer valor de caja? Y fíjate en que hay dos print dentro del bucle.",
+      "en": "Look at the range: with just one number, what is the first value of caja? And notice that there are two prints inside the loop."
+    },
+    {
+      "ca": "Exemple semblant: range(2) fa dues voltes, una amb el 0 i una altra amb l'1.",
+      "es": "Ejemplo parecido: range(2) da dos vueltas, una con el 0 y otra con el 1.",
+      "en": "A similar example: range(2) goes round twice, once with 0 and once with 1."
+    }
   ],
-  "entendidoFamilia": "Sabe prever, solo leyéndolo, qué números da range cuando empieza a contar desde 0."
+  "entendidoFamilia": {
+    "ca": "Sap preveure, només llegint-lo, quins números dona range quan comença a comptar des de 0.",
+    "es": "Sabe prever, solo leyéndolo, qué números da range cuando empieza a contar desde 0.",
+    "en": "Can predict, just by reading it, which numbers range gives when it starts counting from 0."
+  }
 }

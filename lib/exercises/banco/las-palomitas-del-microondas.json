@@ -1,16 +1,40 @@
 {
   "id": "las-palomitas-del-microondas",
   "type": "fix",
-  "title": "Las palomitas del microondas",
-  "statement": "El microondas calienta las palomitas 3 minutos y, al terminar, avisa una sola vez de que están listas. Ahora avisa en cada minuto. Arréglalo cambiando lo mínimo.",
+  "title": {
+    "ca": "Les crispetes del microones",
+    "es": "Las palomitas del microondas",
+    "en": "The microwave popcorn"
+  },
+  "statement": {
+    "ca": "El microones escalfa les crispetes 3 minuts i, en acabar, avisa una sola vegada que estan a punt. Ara avisa cada minut. Arregla-ho canviant el mínim.",
+    "es": "El microondas calienta las palomitas 3 minutos y, al terminar, avisa una sola vez de que están listas. Ahora avisa en cada minuto. Arréglalo cambiando lo mínimo.",
+    "en": "The microwave heats the popcorn for 3 minutes and, when it finishes, says just once that it is ready. Right now it says so every minute. Fix it by changing as little as possible."
+  },
   "targetMisconception": "indentation_scope",
   "code": "for minuto in range(1, 4):\n    print(\"🍿 Calentando, minuto\", minuto)\n    print(\"¡Palomitas listas!\")\n",
   "solution": "for minuto in range(1, 4):\n    print(\"🍿 Calentando, minuto\", minuto)\nprint(\"¡Palomitas listas!\")\n",
   "expectedOutput": "🍿 Calentando, minuto 1\n🍿 Calentando, minuto 2\n🍿 Calentando, minuto 3\n¡Palomitas listas!\n",
   "hints": [
-    "Ejecútalo: ¿cuántas veces sale el aviso de que están listas?",
-    "Mira la sangría de las dos líneas que hay debajo del for: ¿cuáles forman parte del bucle?",
-    "Ejemplo parecido: una tostadora calienta 4 veces y después dice «¡Tostada lista!» una sola vez."
+    {
+      "ca": "Executa'l: quantes vegades surt l'avís que estan a punt?",
+      "es": "Ejecútalo: ¿cuántas veces sale el aviso de que están listas?",
+      "en": "Run it: how many times does the ‘ready’ message come out?"
+    },
+    {
+      "ca": "Mira el sagnat de les dues línies que hi ha sota el for: quines formen part del bucle?",
+      "es": "Mira la sangría de las dos líneas que hay debajo del for: ¿cuáles forman parte del bucle?",
+      "en": "Look at the indentation of the two lines under the for: which of them are part of the loop?"
+    },
+    {
+      "ca": "Exemple semblant: una torradora escalfa 4 vegades i després diu «Torrada a punt!» una sola vegada.",
+      "es": "Ejemplo parecido: una tostadora calienta 4 veces y después dice «¡Tostada lista!» una sola vez.",
+      "en": "A similar example: a toaster heats up 4 times and then says ‘Toast ready!’ just once."
+    }
   ],
-  "entendidoFamilia": "Sabe usar la sangría para decidir qué se repite en un bucle y qué pasa una sola vez al final."
+  "entendidoFamilia": {
+    "ca": "Sap fer servir el sagnat per decidir què es repeteix en un bucle i què passa una sola vegada al final.",
+    "es": "Sabe usar la sangría para decidir qué se repite en un bucle y qué pasa una sola vez al final.",
+    "en": "Can use indentation to decide what repeats in a loop and what happens just once at the end."
+  }
 }
