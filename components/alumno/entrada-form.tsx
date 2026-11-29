@@ -6,14 +6,16 @@ import { NAME_MAX_LENGTH } from "@/app/api/sesion/limites";
 import { BOTON_PRIMARIO, CAMPO } from "@/components/ui/estilos";
 import { IconoFlecha } from "@/components/ui/iconos";
 import { Kodee } from "@/components/ui/kodee";
-
-const SIN_CONEXION = "No hay conexión con el servidor. Inténtalo otra vez.";
+import { useT } from "@/lib/i18n/cliente";
 
 /** Home form: the student's name, then enter as a student (the teacher has a choice of its own, #220). */
 export function EntradaForm() {
+  const t = useT();
   const router = useRouter();
   const [name, setName] = useState("");
   const [error, setError] = useState<string | null>(null);
+  // Without a connection Kodee keeps the message company (the text is in each language).
+  const [sinConexion, setSinConexion] = useState(false);
   const [sending, setSending] = useState(false);
   // Next keeps this page mounted (hidden) after leaving it, so "pending" must
   // end when the navigation ends, or the buttons stay disabled on coming back.
@@ -25,11 +27,12 @@ export function EntradaForm() {
   async function enterAsStudent(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (name.trim() === "") {
-      setError("Escribe tu nombre para entrar.");
+      setError(t("portada.entrar.vacio"));
       return;
     }
     setSending(true);
     setError(null);
+    setSinConexion(false);
     try {
       const response = await fetch("/api/sesion", {
         method: "POST",
@@ -38,12 +41,13 @@ export function EntradaForm() {
       });
       if (!response.ok) {
         const body = (await response.json().catch(() => null)) as { error?: string } | null;
-        setError(body?.error ?? "No se ha podido entrar. Inténtalo otra vez.");
+        setError(body?.error ?? t("portada.entrar.fallo"));
         return;
       }
       startNavigation(() => router.push("/alumno"));
     } catch {
-      setError(SIN_CONEXION);
+      setError(t("portada.entrar.sinConexion"));
+      setSinConexion(true);
     } finally {
       setSending(false);
     }
@@ -53,7 +57,7 @@ export function EntradaForm() {
     <form onSubmit={enterAsStudent} noValidate className="flex w-full flex-col gap-3 text-left">
       <div className="flex flex-col gap-2">
         <label htmlFor={inputId} className="text-sm font-semibold">
-          ¿Cómo te llamas?
+          {t("portada.entrar.etiqueta")}
         </label>
         <input
           id={inputId}
@@ -65,13 +69,14 @@ export function EntradaForm() {
           onChange={(event) => {
             setName(event.target.value);
             if (error) setError(null);
+            setSinConexion(false);
           }}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
-          placeholder="Por ejemplo, Laura"
+          placeholder={t("portada.entrar.ejemplo")}
           className={`${CAMPO} py-3 text-base aria-invalid:border-red-600`}
         />
-        {error === SIN_CONEXION && <Kodee pose="patinando" size="sm" className="self-center" />}
+        {sinConexion && <Kodee pose="patinando" size="sm" className="self-center" />}
         <p id={errorId} role="alert" className="min-h-5 text-sm text-red-600">
           {error}
         </p>
@@ -82,7 +87,7 @@ export function EntradaForm() {
         disabled={pending}
         className={`${BOTON_PRIMARIO} px-4 py-3`}
       >
-        {pending ? "Entrando…" : "Entrar como alumno"}
+        {pending ? t("portada.entrar.entrando") : t("portada.entrar.boton")}
         {!pending && <IconoFlecha className="size-4" />}
       </button>
     </form>
