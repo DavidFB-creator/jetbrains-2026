@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import { BOTON_PRIMARIO, BOTON_SECUNDARIO, CABECERA_ISLA, CAMPO, ISLA, TITULO_ISLA } from "@/components/ui/estilos";
 import { Kodee } from "@/components/ui/kodee";
+import { useIdioma, useT } from "@/lib/i18n/cliente";
 import { Boton } from "./Boton";
 import { useStudentName } from "./modo-proyector";
 import { noteSession } from "./sesion";
@@ -19,6 +20,7 @@ export function BandejaTutorias() {
   const status = usePolling<{ messages: InboxMessage[] }>("/api/clase/tutorias/mensajes", INBOX_REFRESH_MS);
   const messages = status.kind === "ready" ? status.data.messages : [];
   const nameOf = useStudentName(messages.map((m) => m.studentId));
+  const t = useT();
 
   /** null when it went well; otherwise the error to show next to that message. */
   async function send(url: string, body?: unknown): Promise<string | null> {
@@ -29,11 +31,11 @@ export function BandejaTutorias() {
         body: body === undefined ? undefined : JSON.stringify(body),
       });
       noteSession(res);
-      if (!res.ok) return await apiError(res, "No se ha podido guardar.");
+      if (!res.ok) return await apiError(res, t("profesor.tutorias.bandeja.falloGuardar"));
       status.refresh();
       return null;
     } catch {
-      return "No hay conexión con el servidor. Inténtalo otra vez.";
+      return t("profesor.comun.sinConexionOtraVez");
     }
   }
 
@@ -60,33 +62,34 @@ export function ListaMensajes({
   loadFailed?: boolean;
   nameOf: (message: InboxMessage) => string;
 } & Actions) {
+  const t = useT();
   const titleId = useId();
   const unread = messages ? unreadCount(messages) : 0;
   return (
     <section aria-labelledby={titleId} className={ISLA}>
       <header className={CABECERA_ISLA}>
         <h2 id={titleId} className={TITULO_ISLA}>
-          Bandeja de mensajes
+          {t("profesor.tutorias.bandeja.titulo")}
         </h2>
         {messages && messages.length > 0 && (
-          <p className="text-[13px] text-zinc-600">{unread === 1 ? "1 sin leer" : `${unread} sin leer`}</p>
+          <p className="text-[13px] text-zinc-600">{unread === 1 ? t("profesor.tutorias.bandeja.sinLeerUno") : t("profesor.tutorias.bandeja.sinLeer", { n: unread })}</p>
         )}
       </header>
       <div className="flex flex-col gap-4 p-5">
         {messages === null ? (
           <p role="status" className="text-lg text-zinc-700">
-            {loadFailed ? "No se pueden cargar los mensajes. Reintentando…" : "Cargando los mensajes…"}
+            {loadFailed ? t("profesor.tutorias.bandeja.falloCarga") : t("profesor.tutorias.bandeja.cargando")}
           </p>
         ) : messages.length === 0 ? (
           <div className="flex items-center gap-4">
             <Kodee pose="relajado" size="sm" />
-            <p className="text-lg text-zinc-700">No hay mensajes. Cuando un alumno o una familia te escriba, saldrá aquí.</p>
+            <p className="text-lg text-zinc-700">{t("profesor.tutorias.bandeja.vacio")}</p>
           </div>
         ) : (
           <>
             {loadFailed && (
               <p role="status" className="text-base text-amber-800">
-                Sin conexión: mostrando los últimos mensajes recibidos.
+                {t("profesor.tutorias.bandeja.sinConexion")}
               </p>
             )}
             <ul className="flex flex-col gap-4">
@@ -104,6 +107,7 @@ export function ListaMensajes({
 }
 
 function MensajeTutoria({ message, name, onReply, onRead }: { message: InboxMessage; name: string } & Actions) {
+  const { idioma, t } = useIdioma();
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -124,9 +128,9 @@ function MensajeTutoria({ message, name, onReply, onRead }: { message: InboxMess
       className={`flex flex-col gap-3 rounded-xl p-4 ring-1 ${unread ? "bg-sky-50 ring-sky-300" : "bg-white ring-zinc-300"}`}
     >
       <header className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h3 className="text-xl font-bold">{senderLabel(message, name)}</h3>
-        <p className="text-base text-zinc-700">{formatWhen(message.createdAt)}</p>
-        {unread && <span className="rounded-full bg-sky-700 px-2.5 py-0.5 text-sm font-semibold text-white">Sin leer</span>}
+        <h3 className="text-xl font-bold">{senderLabel(message, name, t)}</h3>
+        <p className="text-base text-zinc-700">{formatWhen(message.createdAt, undefined, idioma)}</p>
+        {unread && <span className="rounded-full bg-sky-700 px-2.5 py-0.5 text-sm font-semibold text-white">{t("profesor.tutorias.bandeja.etiquetaSinLeer")}</span>}
       </header>
       {/* Plain text: React escapes it, and nothing turns it into links or HTML. */}
       <p className="text-lg break-words whitespace-pre-wrap">{message.body}</p>
@@ -134,7 +138,8 @@ function MensajeTutoria({ message, name, onReply, onRead }: { message: InboxMess
       {message.reply !== null && (
         <div className="rounded-lg bg-zinc-100 p-3">
           <p className="text-base font-semibold text-zinc-700">
-            Tu respuesta{message.repliedAt ? `, ${formatWhen(message.repliedAt)}` : ""}
+            {t("profesor.tutorias.bandeja.tuRespuesta")}
+            {message.repliedAt ? `, ${formatWhen(message.repliedAt, undefined, idioma)}` : ""}
           </p>
           <p className="text-lg break-words whitespace-pre-wrap">{message.reply}</p>
         </div>
@@ -148,7 +153,7 @@ function MensajeTutoria({ message, name, onReply, onRead }: { message: InboxMess
         }}
       >
         <label htmlFor={replyId} className="text-base font-semibold">
-          {message.reply === null ? "Contestar" : "Cambiar la respuesta"}
+          {message.reply === null ? t("profesor.tutorias.bandeja.contestar") : t("profesor.tutorias.bandeja.cambiar")}
         </label>
         <textarea
           id={replyId}
@@ -160,11 +165,11 @@ function MensajeTutoria({ message, name, onReply, onRead }: { message: InboxMess
         />
         <div className="flex flex-wrap items-center gap-3">
           <Boton type="submit" inactive={busy || !draft.trim()} className={`${BOTON_PRIMARIO} px-4 py-2 text-base`}>
-            Enviar respuesta
+            {t("profesor.tutorias.bandeja.enviar")}
           </Boton>
           {unread && (
             <Boton type="button" inactive={busy} onClick={() => void run(() => onRead(message.id))} className={`${BOTON_SECUNDARIO} px-4 py-2 text-base`}>
-              Marcar como leído
+              {t("profesor.tutorias.bandeja.leido")}
             </Boton>
           )}
         </div>
