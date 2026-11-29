@@ -35,3 +35,19 @@ export function changeIndent(lines: readonly ParsonsLine[], index: number, delta
 export function buildProgram(lines: readonly ParsonsLine[]): string {
   return lines.map((line) => INDENT.repeat(line.indent) + line.text).join("\n") + "\n";
 }
+
+/**
+ * The line that opens the block the line at `index` is in: the nearest line above with one level
+ * less, if it ends with «:» (for, while, if…). Null for unindented lines, or when the line above
+ * does not open a block. Only to say it in words (#291): the check does not use it.
+ */
+export function blockOf(lines: readonly ParsonsLine[], index: number): ParsonsLine | null {
+  const line = lines[index];
+  if (!line || line.indent === 0) return null;
+  for (let i = index - 1; i >= 0; i--) {
+    if (lines[i].indent < line.indent) {
+      return lines[i].indent === line.indent - 1 && lines[i].text.trimEnd().endsWith(":") ? lines[i] : null;
+    }
+  }
+  return null;
+}

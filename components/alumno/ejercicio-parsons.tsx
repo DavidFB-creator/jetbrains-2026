@@ -5,9 +5,9 @@ import type { Clave, T } from "@/lib/i18n/tipos";
 import { useCallback, useEffect, useId, useRef, useState, type DragEvent } from "react";
 import type { PublicExercise } from "@/lib/types";
 import {
+  blockOf,
   buildProgram,
   changeIndent,
-  INDENT,
   initialLines,
   MAX_INDENT_LEVEL,
   moveLine,
@@ -70,11 +70,17 @@ export function EjercicioParsons({ exercise, nextExerciseId, kodeeAcierto }: Pro
           : changeIndent(lines, index, action === "indent" ? 1 : -1);
     setLines(next);
     setFocusTarget(`${line.id}:${action}`);
+    // Where the line is now and in which block, the same for the four buttons (#291):
+    // «"cromos = cromos + 6": line 3 of 4, inside "for pagina in range(1, 4):"».
     const position = next.findIndex((item) => item.id === line.id);
+    const block = blockOf(next, position);
     setAnnouncement(
-      action === "up" || action === "down"
-        ? t("alumno.parsons.movida", { linea: line.text, n: position + 1, total: next.length })
-        : t("alumno.parsons.sangrada", { linea: line.text, sangria: indentText(next[position].indent, t) }),
+      t("alumno.parsons.posicion", {
+        linea: line.text,
+        n: position + 1,
+        total: next.length,
+        lloc: block ? t("alumno.parsons.dins", { bloc: block.text }) : indentText(next[position].indent, t),
+      }),
     );
   }
 
@@ -126,53 +132,67 @@ export function EjercicioParsons({ exercise, nextExerciseId, kodeeAcierto }: Pro
                 setDragFrom(null);
                 setDropAt(null);
               }}
-              // Code first, whole: when it and the buttons do not fit on one line, the buttons wrap below.
-              className={`flex flex-nowrap items-center gap-x-2 gap-y-1 rounded-lg border sm:flex-wrap bg-zinc-50 px-2 py-1.5 transition-colors sm:px-2.5 sm:py-2 ${
+              // #291: on phones the code goes on top, whole, and the big buttons under it; from sm, one row.
+              className={`flex flex-col gap-1.5 rounded-lg border bg-white px-2 py-2 transition-colors sm:flex-row sm:items-center sm:gap-3 sm:py-1.5 ${
                 dropAt === index && dragFrom !== index
                   ? "border-sky-500 ring-3 ring-sky-500/20"
                   : "border-zinc-200 hover:border-zinc-300"
               } ${dragFrom === index ? "opacity-50" : ""}`}
             >
-              <span className="flex min-w-0 max-w-full grow items-center gap-2">
-                <span aria-hidden className="shrink-0 cursor-grab select-none px-1 text-zinc-500 max-sm:hidden">
+              <span className="flex min-w-0 grow items-stretch gap-1.5">
+                {/* The number, like in the editor. The list already says it to screen readers. */}
+                <span aria-hidden className={`w-5 shrink-0 self-center text-right text-xs text-zinc-400 select-none ${CODIGO}`}>
+                  {index + 1}
+                </span>
+                <span aria-hidden className="shrink-0 cursor-grab self-center px-0.5 text-zinc-400 select-none max-sm:hidden">
                   ⠿
                 </span>
-                <code className={`overflow-x-auto text-[13px] whitespace-pre sm:text-sm ${CODIGO}`}>
-                  {/* Screen readers skip the spaces: say the indentation in words. */}
+                {/* The indentation as steps: one column per level, with the editor's dashed guide. */}
+                {Array.from({ length: line.indent }, (_, level) => (
+                  <span key={level} aria-hidden data-guia className="ml-1 w-4 shrink-0 border-l-2 border-dashed border-sky-300 sm:w-5" />
+                ))}
+                <code
+                  className={`min-w-0 self-center rounded-md bg-zinc-50 px-2 py-1 text-[13px] break-words whitespace-pre-wrap ring-1 ring-zinc-200 sm:text-sm ${CODIGO}`}
+                >
+                  {/* Screen readers do not see the steps: say the indentation in words. */}
                   {line.indent > 0 && <span className="sr-only">({indentText(line.indent, t)}) </span>}
-                  <span aria-hidden>{INDENT.repeat(line.indent)}</span>
                   {line.text}
                 </code>
               </span>
-              <span className="ml-auto flex shrink-0 gap-0.5 sm:gap-1">
-                <BotonLinea
-                  line={line}
-                  action="outdent"
-                  disabled={line.indent === 0}
-                  onClick={() => act(index, "outdent")}
-                  register={register}
-                />
-                <BotonLinea
-                  line={line}
-                  action="indent"
-                  disabled={line.indent === MAX_INDENT_LEVEL}
-                  onClick={() => act(index, "indent")}
-                  register={register}
-                />
-                <BotonLinea
-                  line={line}
-                  action="up"
-                  disabled={index === 0}
-                  onClick={() => act(index, "up")}
-                  register={register}
-                />
-                <BotonLinea
-                  line={line}
-                  action="down"
-                  disabled={index === lines.length - 1}
-                  onClick={() => act(index, "down")}
-                  register={register}
-                />
+              {/* Indentation on the left, moving on the right: two groups that do not get mixed up. */}
+              <span className="flex shrink-0 items-center justify-between gap-3 pl-6.5 sm:pl-0">
+                <span className="flex gap-1.5 sm:gap-1">
+                  <BotonLinea
+                    line={line}
+                    action="outdent"
+                    disabled={line.indent === 0}
+                    onClick={() => act(index, "outdent")}
+                    register={register}
+                  />
+                  <BotonLinea
+                    line={line}
+                    action="indent"
+                    disabled={line.indent === MAX_INDENT_LEVEL}
+                    onClick={() => act(index, "indent")}
+                    register={register}
+                  />
+                </span>
+                <span className="flex gap-1.5 sm:gap-1">
+                  <BotonLinea
+                    line={line}
+                    action="up"
+                    disabled={index === 0}
+                    onClick={() => act(index, "up")}
+                    register={register}
+                  />
+                  <BotonLinea
+                    line={line}
+                    action="down"
+                    disabled={index === lines.length - 1}
+                    onClick={() => act(index, "down")}
+                    register={register}
+                  />
+                </span>
               </span>
             </li>
           ))}
@@ -245,7 +265,11 @@ function BotonLinea({
       disabled={disabled}
       aria-label={t(BUTTON[action].aria, { linea: line.text })}
       title={t(BUTTON[action].title)}
-      className={`size-6 rounded-md text-sm font-semibold sm:size-8 sm:rounded-lg sm:text-base text-zinc-700 transition-colors hover:bg-sky-50 hover:text-sky-800 disabled:opacity-30 disabled:hover:bg-transparent ${FOCO}`}
+      className={`grid size-11 place-items-center rounded-lg border text-lg font-bold transition-colors sm:size-9 sm:text-base ${
+        action === "indent" || action === "outdent"
+          ? "border-sky-200 bg-sky-50 text-sky-800 hover:bg-sky-100"
+          : "border-zinc-300 bg-white text-zinc-800 hover:bg-zinc-100"
+      } disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent ${FOCO}`}
     >
       {BUTTON[action].symbol}
     </button>
