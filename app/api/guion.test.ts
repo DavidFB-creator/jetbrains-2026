@@ -44,7 +44,7 @@ const MINUTE = 60_000;
 // Simulated OpenAI. The Diagnosticador answers by exercise; the Tutor always asks back.
 const create = vi.fn(async (body: { input?: unknown; text?: { format?: { name?: string } } }) => {
   if (body.text?.format?.name === "diagnosis") {
-    const suma = String(body.input).includes("Sumar del 1 al 10");
+    const suma = String(body.input).includes("La hucha de diez días");
     return {
       output_text: JSON.stringify(
         suma
