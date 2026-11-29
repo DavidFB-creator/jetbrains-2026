@@ -267,9 +267,9 @@ function BotonLinea({
       title={t(BUTTON[action].title)}
       className={`grid size-11 place-items-center rounded-lg border text-lg font-bold transition-colors sm:size-9 sm:text-base ${
         action === "indent" || action === "outdent"
-          ? "border-sky-200 bg-sky-50 text-sky-800 hover:bg-sky-100"
-          : "border-zinc-300 bg-white text-zinc-800 hover:bg-zinc-100"
-      } disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent ${FOCO}`}
+          ? "border-sky-400 bg-sky-50 text-sky-900 hover:bg-sky-100"
+          : "border-zinc-400 bg-white text-zinc-900 hover:bg-zinc-100"
+      } disabled:cursor-not-allowed disabled:border-zinc-300 disabled:bg-zinc-50 disabled:text-zinc-500 disabled:hover:bg-zinc-50 ${FOCO}`}
     >
       {BUTTON[action].symbol}
     </button>
