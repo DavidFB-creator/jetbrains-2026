@@ -581,6 +581,7 @@ export const es: Diccionario = {
       sinConexionOtraVez: "No hay conexión con el servidor. Inténtalo otra vez.",
       cancelar: "Cancelar",
       estasEn: "Estás en",
+      otroError: "Otro error (fuera de la lista)",
     },
     secciones: {
       temporizador: "Temporizador",
@@ -877,6 +878,15 @@ export const es: Diccionario = {
       ejemploCodigo: "Un ejemplo de código",
       quienes: "Quiénes",
       verFicha: "Ver su ficha",
+      grupo: {
+        sintaxis: "error de sintaxis",
+        sangria: "error de sangría",
+        nombre: "usa un nombre que no existe",
+        tipos: "error de tipos",
+        otro: "error ({tipo})",
+        tiempo: "se pasó de tiempo",
+        vacio: "no imprimió nada",
+      },
     },
     resumen: {
       tipo: {

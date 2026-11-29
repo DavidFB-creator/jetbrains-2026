@@ -581,6 +581,7 @@ export const en: Diccionario = {
       sinConexionOtraVez: "There's no connection to the server. Try again.",
       cancelar: "Cancel",
       estasEn: "You are here",
+      otroError: "Another mistake (not on the list)",
     },
     secciones: {
       temporizador: "Timer",
@@ -877,6 +878,15 @@ export const en: Diccionario = {
       ejemploCodigo: "An example of code",
       quienes: "Who",
       verFicha: "See their file",
+      grupo: {
+        sintaxis: "syntax error",
+        sangria: "indentation error",
+        nombre: "uses a name that doesn't exist",
+        tipos: "type error",
+        otro: "error ({tipo})",
+        tiempo: "ran out of time",
+        vacio: "printed nothing",
+      },
     },
     resumen: {
       tipo: {

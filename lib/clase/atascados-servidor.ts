@@ -6,6 +6,7 @@ import { getExercises, getMisconceptions } from "@/lib/exercises";
 import { buildStuckWithoutHelp, type StuckWithoutHelp } from "./atascados";
 import { soloDeClase } from "./parecido";
 import { idiomaContenido } from "@/lib/i18n/servidor";
+import { tDe } from "@/lib/i18n/traducir";
 
 /**
  * «Atascados sin pedir ayuda», read now from the database.
@@ -55,5 +56,6 @@ export async function getStuckWithoutHelp(): Promise<StuckWithoutHelp[]> {
     messages: soloDeClase(messageRows, ids),
     diagnoses: soloDeClase(diagnosisRows, ids),
     misconceptions,
+    t: tDe(idioma),
   });
 }

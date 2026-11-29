@@ -7,6 +7,8 @@
 // the list is the same at minute 0 and at minute 15. The map and «Necesitan apoyo»
 // keep their own rule.
 import type { Misconception } from "@/lib/types";
+import type { T } from "@/lib/i18n/tipos";
+import { tDe } from "@/lib/i18n/traducir";
 import { STUCK_MIN_FAILED_ATTEMPTS, type MapAttempt, type MapExercise, type MapStudent } from "./mapa";
 
 /** Only who wrote: the Tutor's own messages do not count as asking. */
@@ -45,7 +47,10 @@ export function buildStuckWithoutHelp(input: {
   messages: readonly HelpMessage[];
   diagnoses: readonly LatestDiagnosis[];
   misconceptions: readonly Misconception[];
+  /** The teacher's language for «Otro error» (#273); Spanish by default. */
+  t?: T;
 }): StuckWithoutHelp[] {
+  const t = input.t ?? tDe("es");
   const byCell = new Map<string, MapAttempt[]>();
   for (const a of input.attempts)
     byCell.set(key(a.studentId, a.exerciseId), [...(byCell.get(key(a.studentId, a.exerciseId)) ?? []), a]);
@@ -56,7 +61,7 @@ export function buildStuckWithoutHelp(input: {
     if (!previous || d.id > previous.id) latest.set(key(d.studentId, d.exerciseId), d);
   }
   const nameOf = (category: string) =>
-    input.misconceptions.find((m) => m.id === category)?.name ?? "Otro error (fuera de la lista)";
+    input.misconceptions.find((m) => m.id === category)?.name ?? t("profesor.comun.otroError");
 
   const result: StuckWithoutHelp[] = [];
   for (const student of input.students) {

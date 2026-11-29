@@ -582,6 +582,7 @@ export const ca = {
       sinConexionOtraVez: "No hi ha connexió amb el servidor. Torna-ho a provar.",
       cancelar: "Cancel·la",
       estasEn: "Ets a",
+      otroError: "Un altre error (fora de la llista)",
     },
     secciones: {
       temporizador: "Temporitzador",
@@ -878,6 +879,15 @@ export const ca = {
       ejemploCodigo: "Un exemple de codi",
       quienes: "Qui",
       verFicha: "Veure'n la fitxa",
+      grupo: {
+        sintaxis: "error de sintaxi",
+        sangria: "error de sagnat",
+        nombre: "fa servir un nom que no existeix",
+        tipos: "error de tipus",
+        otro: "error ({tipo})",
+        tiempo: "es va passar de temps",
+        vacio: "no va mostrar res",
+      },
     },
     resumen: {
       tipo: {

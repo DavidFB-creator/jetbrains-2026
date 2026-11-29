@@ -9,6 +9,7 @@ import { buildClassGroups, type ClassGroup, type GroupDiagnosis, type PassedAtte
 import { buildClassMap, type ClassMap } from "./mapa";
 import { soloDeClase } from "./parecido";
 import { idiomaContenido } from "@/lib/i18n/servidor";
+import { tDe } from "@/lib/i18n/traducir";
 
 /**
  * One student's file (#69), or null if the student does not exist.
@@ -69,6 +70,7 @@ export async function getStudentFile(studentId: string): Promise<StudentFile | n
     misconceptions,
     marks,
     now: new Date(), // read after connection(): only at request time
+    t: tDe(idioma),
   });
   const titleOf = new Map(exercises.map((e) => [e.id, e.title]));
   return {
