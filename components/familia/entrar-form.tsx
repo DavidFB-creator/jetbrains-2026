@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useId, useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { BOTON_PRIMARIO, CAMPO } from "@/components/ui/estilos";
 import { useT } from "@/lib/i18n/cliente";
 
@@ -111,10 +111,10 @@ export function FormularioFamilia() {
 const NOMBRE_ERROR_ID = "nombre-familia-error";
 
 /**
- * MODO_DEMO (#285): the family types the student's name instead of a code, with the class's
- * names as suggestions while they type (a native <datalist>). Same errors and focus as the code.
+ * MODO_DEMO (#285): the family types the student's name instead of a code. No list of the
+ * class's names: a family only ever sees its own child. Same errors and focus as the code.
  */
-export function FormularioFamiliaNombre({ nombres }: { nombres: readonly string[] }) {
+export function FormularioFamiliaNombre() {
   const t = useT();
   const params = useSearchParams();
   const next = siguienteFamilia(params.get("siguiente"));
@@ -122,7 +122,6 @@ export function FormularioFamiliaNombre({ nombres }: { nombres: readonly string[
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
-  const listaId = useId();
 
   function fail(message: string) {
     setError(message);
@@ -161,7 +160,6 @@ export function FormularioFamiliaNombre({ nombres }: { nombres: readonly string[
         ref={inputRef}
         id="nombre-familia"
         name="nombre"
-        list={listaId}
         autoComplete="off"
         maxLength={80}
         value={nombre}
@@ -170,11 +168,6 @@ export function FormularioFamiliaNombre({ nombres }: { nombres: readonly string[
         aria-describedby={error ? NOMBRE_ERROR_ID : undefined}
         className={`${CAMPO} text-xl aria-invalid:border-red-700`}
       />
-      <datalist id={listaId}>
-        {nombres.map((n) => (
-          <option key={n} value={n} />
-        ))}
-      </datalist>
       {error && (
         <p
           id={NOMBRE_ERROR_ID}
