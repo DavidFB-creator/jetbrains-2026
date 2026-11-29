@@ -4,6 +4,8 @@ import { diagnoseStudent } from "@/lib/ai/diagnosticador";
 import { db, schema } from "@/lib/db";
 import { buscarEjercicio } from "@/lib/clase/retos-servidor";
 import { outputsMatch } from "@/lib/exercises/compare";
+import { idiomaDeCookies } from "@/lib/i18n/idiomas";
+import { tDe } from "@/lib/i18n/traducir";
 import { getStudentId } from "@/lib/session";
 
 const MAX_TEXT = 20_000;
@@ -20,25 +22,28 @@ const error = (message: string, status: number) => Response.json({ error: messag
 
 /** POST /api/intento → { attemptId, passed }. Saves the attempt of the current student (and diagnoses it if it failed). */
 export async function POST(request: Request) {
+  // The student's language, from the `idioma` cookie (#265, #272): the errors and the diagnosis sentence.
+  const idioma = idiomaDeCookies(request.headers.get("cookie"));
+  const t = tDe(idioma);
   const studentId = await getStudentId();
-  if (!studentId) return error("Falta la sesión del alumno. Vuelve a entrar con tu nombre.", 401);
+  if (!studentId) return error(t("alumno.api.sinSesion"), 401);
 
   const student = await db.query.students.findFirst({ where: eq(schema.students.id, studentId) });
-  if (!student) return error("La sesión del alumno no es válida. Vuelve a entrar con tu nombre.", 401);
+  if (!student) return error(t("alumno.api.sesionInvalida"), 401);
 
   let raw: unknown;
   try {
     raw = await request.json();
   } catch {
-    return error("El cuerpo de la petición no es JSON válido.", 400);
+    return error(t("alumno.api.jsonInvalido"), 400);
   }
   const parsed = bodySchema.safeParse(raw);
-  if (!parsed.success) return error("Faltan datos del intento o no son válidos.", 400);
+  if (!parsed.success) return error(t("alumno.api.intentoInvalido"), 400);
   const body = parsed.data;
 
   // A class exercise or a reto of the bank (#262): saved the same way, by its id.
   const exercise = await buscarEjercicio(body.exerciseId);
-  if (!exercise) return error("Ese ejercicio no existe.", 400);
+  if (!exercise) return error(t("alumno.api.noExiste"), 400);
 
   // fix and parsons: the client runs the code with Pyodide and sends `passed`.
   // predict: the server compares the prediction with the expected output.
@@ -61,7 +66,8 @@ export async function POST(request: Request) {
   // It never goes back to the browser: naming the error is half the solution.
   // Awaited so the Tutor, which opens right after a failed «Comprobar», already has it.
   // Without AI (no key, or OpenAI fails) nothing is saved and the attempt still is.
-  if (!passed) await diagnoseStudent(studentId, exercise.id, attempt.id);
+  // Its sentence for the teacher, in the language of this request (#277).
+  if (!passed) await diagnoseStudent(studentId, exercise.id, attempt.id, idioma);
 
   return Response.json({ attemptId: attempt.id, passed });
 }

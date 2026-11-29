@@ -25,7 +25,7 @@ const post = (body: unknown) =>
   POST(
     new Request("http://localhost/api/intento", {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: { "content-type": "application/json", cookie: "idioma=es" },
       body: typeof body === "string" ? body : JSON.stringify(body),
     }),
   );
@@ -91,7 +91,8 @@ describe("POST /api/intento", () => {
     const json = await res.json();
     const [row] = await db.select().from(schema.attempts).where(eq(schema.attempts.id, json.attemptId));
     expect(row).toMatchObject({ studentId: STUDENT_ID, exerciseId: reto.id, passed: false });
-    expect(diagnoseStudent).toHaveBeenCalledWith(STUDENT_ID, reto.id, json.attemptId);
+    // With the language of the request (#272): its sentence for the teacher goes in it.
+    expect(diagnoseStudent).toHaveBeenCalledWith(STUDENT_ID, reto.id, json.attemptId, "es");
 
     expect((await post(attempt({ exerciseId: "reto-inventado" }))).status).toBe(400);
   });
@@ -116,7 +117,7 @@ describe("POST /api/intento", () => {
     const res = await post(attempt({ passed: false }));
     const text = await res.text();
     const json = JSON.parse(text);
-    expect(diagnoseStudent).toHaveBeenCalledWith(STUDENT_ID, fixRaw.id, json.attemptId);
+    expect(diagnoseStudent).toHaveBeenCalledWith(STUDENT_ID, fixRaw.id, json.attemptId, "es");
     expect(json).toEqual({ attemptId: expect.any(Number), passed: false });
     for (const leak of ["diagnosis", "range_includes_end", "Usa range(1, 5)."]) expect(text).not.toContain(leak);
   });

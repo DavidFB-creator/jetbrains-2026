@@ -19,7 +19,7 @@ const start = new Date(2026, 10, 30, 10, 0);
 const at = (minutes: number) => vi.setSystemTime(new Date(start.getTime() + minutes * 60_000));
 const as = (studentId: string | null) => vi.mocked(getStudentId).mockResolvedValue(studentId);
 const post = (body: unknown) =>
-  POST(new Request("http://localhost/api/animo", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }));
+  POST(new Request("http://localhost/api/animo", { method: "POST", headers: { "content-type": "application/json", cookie: "idioma=es" }, body: JSON.stringify(body) }));
 const own = async (exerciseId?: string) =>
   (await (await GET(new Request(`http://localhost/api/animo${exerciseId ? `?exerciseId=${exerciseId}` : ""}`))).json()) as {
     mood: { mood: string; note: string | null } | null;

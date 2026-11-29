@@ -27,7 +27,7 @@ const post = (body: unknown) =>
   POST(
     new Request("http://localhost/api/tutor", {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: { "content-type": "application/json", cookie: "idioma=es" },
       body: typeof body === "string" ? body : JSON.stringify(body),
     }),
   );
