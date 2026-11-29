@@ -1,8 +1,8 @@
 {
   "id": "suma-del-1-al-10",
   "type": "fix",
-  "title": "Sumar del 1 al 10",
-  "statement": "El programa debería sumar los números del 1 al 10 e imprimir el resultado: 55.",
+  "title": "La hucha de diez días",
+  "statement": "Cada día metes en la hucha tantas monedas como el número del día: 1 el primero, 2 el segundo… hasta el día 10. El programa debería imprimir cuántas monedas hay al final: 55.",
   "targetMisconception": "accumulator_reset",
   "code": "for n in range(1, 11):\n    total = 0\n    total = total + n\nprint(total)\n",
   "solution": "total = 0\nfor n in range(1, 11):\n    total = total + n\nprint(total)\n",

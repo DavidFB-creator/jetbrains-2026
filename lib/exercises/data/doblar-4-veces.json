@@ -1,8 +1,8 @@
 {
   "id": "doblar-4-veces",
   "type": "fix",
-  "title": "Doblar cuatro veces",
-  "statement": "El programa empieza con x valiendo 1, debería doblarlo 4 veces y luego imprimir el resultado: 16.",
+  "title": "La planta que dobla su altura",
+  "statement": "Una planta mágica empieza midiendo 1 y cada noche dobla su altura. El programa debería doblarla 4 veces y luego imprimir cuánto mide: 16.",
   "targetMisconception": "assign_vs_compare",
   "code": "x = 1\nfor i in range(4):\n    x == x * 2\nprint(x)\n",
   "solution": "x = 1\nfor i in range(4):\n    x = x * 2\nprint(x)\n",

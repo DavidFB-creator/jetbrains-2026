@@ -1,8 +1,8 @@
 {
   "id": "contar-hasta-5",
   "type": "fix",
-  "title": "Contar hasta 5",
-  "statement": "El programa debería imprimir los números del 1 al 5, uno por línea.",
+  "title": "Los escalones del tobogán",
+  "statement": "Para subir al tobogán hay 5 escalones. El programa debería contarlos en voz alta, del 1 al 5, un número por línea.",
   "targetMisconception": "range_includes_end",
   "code": "for i in range(1, 5):\n    print(i)\n",
   "solution": "for i in range(1, 6):\n    print(i)\n",

@@ -118,8 +118,8 @@ describe("familias: acceso y resumen (#198)", () => {
 
     expect(summary).toEqual({
       student: { name: "Ana Alfa" },
-      solved: [{ exerciseId: "contar-hasta-5", title: "Contar hasta 5", understood: expect.any(String) }],
-      working: [{ exerciseId: "cuenta-atras", title: "Cuenta atrás", topic: expect.any(String), homeTip: expect.any(String) }],
+      solved: [{ exerciseId: "contar-hasta-5", title: "Los escalones del tobogán", understood: expect.any(String) }],
+      working: [{ exerciseId: "cuenta-atras", title: "El cohete de papel", topic: expect.any(String), homeTip: expect.any(String) }],
       lastActivity: expect.any(String),
       officeHours: { slots: [], openNow: false, nextOpen: null, timeZone: expect.any(String) },
     });

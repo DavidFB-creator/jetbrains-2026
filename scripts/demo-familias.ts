@@ -14,8 +14,8 @@ export const FAMILY_STUDENT = "Hugo Medina";
 export const UNREAD_STUDENT = "Marta Soler";
 
 export const MESSAGES = {
-  /** Marta is stuck in «Sumar del 1 al 10» printing the word «total» (lib/seed/plan.ts, ATASCADOS). */
-  student: "Profe, en «Sumar del 1 al 10» me sale la palabra «total» en vez del número. ¿Me lo miras mañana?",
+  /** Marta is stuck in «La hucha de diez días» printing the word «total» (lib/seed/plan.ts, ATASCADOS). */
+  student: "Profe, en «La hucha de diez días» me sale la palabra «total» en vez del número. ¿Me lo miras mañana?",
   family: "Hola, profe. Hugo nos ha contado en casa lo de la cuenta atrás. ¿Podemos ayudarle en algo?",
   reply:
     "¡Gracias por escribir! Ya lo ha resuelto. Si queréis, haced una cuenta atrás en voz alta y preguntadle cuál es el último número que decís.",

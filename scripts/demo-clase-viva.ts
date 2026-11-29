@@ -2,7 +2,7 @@
  * The class «in motion» in the demo (#223). After the simulated class and the families,
  * demo:preparar leaves:
  *
- * - 3 answers to «¿Cómo os ha ido?» (#218), one «Perdido»: Marta Soler, stuck in «Sumar del 1 al 10»;
+ * - 3 answers to «¿Cómo os ha ido?» (#218), one «Perdido»: Marta Soler, stuck in «La hucha de diez días»;
  * - 1 raised hand (#219): Elena Rubio, one of those «Atascados sin pedir ayuda»;
  * - 1 entry in the class diary (#216), with the whiteboard of scripts/demo-pizarra.png.
  *

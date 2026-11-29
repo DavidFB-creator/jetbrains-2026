@@ -1,8 +1,8 @@
 {
   "id": "predecir-sangria",
   "type": "predict",
-  "title": "¿Qué se repite?",
-  "statement": "Lee el programa y escribe exactamente lo que imprimirá, una línea por cada print.",
+  "title": "Saludos en la puerta de clase",
+  "statement": "Un robot de bienvenida saluda en la puerta de clase y luego se despide. Lee el programa y escribe exactamente lo que imprimirá, una línea por cada print.",
   "targetMisconception": "indentation_scope",
   "code": "for i in range(3):\n    print(\"hola\")\nprint(\"adiós\")\n",
   "expectedOutput": "hola\nhola\nhola\nadiós\n",
