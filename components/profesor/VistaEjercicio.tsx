@@ -203,7 +203,7 @@ function Group({
                 type="button"
                 onClick={() => onOpenStudent(student)}
                 title="Ver su ficha"
-                className="rounded px-1 underline decoration-zinc-400 underline-offset-4 hover:bg-violet-50 hover:decoration-violet-700 dark:decoration-zinc-500 dark:hover:bg-violet-400/10 dark:hover:decoration-violet-400"
+                className="rounded px-1 underline decoration-zinc-400 underline-offset-4 hover:bg-sky-50 hover:decoration-sky-700 dark:decoration-zinc-500 dark:hover:bg-sky-400/10 dark:hover:decoration-sky-400"
               >
                 {nameOf(student)}
               </button>

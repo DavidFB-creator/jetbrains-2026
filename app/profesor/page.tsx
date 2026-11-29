@@ -8,15 +8,13 @@ import { GruposClase } from "@/components/profesor/GruposClase";
 import { GruposServidor } from "@/components/profesor/GruposServidor";
 import { GruposTrabajo } from "@/components/profesor/GruposTrabajo";
 import { InterruptorProyector } from "@/components/profesor/InterruptorProyector";
-import { ManosLevantadas } from "@/components/profesor/ManosLevantadas";
 import { MapaClase } from "@/components/profesor/MapaClase";
 import { ParaMananaServidor } from "@/components/profesor/ParaMananaServidor";
 import { SesionCaducada } from "@/components/profesor/SesionCaducada";
 import { Temporizador } from "@/components/profesor/Temporizador";
 import { IconoPizarra } from "@/components/pizarra/iconos";
-import { BARRA, FOCO, FOCO_SOBRE_BARRA, FONDO } from "@/components/ui/estilos";
+import { BARRA, BOTON_SECUNDARIO, FOCO_SOBRE_BARRA, FONDO } from "@/components/ui/estilos";
 import { fuenteCodigo, fuenteTexto } from "@/components/ui/fuentes";
-import { RadarIlustracion } from "@/components/ui/radar";
 import { BotonTema } from "@/components/ui/tema";
 import { ScriptTema } from "@/components/ui/tema-script";
 
@@ -41,11 +39,14 @@ export default function ProfesorPage() {
         aria-label="Saltar a una sección"
         className="sr-only focus-within:not-sr-only focus-within:flex focus-within:flex-wrap focus-within:gap-3 focus-within:p-3"
       >
+        {/* In the order of the page (#241). */}
         {[
-          ["#atascados-titulo", "Atascados sin pedir ayuda"],
-          ["#animo-titulo", "¿Cómo os ha ido?"],
           ["#temporizador-titulo", "Temporizador"],
           ["#manos-titulo", "Manos levantadas"],
+          ["#atascados-titulo", "Atascados sin pedir ayuda"],
+          ["#apoyo-titulo", "Necesitan apoyo"],
+          ["#mapa-titulo", "Alumno por ejercicio"],
+          ["#animo-titulo", "¿Cómo os ha ido?"],
           ["#grupos-titulo", "Errores repetidos"],
           ["#grupos-trabajo-titulo", "Grupos de trabajo"],
           ["#manana-titulo", "Para mañana"],
@@ -81,52 +82,36 @@ export default function ProfesorPage() {
 
       <div className="mx-auto flex w-full max-w-[100rem] flex-1 flex-col gap-10 px-6 py-8 sm:px-10">
         <SesionCaducada />
-        <div className="flex flex-wrap items-start justify-between gap-6">
-          <div className="flex items-center gap-5">
-            {/* The class on the radar: this screen is what gives the app its name. */}
-            <RadarIlustracion
-              className="hidden size-20 shrink-0 sm:block"
-              blips={[
-                { angulo: 35, distancia: 0.6, color: "#10b981" },
-                { angulo: 120, distancia: 0.8, color: "#f59e0b" },
-                { angulo: 200, distancia: 0.45, color: "#dc2626" },
-                { angulo: 290, distancia: 0.7, color: "#10b981" },
-              ]}
-            />
-            <div>
-              <h1 className="text-4xl font-bold tracking-tight">Mapa de la clase</h1>
-              <p className="mt-2 text-xl text-zinc-700 dark:text-zinc-300">
-                Quién va bien, quién está trabajando y quién se ha atascado.
-              </p>
+        {/* One quiet row (#241): the title and the actions, no illustration or subtitle. */}
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+            <h1 className="text-3xl font-bold tracking-tight">Mapa de la clase</h1>
+            <div className="flex flex-wrap items-center gap-2">
+              <ComoEntran />
+              <Link href="/profesor/resumen" className={`${BOTON_SECUNDARIO} px-3 py-1.5 text-base`}>
+                Resumen de la clase
+              </Link>
+              {/* Projecting in class: hide the names (also with ?proyector=1). */}
+              <InterruptorProyector />
+              <BotonSalir />
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <ComoEntran />
-            <Link
-              href="/profesor/resumen"
-              className={`rounded-full bg-white px-4 py-2 text-lg font-semibold text-sky-900 ring-2 ring-sky-700 hover:bg-sky-50 dark:bg-[#1b1c20] dark:text-sky-200 dark:ring-sky-400 dark:hover:bg-sky-400/10 ${FOCO}`}
-            >
-              Resumen de la clase
-            </Link>
-            {/* Projecting in class: hide the names (also with ?proyector=1). */}
-            <InterruptorProyector />
-            <BotonSalir />
-          </div>
-        </div>
-        <MapaClase />
-        {/* Teacher's tools (#219): the timer (only this browser) and the raised hands. */}
-        <div className="grid items-start gap-6 lg:grid-cols-2">
+          {/* Folded under the title (#219, #241): at hand when projecting, one line when not in use. */}
           <Temporizador />
-          <ManosLevantadas />
         </div>
-        {/* While the saved explanations load, the groups already show (without them). */}
-        <Suspense fallback={<GruposClase />}>
-          <GruposServidor />
-        </Suspense>
-        <GruposTrabajo />
-        <Suspense fallback={<p className="text-xl text-zinc-700 dark:text-zinc-300">Cargando «Para mañana»…</p>}>
-          <ParaMananaServidor />
-        </Suspense>
+        {/* Hands, alerts, the map and the mood. */}
+        <MapaClase />
+        {/* What is not for right now, folded. */}
+        <div className="flex flex-col gap-6">
+          {/* While the saved explanations load, the groups already show (without them). */}
+          <Suspense fallback={<GruposClase />}>
+            <GruposServidor />
+          </Suspense>
+          <GruposTrabajo />
+          <Suspense fallback={<p className="text-xl text-zinc-700 dark:text-zinc-300">Cargando «Para mañana»…</p>}>
+            <ParaMananaServidor />
+          </Suspense>
+        </div>
       </div>
     </main>
   );

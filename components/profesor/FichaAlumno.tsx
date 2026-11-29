@@ -131,15 +131,15 @@ function ExerciseCard({ exercise, clean }: { exercise: FileExercise; clean: Clea
               <li key={i} className="flex gap-3">
                 <span
                   aria-hidden
-                  className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-violet-700 text-sm font-bold text-white"
+                  className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sky-700 text-sm font-bold text-white"
                 >
                   {i + 1}
                 </span>
-                <div className="min-w-0 flex-1 rounded-lg bg-violet-50 p-3 ring-1 ring-violet-200 dark:bg-violet-400/10 dark:ring-violet-400/30">
+                <div className="min-w-0 flex-1 rounded-lg bg-sky-50 p-3 ring-1 ring-sky-200 dark:bg-sky-400/10 dark:ring-sky-400/30">
                   <p className="text-lg">
                     <span className="font-semibold">{d.name}</span>{" "}
                     <span className="tabular-nums text-zinc-700 dark:text-zinc-300">· confianza {Math.round(d.confidence * 100)} %</span>{" "}
-                    <span className="text-base text-violet-800 dark:text-violet-300">· {SOURCE_LABEL[d.source]}</span>
+                    <span className="text-base text-sky-800 dark:text-sky-300">· {SOURCE_LABEL[d.source]}</span>
                   </p>
                   <p className="text-base text-zinc-800 dark:text-zinc-200">{clean(d.evidence)}</p>
                 </div>

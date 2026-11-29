@@ -4,10 +4,10 @@ import { useRef, useState } from "react";
 import type { WorkGroupWithLooks } from "@/lib/clase/grupos-trabajo-servidor";
 import { projectableGroups, workGroupsText } from "@/lib/clase/grupos-trabajo";
 import { Alumnito } from "@/components/ui/alumnito";
-import { BOTON_PRIMARIO, BOTON_SECUNDARIO, ISLA, TESELA_SECCION } from "@/components/ui/estilos";
-import { IconoGrupo } from "@/components/ui/iconos";
+import { BOTON_PRIMARIO, BOTON_SECUNDARIO } from "@/components/ui/estilos";
 import { Boton } from "./Boton";
 import { useProjectorMode, useStudentName } from "./modo-proyector";
+import { Seccion } from "./Seccion";
 import { noteSession } from "./sesion";
 
 export const WORK_GROUPS_HEADING_ID = "grupos-trabajo-titulo";
@@ -65,28 +65,20 @@ export function GruposTrabajo() {
   }
 
   return (
-    <section aria-labelledby={WORK_GROUPS_HEADING_ID} className="flex flex-col gap-4">
-      <header className="flex items-start gap-4">
-        <span aria-hidden className={TESELA_SECCION}>
-          <IconoGrupo className="size-6" />
-        </span>
-        <div>
-          <h2 id={WORK_GROUPS_HEADING_ID} tabIndex={-1} className="text-3xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50">
-            Grupos de trabajo
-          </h2>
-          <p className="mt-1 text-lg text-zinc-700 dark:text-zinc-300">
-            Grupos de 2 a 4 para trabajar juntos: quien ya ha resuelto un ejercicio con compañeros que se han atascado
-            en ese mismo error. Los demás, al azar.
-          </p>
-        </div>
-      </header>
+    // Folded (#241): it is used once in a while, not all the time.
+    <Seccion
+      id={WORK_GROUPS_HEADING_ID}
+      plegable
+      titulo="Grupos de trabajo"
+      ayuda="Grupos de 2 a 4: quien ya ha resuelto un ejercicio con compañeros que se han atascado en ese mismo error. Los demás, al azar."
+    >
 
       <div className="flex flex-wrap items-center gap-3">
-        <Boton type="button" inactive={busy} onClick={make} className={`${shown ? BOTON_SECUNDARIO : BOTON_PRIMARIO} px-4 py-2 text-lg`}>
+        <Boton type="button" inactive={busy} onClick={make} className={`${shown ? BOTON_SECUNDARIO : BOTON_PRIMARIO} px-3 py-1.5 text-base`}>
           {shown ? "Rehacer" : "Hacer grupos de trabajo"}
         </Boton>
         {shown && view.length > 0 && (
-          <Boton type="button" onClick={copy} className={`${BOTON_SECUNDARIO} px-4 py-2 text-lg`}>
+          <Boton type="button" onClick={copy} className={`${BOTON_SECUNDARIO} px-3 py-1.5 text-base`}>
             Copiar
           </Boton>
         )}
@@ -113,7 +105,7 @@ export function GruposTrabajo() {
               {view.map((group, i) => {
                 const note = projector ? null : shown.groups[i].note;
                 return (
-                  <li key={group.members.map((m) => m.id).join(" ")} className={`${ISLA} flex flex-col gap-3 p-4`}>
+                  <li key={group.members.map((m) => m.id).join(" ")} className="flex flex-col gap-3 rounded-lg bg-zinc-50 p-4 dark:bg-white/[0.04]">
                     <p className="text-base font-semibold text-zinc-600 dark:text-zinc-400">Grupo {i + 1}</p>
                     <ul className="flex flex-col gap-1.5" aria-label={`Grupo ${i + 1}`}>
                       {group.members.map((m) => {
@@ -132,7 +124,7 @@ export function GruposTrabajo() {
                       </p>
                     )}
                     {note && (
-                      <p className="rounded-md bg-violet-50 p-2.5 text-base text-zinc-900 ring-1 ring-violet-200 dark:bg-violet-400/10 dark:text-zinc-100 dark:ring-violet-400/30">
+                      <p className="text-base text-zinc-700 dark:text-zinc-300">
                         <span className="font-semibold">Solo para ti:</span> {note}
                       </p>
                     )}
@@ -143,6 +135,6 @@ export function GruposTrabajo() {
           )}
         </div>
       )}
-    </section>
+    </Seccion>
   );
 }

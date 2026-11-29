@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { BOTON_SECUNDARIO } from "@/components/ui/estilos";
 import { Kodee } from "@/components/ui/kodee";
 import type { AccessUrl } from "@/lib/clase/acceso";
 import { Qr } from "./Qr";
@@ -17,7 +18,8 @@ export function ComoEntran() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="rounded-full bg-white px-4 py-2 text-lg font-semibold text-sky-900 ring-2 ring-sky-700 hover:bg-sky-50 dark:bg-[#1b1c20] dark:text-sky-200 dark:ring-sky-400 dark:hover:bg-sky-400/10"
+        // Compact and grey, like the rest of the header (#241).
+        className={`${BOTON_SECUNDARIO} px-3 py-1.5 text-base`}
       >
         Cómo entran los alumnos
       </button>

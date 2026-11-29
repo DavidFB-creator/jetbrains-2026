@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { FOCO } from "@/components/ui/estilos";
+import { BOTON_SECUNDARIO } from "@/components/ui/estilos";
 import { Boton } from "./Boton";
 
 const LOGIN_PATH = "/profesor/entrar";
@@ -32,8 +32,8 @@ export function BotonSalir() {
         type="button"
         inactive={busy}
         onClick={salir}
-        // Like the other header buttons (#173), in grey: it leaves the panel, it does not open anything.
-        className={`rounded-full bg-white px-4 py-2 text-lg font-semibold text-zinc-900 ring-2 ring-zinc-400 hover:bg-zinc-100 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 dark:bg-[#1b1c20] dark:text-zinc-100 dark:ring-white/25 dark:hover:bg-white/5 ${FOCO}`}
+        // Like the other header buttons (#173, #241): compact and grey.
+        className={`${BOTON_SECUNDARIO} px-3 py-1.5 text-base aria-disabled:cursor-not-allowed aria-disabled:opacity-50`}
       >
         {busy ? "Saliendo…" : "Salir"}
       </Boton>

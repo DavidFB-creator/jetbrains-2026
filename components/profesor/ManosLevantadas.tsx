@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { BOTON_PRIMARIO, BOTON_SECUNDARIO, ISLA } from "@/components/ui/estilos";
+import { BOTON_PRIMARIO, BOTON_SECUNDARIO } from "@/components/ui/estilos";
 import { pickRaisedHand } from "@/lib/clase/manos";
 import { Boton } from "./Boton";
 import { formatClock } from "./LoHeExplicado";
 import { useProjectorMode } from "./modo-proyector";
+import { Cuenta, Seccion } from "./Seccion";
 import { noteSession } from "./sesion";
 import { usePolling } from "./use-polling";
 
@@ -72,28 +73,30 @@ export function ManosLevantadas() {
 
   const count = hands?.length ?? 0;
   return (
-    <section aria-labelledby={HANDS_HEADING_ID} className={`${ISLA} flex flex-col gap-3 p-4`}>
-      <h2 id={HANDS_HEADING_ID} tabIndex={-1} className="text-2xl font-bold text-zinc-950 dark:text-zinc-50">
-        Manos levantadas {hands && <span className="tabular-nums text-zinc-600 dark:text-zinc-400">({count})</span>}
-      </h2>
-      <div className="flex flex-wrap items-center gap-3">
-        <Boton type="button" onClick={pick} className={`${BOTON_PRIMARIO} px-4 py-2 text-lg`}>
-          Sacar a alguien
-        </Boton>
-        {!projector && count > 1 && (
-          <Boton type="button" onClick={() => lower("/api/clase/manos/bajar-todas", "Manos bajadas.")} className={`${BOTON_SECUNDARIO} px-4 py-2 text-lg`}>
-            Bajar todas
+    <Seccion
+      id={HANDS_HEADING_ID}
+      titulo={<>Manos levantadas {hands && <Cuenta n={count} />}</>}
+      acciones={
+        <>
+          <Boton type="button" onClick={pick} className={`${BOTON_PRIMARIO} px-3 py-1.5 text-base`}>
+            Sacar a alguien
           </Boton>
-        )}
-        <span role="status" className="text-base text-zinc-700 dark:text-zinc-300">
-          {news}
-        </span>
-      </div>
+          {!projector && count > 1 && (
+            <Boton type="button" onClick={() => lower("/api/clase/manos/bajar-todas", "Manos bajadas.")} className={`${BOTON_SECUNDARIO} px-3 py-1.5 text-base`}>
+              Bajar todas
+            </Boton>
+          )}
+        </>
+      }
+    >
+      <span role="status" className="text-base text-zinc-700 empty:hidden dark:text-zinc-300">
+        {news}
+      </span>
 
       {picked && (
         <p
           aria-hidden={!picked.final}
-          className={`rounded-xl bg-sky-50 p-4 text-center font-bold tracking-tight text-sky-950 ring-2 ring-sky-300 dark:bg-sky-400/10 dark:text-sky-100 dark:ring-sky-400/40 ${projector ? "text-6xl" : "text-4xl"} ${picked.final ? "" : "opacity-60"}`}
+          className={`rounded-xl bg-sky-50 p-4 text-center font-bold tracking-tight text-sky-950 dark:bg-sky-400/10 dark:text-sky-100 ${projector ? "text-6xl" : "text-4xl"} ${picked.final ? "" : "opacity-60"}`}
         >
           {picked.name}
         </p>
@@ -125,6 +128,6 @@ export function ManosLevantadas() {
           ))}
         </ol>
       )}
-    </section>
+    </Seccion>
   );
 }

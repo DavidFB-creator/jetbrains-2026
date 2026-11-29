@@ -1,13 +1,12 @@
 "use client";
 
-import { CabeceraPanel } from "@/components/ui/cabecera-panel";
-import { FOCO, ISLA } from "@/components/ui/estilos";
-import { IconoGrupo } from "@/components/ui/iconos";
+import { FOCO } from "@/components/ui/estilos";
 import { Kodee } from "@/components/ui/kodee";
 import { MOOD_IDS, MOODS, projectableMood, type ClassMood } from "@/lib/clase/animo";
 import type { MapStudent } from "@/lib/clase/mapa";
 import { formatClock } from "./LoHeExplicado";
 import { useProjectorMode } from "./modo-proyector";
+import { Cuenta, Seccion } from "./Seccion";
 import { usePolling } from "./use-polling";
 
 export const MOOD_HEADING_ID = "animo-titulo";
@@ -27,16 +26,13 @@ export function AnimoClase({ onOpen, nameOf }: { onOpen: (student: MapStudent) =
   const answered = mood ? mood.alumnos.length : 0;
 
   return (
-    <section aria-labelledby={MOOD_HEADING_ID} className={`${ISLA} border-t-[3px] border-t-violet-600 p-4 dark:border-t-violet-400`}>
-      <CabeceraPanel
-        icono={<IconoGrupo />}
-        tesela="bg-violet-100 text-violet-700 dark:bg-violet-400/15 dark:text-violet-300"
-        descripcion="Cómo dicen que se sienten, en las 2 últimas horas. Para saber a quién acercarte."
-      >
-        <h2 id={MOOD_HEADING_ID} tabIndex={-1} className="text-2xl font-bold text-zinc-950 dark:text-zinc-50">
-          ¿Cómo os ha ido?
-        </h2>
-      </CabeceraPanel>
+    // Folded (#241): it is not urgent. The heading says how many answered.
+    <Seccion
+      id={MOOD_HEADING_ID}
+      plegable
+      titulo={<>¿Cómo os ha ido? {mood && <Cuenta n={answered} />}</>}
+      ayuda="Cómo dicen que se sienten, en las 2 últimas horas. Para saber a quién acercarte."
+    >
 
       {!mood ? (
         <p className="text-lg text-zinc-700 dark:text-zinc-300" role="status">
@@ -47,7 +43,7 @@ export function AnimoClase({ onOpen, nameOf }: { onOpen: (student: MapStudent) =
       ) : (
         <div className="flex flex-col gap-3">
           {/* Only the counts, also with projector mode on (projectableMood never has names). */}
-          <ul aria-label="Resumen, sin nombres" className="grid grid-cols-3 gap-2">
+          <ul aria-label="Resumen, sin nombres" className="grid grid-cols-3 gap-2 sm:grid-cols-6">
             {MOOD_IDS.map((id) => {
               const count = projectableMood(mood).resumen[id];
               return (
@@ -92,6 +88,6 @@ export function AnimoClase({ onOpen, nameOf }: { onOpen: (student: MapStudent) =
           )}
         </div>
       )}
-    </section>
+    </Seccion>
   );
 }

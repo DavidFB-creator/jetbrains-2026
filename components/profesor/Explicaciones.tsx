@@ -101,16 +101,16 @@ export function Explicaciones({ category, initial }: { category: MisconceptionId
             return (
               <li
                 key={i}
-                className={`rounded-lg p-4 ${isChosen ? "bg-violet-50 ring-2 ring-violet-700 dark:bg-violet-400/10 dark:ring-violet-400" : "bg-zinc-50 ring-1 ring-zinc-200 dark:bg-[#131417] dark:ring-white/[0.07]"}`}
+                className={`rounded-lg p-4 ${isChosen ? "bg-sky-50 ring-2 ring-sky-700 dark:bg-sky-400/10 dark:ring-sky-400" : "bg-zinc-50 ring-1 ring-zinc-200 dark:bg-[#131417] dark:ring-white/[0.07]"}`}
               >
                 <div className="mb-2 flex items-center justify-between gap-3">
-                  <span className="inline-flex items-center gap-2 text-base font-bold uppercase tracking-wide text-violet-800 dark:text-violet-300">
+                  <span className="inline-flex items-center gap-2 text-base font-bold uppercase tracking-wide text-sky-800 dark:text-sky-300">
                     {/* Kodee drawing, next to the «drawing» option (#212). */}
                     {option.style === "dibujo" && <Kodee pose="dibujando" size="sm" />}
                     {STYLE_LABEL[option.style]}
                   </span>
                   {isChosen ? (
-                    <span className="rounded-full bg-violet-700 px-3 py-0.5 text-sm font-semibold text-white">
+                    <span className="rounded-full bg-sky-700 px-3 py-0.5 text-sm font-semibold text-white">
                       Elegida{proposal.editedText ? " · editada" : ""}
                     </span>
                   ) : (
@@ -118,7 +118,7 @@ export function Explicaciones({ category, initial }: { category: MisconceptionId
                       type="button"
                       inactive={busy}
                       onClick={() => save(i)}
-                      className="rounded-md bg-white px-3 py-1 text-base font-semibold text-violet-800 ring-1 ring-violet-700 hover:bg-violet-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 dark:bg-[#1b1c20] dark:text-violet-300 dark:ring-violet-400 dark:hover:bg-violet-400/10"
+                      className="rounded-md bg-white px-3 py-1 text-base font-semibold text-sky-800 ring-1 ring-sky-700 hover:bg-sky-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 dark:bg-[#1b1c20] dark:text-sky-300 dark:ring-sky-400 dark:hover:bg-sky-400/10"
                     >
                       Elegir esta
                     </Boton>
@@ -145,13 +145,13 @@ export function Explicaciones({ category, initial }: { category: MisconceptionId
                         setSaved(false);
                       }}
                       rows={editorRows(draft)}
-                      className={`w-full rounded-md bg-white p-3 text-lg text-zinc-950 ring-1 ring-zinc-300 focus:outline-none focus:ring-2 focus:ring-violet-700 dark:focus:ring-violet-400 dark:bg-[#1b1c20] dark:text-zinc-50 dark:ring-white/10 ${option.style === "dibujo" ? "font-(family-name:--font-codigo) [font-variant-ligatures:none]" : ""}`}
+                      className={`w-full rounded-md bg-white p-3 text-lg text-zinc-950 ring-1 ring-zinc-300 focus:outline-none focus:ring-2 focus:ring-sky-700 dark:focus:ring-sky-400 dark:bg-[#1b1c20] dark:text-zinc-50 dark:ring-white/10 ${option.style === "dibujo" ? "font-(family-name:--font-codigo) [font-variant-ligatures:none]" : ""}`}
                     />
                     <div className="flex flex-wrap items-center gap-3">
                       <Boton
                         type="submit"
                         inactive={busy || !dirty || !draft.trim()}
-                        className="rounded-md bg-violet-700 px-4 py-1.5 text-base font-semibold text-white hover:bg-violet-800 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+                        className="rounded-md bg-sky-700 px-4 py-1.5 text-base font-semibold text-white hover:bg-sky-800 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
                       >
                         Guardar cambios
                       </Boton>
@@ -160,7 +160,7 @@ export function Explicaciones({ category, initial }: { category: MisconceptionId
                           type="button"
                           inactive={busy}
                           onClick={() => save(i)}
-                          className="text-base font-medium text-violet-800 underline aria-disabled:cursor-not-allowed aria-disabled:opacity-50 dark:text-violet-300"
+                          className="text-base font-medium text-sky-800 underline aria-disabled:cursor-not-allowed aria-disabled:opacity-50 dark:text-sky-300"
                         >
                           Volver al texto original
                         </Boton>
@@ -171,7 +171,7 @@ export function Explicaciones({ category, initial }: { category: MisconceptionId
                       {/* Explaining it to the class: draw it on the whiteboard (#201). */}
                       <Link
                         href="/profesor/pizarra"
-                        className="ml-auto rounded text-base font-semibold text-violet-800 underline underline-offset-4 hover:text-violet-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700 dark:text-violet-300 dark:hover:text-violet-100 dark:focus-visible:outline-violet-400"
+                        className="ml-auto rounded text-base font-semibold text-sky-800 underline underline-offset-4 hover:text-sky-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 dark:text-sky-300 dark:hover:text-sky-100 dark:focus-visible:outline-sky-400"
                       >
                         Explicarla en la pizarra
                       </Link>
@@ -197,8 +197,8 @@ export function Explicaciones({ category, initial }: { category: MisconceptionId
           onClick={propose}
           className={
             proposal === null
-              ? "rounded-md bg-violet-700 px-4 py-2 text-lg font-semibold text-white hover:bg-violet-800 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
-              : "rounded-md bg-white px-3 py-1.5 text-base font-semibold text-violet-800 ring-1 ring-violet-700 hover:bg-violet-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 dark:bg-[#1b1c20] dark:text-violet-300 dark:ring-violet-400 dark:hover:bg-violet-400/10"
+              ? "rounded-md bg-sky-700 px-4 py-2 text-lg font-semibold text-white hover:bg-sky-800 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+              : "rounded-md bg-white px-3 py-1.5 text-base font-semibold text-sky-800 ring-1 ring-sky-700 hover:bg-sky-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 dark:bg-[#1b1c20] dark:text-sky-300 dark:ring-sky-400 dark:hover:bg-sky-400/10"
           }
         >
           {proposal === null ? "Proponer explicaciones" : "Pedir otras propuestas"}

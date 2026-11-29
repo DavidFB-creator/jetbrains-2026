@@ -3,9 +3,7 @@
 import { useState } from "react";
 import { Alumnito } from "@/components/ui/alumnito";
 import { Kodee } from "@/components/ui/kodee";
-import { CabeceraPanel } from "@/components/ui/cabecera-panel";
 import { ISLA } from "@/components/ui/estilos";
-import { IconoAviso, IconoFlecha } from "@/components/ui/iconos";
 import { NEEDS_SUPPORT_MIN_STUCK, type ClassMap, type MapCell, type MapStudent } from "@/lib/clase/mapa";
 import type { Apariencia } from "@/lib/alumnitos/apariencia";
 import type { CellState } from "@/lib/types";
@@ -14,9 +12,11 @@ import { AtascadosSinAyuda } from "./AtascadosSinAyuda";
 import { Anuncio, useAnuncio } from "./Anuncio";
 import { connectionChange, countChange } from "./anuncios";
 import { FichaAlumno } from "./FichaAlumno";
+import { ManosLevantadas } from "./ManosLevantadas";
 import { ControlesMapa, useMapRows } from "./OrdenMapa";
 import { VistaEjercicio } from "./VistaEjercicio";
 import { useProjectorMode, useStudentName } from "./modo-proyector";
+import { Cuenta, Seccion } from "./Seccion";
 import { useSessionExpired } from "./sesion";
 import { REFRESH_MS, usePolling } from "./use-polling";
 
@@ -63,80 +63,70 @@ export function MapaClase() {
 
   const { data: map, updatedAt, error } = status;
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-10">
       <Anuncio text={supportNews} />
       <Anuncio text={connectionNews} />
       <Anuncio text={mapRows.news} />
-      <p className="flex items-center gap-2.5 text-base text-zinc-700 dark:text-zinc-300">
-        {/* Live or not, at a glance (the sentence says the same). Still: it never blinks. */}
-        <span
-          aria-hidden
-          className={`size-2.5 shrink-0 rounded-full ${error ? "bg-amber-500 shadow-[0_0_0_4px] shadow-amber-500/25" : "bg-emerald-500 shadow-[0_0_0_4px] shadow-emerald-500/25"}`}
-        />
-        {error && expired
-          ? `Sesión caducada: mostrando los datos de las ${formatTime(updatedAt, true)}.`
-          : error
-            ? `Sin conexión: mostrando los datos de las ${formatTime(updatedAt, true)}. Reintentando…`
-            : // Hours and minutes: a clock ticking every 3 s distracts while the teacher talks (#160).
-              `Se actualiza solo cada ${REFRESH_MS / 1000} s · última vez a las ${formatTime(updatedAt, false)}`}
-        {error && !expired && <Kodee pose="patinando" size="sm" />}
-      </p>
 
       {map.students.length === 0 ? (
         <EmptyState title="Todavía no ha entrado ningún alumno" kodee>
           Cuando un alumno escriba su nombre en la pantalla de inicio, aparecerá aquí con una casilla por ejercicio y
           verás en directo si va bien, si está trabajando o si se ha atascado.
         </EmptyState>
-      ) : map.exercises.length === 0 ? (
-        <EmptyState title="Todavía no hay ejercicios">
-          Ya han entrado {map.students.length} alumnos, pero no hay ejercicios cargados. Cuando los haya, aparecerá
-          una columna por ejercicio.
-        </EmptyState>
       ) : (
-        // On a wide screen the alerts go beside the map. Projected at 1280x720 and 125 %
-        // (1024 px) they go above it: below, they were four screens down, past every row (#160).
-        <div className="flex flex-col gap-6 xl:flex-row xl:items-start">
-          <aside aria-label="Avisos" className="grid gap-4 md:grid-cols-2 xl:order-2 xl:w-80 xl:grid-cols-1">
-            <div className="md:col-span-2 xl:col-span-1">
+        <>
+          {/* «Ahora» (#241): whom to go to, in text and before the map. Also at 1024 px, projected:
+              below the map they were screens away, past every row (#160). */}
+          {/* Two columns: the long list on the right, the three short ones stacked on the left. The last
+              row is 1fr so a long right column does not spread the left ones apart. */}
+          <div className="grid items-start gap-x-12 gap-y-8 md:grid-cols-2 md:grid-rows-[auto_auto_1fr]">
+            <ManosLevantadas />
+            <div className="md:col-start-2 md:row-span-3 md:row-start-1">
               <AtascadosSinAyuda onOpen={setSelected} nameOf={nameOf} />
             </div>
             <StudentList
+              id="apoyo-titulo"
               title="Necesitan apoyo"
-              description={`Atascados en ${NEEDS_SUPPORT_MIN_STUCK} ejercicios o más`}
+              description={`Atascados en ${NEEDS_SUPPORT_MIN_STUCK} ejercicios o más.`}
               students={map.needsSupport}
               empty="Nadie está atascado en varios ejercicios."
-              accent="border-t-red-600 dark:border-t-red-400"
-              icon={<IconoAviso />}
-              tile="bg-red-100 text-red-700 dark:bg-red-400/15 dark:text-red-300"
               onOpen={setSelected}
               nameOf={nameOf}
             />
             <StudentList
+              id="sobrados-titulo"
               title="Van sobrados"
-              description="Lo han resuelto todo a la primera o casi"
+              description="Lo han resuelto todo a la primera o casi. Puedes darles un reto extra."
               students={map.ahead}
               empty="Nadie lo ha terminado todo todavía."
-              accent="border-t-emerald-600 dark:border-t-emerald-400"
-              // Neutral on purpose: this panel is projected, and a trophy next to names reads as a prize.
-              icon={<IconoFlecha />}
-              tile="bg-emerald-100 text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300"
               onOpen={setSelected}
               nameOf={nameOf}
             />
-            {/* «¿Cómo os ha ido?» (#218), under the alerts: whom to go to. */}
-            <div className="md:col-span-2 xl:col-span-1">
-              <AnimoClase onOpen={setSelected} nameOf={nameOf} />
-            </div>
-          </aside>
-          <section aria-labelledby="mapa-titulo" className="min-w-0 flex-1">
-            <h2 id="mapa-titulo" className="sr-only">
-              Mapa de alumnos por ejercicio
-            </h2>
-            <ControlesMapa state={mapRows} />
-            <Legend />
-            <Grid map={map} rows={mapRows.rows} onOpen={setSelected} onOpenExercise={setExercise} nameOf={nameOf} />
-          </section>
-        </div>
+          </div>
+
+          {map.exercises.length === 0 ? (
+            <EmptyState title="Todavía no hay ejercicios">
+              Ya han entrado {map.students.length} alumnos, pero no hay ejercicios cargados. Cuando los haya, aparecerá
+              una columna por ejercicio.
+            </EmptyState>
+          ) : (
+            <Seccion
+              id="mapa-titulo"
+              titulo="Alumno por ejercicio"
+              ayuda="El número es cuántas veces ha pulsado «Comprobar». Pulsa un nombre para ver su ficha, o un ejercicio para ver qué ha respondido la clase."
+              acciones={<Refresco error={error} expired={expired} updatedAt={updatedAt} />}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2">
+                <ControlesMapa state={mapRows} />
+                <Legend />
+              </div>
+              <Grid map={map} rows={mapRows.rows} onOpen={setSelected} onOpenExercise={setExercise} nameOf={nameOf} />
+            </Seccion>
+          )}
+
+          {/* «¿Cómo os ha ido?» (#218), folded: whom to go to, but not urgent. */}
+          <AnimoClase onOpen={setSelected} nameOf={nameOf} />
+        </>
       )}
       {exercise && (
         <VistaEjercicio
@@ -152,23 +142,40 @@ export function MapaClase() {
   );
 }
 
+/** Live or not, in a few words (#241: it was a full sentence). Not a live region: it changes every 3 s. */
+function Refresco({ error, expired, updatedAt }: { error: boolean; expired: boolean; updatedAt: Date }) {
+  return (
+    <p
+      className="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-400"
+      title={error ? undefined : `Se actualiza solo cada ${REFRESH_MS / 1000} s`}
+    >
+      {/* Still: it never blinks. */}
+      <span aria-hidden className={`size-2 shrink-0 rounded-full ${error ? "bg-amber-500" : "bg-emerald-500"}`} />
+      {error && expired
+        ? `Sesión caducada: datos de las ${formatTime(updatedAt, true)}`
+        : error
+          ? `Sin conexión: datos de las ${formatTime(updatedAt, true)}. Reintentando…`
+          : // Hours and minutes: a clock ticking every 3 s distracts while the teacher talks (#160).
+            `Al día · ${formatTime(updatedAt, false)}`}
+      {error && !expired && <Kodee pose="patinando" size="sm" />}
+    </p>
+  );
+}
+
 function Legend() {
   return (
-    <ul className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-base text-zinc-900 dark:text-zinc-100" aria-label="Leyenda">
+    <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-base text-zinc-800 dark:text-zinc-200" aria-label="Leyenda">
       {LEGEND_ORDER.map((state) => (
-        <li key={state} className="flex items-center gap-2">
+        <li key={state} className="flex items-center gap-1.5">
           <span
             aria-hidden
-            className={`inline-flex h-6 w-6 items-center justify-center rounded-md text-sm font-bold ${STATE_STYLE[state].className}`}
+            className={`inline-flex size-5 items-center justify-center rounded text-xs font-bold ${STATE_STYLE[state].className}`}
           >
             {STATE_STYLE[state].symbol}
           </span>
           {STATE_STYLE[state].label}
         </li>
       ))}
-      <li className="basis-full text-zinc-700 dark:text-zinc-300">
-        El número es cuántas veces ha pulsado «Comprobar». Pulsa un nombre para ver su ficha, o un ejercicio para ver qué ha respondido la clase.
-      </li>
     </ul>
   );
 }
@@ -214,7 +221,7 @@ function Grid({
                   type="button"
                   onClick={() => onOpenExercise({ id: exercise.id, title: exercise.title })}
                   title={`Ver qué ha respondido la clase en «${exercise.title}»`}
-                  className="w-full rounded-md px-1 py-1 underline decoration-zinc-400 decoration-2 underline-offset-4 hover:bg-violet-50 hover:decoration-violet-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 dark:decoration-zinc-500 dark:hover:bg-violet-400/10 dark:hover:decoration-violet-400 dark:focus-visible:ring-violet-400"
+                  className="w-full rounded-md px-1 py-1 underline decoration-zinc-400 decoration-2 underline-offset-4 hover:bg-sky-50 hover:decoration-sky-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700 dark:decoration-zinc-500 dark:hover:bg-sky-400/10 dark:hover:decoration-sky-400 dark:focus-visible:ring-sky-400"
                 >
                   <span className="block text-base text-zinc-600 dark:text-zinc-400">Ej. {i + 1}</span>
                   <span className="line-clamp-2 text-base leading-tight">{exercise.title}</span>
@@ -274,29 +281,21 @@ function Grid({
 }
 
 function StudentList(props: {
+  id: string;
   title: string;
+  /** What the list is: behind the «?» of its heading (#241). */
   description: string;
   students: MapStudent[];
   empty: string;
-  /** Colour of the top stripe (`border-t-…`), like the exercise cards of the student. */
-  accent: string;
-  icon: React.ReactNode;
-  /** Colours of the icon tile. */
-  tile: string;
   onOpen: OpenFile;
   nameOf: NameOf;
 }) {
   return (
-    <section className={`${ISLA} border-t-[3px] p-4 ${props.accent}`}>
-      <CabeceraPanel icono={props.icon} tesela={props.tile} descripcion={props.description}>
-        <h2 className="text-2xl font-bold text-zinc-950 dark:text-zinc-50">
-          {props.title} <span className="tabular-nums text-zinc-600 dark:text-zinc-400">({props.students.length})</span>
-        </h2>
-      </CabeceraPanel>
+    <Seccion id={props.id} titulo={<>{props.title} <Cuenta n={props.students.length} /></>} ayuda={props.description}>
       {props.students.length === 0 ? (
         <p className="text-lg text-zinc-700 dark:text-zinc-300">{props.empty}</p>
       ) : (
-        <ul className="flex flex-wrap gap-x-1 text-lg font-medium text-zinc-950 dark:text-zinc-50 xl:flex-col">
+        <ul className="-ml-2 flex flex-wrap gap-x-1 text-lg font-medium text-zinc-950 dark:text-zinc-50">
           {props.students.map((s) => (
             <li key={s.id}>
               <StudentButton student={s} onOpen={props.onOpen} nameOf={props.nameOf} />
@@ -304,7 +303,7 @@ function StudentList(props: {
           ))}
         </ul>
       )}
-    </section>
+    </Seccion>
   );
 }
 
@@ -321,7 +320,7 @@ function StudentButton({ student, onOpen, nameOf }: { student: MapStudent; onOpe
       type="button"
       onClick={() => onOpen(student)}
       title={`Ver la ficha de ${name}`}
-      className="block max-w-full truncate rounded-md px-2 py-1 text-left underline decoration-zinc-400 decoration-2 underline-offset-4 hover:bg-violet-50 hover:decoration-violet-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 dark:decoration-zinc-500 dark:hover:bg-violet-400/10 dark:hover:decoration-violet-400 dark:focus-visible:ring-violet-400"
+      className="block max-w-full truncate rounded-md px-2 py-1 text-left underline decoration-zinc-400 decoration-2 underline-offset-4 hover:bg-sky-50 hover:decoration-sky-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700 dark:decoration-zinc-500 dark:hover:bg-sky-400/10 dark:hover:decoration-sky-400 dark:focus-visible:ring-sky-400"
     >
       {name}
     </button>

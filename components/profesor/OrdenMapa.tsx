@@ -118,13 +118,14 @@ export function useMapRows(map: ClassMap | null, nameOf: (s: MapStudent) => stri
 export function ControlesMapa({ state }: { state: MapRows }) {
   const { view, moved, rows, total } = state;
   return (
-    <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl bg-white px-4 py-2 text-base ring-1 ring-zinc-300 dark:bg-[#1b1c20] dark:ring-white/10">
+    // No card around it (#241): one row over the map.
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-base">
       <label className="flex items-center gap-2">
         <span className="font-medium text-zinc-800 dark:text-zinc-200">Ordenar por</span>
         <select
           value={view.sort}
           onChange={(e) => state.choose(e.target.value as MapSort)}
-          className="rounded-md bg-white px-2 py-1 text-base text-zinc-950 ring-1 ring-zinc-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-700 dark:bg-[#1b1c20] dark:text-zinc-50 dark:ring-white/20 dark:focus-visible:ring-violet-400"
+          className="rounded-md bg-white px-2 py-1 text-base text-zinc-950 ring-1 ring-zinc-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700 dark:bg-[#1b1c20] dark:text-zinc-50 dark:ring-white/20 dark:focus-visible:ring-sky-400"
         >
           {MAP_SORTS.map((sort) => (
             <option key={sort} value={sort}>
@@ -138,7 +139,7 @@ export function ControlesMapa({ state }: { state: MapRows }) {
           type="checkbox"
           checked={view.onlyStuck}
           onChange={(e) => state.setOnlyStuck(e.target.checked)}
-          className="h-5 w-5 accent-violet-700 dark:accent-violet-400"
+          className="h-5 w-5 accent-sky-700 dark:accent-sky-400"
         />
         <span className="text-zinc-950 dark:text-zinc-50">Solo con algún atascado</span>
       </label>
@@ -148,7 +149,7 @@ export function ControlesMapa({ state }: { state: MapRows }) {
           inactive={moved === 0}
           onClick={state.reorder}
           aria-describedby="mapa-reordenar"
-          className="rounded-md bg-white px-3 py-1.5 text-base font-semibold text-violet-800 ring-1 ring-violet-700 hover:bg-violet-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 dark:bg-[#1b1c20] dark:text-violet-300 dark:ring-violet-400 dark:hover:bg-violet-400/10"
+          className="rounded-md bg-white px-3 py-1.5 text-base font-semibold text-sky-900 ring-1 ring-sky-700 hover:bg-sky-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 dark:bg-[#1b1c20] dark:text-sky-200 dark:ring-sky-400 dark:hover:bg-sky-400/10"
         >
           Reordenar
         </Boton>
