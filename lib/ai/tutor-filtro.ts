@@ -68,8 +68,16 @@ function revealsOrder(reply: string, code: string): boolean {
   return lines.some((line, i) => i + 1 < lines.length && said.includes(line + lines[i + 1]));
 }
 
-// Words that join the values of an output in a sentence: «0, 1 y 2», «hola y luego adiós».
-const CONNECTORS = new Set(["y", "e", "luego", "despues", "después", "entonces", "and", "then"]);
+// Words that join the values of an output in a sentence: «0, 1 y 2», «hola y luego adiós», and the
+// same in Catalan and English (#277): «0, 1 i 2», «hola i després adéu», «hello and then goodbye».
+const CONNECTORS = new Set([
+  // castellano
+  "y", "e", "luego", "despues", "después", "entonces",
+  // català
+  "i", "després", "despres", "llavors", "aleshores", "finalment",
+  // English
+  "and", "then", "after", "afterwards", "next", "finally",
+]);
 
 /** Word tokens in lower case (letters with accents and digits), without connectors. */
 function wordTokens(text: string): string[] {
