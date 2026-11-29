@@ -220,7 +220,7 @@ export const es: Diccionario = {
     resultado: {
       correcto: "Tu programa imprime justo lo que se esperaba.",
       noCoincide: "Todavía no coincide",
-      mira: "Mira la primera línea marcada: ahí empiezan a ser distintas. ¿Por qué crees que pasa?",
+      mira: "Mira la primera línea marcada con {x}: ahí empiezan a ser distintas. ¿Por qué crees que pasa?",
       error: "Python ha dado un error",
       antesDelError: "Antes del error ha impreso",
       noTermina: "Tu programa no termina",
