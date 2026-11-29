@@ -7,14 +7,26 @@
     "en": "The lift that never reaches the bottom"
   },
   "statement": {
-    "ca": "L'ascensor baixa de la planta 7 a la planta baixa, la 0, i diu cada planta. En arribar a la 0 hauria de sonar el timbre de `Planta baja`, però no sona mai.",
+    "ca": "L'ascensor baixa de la planta 7 a la planta baixa, la 0, i diu cada planta. En arribar a la 0 hauria de sonar el timbre de `Planta baixa`, però no sona mai.",
     "es": "El ascensor baja de la planta 7 a la planta baja, la 0, diciendo cada planta. Al llegar a la 0 debería sonar el timbre de `Planta baja`, pero nunca suena.",
-    "en": "The lift goes down from floor 7 to the ground floor, floor 0, saying each floor. When it gets to 0, the `Planta baja` (ground floor) bell should ring, but it never does."
+    "en": "The lift goes down from floor 7 to the ground floor, floor 0, saying each floor. When it gets to 0, the `Ground floor` bell should ring, but it never does."
   },
   "targetMisconception": "off_by_one",
-  "code": "for planta in range(7, 0, -1):\n    if planta == 0:\n        print(\"🔔 Planta baja\")\n    else:\n        print(\"Planta\", planta)\n",
-  "solution": "for planta in range(7, -1, -1):\n    if planta == 0:\n        print(\"🔔 Planta baja\")\n    else:\n        print(\"Planta\", planta)\n",
-  "expectedOutput": "Planta 7\nPlanta 6\nPlanta 5\nPlanta 4\nPlanta 3\nPlanta 2\nPlanta 1\n🔔 Planta baja\n",
+  "code": {
+    "ca": "for planta in range(7, 0, -1):\n    if planta == 0:\n        print(\"🔔 Planta baixa\")\n    else:\n        print(\"Planta\", planta)\n",
+    "es": "for planta in range(7, 0, -1):\n    if planta == 0:\n        print(\"🔔 Planta baja\")\n    else:\n        print(\"Planta\", planta)\n",
+    "en": "for floor in range(7, 0, -1):\n    if floor == 0:\n        print(\"🔔 Ground floor\")\n    else:\n        print(\"Floor\", floor)\n"
+  },
+  "solution": {
+    "ca": "for planta in range(7, -1, -1):\n    if planta == 0:\n        print(\"🔔 Planta baixa\")\n    else:\n        print(\"Planta\", planta)\n",
+    "es": "for planta in range(7, -1, -1):\n    if planta == 0:\n        print(\"🔔 Planta baja\")\n    else:\n        print(\"Planta\", planta)\n",
+    "en": "for floor in range(7, -1, -1):\n    if floor == 0:\n        print(\"🔔 Ground floor\")\n    else:\n        print(\"Floor\", floor)\n"
+  },
+  "expectedOutput": {
+    "ca": "Planta 7\nPlanta 6\nPlanta 5\nPlanta 4\nPlanta 3\nPlanta 2\nPlanta 1\n🔔 Planta baixa\n",
+    "es": "Planta 7\nPlanta 6\nPlanta 5\nPlanta 4\nPlanta 3\nPlanta 2\nPlanta 1\n🔔 Planta baja\n",
+    "en": "Floor 7\nFloor 6\nFloor 5\nFloor 4\nFloor 3\nFloor 2\nFloor 1\n🔔 Ground floor\n"
+  },
   "hints": [
     {
       "ca": "Executa'l i mira l'última planta que surt. És la que esperaves?",

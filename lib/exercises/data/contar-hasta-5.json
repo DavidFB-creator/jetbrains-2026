@@ -12,9 +12,21 @@
     "en": "You want to draw a staircase of 5 steps with blocks: the first with 1 block, the second with 2, and so on up to the last one, with 5. Right now the staircase is one step short."
   },
   "targetMisconception": "range_includes_end",
-  "code": "for peldano in range(1, 5):\n    print(\"🧱\" * peldano)\nprint(\"¡Arriba del todo!\")\n",
-  "solution": "for peldano in range(1, 6):\n    print(\"🧱\" * peldano)\nprint(\"¡Arriba del todo!\")\n",
-  "expectedOutput": "🧱\n🧱🧱\n🧱🧱🧱\n🧱🧱🧱🧱\n🧱🧱🧱🧱🧱\n¡Arriba del todo!\n",
+  "code": {
+    "ca": "for esglao in range(1, 5):\n    print(\"🧱\" * esglao)\nprint(\"Fins a dalt de tot!\")\n",
+    "es": "for peldano in range(1, 5):\n    print(\"🧱\" * peldano)\nprint(\"¡Arriba del todo!\")\n",
+    "en": "for step in range(1, 5):\n    print(\"🧱\" * step)\nprint(\"All the way to the top!\")\n"
+  },
+  "solution": {
+    "ca": "for esglao in range(1, 6):\n    print(\"🧱\" * esglao)\nprint(\"Fins a dalt de tot!\")\n",
+    "es": "for peldano in range(1, 6):\n    print(\"🧱\" * peldano)\nprint(\"¡Arriba del todo!\")\n",
+    "en": "for step in range(1, 6):\n    print(\"🧱\" * step)\nprint(\"All the way to the top!\")\n"
+  },
+  "expectedOutput": {
+    "ca": "🧱\n🧱🧱\n🧱🧱🧱\n🧱🧱🧱🧱\n🧱🧱🧱🧱🧱\nFins a dalt de tot!\n",
+    "es": "🧱\n🧱🧱\n🧱🧱🧱\n🧱🧱🧱🧱\n🧱🧱🧱🧱🧱\n¡Arriba del todo!\n",
+    "en": "🧱\n🧱🧱\n🧱🧱🧱\n🧱🧱🧱🧱\n🧱🧱🧱🧱🧱\nAll the way to the top!\n"
+  },
   "hints": [
     {
       "ca": "Compta els graons que surten. Quants blocs té l'últim? Per què creus que s'atura aquí?",

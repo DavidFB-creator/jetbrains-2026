@@ -149,7 +149,7 @@ export async function diagnoseStudent(
   idioma: Idioma = IDIOMA_POR_DEFECTO,
 ): Promise<Diagnosis | null> {
   try {
-    const input = await loadInput(studentId, exerciseId, attemptId);
+    const input = await loadInput(studentId, exerciseId, attemptId, idioma);
     if (!input) return null;
     const diagnosis = await diagnose({ ...input, idioma });
     await db.insert(schema.diagnoses).values({ studentId, exerciseId, attemptId: attemptId ?? null, ...diagnosis });
@@ -166,8 +166,9 @@ export async function diagnoseStudent(
   }
 }
 
-async function loadInput(studentId: string, exerciseId: string, attemptId?: number): Promise<DiagnoseInput | null> {
-  const exercise = await buscarEjercicio(exerciseId); // also a reto of the bank (#262)
+async function loadInput(studentId: string, exerciseId: string, attemptId: number | undefined, idioma: Idioma): Promise<DiagnoseInput | null> {
+  // Also a reto of the bank (#262); the code the student saw, in their language (#357).
+  const exercise = await buscarEjercicio(exerciseId, idioma);
   if (!exercise) return null;
 
   const { attempts, tutorMessages, diagnoses } = schema;

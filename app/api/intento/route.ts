@@ -42,7 +42,8 @@ export async function POST(request: Request) {
   const body = parsed.data;
 
   // A class exercise or a reto of the bank (#262): saved the same way, by its id.
-  const exercise = await buscarEjercicio(body.exerciseId);
+  // In the student's language (#357): «Prediu» is checked against the output of the code they saw.
+  const exercise = await buscarEjercicio(body.exerciseId, idioma);
   if (!exercise) return error(t("alumno.api.noExiste"), 400);
 
   // fix and parsons: the client runs the code with Pyodide and sends `passed`.

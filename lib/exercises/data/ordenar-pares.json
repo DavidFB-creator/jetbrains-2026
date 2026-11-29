@@ -12,8 +12,16 @@
     "en": "There are 10 streetlights in the street, numbered 1 to 10, and the even-numbered ones have a blown bulb. Put the lines in order so that the program says how many bulbs need changing: 5."
   },
   "targetMisconception": "accumulator_reset",
-  "code": "fundidas = 0\nfor farola in range(1, 11):\n    if farola % 2 == 0:\n        fundidas = fundidas + 1\nprint(\"Bombillas que cambiar:\", fundidas)\n",
-  "expectedOutput": "Bombillas que cambiar: 5\n",
+  "code": {
+    "ca": "fosos = 0\nfor fanal in range(1, 11):\n    if fanal % 2 == 0:\n        fosos = fosos + 1\nprint(\"Bombetes per canviar:\", fosos)\n",
+    "es": "fundidas = 0\nfor farola in range(1, 11):\n    if farola % 2 == 0:\n        fundidas = fundidas + 1\nprint(\"Bombillas que cambiar:\", fundidas)\n",
+    "en": "blown = 0\nfor light in range(1, 11):\n    if light % 2 == 0:\n        blown = blown + 1\nprint(\"Bulbs to change:\", blown)\n"
+  },
+  "expectedOutput": {
+    "ca": "Bombetes per canviar: 5\n",
+    "es": "Bombillas que cambiar: 5\n",
+    "en": "Bulbs to change: 5\n"
+  },
   "hints": [
     {
       "ca": "Quina línia ha d'anar abans de tot, una sola vegada, per començar el compte?",

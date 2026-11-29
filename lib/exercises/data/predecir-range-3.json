@@ -12,8 +12,16 @@
     "en": "A dog barks a bit more each time and then falls asleep. Each line starts with the number of that time round the loop. Read the program and write exactly what it will print, one line for each `print`."
   },
   "targetMisconception": "range_starts_at_one",
-  "code": "for i in range(3):\n    print(i, \"guau\" * i)\nprint(\"zzz\")\n",
-  "expectedOutput": "0 \n1 guau\n2 guauguau\nzzz\n",
+  "code": {
+    "ca": "for i in range(3):\n    print(i, \"bub\" * i)\nprint(\"zzz\")\n",
+    "es": "for i in range(3):\n    print(i, \"guau\" * i)\nprint(\"zzz\")\n",
+    "en": "for i in range(3):\n    print(i, \"woof\" * i)\nprint(\"zzz\")\n"
+  },
+  "expectedOutput": {
+    "ca": "0 \n1 bub\n2 bubbub\nzzz\n",
+    "es": "0 \n1 guau\n2 guauguau\nzzz\n",
+    "en": "0 \n1 woof\n2 woofwoof\nzzz\n"
+  },
   "hints": [
     {
       "ca": "Si a range només li passes un nombre, des de quin nombre comença a comptar?",

@@ -27,11 +27,14 @@ const text = z.string().refine((s) => s.trim().length > 0, "no puede estar vací
  * A text the student, the teacher or a family reads: `{ ca, es, en }` in the content files
  * (lib/exercises/data and the bank, checked by data/idiomas.test.ts), or one plain string
  * (the bank generator's drafts and the test fixtures), which is the same in every language.
- * Code, `solution` and `expectedOutput` are never translated: the seed, the attempts and the
- * eval depend on them.
+ * Since #357, `code`, `solution` and `expectedOutput` can be `{ ca, es, en }` too: the strings and
+ * the names in the student's language, and the output that this code really prints, so the
+ * checks change with the code. The seed and the eval read them in Spanish, as before.
  */
 const texto = z.union([text, z.object({ ca: text, es: text, en: text }).strict()]);
 type Texto = z.infer<typeof texto>;
+/** Code or an output: the same, but kept exactly as written (whitespace counts). */
+const codigo = z.union([text, z.object({ ca: text, es: text, en: text }).strict()]);
 
 const enIdioma = (value: Texto, idioma: Idioma): string => (typeof value === "string" ? value : value[idioma]);
 
@@ -40,8 +43,8 @@ const base = {
   title: texto,
   statement: texto,
   targetMisconception: misconceptionId,
-  code: text,
-  expectedOutput: text,
+  code: codigo,
+  expectedOutput: codigo,
   hints: z.tuple([texto, texto, texto]),
   // Optional, for the families' summary (#200): what solving it shows. Filled in with the content.
   entendidoFamilia: texto.optional(),
@@ -50,7 +53,7 @@ const base = {
 const noSolution = z.never({ error: "solution solo existe en ejercicios fix" }).optional();
 
 export const exerciseSchema = z.discriminatedUnion("type", [
-  z.object({ ...base, type: z.literal("fix"), solution: text }),
+  z.object({ ...base, type: z.literal("fix"), solution: codigo }),
   z.object({ ...base, type: z.literal("predict"), solution: noSolution }),
   z.object({ ...base, type: z.literal("parsons"), solution: noSolution }),
 ]);
@@ -78,14 +81,17 @@ function validateExercise(raw: unknown, source: string): ExerciseFile {
 
 /** An exercise as the app uses it: the same type as before #276, with its texts in one language. */
 function exerciseIn(file: ExerciseFile, idioma: Idioma): Exercise {
-  const { solution, title, statement, hints, entendidoFamilia, ...rest } = file;
+  const { solution, title, statement, hints, entendidoFamilia, code, expectedOutput, ...rest } = file;
   const texts = {
+    // The code and its output in the same language (#357): the check uses this output.
+    code: enIdioma(code, idioma),
+    expectedOutput: enIdioma(expectedOutput, idioma),
     title: enIdioma(title, idioma),
     statement: enIdioma(statement, idioma),
     hints: hints.map((hint) => enIdioma(hint, idioma)) as [string, string, string],
     ...(entendidoFamilia === undefined ? {} : { entendidoFamilia: enIdioma(entendidoFamilia, idioma) }),
   };
-  return (rest.type === "fix" ? { ...rest, ...texts, solution } : { ...rest, ...texts }) as Exercise;
+  return (rest.type === "fix" ? { ...rest, ...texts, solution: enIdioma(solution!, idioma) } : { ...rest, ...texts }) as Exercise;
 }
 
 function misconceptionIn(file: MisconceptionFile, idioma: Idioma): Misconception {

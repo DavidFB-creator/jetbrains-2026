@@ -12,8 +12,16 @@
     "en": "A parrot repeats what it hears and, at the end, says goodbye. Read the program and write exactly what it will print, one line for each `print`."
   },
   "targetMisconception": "indentation_scope",
-  "code": "for vez in range(2):\n    print(\"hola\")\n    print(\"lorito\")\nprint(\"a dormir\")\n",
-  "expectedOutput": "hola\nlorito\nhola\nlorito\na dormir\n",
+  "code": {
+    "ca": "for cop in range(2):\n    print(\"hola\")\n    print(\"lloret\")\nprint(\"a dormir\")\n",
+    "es": "for vez in range(2):\n    print(\"hola\")\n    print(\"lorito\")\nprint(\"a dormir\")\n",
+    "en": "for time in range(2):\n    print(\"hello\")\n    print(\"polly\")\nprint(\"bedtime\")\n"
+  },
+  "expectedOutput": {
+    "ca": "hola\nlloret\nhola\nlloret\na dormir\n",
+    "es": "hola\nlorito\nhola\nlorito\na dormir\n",
+    "en": "hello\npolly\nhello\npolly\nbedtime\n"
+  },
   "hints": [
     {
       "ca": "Quines línies tenen sagnat sota el for? Aquestes són les que es repeteixen.",
