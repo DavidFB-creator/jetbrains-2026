@@ -43,7 +43,7 @@ describe("horario de tutorías (#198)", () => {
     const status = officeHoursStatus(SLOTS, monday(16, 30));
     expect(status).toMatchObject({ openNow: true, timeZone: expect.any(String) });
     expect(status.slots[0]).toEqual({ weekday: 1, start: "16:00", end: "17:00" }); // lunes primero
-    expect(closedMessage(SLOTS)).toBe("El profe atiende mensajes en su horario: lunes de 16:00 a 17:00 y miércoles de 10:00 a 11:00.");
-    expect(closedMessage([])).toBe("El profe atiende mensajes en su horario: todavía no ha publicado ninguno.");
+    expect(closedMessage(SLOTS)).toBe("El docente atiende mensajes en su horario: lunes de 16:00 a 17:00 y miércoles de 10:00 a 11:00.");
+    expect(closedMessage([])).toBe("El docente atiende mensajes en su horario: todavía no ha publicado ninguno.");
   });
 });
