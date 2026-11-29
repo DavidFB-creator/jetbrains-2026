@@ -13,13 +13,16 @@ import { FichaAlumno } from "./FichaAlumno";
 import { formatClock } from "./LoHeExplicado";
 import { useStudentName } from "./modo-proyector";
 import { usePolling } from "./use-polling";
+import { useIdioma, useT } from "@/lib/i18n/cliente";
+import { LOCALE } from "@/lib/i18n/idiomas";
+import type { Clave, T } from "@/lib/i18n/tipos";
 
 // This page describes what happened in the class; it never tells the teacher what to do.
 
-const TYPE_LABEL: Record<ExerciseType, string> = {
-  fix: "Arreglar el código",
-  predict: "Predecir la salida",
-  parsons: "Ordenar las líneas",
+const TYPE_LABEL: Record<ExerciseType, Clave> = {
+  fix: "profesor.resumen.tipo.fix",
+  predict: "profesor.resumen.tipo.predict",
+  parsons: "profesor.resumen.tipo.parsons",
 };
 
 /** A small label (status of an error, type of the warm-up). */
@@ -32,6 +35,7 @@ type NameOf =(student: { id: string; name: string }) => string;
 
 /** End-of-class summary (#101). Loaded in the browser so projector mode never sends a real name in the HTML. */
 export function ResumenClase() {
+  const { idioma, t } = useIdioma();
   const status = usePolling<ClassSummaryWithPlan>("/api/clase/resumen");
   const data = status.kind === "ready" ? status.data : null;
   const nameOf = useStudentName(data ? data.perStudent.map((s) => s.id) : []);
@@ -40,12 +44,12 @@ export function ResumenClase() {
   if (status.kind === "loading") {
     return (
       <p className="text-xl text-zinc-700" role="status">
-        {status.failed ? "No se puede conectar con el servidor. Reintentando…" : "Cargando el resumen de la clase…"}
+        {status.failed ? t("profesor.comun.sinServidor") : t("profesor.resumen.cargando")}
       </p>
     );
   }
   const summary = status.data;
-  const day = status.updatedAt.toLocaleDateString("es-ES", {
+  const day = status.updatedAt.toLocaleDateString(LOCALE[idioma], {
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -58,8 +62,8 @@ export function ResumenClase() {
         <p className="flex items-start gap-2.5 text-xl text-zinc-700">
           <IconoReloj className="mt-1 size-5 shrink-0 text-zinc-500 print:hidden" />
           <span>
-            Clase del {day} · datos de las {formatClock(status.updatedAt.toISOString())}
-            {status.error && <span className="print:hidden"> · sin conexión: mostrando los últimos datos recibidos</span>}
+            {t("profesor.resumen.claseDel", { dia: day, hora: formatClock(status.updatedAt.toISOString(), idioma) })}
+            {status.error && <span className="print:hidden">{t("profesor.resumen.sinConexion")}</span>}
           </span>
         </p>
         {summary.students > 0 && <DescargarCsv nameOf={nameOf} />}
@@ -67,11 +71,9 @@ export function ResumenClase() {
 
       {summary.students === 0 ? (
         <div className="rounded-xl border-2 border-dashed border-zinc-300 bg-white/60 p-8">
-          <p className="text-2xl font-bold text-zinc-950">Todavía no hay alumnos en la clase</p>
+          <p className="text-2xl font-bold text-zinc-950">{t("profesor.resumen.vacioTitulo")}</p>
           <p className="mt-2 max-w-3xl text-lg text-zinc-700">
-            Cuando los alumnos entren y trabajen, aquí saldrán las cifras de la clase, los errores del día (y si los
-            explicaste, cuántos lo resolvieron después), el calentamiento aprobado para mañana y una línea por alumno
-            con lo que más le ha costado.
+            {t("profesor.resumen.vacioTexto")}
           </p>
         </div>
       ) : (
@@ -117,35 +119,36 @@ function Section({
   );
 }
 
-const names = (list: { id: string; name: string }[], nameOf: NameOf) =>
-  list.length === 0 ? "nadie" : list.map(nameOf).join(", ");
+const names = (list: { id: string; name: string }[], nameOf: NameOf, t: T) =>
+  list.length === 0 ? t("profesor.resumen.nadie") : list.map(nameOf).join(", ");
 
 function Cifras({ summary, nameOf }: { summary: ClassSummaryWithPlan; nameOf: NameOf }) {
+  const t = useT();
   const cells = summary.students * summary.exercises;
   return (
-    <Section id="resumen-cifras" title="Cifras de la clase" icon={<IconoCifras />}>
+    <Section id="resumen-cifras" title={t("profesor.resumen.cifras")} icon={<IconoCifras />}>
       <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Figure
-          label={summary.students === 1 ? "alumno" : "alumnos"}
+          label={summary.students === 1 ? t("profesor.vista.alumnoUno") : t("profesor.vista.alumnos")}
           value={summary.students}
           accent="border-t-sky-600"
         />
         <Figure
-          label={`ejercicios resueltos de ${cells} (${summary.exercises} por alumno)`}
+          label={t("profesor.resumen.resueltos", { celdas: cells, n: summary.exercises })}
           value={summary.solved}
           accent="border-t-emerald-600"
           share={cells > 0 ? summary.solved / cells : undefined}
         />
         <Figure
-          label="necesitan apoyo"
+          label={t("profesor.resumen.apoyo")}
           value={summary.needsSupport.length}
-          detail={names(summary.needsSupport, nameOf)}
+          detail={names(summary.needsSupport, nameOf, t)}
           accent="border-t-red-600"
         />
         <Figure
-          label="van sobrados"
+          label={t("profesor.resumen.sobrados")}
           value={summary.ahead.length}
-          detail={names(summary.ahead, nameOf)}
+          detail={names(summary.ahead, nameOf, t)}
           accent="border-t-teal-600"
         />
       </dl>
@@ -183,12 +186,13 @@ function Figure({
 }
 
 function Errores({ summary }: { summary: ClassSummaryWithPlan }) {
+  const { idioma, t } = useIdioma();
   return (
-    <Section id="resumen-errores" title="Errores del día" icon={<IconoGrupo />}>
+    <Section id="resumen-errores" title={t("profesor.resumen.errores")} icon={<IconoGrupo />}>
       {summary.errors.length === 0 ? (
         <div className="flex items-center gap-3">
           <Kodee pose="relajado" size="sm" />
-          <p className={VACIO}>El Diagnosticador no ha detectado errores repetidos hoy.</p>
+          <p className={VACIO}>{t("profesor.resumen.sinErrores")}</p>
         </div>
       ) : (
         // On a phone the four columns do not fit: the table scrolls inside its box, not the page.
@@ -197,16 +201,16 @@ function Errores({ summary }: { summary: ClassSummaryWithPlan }) {
             <thead>
               <tr className="border-b border-zinc-200 bg-zinc-50 text-base text-zinc-700">
                 <th scope="col" className="px-5 py-3 font-semibold">
-                  Error
+                  {t("profesor.resumen.colError")}
                 </th>
                 <th scope="col" className="px-4 py-3 text-right font-semibold">
-                  Lo tuvieron
+                  {t("profesor.resumen.colTuvieron")}
                 </th>
                 <th scope="col" className="px-4 py-3 text-right font-semibold">
-                  Siguen con él
+                  {t("profesor.resumen.colSiguen")}
                 </th>
                 <th scope="col" className="px-5 py-3 font-semibold">
-                  «Lo he explicado»
+                  {t("profesor.resumen.colExplicado")}
                 </th>
               </tr>
             </thead>
@@ -223,13 +227,16 @@ function Errores({ summary }: { summary: ClassSummaryWithPlan }) {
                       <span className={`${CHIP} bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200`}>
                         <IconoCheck className="size-4 shrink-0 print:hidden" />
                         <span>
-                          A las {formatClock(e.mark.explainedAt)} · {e.mark.solved} de {e.mark.total} lo{" "}
-                          {e.mark.solved === 1 ? "resolvió" : "resolvieron"} después
+                          {t(e.mark.solved === 1 ? "profesor.resumen.explicadoUno" : "profesor.resumen.explicado", {
+                            hora: formatClock(e.mark.explainedAt, idioma),
+                            resueltos: e.mark.solved,
+                            total: e.mark.total,
+                          })}
                         </span>
                       </span>
                     ) : (
                       <span className={`${CHIP} bg-zinc-100 text-zinc-700 ring-1 ring-zinc-200`}>
-                        Sin marcar
+                        {t("profesor.resumen.sinMarcar")}
                       </span>
                     )}
                   </td>
@@ -244,21 +251,22 @@ function Errores({ summary }: { summary: ClassSummaryWithPlan }) {
 }
 
 function Manana({ summary, nameOf }: { summary: ClassSummaryWithPlan; nameOf: NameOf }) {
+  const t = useT();
   const plan = summary.plan;
   // The AI's text may cite a student: in projector mode, swap every name for its alias.
   const clean = (text: string) =>
-    summary.perStudent.reduce((t, s) => {
+    summary.perStudent.reduce((acc, s) => {
       const shown = nameOf(s);
-      return shown === s.name ? t : hideName(t, s.name, shown);
+      return shown === s.name ? acc : hideName(acc, s.name, shown);
     }, text);
   return (
-    <Section id="resumen-manana" title="Para mañana" icon={<IconoCalendario />}>
+    <Section id="resumen-manana" title={t("profesor.secciones.manana")} icon={<IconoCalendario />}>
       {!plan ? (
-        <p className={VACIO}>No hay un calentamiento aprobado para mañana.</p>
+        <p className={VACIO}>{t("profesor.resumen.sinPlan")}</p>
       ) : (
         <div className={`flex flex-col gap-3 ${ISLA} border-t-[3px] border-t-sky-600 p-6`}>
           <p className={`${CHIP} w-fit bg-sky-50 text-sky-800 ring-1 ring-sky-200`}>
-            Calentamiento aprobado · {TYPE_LABEL[plan.type as ExerciseType] ?? plan.type}
+            {t("profesor.resumen.aprobado", { tipo: TYPE_LABEL[plan.type as ExerciseType] ? t(TYPE_LABEL[plan.type as ExerciseType]) : plan.type })}
           </p>
           <p className="text-2xl font-bold">{clean(plan.title)}</p>
           <p className="text-lg text-zinc-900">{clean(plan.statement)}</p>
@@ -269,7 +277,7 @@ function Manana({ summary, nameOf }: { summary: ClassSummaryWithPlan; nameOf: Na
           </pre>
           {plan.teacherNotes && (
             <p className="text-lg text-zinc-900">
-              <span className="font-semibold">Tus notas:</span> {clean(plan.teacherNotes)}
+              <span className="font-semibold">{t("profesor.resumen.notas")}</span> {clean(plan.teacherNotes)}
             </p>
           )}
         </div>
@@ -278,12 +286,13 @@ function Manana({ summary, nameOf }: { summary: ClassSummaryWithPlan; nameOf: Na
   );
 }
 
-function hardestText(student: SummaryStudent): string {
+function hardestText(student: SummaryStudent, t: T): string {
   const h = student.hardest;
-  if (!h) return "Todavía no ha empezado ningún ejercicio.";
-  if (h.solved && h.attempts <= 1) return "Todo lo que ha empezado le ha salido a la primera.";
-  const attempts = `${h.attempts} ${h.attempts === 1 ? "intento" : "intentos"}`;
-  return `Lo que más le ha costado: «${h.title}» (${attempts}, ${h.solved ? "resuelto" : "sin resolver"}).`;
+  if (!h) return t("profesor.ficha.sinEmpezarNinguno");
+  if (h.solved && h.attempts <= 1) return t("profesor.resumen.primera");
+  const intentos = `${h.attempts} ${t(h.attempts === 1 ? "profesor.mapa.intentoUno" : "profesor.mapa.intentos")}`;
+  const estado = h.solved ? t("profesor.resumen.resuelto") : t("profesor.resumen.sinResolver");
+  return t("profesor.resumen.costado", { titulo: h.title, intentos, estado });
 }
 
 function PorAlumno({
@@ -295,8 +304,9 @@ function PorAlumno({
   nameOf: NameOf;
   onOpen: (student: { id: string; name: string }) => void;
 }) {
+  const t = useT();
   return (
-    <Section id="resumen-alumnos" title="Por alumno" icon={<IconoGrupo />}>
+    <Section id="resumen-alumnos" title={t("profesor.resumen.porAlumno")} icon={<IconoGrupo />}>
       <ul className={`flex flex-col divide-y divide-zinc-200 ${ISLA}`}>
         {/* By what is shown: alphabetical, or Alumno 1, 2, 3… in projector mode (the order of the real names would hint at them). */}
         {[...summary.perStudent]
@@ -307,7 +317,7 @@ function PorAlumno({
                 <button
                   type="button"
                   onClick={() => onOpen(s)}
-                  title="Abrir su ficha"
+                  title={t("profesor.resumen.abrirFicha")}
                   className={`w-fit rounded text-left text-lg font-semibold text-sky-800 underline decoration-sky-800/40 decoration-2 underline-offset-4 hover:text-sky-950 hover:decoration-sky-950 print:no-underline ${FOCO}`}
                 >
                   {nameOf(s)}
@@ -315,12 +325,12 @@ function PorAlumno({
                 {/* Text only, no bar: bars one under another invite comparing students
                     if the summary is projected (product line: no rankings or comparisons). */}
                 <span className="text-base text-zinc-700 tabular-nums">
-                  {s.solved} de {summary.exercises} resueltos
+                  {t("profesor.resumen.resueltosDe", { n: s.solved, total: summary.exercises })}
                 </span>
               </span>
               <span className="text-lg text-zinc-900">
-                {hardestText(s)}
-                {s.error && <span className="text-zinc-700"> Error más repetido: {s.error}.</span>}
+                {hardestText(s, t)}
+                {s.error && <span className="text-zinc-700">{t("profesor.resumen.errorRepetido", { error: s.error })}</span>}
               </span>
             </li>
           ))}

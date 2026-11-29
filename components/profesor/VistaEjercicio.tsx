@@ -6,6 +6,9 @@ import type { ExerciseView, OutputGroup } from "@/lib/clase/ejercicio";
 import type { MapStudent } from "@/lib/clase/mapa";
 import { useProjectorMode } from "./modo-proyector";
 import { usePolling } from "./use-polling";
+import { useIdioma, useT } from "@/lib/i18n/cliente";
+import { LOCALE } from "@/lib/i18n/idiomas";
+import type { Clave } from "@/lib/i18n/tipos";
 
 type NameOf = (student: MapStudent) => string;
 
@@ -25,6 +28,7 @@ export function VistaEjercicio({
   onOpenStudent: (student: MapStudent) => void;
   onClose: () => void;
 }) {
+  const t = useT();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const status = usePolling<ExerciseView>(`/api/clase/ejercicio/${exercise.id}`);
   const projector = useProjectorMode();
@@ -47,7 +51,7 @@ export function VistaEjercicio({
       <div className="flex h-full flex-col bg-zinc-50 text-zinc-950 shadow-2xl">
         <header className="flex items-start justify-between gap-4 border-b border-zinc-300 bg-white px-6 py-5">
           <div>
-            <p className="text-base font-medium text-zinc-600">Lo que ha respondido la clase</p>
+            <p className="text-base font-medium text-zinc-600">{t("profesor.vista.encabezado")}</p>
             <h2 id="ejercicio-titulo" className="text-3xl font-bold tracking-tight">
               {exercise.title}
             </h2>
@@ -57,14 +61,14 @@ export function VistaEjercicio({
             onClick={() => dialogRef.current?.close()}
             className={`${BOTON_SECUNDARIO} px-3 py-1.5 text-base`}
           >
-            Cerrar <span className="text-zinc-500">(Esc)</span>
+            {t("profesor.comun.cerrar")} <span className="text-zinc-500">(Esc)</span>
           </button>
         </header>
 
         <div className="flex-1 overflow-y-auto px-6 py-5">
           {status.kind === "loading" ? (
             <p className="text-xl text-zinc-700" role="status">
-              {status.failed ? "No se ha podido cargar el ejercicio. Reintentando…" : "Cargando el ejercicio…"}
+              {status.failed ? t("profesor.vista.falloCarga") : t("profesor.vista.cargando")}
             </p>
           ) : (
             <Body view={status.data} nameOf={nameOf} projector={projector} onOpenStudent={onOpenStudent} />
@@ -86,36 +90,37 @@ function Body({
   projector: boolean;
   onOpenStudent: (student: MapStudent) => void;
 }) {
+  const { idioma, t } = useIdioma();
   const { counts } = view;
-  const figures: [string, number][] = [
-    ["lo han resuelto", counts.solved],
-    ["trabajando", counts.in_progress],
-    ["atascados", counts.stuck],
-    ["sin empezar", counts.not_started],
+  const figures: [Clave, number][] = [
+    ["profesor.vista.resuelto", counts.solved],
+    ["profesor.vista.trabajando", counts.in_progress],
+    ["profesor.vista.atascados", counts.stuck],
+    ["profesor.vista.sinEmpezar", counts.not_started],
   ];
   return (
     <div className="flex flex-col gap-6">
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-5">
         {figures.map(([label, value]) => (
           <div key={label} className={`flex flex-col ${HUECO} p-3`}>
-            <dt className="order-2 text-base text-zinc-700">{label}</dt>
+            <dt className="order-2 text-base text-zinc-700">{t(label)}</dt>
             <dd className="order-1 text-3xl font-bold tabular-nums">{value}</dd>
           </div>
         ))}
         <div className={`flex flex-col ${HUECO} p-3`}>
-          <dt className="order-2 text-base text-zinc-700">intentos de media hasta resolverlo</dt>
+          <dt className="order-2 text-base text-zinc-700">{t("profesor.vista.media")}</dt>
           <dd className="order-1 text-3xl font-bold tabular-nums">
-            {view.meanAttemptsToSolve === null ? "—" : String(view.meanAttemptsToSolve).replace(".", ",")}
+            {view.meanAttemptsToSolve === null ? "—" : new Intl.NumberFormat(LOCALE[idioma]).format(view.meanAttemptsToSolve)}
           </dd>
         </div>
       </dl>
 
       <section aria-labelledby="ejercicio-salidas" className="flex flex-col gap-3">
         <h3 id="ejercicio-salidas" className="text-2xl font-bold">
-          {view.exercise.type === "predict" ? "Qué predijeron" : "Qué imprimió su última respuesta"}
+          {view.exercise.type === "predict" ? t("profesor.vista.predijeron") : t("profesor.vista.imprimio")}
         </h3>
         {view.groups.length === 0 ? (
-          <p className="text-lg text-zinc-700">Nadie lo ha intentado todavía.</p>
+          <p className="text-lg text-zinc-700">{t("profesor.vista.nadie")}</p>
         ) : (
           <ul className="flex flex-col gap-4">
             {view.groups.map((group) => (
@@ -149,6 +154,7 @@ function Group({
   projector: boolean;
   onOpenStudent: (student: MapStudent) => void;
 }) {
+  const t = useT();
   const n = group.students.length;
   // Projected, the correct answer is not shown: its code, or the prediction itself.
   const hideCorrect = projector && group.correct;
@@ -158,10 +164,10 @@ function Group({
     >
       <header className="flex flex-wrap items-center gap-3">
         <span className="text-3xl font-bold tabular-nums">{n}</span>
-        <span className="text-lg text-zinc-700">{n === 1 ? "alumno" : "alumnos"}</span>
+        <span className="text-lg text-zinc-700">{n === 1 ? t("profesor.vista.alumnoUno") : t("profesor.vista.alumnos")}</span>
         {group.correct && (
           <span className={`${ETIQUETA} text-sm ${TONO.exito}`}>
-            <span aria-hidden>✓ </span>Salida correcta
+            <span aria-hidden>✓ </span>{t("profesor.vista.correcta")}
           </span>
         )}
         {group.label && <span className="text-lg font-semibold text-zinc-900">{group.label}</span>}
@@ -169,7 +175,7 @@ function Group({
 
       {group.output !== null &&
         (hideCorrect && predict ? (
-          <p className="text-base italic text-zinc-700">La predicción correcta no se muestra en modo proyector.</p>
+          <p className="text-base italic text-zinc-700">{t("profesor.vista.prediccionOculta")}</p>
         ) : (
           <pre className="overflow-x-auto rounded-md bg-zinc-100 p-3 font-(family-name:--font-codigo) [font-variant-ligatures:none] text-base text-zinc-900 ring-1 ring-zinc-200">
             {group.output}
@@ -178,23 +184,23 @@ function Group({
 
       {group.diagnosis && (
         <p className="text-base text-zinc-800">
-          <span className="font-semibold">Diagnóstico más frecuente:</span> {group.diagnosis}
+          <span className="font-semibold">{t("profesor.vista.diagnostico")}</span> {group.diagnosis}
         </p>
       )}
 
       {group.example !== null &&
         (hideCorrect ? (
-          <p className="text-base italic text-zinc-700">El código correcto no se muestra en modo proyector.</p>
+          <p className="text-base italic text-zinc-700">{t("profesor.vista.codigoOculto")}</p>
         ) : (
           <details>
-            <summary className="cursor-pointer text-base font-semibold text-zinc-900">Un ejemplo de código</summary>
-            <pre className="mt-2 overflow-x-auto rounded-md bg-zinc-900 p-3 font-(family-name:--font-codigo) [font-variant-ligatures:none] text-base text-zinc-50">
+            <summary className="cursor-pointer text-base font-semibold text-zinc-900">{t("profesor.vista.ejemploCodigo")}</summary>
+            <pre className="mt-2 overflow-x-auto rounded-md border border-zinc-300 bg-white p-3 font-(family-name:--font-codigo) [font-variant-ligatures:none] text-base text-zinc-900">
               {group.example}
             </pre>
           </details>
         ))}
 
-      <ul className="flex flex-wrap gap-x-3 gap-y-1 text-base" aria-label="Quiénes">
+      <ul className="flex flex-wrap gap-x-3 gap-y-1 text-base" aria-label={t("profesor.vista.quienes")}>
         {/* By the name shown: with aliases, Alumno 1, 2, 3… (the real order would hint at the names). */}
         {[...group.students]
           .sort((a, b) => nameOf(a).localeCompare(nameOf(b), "es", { numeric: true }))
@@ -203,7 +209,7 @@ function Group({
               <button
                 type="button"
                 onClick={() => onOpenStudent(student)}
-                title="Ver su ficha"
+                title={t("profesor.vista.verFicha")}
                 className="rounded px-1 underline decoration-zinc-400 underline-offset-4 hover:bg-sky-50 hover:decoration-sky-700"
               >
                 {nameOf(student)}
