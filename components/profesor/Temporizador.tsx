@@ -119,8 +119,17 @@ export function useTemporizador() {
   };
   const pause = () => setTimer((prev) => (prev.kind === "running" ? { kind: "paused", durationMs: prev.durationMs, leftMs: prev.endsAt - Date.now() } : prev));
   const reset = () => setTimer((prev) => ({ kind: "ready", durationMs: prev.durationMs }));
+  // One more minute without stopping: the class needs a bit longer.
+  const addMinute = () =>
+    setTimer((prev) =>
+      prev.kind === "running"
+        ? { ...prev, durationMs: prev.durationMs + 60_000, endsAt: prev.endsAt + 60_000 }
+        : prev.kind === "paused"
+          ? { ...prev, durationMs: prev.durationMs + 60_000, leftMs: prev.leftMs + 60_000 }
+          : prev,
+    );
   const busy = timer.kind === "running" || timer.kind === "paused";
-  return { timer, leftMs, busy, choose, start, pause, reset, sound, setSound };
+  return { timer, leftMs, busy, choose, start, pause, reset, addMinute, sound, setSound };
 }
 
 /**
@@ -132,7 +141,11 @@ export function useTemporizador() {
 export function Temporizador({ plegable = true }: { plegable?: boolean }) {
   const t = useT();
   const projector = useProjectorMode();
-  const { timer, leftMs, busy, choose, start, pause, reset, sound, setSound } = useTemporizador();
+  const { timer, leftMs, busy, choose, start, pause, reset, addMinute, sound, setSound } = useTemporizador();
+  // On its own page (not folded) it is the only thing on screen: as big as it gets.
+  const grande = projector || !plegable;
+  const fraction = timer.kind === "done" ? 0 : Math.min(1, Math.max(0, leftMs / timer.durationMs));
+  const lastMinute = busy && leftMs <= 60_000;
   const [custom, setCustom] = useState("");
   const customMinutes = Number(custom);
   const customOk = Number.isInteger(customMinutes) && customMinutes >= 1 && customMinutes <= CUSTOM_MAX;
@@ -152,20 +165,32 @@ export function Temporizador({ plegable = true }: { plegable?: boolean }) {
     >
 
       {/* flex-wrap: with the big projector digits, Kodee goes on its own line instead of spilling out. */}
-      <div className="flex flex-wrap items-center justify-center gap-x-4">
-        {timer.kind === "running" && <Kodee pose="corriendo-2" size="sm" />}
-        {timer.kind === "done" && <Kodee pose="saltando-1" size="sm" />}
+      <div className="flex flex-wrap items-center justify-center gap-x-6">
+        {timer.kind === "running" && <Kodee pose="corriendo-2" size={grande ? "md" : "sm"} />}
+        {timer.kind === "done" && <Kodee pose="saltando-1" size={grande ? "md" : "sm"} />}
         {/* Not live: reading every second aloud would drown everything else. The end is announced below. */}
         <p
-          className={`font-(family-name:--font-codigo) font-bold tabular-nums tracking-tight text-zinc-950 ${projector ? "text-9xl" : "text-6xl"}`}
+          className={`font-(family-name:--font-codigo) leading-none font-bold tabular-nums tracking-tight transition-colors ${
+            lastMinute ? "text-amber-600" : timer.kind === "paused" ? "text-zinc-500" : "text-zinc-950"
+          } ${grande ? "text-8xl sm:text-9xl lg:text-[12rem]" : "text-6xl"}`}
         >
           {formatTimer(leftMs)}
         </p>
       </div>
 
+      {/* How much is left, at a glance from the back of the room: it empties as time runs out. */}
+      <div aria-hidden className={`mx-auto w-full overflow-hidden rounded-full bg-zinc-200 ${grande ? "h-4 max-w-3xl" : "h-2 max-w-md"}`}>
+        <div
+          className={`h-full rounded-full transition-[width] duration-300 ease-linear motion-reduce:transition-none ${
+            lastMinute ? "bg-amber-500" : "bg-sky-600"
+          }`}
+          style={{ width: `${fraction * 100}%` }}
+        />
+      </div>
+
       <p role="alert" className="min-h-0 text-center">
         {timer.kind === "done" && (
-          <span className={`inline-block rounded-lg bg-amber-100 px-4 py-1 font-bold text-amber-950 ${projector ? "text-4xl" : "text-2xl"}`}>
+          <span className={`inline-block rounded-lg bg-amber-100 px-4 py-1 font-bold text-amber-950 ${grande ? "text-4xl" : "text-2xl"}`}>
             {t("profesor.temporizador.tiempo")}
           </span>
         )}
@@ -182,6 +207,11 @@ export function Temporizador({ plegable = true }: { plegable?: boolean }) {
               {timer.kind === "paused" ? t("profesor.temporizador.seguir") : t("profesor.temporizador.iniciar")}
             </Boton>
           )
+        )}
+        {busy && (
+          <Boton type="button" onClick={addMinute} className={`${BOTON_SECUNDARIO} px-5 py-2 text-lg`}>
+            +{t("profesor.temporizador.minutos", { n: 1 })}
+          </Boton>
         )}
         <Boton type="button" onClick={reset} inactive={timer.kind === "ready"} className={`${BOTON_SECUNDARIO} px-5 py-2 text-lg`}>
           {t("profesor.temporizador.reiniciar")}
@@ -235,56 +265,5 @@ export function Temporizador({ plegable = true }: { plegable?: boolean }) {
         {t("profesor.temporizador.sonido")}
       </label>
     </Seccion>
-  );
-}
-
-/**
- * The same timer, small, for the whiteboard's toolbar (#313): the time, a duration while it is
- * stopped, start or pause, and reset, with the same buttons as the rest of the bar.
- */
-export function TemporizadorCompacto() {
-  const t = useT();
-  const { timer, leftMs, busy, choose, start, pause, reset } = useTemporizador();
-  const minutes = timer.durationMs / 60_000;
-  const options = PRESETS.includes(minutes as (typeof PRESETS)[number]) ? [...PRESETS] : [...PRESETS, minutes].sort((a, b) => a - b);
-  return (
-    <div role="group" aria-label={t("profesor.secciones.temporizador")} className="ml-auto flex items-center gap-2">
-      <span
-        className={`font-(family-name:--font-codigo) text-xl font-bold tabular-nums ${timer.kind === "done" ? "rounded-md bg-amber-300 px-2 text-zinc-950" : "text-zinc-950"}`}
-      >
-        {timer.kind === "done" ? t("profesor.temporizador.tiempo") : formatTimer(leftMs)}
-      </span>
-      <span role="alert" className="sr-only">
-        {timer.kind === "done" ? t("profesor.temporizador.tiempo") : ""}
-      </span>
-      {!busy && timer.kind !== "done" && (
-        <select
-          aria-label={t("profesor.temporizador.duracion")}
-          value={minutes}
-          onChange={(e) => choose(Number(e.target.value))}
-          className={`${CAMPO} h-10 py-0 text-sm`}
-        >
-          {options.map((m) => (
-            <option key={m} value={m}>
-              {t("profesor.temporizador.minutos", { n: m })}
-            </option>
-          ))}
-        </select>
-      )}
-      {timer.kind === "running" ? (
-        <Boton type="button" onClick={pause} className={`${BOTON_PRIMARIO} h-10 px-3 text-sm`}>
-          {t("profesor.temporizador.pausar")}
-        </Boton>
-      ) : (
-        timer.kind !== "done" && (
-          <Boton type="button" onClick={start} className={`${BOTON_PRIMARIO} h-10 px-3 text-sm`}>
-            {timer.kind === "paused" ? t("profesor.temporizador.seguir") : t("profesor.temporizador.iniciar")}
-          </Boton>
-        )
-      )}
-      <Boton type="button" onClick={reset} inactive={timer.kind === "ready"} className={`${BOTON_SECUNDARIO} h-10 px-3 text-sm`}>
-        {t("profesor.temporizador.reiniciar")}
-      </Boton>
-    </div>
   );
 }
