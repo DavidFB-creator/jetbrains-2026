@@ -3,11 +3,13 @@
 // termes del TERMCAT. Glossari i guia: lib/i18n/README.md.
 //
 // Cada zona té el seu bloc: cadascú afegeix claus només al de la seva zona, i així no xoquem.
+import { NOMBRE_APP } from "../marca";
+
 
 export const ca = {
   // ── comun: el que comparteixen totes les pantalles ───────────────────────────────────────────
   comun: {
-    app: "Radar de clase",
+    app: NOMBRE_APP,
     descripcion: "El docent veu els errors de tota la classe i l'alumne aprèn sense que li donin la solució.",
     volverInicio: "Torna a l'inici",
     cargando: "S'està carregant…",
@@ -103,7 +105,7 @@ export const ca = {
   // ── alumno (#272, Jan) ───────────────────────────────────────────────────────────────────────
   alumno: {
     meta: {
-      titulo: "Els teus exercicis · Radar de clase",
+      titulo: `Els teus exercicis · ${NOMBRE_APP}`,
     },
     api: {
       sinSesion: "Falta la sessió de l'alumne. Torna a entrar amb el teu nom.",
@@ -454,8 +456,8 @@ export const ca = {
   // ── familia (#272, Jan) ──────────────────────────────────────────────────────────────────────
   familia: {
     meta: {
-      titulo: "Família · Radar de clase",
-      entrar: "Entrada de la família · Radar de clase",
+      titulo: `Família · ${NOMBRE_APP}`,
+      entrar: `Entrada de la família · ${NOMBRE_APP}`,
     },
     barra: "Família de {nombre}",
     hola: "Hola, família de {nombre}",
@@ -944,7 +946,7 @@ export const ca = {
       enlaceActivo: "Té un enllaç actiu",
       hoja: {
         titulo: "Enllaç per a la família",
-        para: "Radar de clase · Enllaç per a la família de",
+        para: `${NOMBRE_APP} · Enllaç per a la família de`,
         codigo: "Codi",
         texto: "Amb aquest codi veureu què ha resolt i en què està treballant. Guardeu-lo: no es torna a mostrar.",
       },

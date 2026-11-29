@@ -4,6 +4,7 @@ import { z } from "zod";
 import { AiUnavailableError, getAiClient, reasoningParams } from "@/lib/ai/client";
 import type { ClassGroup } from "@/lib/clase/grupos";
 import type { Misconception, MisconceptionId } from "@/lib/types";
+import { NOMBRE_APP } from "@/lib/marca";
 
 const MAX_FIELD = 3_000;
 
@@ -54,7 +55,7 @@ export class WarmUpError extends Error {
   }
 }
 
-const INSTRUCTIONS = `Eres el Analista de clase de Radar de clase, una herramienta para clases de programación en Python (bucles y range).
+const INSTRUCTIONS = `Eres el Analista de clase de ${NOMBRE_APP}, una herramienta para clases de programación en Python (bucles y range).
 Hablas con el profesor. A partir de los errores de hoy, propones UN ejercicio de calentamiento para empezar la próxima clase. El profesor lo revisará, lo editará y decidirá si lo usa: tú solo propones.
 
 El ejercicio:

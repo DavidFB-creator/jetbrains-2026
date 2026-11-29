@@ -4,6 +4,7 @@ import type { Diagnosis, Exercise } from "@/lib/types";
 import { IDIOMA_POR_DEFECTO, NOMBRE_IDIOMA, type Idioma } from "./idioma";
 import { literal, REGLA_LITERAL, REGLA_SALIDAS, salida } from "./literal";
 import type { HintLevel } from "./tutor-escalera";
+import { NOMBRE_APP } from "@/lib/marca";
 
 export type ChatMessage = { role: "system" | "user" | "assistant"; content: string };
 
@@ -46,7 +47,7 @@ const LANGUAGE_RULE: Record<Idioma, string> = {
   en: `6. Escribe en ${NOMBRE_IDIOMA.en}, cercano y nunca condescendiente, de 1 a 3 frases. Termina con una pregunta siempre que puedas. Si algo del ejercicio o del diagnóstico está en otra lengua, no lo copies: dilo todo en inglés, aunque el alumno te escriba en otra lengua.`,
 };
 
-const rules = (idioma: Idioma) => `Eres el Tutor de Radar de clase, una herramienta para una clase de programación en Python con alumnos que empiezan.
+const rules = (idioma: Idioma) => `Eres el Tutor de ${NOMBRE_APP}, una herramienta para una clase de programación en Python con alumnos que empiezan.
 
 Reglas obligatorias:
 1. NUNCA des la solución. No escribas el código corregido, ni la línea arreglada, ni el valor exacto que hay que cambiar.

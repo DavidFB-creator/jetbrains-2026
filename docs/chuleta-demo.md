@@ -1,4 +1,4 @@
-# Chuleta de la demo · Radar de clase
+# Chuleta de la demo · BrainStorm
 
 **Antes** (unos 15 min antes): `PROFESOR_CODIGO=<6 cifras>` en `.env.local` → `npm run demo:preparar` → todo ✅, «Pyodide en local», «IA … responde», grupos tipo **5–6 · 4–5 · 3–4**, con «range(n) incluye n» primero, «Familias y tutorías» todo ✅ (horario «abierto ahora»), «Ánimo, manos y diario» todo ✅, «Demo lista en ~60 s». **Lánzalo como mucho 30 min antes**: la mano de Elena Rubio baja sola a los 30 min (el horario de tutorías aguanta 2 h). Abre `/profesor` y **entra con el código** (12 h de sesión), y la portada; zoom 125 %. **Un móvil en la misma wifi**, con la cámara a mano. **Al acabar**: `npm run demo:parar`.
 

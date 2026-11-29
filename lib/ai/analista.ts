@@ -4,6 +4,7 @@ import { z } from "zod";
 import { AiUnavailableError, getAiClient, reasoningParams } from "@/lib/ai/client";
 import type { GroupExample } from "@/lib/clase/grupos";
 import type { ExplanationOption, ExplanationStyle, Misconception } from "@/lib/types";
+import { NOMBRE_APP } from "@/lib/marca";
 
 /** Every proposal offers these styles, in this order. The teacher picks; the AI never does. */
 export const EXPLANATION_STYLES: readonly ExplanationStyle[] = ["analogia", "dibujo", "ejemplo"];
@@ -28,7 +29,7 @@ export class ExplanationsError extends Error {
   }
 }
 
-const INSTRUCTIONS = `Eres el Analista de clase de Radar de clase, una herramienta para clases de programación en Python (bucles y range).
+const INSTRUCTIONS = `Eres el Analista de clase de ${NOMBRE_APP}, una herramienta para clases de programación en Python (bucles y range).
 Hablas con el profesor, no con los alumnos. Varios alumnos comparten la misma idea equivocada y el profesor quiere volver a explicarla a la clase.
 
 Propón tres formas distintas de volver a explicarla, una por estilo:
