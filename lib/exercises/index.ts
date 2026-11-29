@@ -13,20 +13,38 @@ import {
 export const EXERCISES_DIR = path.join(process.cwd(), "lib", "exercises", "data");
 const MISCONCEPTIONS_FILE = "errores.json";
 
+/** The languages of the content (#276): Catalan, Spanish and English. */
+export const IDIOMAS = ["ca", "es", "en"] as const;
+export type Idioma = (typeof IDIOMAS)[number];
+/** Until #265 picks the language of each screen, the content is read in Spanish, as before. */
+export const IDIOMA_POR_DEFECTO: Idioma = "es";
+
 const misconceptionId = z.enum(MISCONCEPTION_IDS);
 // Non-blank, but kept as is: code and expected output depend on exact whitespace.
 const text = z.string().refine((s) => s.trim().length > 0, "no puede estar vacío");
 
+/**
+ * A text the student, the teacher or a family reads: `{ ca, es, en }` in the content files
+ * (lib/exercises/data and the bank, checked by data/idiomas.test.ts), or one plain string
+ * (the bank generator's drafts and the test fixtures), which is the same in every language.
+ * Code, `solution` and `expectedOutput` are never translated: the seed, the attempts and the
+ * eval depend on them.
+ */
+const texto = z.union([text, z.object({ ca: text, es: text, en: text }).strict()]);
+type Texto = z.infer<typeof texto>;
+
+const enIdioma = (value: Texto, idioma: Idioma): string => (typeof value === "string" ? value : value[idioma]);
+
 const base = {
   id: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "id en kebab-case, igual que el nombre del archivo"),
-  title: text,
-  statement: text,
+  title: texto,
+  statement: texto,
   targetMisconception: misconceptionId,
   code: text,
   expectedOutput: text,
-  hints: z.tuple([text, text, text]),
+  hints: z.tuple([texto, texto, texto]),
   // Optional, for the families' summary (#200): what solving it shows. Filled in with the content.
-  entendidoFamilia: text.optional(),
+  entendidoFamilia: texto.optional(),
 };
 // `solution` only exists in `fix`.
 const noSolution = z.never({ error: "solution solo existe en ejercicios fix" }).optional();
@@ -39,22 +57,55 @@ export const exerciseSchema = z.discriminatedUnion("type", [
 
 export const misconceptionSchema = z.object({
   id: misconceptionId,
-  name: text,
-  description: text,
-  example: text,
+  name: texto,
+  description: texto,
+  example: texto,
   // Optional, for the families' summary (#198); filled in by `contenido`.
-  temaFamilia: text.optional(),
-  consejoFamilia: text.optional(),
+  temaFamilia: texto.optional(),
+  consejoFamilia: texto.optional(),
 });
 
-/** Validates one exercise. Throws an Error that names `source` and the invalid fields. */
-export function parseExercise(raw: unknown, source = "ejercicio"): Exercise {
+type ExerciseFile = z.infer<typeof exerciseSchema>;
+type MisconceptionFile = z.infer<typeof misconceptionSchema>;
+
+function validateExercise(raw: unknown, source: string): ExerciseFile {
   const result = exerciseSchema.safeParse(raw);
   if (!result.success) {
     throw new Error(`${source} no es un ejercicio válido:\n${z.prettifyError(result.error)}`);
   }
-  const { solution, ...rest } = result.data;
-  return (rest.type === "fix" ? { ...rest, solution } : rest) as Exercise;
+  return result.data;
+}
+
+/** An exercise as the app uses it: the same type as before #276, with its texts in one language. */
+function exerciseIn(file: ExerciseFile, idioma: Idioma): Exercise {
+  const { solution, title, statement, hints, entendidoFamilia, ...rest } = file;
+  const texts = {
+    title: enIdioma(title, idioma),
+    statement: enIdioma(statement, idioma),
+    hints: hints.map((hint) => enIdioma(hint, idioma)) as [string, string, string],
+    ...(entendidoFamilia === undefined ? {} : { entendidoFamilia: enIdioma(entendidoFamilia, idioma) }),
+  };
+  return (rest.type === "fix" ? { ...rest, ...texts, solution } : { ...rest, ...texts }) as Exercise;
+}
+
+function misconceptionIn(file: MisconceptionFile, idioma: Idioma): Misconception {
+  const { id, name, description, example, temaFamilia, consejoFamilia } = file;
+  return {
+    id,
+    name: enIdioma(name, idioma),
+    description: enIdioma(description, idioma),
+    example: enIdioma(example, idioma),
+    ...(temaFamilia === undefined ? {} : { temaFamilia: enIdioma(temaFamilia, idioma) }),
+    ...(consejoFamilia === undefined ? {} : { consejoFamilia: enIdioma(consejoFamilia, idioma) }),
+  };
+}
+
+/**
+ * Validates one exercise and gives it with its texts in `idioma` (Spanish by default).
+ * Throws an Error that names `source` and the invalid fields.
+ */
+export function parseExercise(raw: unknown, source = "ejercicio", idioma: Idioma = IDIOMA_POR_DEFECTO): Exercise {
+  return exerciseIn(validateExercise(raw, source), idioma);
 }
 
 async function readJson(file: string): Promise<unknown> {
@@ -89,13 +140,29 @@ async function cached<T>(key: string, dir: string, files: string[], load: () => 
   return value;
 }
 
-/** All exercises, complete and validated (server only). Empty if there is no content yet. */
-export async function getExercises(dir: string = EXERCISES_DIR): Promise<Exercise[]> {
+// The same content in the same language gives the same objects, as before #276: the cache
+// keeps the files, and this keeps each language's version until a file changes.
+const porIdioma = new WeakMap<object, Map<Idioma, unknown[]>>();
+
+function inIdioma<F, T>(files: F[], idioma: Idioma, translate: (file: F, idioma: Idioma) => T): T[] {
+  let languages = porIdioma.get(files);
+  if (!languages) porIdioma.set(files, (languages = new Map()));
+  let result = languages.get(idioma) as T[] | undefined;
+  if (!result) languages.set(idioma, (result = files.map((file) => translate(file, idioma))));
+  return result;
+}
+
+/**
+ * All exercises, complete and validated, with their texts in `idioma` (server only).
+ * Empty if there is no content yet.
+ */
+export async function getExercises(idioma: Idioma = IDIOMA_POR_DEFECTO, dir: string = EXERCISES_DIR): Promise<Exercise[]> {
   const files = (await listJsonFiles(dir)).filter((f) => f !== MISCONCEPTIONS_FILE);
+  // Cached in every language; each call picks one.
   const exercises = await cached(`exercises:${dir}`, dir, files, async () => {
-    const parsed: Exercise[] = [];
+    const parsed: ExerciseFile[] = [];
     for (const file of files) {
-      const exercise = parseExercise(await readJson(path.join(/*turbopackIgnore: true*/ dir, file)), file);
+      const exercise = validateExercise(await readJson(path.join(/*turbopackIgnore: true*/ dir, file)), file);
       if (`${exercise.id}.json` !== file) {
         throw new Error(`${file}: el id "${exercise.id}" tiene que coincidir con el nombre del archivo`);
       }
@@ -103,16 +170,23 @@ export async function getExercises(dir: string = EXERCISES_DIR): Promise<Exercis
     }
     return parsed;
   });
-  return [...exercises];
+  return [...inIdioma(exercises, idioma, exerciseIn)];
 }
 
-/** One complete exercise (server only), or `undefined` if it does not exist. */
-export async function getExercise(id: string, dir: string = EXERCISES_DIR): Promise<Exercise | undefined> {
-  return (await getExercises(dir)).find((e) => e.id === id);
+/** One complete exercise in `idioma` (server only), or `undefined` if it does not exist. */
+export async function getExercise(
+  id: string,
+  idioma: Idioma = IDIOMA_POR_DEFECTO,
+  dir: string = EXERCISES_DIR,
+): Promise<Exercise | undefined> {
+  return (await getExercises(idioma, dir)).find((e) => e.id === id);
 }
 
-/** The closed list of typical errors (errores.json). Empty if there is no content yet. */
-export async function getMisconceptions(dir: string = EXERCISES_DIR): Promise<Misconception[]> {
+/** The closed list of typical errors (errores.json), in `idioma`. Empty if there is no content yet. */
+export async function getMisconceptions(
+  idioma: Idioma = IDIOMA_POR_DEFECTO,
+  dir: string = EXERCISES_DIR,
+): Promise<Misconception[]> {
   if (!(await listJsonFiles(dir)).includes(MISCONCEPTIONS_FILE)) return [];
   const list = await cached(`misconceptions:${dir}`, dir, [MISCONCEPTIONS_FILE], async () => {
     const result = z.array(misconceptionSchema).safeParse(await readJson(path.join(/*turbopackIgnore: true*/ dir, MISCONCEPTIONS_FILE)));
@@ -121,7 +195,7 @@ export async function getMisconceptions(dir: string = EXERCISES_DIR): Promise<Mi
     }
     return result.data;
   });
-  return [...list];
+  return [...inIdioma(list, idioma, misconceptionIn)];
 }
 
 /**

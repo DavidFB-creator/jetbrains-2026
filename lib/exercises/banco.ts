@@ -1,7 +1,7 @@
 import "server-only";
 import path from "node:path";
 import { revealsSolution } from "@/lib/ai/tutor-filtro";
-import { getExercises, parseExercise, toPublic } from "@/lib/exercises";
+import { getExercises, IDIOMA_POR_DEFECTO, parseExercise, toPublic, type Idioma } from "@/lib/exercises";
 import { normalizeOutput, outputsMatch } from "@/lib/exercises/compare";
 import { runPython } from "@/lib/seed/python";
 import { EXERCISE_TYPES, type Exercise, type ExerciseType, type MisconceptionId } from "@/lib/types";
@@ -16,14 +16,18 @@ export const BANCO_DIR = path.join(process.cwd(), "lib", "exercises", "banco");
 /** Where `npm run banco:generar` leaves the drafts that pass (git-ignored), to be reviewed by hand. */
 export const BORRADORES_DIR = path.join(BANCO_DIR, "borradores");
 
-/** Every exercise of the bank, validated like the class ones (same loader, same schema). */
-export function getBanco(dir: string = BANCO_DIR): Promise<Exercise[]> {
-  return getExercises(dir);
+/** Every exercise of the bank in `idioma`, validated like the class ones (same loader, same schema). */
+export function getBanco(idioma: Idioma = IDIOMA_POR_DEFECTO, dir: string = BANCO_DIR): Promise<Exercise[]> {
+  return getExercises(idioma, dir);
 }
 
 /** The bank's exercises for one typical error. */
-export async function bancoPorError(misconception: MisconceptionId, dir: string = BANCO_DIR): Promise<Exercise[]> {
-  return (await getBanco(dir)).filter((exercise) => exercise.targetMisconception === misconception);
+export async function bancoPorError(
+  misconception: MisconceptionId,
+  idioma: Idioma = IDIOMA_POR_DEFECTO,
+  dir: string = BANCO_DIR,
+): Promise<Exercise[]> {
+  return (await getBanco(idioma, dir)).filter((exercise) => exercise.targetMisconception === misconception);
 }
 
 /** Runs Python and returns stdout + errors. `runPython` in the bank; a fake in the unit tests. */

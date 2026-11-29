@@ -36,8 +36,8 @@ describe("getExercises / getExercise / getMisconceptions", () => {
 
   it("devuelve listas vacías si aún no hay contenido", async () => {
     const missing = path.join(tmpdir(), "radar-no-existe");
-    expect(await getExercises(missing)).toEqual([]);
-    expect(await getMisconceptions(missing)).toEqual([]);
+    expect(await getExercises("es", missing)).toEqual([]);
+    expect(await getMisconceptions("es", missing)).toEqual([]);
   });
 
   it("lee y valida los ejercicios y errores.json de la carpeta", async () => {
@@ -48,37 +48,37 @@ describe("getExercises / getExercise / getMisconceptions", () => {
       { id: "range_includes_end", name: "range incluye el final", description: "…", example: "range(5)" },
     ]);
 
-    expect((await getExercises(dir)).map((e) => e.id)).toEqual(["contar-hasta-5", "que-imprime"]);
-    expect((await getExercise("contar-hasta-5", dir))?.type).toBe("fix");
-    expect(await getExercise("no-existe", dir)).toBeUndefined();
-    expect((await getMisconceptions(dir))[0].id).toBe("range_includes_end");
+    expect((await getExercises("es", dir)).map((e) => e.id)).toEqual(["contar-hasta-5", "que-imprime"]);
+    expect((await getExercise("contar-hasta-5", "es", dir))?.type).toBe("fix");
+    expect(await getExercise("no-existe", "es", dir)).toBeUndefined();
+    expect((await getMisconceptions("es", dir))[0].id).toBe("range_includes_end");
   });
 
   it("guarda lo leído en memoria y lo vuelve a leer cuando cambia un archivo", async () => {
     dir = await mkdtemp(path.join(tmpdir(), "radar-"));
     await write("contar-hasta-5.json", fix);
 
-    const first = await getExercises(dir);
-    const second = await getExercises(dir);
+    const first = await getExercises("es", dir);
+    const second = await getExercises("es", dir);
     expect(second[0]).toBe(first[0]); // same object: not parsed again
 
     await write("contar-hasta-5.json", { ...fix, title: "Contar hasta 5, versión nueva" });
-    expect((await getExercises(dir))[0].title).toBe("Contar hasta 5, versión nueva");
+    expect((await getExercises("es", dir))[0].title).toBe("Contar hasta 5, versión nueva");
 
     await write("que-imprime.json", predict); // a new file is picked up too
-    expect((await getExercises(dir)).map((e) => e.id)).toEqual(["contar-hasta-5", "que-imprime"]);
+    expect((await getExercises("es", dir)).map((e) => e.id)).toEqual(["contar-hasta-5", "que-imprime"]);
   });
 
   it("falla si el id no coincide con el nombre del archivo", async () => {
     dir = await mkdtemp(path.join(tmpdir(), "radar-"));
     await write("otro-nombre.json", fix);
-    await expect(getExercises(dir)).rejects.toThrow(/otro-nombre\.json/);
+    await expect(getExercises("es", dir)).rejects.toThrow(/otro-nombre\.json/);
   });
 
   it("falla con el nombre del archivo si el JSON está roto", async () => {
     dir = await mkdtemp(path.join(tmpdir(), "radar-"));
     await write("roto.json", "{ no es json");
-    await expect(getExercises(dir)).rejects.toThrow(/roto\.json/);
+    await expect(getExercises("es", dir)).rejects.toThrow(/roto\.json/);
   });
 });
 
