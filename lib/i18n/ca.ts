@@ -110,6 +110,8 @@ export const ca = {
       titulo: `Els teus exercicis - ${NOMBRE_APP}`,
     },
     api: {
+      nombreNoExiste: "No hi ha cap alumne amb aquest nom a la classe.",
+      nombreRepetido: "Hi ha més d'un alumne amb aquest nom: escriu-lo sencer.",
       sinSesion: "No trobem la teva sessió. Torna a entrar amb el teu nom.",
       sesionInvalida: "La teva sessió no és vàlida. Torna a entrar amb el teu nom.",
       hayQueEntrar: "Has d'entrar com a alumne.",
