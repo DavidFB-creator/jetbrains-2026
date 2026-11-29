@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { BOTON_PRIMARIO, BOTON_SECUNDARIO, FOCO, ISLA } from "@/components/ui/estilos";
+import { BOTON_PRIMARIO, BOTON_SECUNDARIO, FOCO } from "@/components/ui/estilos";
 import { Kodee } from "@/components/ui/kodee";
 import { Boton } from "./Boton";
 import { useProjectorMode } from "./modo-proyector";
+import { Seccion } from "./Seccion";
 
 export const TIMER_HEADING_ID = "temporizador-titulo";
 const PRESETS = [1, 3, 5, 10] as const;
@@ -87,13 +88,18 @@ export function Temporizador() {
   const busy = timer.kind === "running" || timer.kind === "paused";
 
   return (
-    <section
-      aria-labelledby={TIMER_HEADING_ID}
-      className={`${ISLA} flex flex-col gap-3 p-4 ${timer.kind === "done" ? "ring-4 ring-amber-400 dark:ring-amber-300" : ""}`}
+    // Folded (#241). While it runs, the heading shows the time left, so it can stay closed.
+    <Seccion
+      id={TIMER_HEADING_ID}
+      plegable
+      titulo={
+        <>
+          Temporizador
+          {busy && <span className="ml-2 font-(family-name:--font-codigo) font-normal tabular-nums text-zinc-600 dark:text-zinc-400">{formatTimer(leftMs)}</span>}
+          {timer.kind === "done" && <span className="ml-2 rounded-md bg-amber-300 px-2 py-0.5 text-base text-zinc-950">¡Tiempo!</span>}
+        </>
+      }
     >
-      <h2 id={TIMER_HEADING_ID} className="text-2xl font-bold text-zinc-950 dark:text-zinc-50">
-        Temporizador
-      </h2>
 
       {/* flex-wrap: with the big projector digits, Kodee goes on its own line instead of spilling out. */}
       <div className="flex flex-wrap items-center justify-center gap-x-4">
@@ -178,6 +184,6 @@ export function Temporizador() {
         <input type="checkbox" checked={sound} onChange={(e) => setSound(e.target.checked)} className="size-4" />
         Sonido corto al acabar
       </label>
-    </section>
+    </Seccion>
   );
 }

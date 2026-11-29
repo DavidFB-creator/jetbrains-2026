@@ -2,11 +2,10 @@
 
 import { useState } from "react";
 import { Kodee } from "@/components/ui/kodee";
-import { TESELA_SECCION } from "@/components/ui/estilos";
-import { IconoCalendario } from "@/components/ui/iconos";
 import type { PlanStatus, SavedPlan } from "@/lib/clase/para-manana";
 import type { ExerciseType } from "@/lib/types";
 import { Boton } from "./Boton";
+import { Seccion } from "./Seccion";
 import { noteSession } from "./sesion";
 
 const TYPE_LABEL: Record<ExerciseType, string> = {
@@ -88,24 +87,16 @@ export function ParaManana({ initial }: { initial: SavedPlan | null }) {
   const dirty = plan !== null && notes.trim() !== (plan.teacherNotes ?? "");
 
   return (
-    <section aria-labelledby="manana-titulo" className="flex flex-col gap-4">
-      <header className="flex items-start gap-4">
-        <span aria-hidden className={TESELA_SECCION}>
-          <IconoCalendario className="size-6" />
-        </span>
-        <div>
-          <h2 id="manana-titulo" tabIndex={-1} className="text-3xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50">
-            Para mañana
-          </h2>
-          <p className="mt-1 text-lg text-zinc-700 dark:text-zinc-300">
-            Un ejercicio de calentamiento para empezar la próxima clase, a partir del error más repetido hoy. Es un
-            borrador: no llega a nadie hasta que lo apruebes.
-          </p>
-        </div>
-      </header>
+    // Folded (#241): it is for the end of the class.
+    <Seccion
+      id="manana-titulo"
+      plegable
+      titulo="Para mañana"
+      ayuda="Un calentamiento para empezar la próxima clase, a partir del error más repetido hoy. Es un borrador: no llega a nadie hasta que lo apruebes."
+    >
 
       {plan && (
-        <article className="flex flex-col gap-4 rounded-xl bg-white p-6 ring-1 ring-zinc-300 dark:bg-[#1b1c20] dark:ring-white/10">
+        <article className="flex flex-col gap-4 rounded-lg bg-zinc-50 p-5 dark:bg-white/[0.04]">
           <div className="flex flex-wrap items-center gap-3">
             <span className={`rounded-full px-3 py-1 text-base font-semibold ${STATUS_STYLE[plan.status].className}`}>
               {STATUS_STYLE[plan.status].label}
@@ -121,7 +112,7 @@ export function ParaManana({ initial }: { initial: SavedPlan | null }) {
               {plan.proposal.expectedOutput}
             </pre>
           </div>
-          <p className="rounded-md bg-violet-50 p-4 text-lg text-zinc-900 ring-1 ring-violet-200 dark:bg-violet-400/10 dark:text-zinc-100 dark:ring-violet-400/30">
+          <p className="text-lg text-zinc-900 dark:text-zinc-100">
             <span className="font-semibold">Por qué este ejercicio:</span> {plan.proposal.reason}
           </p>
 
@@ -138,7 +129,7 @@ export function ParaManana({ initial }: { initial: SavedPlan | null }) {
               }}
               rows={4}
               placeholder="Por ejemplo: cambiar range(2, 5) por range(1, 4), o hacerlo en parejas."
-              className="w-full rounded-md bg-white p-3 text-lg text-zinc-950 ring-1 ring-zinc-300 focus:outline-none focus:ring-2 focus:ring-violet-700 dark:focus:ring-violet-400 dark:bg-[#1b1c20] dark:text-zinc-50 dark:ring-white/10"
+              className="w-full rounded-md bg-white p-3 text-lg text-zinc-950 ring-1 ring-zinc-300 focus:outline-none focus:ring-2 focus:ring-sky-700 dark:focus:ring-sky-400 dark:bg-[#1b1c20] dark:text-zinc-50 dark:ring-white/10"
             />
           </div>
 
@@ -182,8 +173,8 @@ export function ParaManana({ initial }: { initial: SavedPlan | null }) {
           onClick={propose}
           className={
             plan === null
-              ? "rounded-md bg-violet-700 px-4 py-2 text-lg font-semibold text-white hover:bg-violet-800 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
-              : "rounded-md bg-white px-3 py-1.5 text-base font-semibold text-violet-800 ring-1 ring-violet-700 hover:bg-violet-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 dark:bg-[#1b1c20] dark:text-violet-300 dark:ring-violet-400 dark:hover:bg-violet-400/10"
+              ? "rounded-md bg-sky-700 px-4 py-2 text-lg font-semibold text-white hover:bg-sky-800 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+              : "rounded-md bg-white px-3 py-1.5 text-base font-semibold text-sky-800 ring-1 ring-sky-700 hover:bg-sky-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 dark:bg-[#1b1c20] dark:text-sky-300 dark:ring-sky-400 dark:hover:bg-sky-400/10"
           }
         >
           {plan === null ? "Proponer calentamiento" : "Pedir otra propuesta"}
@@ -205,6 +196,6 @@ export function ParaManana({ initial }: { initial: SavedPlan | null }) {
           {feedback.message}
         </p>
       )}
-    </section>
+    </Seccion>
   );
 }
