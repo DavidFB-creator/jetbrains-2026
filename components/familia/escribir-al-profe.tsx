@@ -246,7 +246,14 @@ export function PanelEscribir({
   ]);
 
   return (
-    <div className={`flex flex-col gap-3 ${llenar ? "h-full min-h-0" : ""}`}>
+    // Two columns when there is room (#352): the timetable and the notices on the left, the chat on
+    // the right. It depends on the panel's own width (a container query), so the family's page and the
+    // student's panel each split when they are wide enough; on a phone, one column, as before.
+    <div className={`@container ${llenar ? "h-full min-h-0" : ""}`}>
+    <div
+      className={`flex flex-col gap-3 @xl:grid @xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] @xl:gap-5 ${llenar ? "h-full min-h-0" : "@xl:items-start"}`}
+    >
+      <div className="flex flex-col gap-3">
       {/* The timetable: open now, or when it opens next. */}
       <div className={`${HUECO} flex flex-col gap-1 p-3`}>
         <p className="flex items-center gap-2 font-semibold">
@@ -269,7 +276,9 @@ export function PanelEscribir({
           {nuevas.length === 1 ? persona("contestado") : t(`familia.chat.${trato}.contestadoN`, { n: nuevas.length })}
         </p>
       )}
+      </div>
 
+      <div className={`flex flex-col gap-3 ${llenar ? "min-h-0 flex-1 @xl:h-full" : ""}`}>
       <h3 className="sr-only">{persona("mensajes")}</h3>
       <ChatLog
         burbujas={burbujas}
@@ -313,6 +322,8 @@ export function PanelEscribir({
           )}
         </p>
       )}
+      </div>
+    </div>
     </div>
   );
 }

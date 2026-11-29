@@ -45,7 +45,7 @@ export function EscribeAlProfe({ quien, aviso }: { quien: string; aviso?: string
         ref={dialogo}
         aria-labelledby="escribe-titulo"
         onClose={() => tutorias.mostrar(false)}
-        className="m-0 ml-auto h-dvh max-h-none w-full max-w-none border-l border-zinc-300/70 bg-[#eceef2] p-0 text-zinc-900 backdrop:bg-zinc-950/50 sm:w-[28rem]"
+        className="m-0 ml-auto h-dvh max-h-none w-full max-w-none border-l border-zinc-300/70 bg-[#eceef2] p-0 text-zinc-900 backdrop:bg-zinc-950/50 sm:w-[28rem] lg:w-[52rem]"
       >
         <div className="flex h-full flex-col">
           <div className="flex items-center justify-between gap-3 border-b border-zinc-300/70 bg-white px-4 py-3">
