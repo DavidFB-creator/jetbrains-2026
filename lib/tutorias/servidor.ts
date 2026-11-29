@@ -2,6 +2,8 @@
 import "server-only";
 import { and, asc, desc, eq, gt, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
+import type { Idioma } from "@/lib/i18n/idiomas";
+import { tDe } from "@/lib/i18n/traducir";
 import { closedMessage, isOpen, sortSlots, type Slot } from "./horario";
 
 export type Sender = "alumno" | "familia";
@@ -51,9 +53,13 @@ const iso = (date: Date | null) => date?.toISOString() ?? null;
 export type SendResult = { ok: true; id: number } | { ok: false; status: 409 | 429; error: string };
 
 /** Only within office hours, and at most 5 an hour for each student and sender (alumno or familia). */
-export async function sendMessage(input: { studentId: string; from: Sender; body: string }, now = new Date()): Promise<SendResult> {
+export async function sendMessage(
+  input: { studentId: string; from: Sender; body: string; /** For the errors (#273); Spanish by default. */ idioma?: Idioma },
+  now = new Date(),
+): Promise<SendResult> {
+  const idioma = input.idioma ?? "es";
   const slots = await getSlots();
-  if (!isOpen(slots, now)) return { ok: false, status: 409, error: closedMessage(slots) };
+  if (!isOpen(slots, now)) return { ok: false, status: 409, error: closedMessage(slots, idioma) };
 
   const [{ count }] = await db
     .select({ count: sql<number>`count(*)` })
@@ -69,7 +75,7 @@ export async function sendMessage(input: { studentId: string; from: Sender; body
     return {
       ok: false,
       status: 429,
-      error: `Ya has mandado ${MESSAGES_PER_HOUR} mensajes en la última hora. Espera un poco antes de escribir otro.`,
+      error: tDe(idioma)("profesor.tutorias.limite", { n: MESSAGES_PER_HOUR }),
     };
   }
 

@@ -4,6 +4,8 @@ import { connection } from "next/server";
 import { db, schema } from "@/lib/db";
 import { getExercise, getMisconceptions } from "@/lib/exercises";
 import { buildExerciseView, type ExerciseView } from "./ejercicio";
+import { idiomaContenido } from "@/lib/i18n/servidor";
+import { tDe } from "@/lib/i18n/traducir";
 
 /**
  * One exercise seen across the class (#154), or null if it does not exist.
@@ -11,12 +13,13 @@ import { buildExerciseView, type ExerciseView } from "./ejercicio";
  * Callers with a try/catch must await connection() before it.
  */
 export async function getExerciseView(exerciseId: string): Promise<ExerciseView | null> {
+  const idioma = await idiomaContenido();
   await connection();
-  const exercise = await getExercise(exerciseId);
+  const exercise = await getExercise(exerciseId, idioma);
   if (!exercise) return null;
   const { students, attempts, diagnoses } = schema;
   const [misconceptions, studentRows, attemptRows, diagnosisRows] = await Promise.all([
-    getMisconceptions(),
+    getMisconceptions(idioma),
     db
       .select({ id: students.id, name: students.name })
       .from(students)
@@ -45,5 +48,6 @@ export async function getExerciseView(exerciseId: string): Promise<ExerciseView 
     diagnoses: diagnosisRows,
     misconceptions,
     now: new Date(), // read after connection(): only at request time
+    t: tDe(idioma),
   });
 }

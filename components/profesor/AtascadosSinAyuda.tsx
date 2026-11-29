@@ -7,14 +7,16 @@ import { Anuncio, useAnuncio } from "./Anuncio";
 import { countChange } from "./anuncios";
 import { Cuenta, Seccion } from "./Seccion";
 import { usePolling } from "./use-polling";
+import { useT } from "@/lib/i18n/cliente";
+import type { T } from "@/lib/i18n/tipos";
 
 /** «3.er fallo hace 7 min», measured against the moment the data arrived. */
-function since(iso: string, now: Date): string {
+function since(iso: string, now: Date, t: T): string {
   const minutes = Math.max(0, Math.floor((now.getTime() - new Date(iso).getTime()) / 60_000));
-  if (minutes < 1) return "3.er fallo hace menos de 1 min";
-  if (minutes < 60) return `3.er fallo hace ${minutes} min`;
+  if (minutes < 1) return t("profesor.atascados.falloMenos");
+  if (minutes < 60) return t("profesor.atascados.falloMin", { min: minutes });
   const hours = Math.floor(minutes / 60);
-  return `3.er fallo hace ${hours} h ${minutes % 60} min`;
+  return t("profesor.atascados.falloHoras", { h: hours, min: minutes % 60 });
 }
 
 /**
@@ -31,28 +33,29 @@ export function AtascadosSinAyuda({
   /** Each student's alumnito, shown before the name (#258). */
   aparienciaDe: AparienciaDe;
 }) {
+  const t = useT();
   const status = usePolling<{ students: StuckWithoutHelp[] }>("/api/clase/atascados");
   const list = status.kind === "ready" ? status.data.students : null;
   const now = status.kind === "ready" ? status.updatedAt : null;
   const news = useAnuncio(status.kind === "ready" ? status.data : null, (a, b) =>
-    countChange("Atascados sin pedir ayuda", a.students.length, b.students.length),
+    countChange(t("profesor.secciones.atascados"), a.students.length, b.students.length, t),
   );
 
   return (
     <Seccion
       id="atascados-titulo"
-      titulo={<>Atascados sin pedir ayuda {list && <Cuenta n={list.length} />}</>}
-      ayuda="Han fallado 3 veces el mismo ejercicio y no han escrito al Tutor en él. Con su último diagnóstico."
+      titulo={<>{t("profesor.secciones.atascados")} {list && <Cuenta n={list.length} />}</>}
+      ayuda={t("profesor.atascados.ayuda")}
     >
       <Anuncio text={news} />
       {!list || !now ? (
         <p className="text-lg text-zinc-700" role="status">
           {status.kind === "loading" && status.failed
-            ? "No se puede conectar con el servidor. Reintentando…"
-            : "Cargando los atascados…"}
+            ? t("profesor.comun.sinServidor")
+            : t("profesor.atascados.cargando")}
         </p>
       ) : list.length === 0 ? (
-        <Vacio pose="contento">Nadie atascado sin pedir ayuda.</Vacio>
+        <Vacio pose="contento">{t("profesor.atascados.vacio")}</Vacio>
       ) : (
         // In half the width (#241): the name on top, one line per exercise below.
         <ul className="flex flex-col gap-3">
@@ -62,7 +65,7 @@ export function AtascadosSinAyuda({
               <button
                 type="button"
                 onClick={() => onOpen(student)}
-                title={`Ver la ficha de ${nameOf(student)}`}
+                title={t("profesor.mapa.verFicha", { nombre: nameOf(student) })}
                 className="max-w-full truncate rounded-md px-2 py-0.5 text-left text-lg font-semibold text-zinc-950 underline decoration-zinc-400 decoration-2 underline-offset-4 hover:bg-sky-50 hover:decoration-sky-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700"
               >
                 {nameOf(student)}
@@ -71,11 +74,11 @@ export function AtascadosSinAyuda({
               <ul className="flex flex-col gap-0.5 px-2 text-base text-zinc-800">
                 {exercises.map((e) => (
                   <li key={e.exerciseId}>
-                    <span className="font-semibold">{e.title}</span> · {since(e.stuckSince, now)}
+                    <span className="font-semibold">{e.title}</span> · {since(e.stuckSince, now, t)}
                     {e.diagnosis && (
                       <span className="text-zinc-700">
                         {" · "}
-                        <span className="sr-only">último diagnóstico: </span>
+                        <span className="sr-only">{t("profesor.atascados.ultimoDiagnostico")}</span>
                         {e.diagnosis}
                       </span>
                     )}

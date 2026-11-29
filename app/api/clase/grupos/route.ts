@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 import { getClassGroups } from "@/lib/clase/datos";
+import { jsonErrorT } from "@/lib/i18n/servidor";
 
 /** GET /api/clase/grupos → { groups: [{ category, name, students, examples }] } */
 export async function GET() {
@@ -10,6 +11,6 @@ export async function GET() {
     return Response.json({ groups: await getClassGroups() });
   } catch (error) {
     console.error("GET /api/clase/grupos", error);
-    return Response.json({ error: "No se han podido cargar los errores de la clase." }, { status: 500 });
+    return jsonErrorT("profesor.api.grupos", 500);
   }
 }

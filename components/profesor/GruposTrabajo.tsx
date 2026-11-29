@@ -9,6 +9,7 @@ import { Boton } from "./Boton";
 import { useProjectorMode, useStudentName } from "./modo-proyector";
 import { Seccion } from "./Seccion";
 import { noteSession } from "./sesion";
+import { useT } from "@/lib/i18n/cliente";
 
 export const WORK_GROUPS_HEADING_ID = "grupos-trabajo-titulo";
 
@@ -25,6 +26,7 @@ type Ready = { kind: "ready"; seed: number; groups: WorkGroupWithLooks[] };
  * the teacher talks. With projector mode on: aliases, alumnitos and the exercise, never the note.
  */
 export function GruposTrabajo() {
+  const t = useT();
   const [state, setState] = useState<State>({ kind: "idle" });
   const [news, setNews] = useState("");
   const projector = useProjectorMode();
@@ -40,9 +42,9 @@ export function GruposTrabajo() {
       const res = await fetch("/api/clase/grupos-trabajo", { cache: "no-store" });
       noteSession(res);
       const body = (await res.json().catch(() => null)) as { seed?: number; groups?: WorkGroupWithLooks[]; error?: string } | null;
-      if (!res.ok || !body?.groups) throw new Error(body?.error ?? "No se han podido hacer los grupos de trabajo.");
+      if (!res.ok || !body?.groups) throw new Error(body?.error ?? t("profesor.trabajo.fallo"));
       setState({ kind: "ready", seed: body.seed ?? 0, groups: body.groups });
-      setNews(`${body.groups.length} ${body.groups.length === 1 ? "grupo hecho" : "grupos hechos"}.`);
+      setNews(t(body.groups.length === 1 ? "profesor.trabajo.hechoUno" : "profesor.trabajo.hechos", { n: body.groups.length }));
       // The first time, the button turns into «Rehacer»: take the focus to the list.
       if (!previous) requestAnimationFrame(() => listRef.current?.focus());
     } catch (e) {
@@ -57,10 +59,10 @@ export function GruposTrabajo() {
 
   async function copy() {
     try {
-      await navigator.clipboard.writeText(workGroupsText(view));
-      setNews("Lista copiada.");
+      await navigator.clipboard.writeText(workGroupsText(view, t));
+      setNews(t("profesor.trabajo.copiada"));
     } catch {
-      setNews("No se ha podido copiar: el navegador no lo permite.");
+      setNews(t("profesor.trabajo.noCopiar"));
     }
   }
 
@@ -69,21 +71,21 @@ export function GruposTrabajo() {
     <Seccion
       id={WORK_GROUPS_HEADING_ID}
       plegable
-      titulo="Grupos de trabajo"
-      ayuda="Grupos de 2 a 4: quien ya ha resuelto un ejercicio con compañeros que se han atascado en ese mismo error. Los demás, al azar."
+      titulo={t("profesor.secciones.gruposTrabajo")}
+      ayuda={t("profesor.trabajo.ayuda")}
     >
 
       <div className="flex flex-wrap items-center gap-3">
         <Boton type="button" inactive={busy} onClick={make} className={`${shown ? BOTON_SECUNDARIO : BOTON_PRIMARIO} px-3 py-1.5 text-base`}>
-          {shown ? "Rehacer" : "Hacer grupos de trabajo"}
+          {shown ? t("profesor.trabajo.rehacer") : t("profesor.trabajo.hacer")}
         </Boton>
         {shown && view.length > 0 && (
           <Boton type="button" onClick={copy} className={`${BOTON_SECUNDARIO} px-3 py-1.5 text-base`}>
-            Copiar
+            {t("profesor.trabajo.copiar")}
           </Boton>
         )}
         <span role="status" className="text-base text-zinc-700">
-          {busy ? "Haciendo los grupos…" : news}
+          {busy ? t("profesor.trabajo.haciendo") : news}
         </span>
       </div>
 
@@ -96,18 +98,18 @@ export function GruposTrabajo() {
       {shown && (
         <div className="flex flex-col gap-3">
           <h3 ref={listRef} tabIndex={-1} className="sr-only">
-            {view.length === 0 ? "Sin grupos" : `${view.length} grupos de trabajo`}
+            {view.length === 0 ? t("profesor.trabajo.sinGrupos") : t("profesor.trabajo.nGrupos", { n: view.length })}
           </h3>
           {view.length === 0 ? (
-            <p className="text-lg text-zinc-700">Hacen falta al menos 2 alumnos para hacer grupos.</p>
+            <p className="text-lg text-zinc-700">{t("profesor.trabajo.faltan")}</p>
           ) : (
             <ol className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               {view.map((group, i) => {
                 const note = projector ? null : shown.groups[i].note;
                 return (
                   <li key={group.members.map((m) => m.id).join(" ")} className="flex flex-col gap-3 rounded-lg bg-zinc-50 p-4">
-                    <p className="text-base font-semibold text-zinc-600">Grupo {i + 1}</p>
-                    <ul className="flex flex-col gap-1.5" aria-label={`Grupo ${i + 1}`}>
+                    <p className="text-base font-semibold text-zinc-600">{t("profesor.trabajo.grupo", { n: i + 1 })}</p>
+                    <ul className="flex flex-col gap-1.5" aria-label={t("profesor.trabajo.grupo", { n: i + 1 })}>
                       {group.members.map((m) => {
                         const look = looks.get(m.id);
                         return (
@@ -120,12 +122,12 @@ export function GruposTrabajo() {
                     </ul>
                     {group.exercise && (
                       <p className="text-lg text-zinc-900">
-                        <span className="font-semibold">Ejercicio:</span> {group.exercise.title}
+                        <span className="font-semibold">{t("profesor.trabajo.ejercicio")}</span> {group.exercise.title}
                       </p>
                     )}
                     {note && (
                       <p className="text-base text-zinc-700">
-                        <span className="font-semibold">Solo para ti:</span> {note}
+                        <span className="font-semibold">{t("profesor.trabajo.soloTi")}</span> {note}
                       </p>
                     )}
                   </li>

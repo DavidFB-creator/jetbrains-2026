@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 import { getClassMood } from "@/lib/clase/animo-servidor";
+import { jsonErrorT } from "@/lib/i18n/servidor";
 
 /**
  * GET /api/clase/animo → { resumen: { genial: n, …, cansado: n }, alumnos: [{ id, name, mood, note, createdAt }] }
@@ -14,6 +15,6 @@ export async function GET() {
     return Response.json(await getClassMood(), { headers: { "cache-control": "no-store" } });
   } catch (e) {
     console.error("GET /api/clase/animo", e);
-    return Response.json({ error: "No se ha podido cargar el ánimo de la clase." }, { status: 500 });
+    return jsonErrorT("profesor.api.animo", 500);
   }
 }

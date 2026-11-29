@@ -2,12 +2,14 @@
 
 import { useState } from "react";
 import { BOTON_SECUNDARIO } from "@/components/ui/estilos";
+import { useT } from "@/lib/i18n/cliente";
 import { Boton } from "./Boton";
 
 const LOGIN_PATH = "/profesor/entrar";
 
 /** «Salir» (#161): deletes the teacher's cookie and goes to /profesor/entrar. */
 export function BotonSalir() {
+  const t = useT();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
 
@@ -35,11 +37,11 @@ export function BotonSalir() {
         // Like the other header buttons (#173, #241): compact and grey.
         className={`${BOTON_SECUNDARIO} px-3 py-1.5 text-base aria-disabled:cursor-not-allowed aria-disabled:opacity-50`}
       >
-        {busy ? "Saliendo…" : "Salir"}
+        {busy ? t("profesor.comun.saliendo") : t("profesor.comun.salir")}
       </Boton>
       {error && (
         <span role="alert" className="text-base text-red-800">
-          No se ha podido salir. Prueba otra vez.
+          {t("profesor.comun.salirFallo")}
         </span>
       )}
     </span>

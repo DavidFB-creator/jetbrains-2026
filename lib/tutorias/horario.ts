@@ -1,6 +1,9 @@
 // Office hours (#198): when students and families may write to the teacher. Pure functions;
 // the database part is in ./servidor.ts. Times are the server's local time.
 import { z } from "zod";
+import type { Idioma } from "@/lib/i18n/idiomas";
+import type { Clave } from "@/lib/i18n/tipos";
+import { tDe } from "@/lib/i18n/traducir";
 
 export type Slot = { weekday: number; start: string; end: string };
 
@@ -16,11 +19,10 @@ export type OfficeHoursStatus = {
 
 export const MAX_SLOTS = 30;
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
-const WEEKDAYS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"];
 
-const DAY = "El día va del 1 (lunes) al 7 (domingo).";
-const START = "La hora de inicio tiene que ser HH:MM (24 h).";
-const END = "La hora de fin tiene que ser HH:MM (24 h).";
+const DAY = "profesor.api.horarioDia";
+const START = "profesor.api.horarioInicio";
+const END = "profesor.api.horarioFin";
 
 export const slotSchema = z
   .object(
@@ -29,15 +31,15 @@ export const slotSchema = z
       start: z.string({ error: START }).regex(HHMM, START),
       end: z.string({ error: END }).regex(HHMM, END),
     },
-    { error: "Cada tramo es { weekday, start, end }." },
+    { error: "profesor.api.horarioTramo" },
   )
-  .refine((s) => s.start < s.end, "Cada tramo tiene que acabar después de empezar.");
+  .refine((s) => s.start < s.end, "profesor.api.horarioOrden");
 
 /** The whole timetable: valid slots that don't overlap (one that ends when another starts is fine). */
 export const slotsSchema = z
   .array(slotSchema)
   .max(MAX_SLOTS, `Como mucho ${MAX_SLOTS} tramos.`)
-  .refine((slots) => findOverlap(slots) === null, "Hay tramos que se solapan.");
+  .refine((slots) => findOverlap(slots) === null, "profesor.api.horarioSolape");
 
 /** Monday first, then by start time. */
 export function sortSlots(slots: readonly Slot[]): Slot[] {
@@ -92,12 +94,28 @@ export function officeHoursStatus(slots: readonly Slot[], now: Date): OfficeHour
   };
 }
 
-/** «lunes de 16:00 a 17:00 y miércoles de 10:00 a 11:00», or that there are none yet. */
-export function describeSlots(slots: readonly Slot[]): string {
-  if (slots.length === 0) return "todavía no ha publicado ninguno";
-  const parts = sortSlots(slots).map((s) => `${WEEKDAYS[s.weekday - 1]} de ${s.start} a ${s.end}`);
-  return parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(", ")} y ${parts.at(-1)}`;
+const DAY_KEYS: readonly Clave[] = [
+  "profesor.tutorias.dia.lunes",
+  "profesor.tutorias.dia.martes",
+  "profesor.tutorias.dia.miercoles",
+  "profesor.tutorias.dia.jueves",
+  "profesor.tutorias.dia.viernes",
+  "profesor.tutorias.dia.sabado",
+  "profesor.tutorias.dia.domingo",
+];
+
+/** «lunes de 16:00 a 17:00 y miércoles de 10:00 a 11:00», or that there are none yet (in `idioma`, #273). */
+export function describeSlots(slots: readonly Slot[], idioma: Idioma = "es"): string {
+  const t = tDe(idioma);
+  if (slots.length === 0) return t("profesor.tutorias.ningunTramo");
+  const parts = sortSlots(slots).map((s) => {
+    const dia = t(DAY_KEYS[s.weekday - 1]);
+    // English keeps the capital («Monday»); Catalan and Spanish write it in lower case.
+    return t("profesor.tutorias.tramoDe", { dia: idioma === "en" ? dia : dia.toLowerCase(), inicio: s.start, fin: s.end });
+  });
+  return parts.length === 1 ? parts[0] : t("profesor.trabajo.y", { a: parts.slice(0, -1).join(", "), b: parts.at(-1)! });
 }
 
 /** The 409 when writing outside office hours. */
-export const closedMessage = (slots: readonly Slot[]) => `El profe atiende mensajes en su horario: ${describeSlots(slots)}.`;
+export const closedMessage = (slots: readonly Slot[], idioma: Idioma = "es") =>
+  tDe(idioma)("profesor.tutorias.cerrado", { tramos: describeSlots(slots, idioma) });

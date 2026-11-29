@@ -6,12 +6,14 @@ import { Kodee } from "@/components/ui/kodee";
 import type { AccessUrl } from "@/lib/clase/acceso";
 import { Qr } from "./Qr";
 import { usePolling } from "./use-polling";
+import { useT } from "@/lib/i18n/cliente";
 
 /** The network rarely changes during a class: asking every 30 s is enough. */
 const REFRESH_ACCESS_MS = 30_000;
 
 /** «Cómo entran los alumnos» (#117): a button in the panel header and the dialog it opens. */
 export function ComoEntran() {
+  const t = useT();
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -21,7 +23,7 @@ export function ComoEntran() {
         // Compact and grey, like the rest of the header (#241).
         className={`${BOTON_SECUNDARIO} px-3 py-1.5 text-base`}
       >
-        Cómo entran los alumnos
+        {t("profesor.acceso.boton")}
       </button>
       {open && <AccessDialog onClose={() => setOpen(false)} />}
     </>
@@ -29,6 +31,7 @@ export function ComoEntran() {
 }
 
 function AccessDialog({ onClose }: { onClose: () => void }) {
+  const t = useT();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const status = usePolling<{ urls: AccessUrl[] }>("/api/clase/acceso", REFRESH_ACCESS_MS);
   // The address the teacher picked; by default the most likely one.
@@ -57,10 +60,10 @@ function AccessDialog({ onClose }: { onClose: () => void }) {
           <Kodee pose="sosteniendo" size="sm" />
           <div className="flex-1">
             <h2 id="acceso-titulo" className="text-3xl font-bold tracking-tight">
-              Cómo entran los alumnos
+              {t("profesor.acceso.boton")}
             </h2>
             <p className="mt-1 text-lg text-zinc-700">
-              Desde cualquier equipo o móvil conectado a la misma red que este ordenador.
+              {t("profesor.acceso.red")}
             </p>
           </div>
           <button
@@ -68,20 +71,19 @@ function AccessDialog({ onClose }: { onClose: () => void }) {
             onClick={() => dialogRef.current?.close()}
             className={`${BOTON_SECUNDARIO} px-3 py-1.5 text-base`}
           >
-            Cerrar <span className="text-zinc-500">(Esc)</span>
+            {t("profesor.comun.cerrar")} <span className="text-zinc-500">(Esc)</span>
           </button>
         </header>
 
         {status.kind === "loading" ? (
           <p className="text-xl text-zinc-700" role="status">
-            {status.failed ? "No se puede conectar con el servidor. Reintentando…" : "Buscando la dirección de la red…"}
+            {status.failed ? t("profesor.comun.sinServidor") : t("profesor.acceso.buscando")}
           </p>
         ) : !current ? (
           <div className="rounded-xl border-2 border-dashed border-zinc-400 p-6">
-            <p className="text-2xl font-bold">No hay red local: los alumnos no podrán entrar desde otros equipos</p>
+            <p className="text-2xl font-bold">{t("profesor.acceso.sinRed")}</p>
             <p className="mt-2 text-lg text-zinc-700">
-              Este ordenador no tiene ninguna dirección en una red. En cuanto se conecte a la wifi o a un cable de la
-              clase, la dirección aparecerá aquí sola.
+              {t("profesor.acceso.sinRedTexto")}
             </p>
           </div>
         ) : (
@@ -89,7 +91,7 @@ function AccessDialog({ onClose }: { onClose: () => void }) {
             <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-center">
               <Qr url={current.url} />
               <div className="flex min-w-0 flex-col gap-2">
-                <p className="text-lg text-zinc-700">Dirección para los alumnos</p>
+                <p className="text-lg text-zinc-700">{t("profesor.acceso.direccion")}</p>
                 <p className="font-(family-name:--font-codigo) [font-variant-ligatures:none] text-3xl font-bold break-all sm:text-4xl xl:text-5xl">{current.url}</p>
               </div>
             </div>
@@ -110,10 +112,11 @@ function OtherAddresses({
   current: AccessUrl;
   onPick: (url: string) => void;
 }) {
+  const t = useT();
   return (
     <fieldset className="flex min-w-0 flex-col gap-2 border-t border-zinc-200 pt-4">
       <legend className="pt-4 text-lg font-semibold">
-        Este ordenador tiene varias redes. La primera suele ser la de la clase.
+        {t("profesor.acceso.varias")}
       </legend>
       {urls.map((u) => (
         <label key={u.url} className="flex cursor-pointer flex-wrap items-center gap-x-3 text-lg">
@@ -127,7 +130,7 @@ function OtherAddresses({
           <span className="min-w-0 font-(family-name:--font-codigo) [font-variant-ligatures:none] font-semibold break-all">{u.url}</span>
           <span className="text-zinc-700">
             · {u.name}
-            {!u.likely && " (VPN o adaptador virtual: desde otros equipos no suele funcionar)"}
+            {!u.likely && t("profesor.acceso.vpn")}
           </span>
         </label>
       ))}

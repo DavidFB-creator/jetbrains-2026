@@ -2,17 +2,19 @@ import { connection } from "next/server";
 import { z } from "zod";
 import { familyFromRequest } from "@/lib/familia/servidor";
 import { getStudentId } from "@/lib/session";
-import { jsonError, readBody } from "@/lib/tutorias/peticion";
+import { jsonErrorT, readBody } from "@/lib/tutorias/peticion";
 import { listOwnMessages, sendMessage, studentExists, type Sender } from "@/lib/tutorias/servidor";
+import type { Clave } from "@/lib/i18n/tipos";
+import { idiomaContenido } from "@/lib/i18n/servidor";
 
-const EMPTY = "Escribe el mensaje.";
+const EMPTY = "profesor.api.escribeMensaje";
 const bodySchema = z.object(
   {
     body: z
       .string({ error: EMPTY })
       .trim()
       .min(1, EMPTY)
-      .max(500, "El mensaje puede tener como mucho 500 caracteres."),
+      .max(500, "profesor.api.mensajeLargo"),
   },
   { error: EMPTY },
 );
@@ -29,7 +31,7 @@ async function whoIsWriting(request: Request): Promise<{ studentId: string; from
   return null;
 }
 
-const NO_ONE = "Hace falta entrar como alumno o con el código de la familia.";
+const NO_ONE = "profesor.api.nadie";
 
 /**
  * POST /api/tutorias/mensajes { body } → { id }. Only within office hours (409 outside, with
@@ -38,15 +40,15 @@ const NO_ONE = "Hace falta entrar como alumno o con el código de la familia.";
 export async function POST(request: Request) {
   try {
     const who = await whoIsWriting(request);
-    if (!who) return jsonError(NO_ONE, 401);
+    if (!who) return jsonErrorT(NO_ONE, 401);
     const body = await readBody(request, bodySchema, EMPTY);
-    if (!body.ok) return jsonError(body.error, 400);
-    const result = await sendMessage({ ...who, body: body.data.body });
-    if (!result.ok) return jsonError(result.error, result.status);
+    if (!body.ok) return jsonErrorT(body.error as Clave, 400);
+    const result = await sendMessage({ ...who, body: body.data.body, idioma: await idiomaContenido() });
+    if (!result.ok) return jsonErrorT(result.error as Clave, result.status);
     return Response.json({ id: result.id });
   } catch (e) {
     console.error("POST /api/tutorias/mensajes", e);
-    return jsonError("No se ha podido enviar el mensaje.", 500);
+    return jsonErrorT("profesor.api.enviarMensaje", 500);
   }
 }
 
@@ -60,10 +62,10 @@ export async function GET(request: Request) {
   await connection();
   try {
     const who = await whoIsWriting(request);
-    if (!who) return jsonError(NO_ONE, 401);
+    if (!who) return jsonErrorT(NO_ONE, 401);
     return Response.json({ messages: await listOwnMessages(who.studentId, who.from) }, { headers: { "cache-control": "no-store" } });
   } catch (e) {
     console.error("GET /api/tutorias/mensajes", e);
-    return jsonError("No se han podido cargar los mensajes.", 500);
+    return jsonErrorT("profesor.api.mensajes", 500);
   }
 }

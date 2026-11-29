@@ -7,6 +7,10 @@ import { EnlaceTutoriasVista } from "./EnlaceTutorias";
 import { FamiliaVista } from "./FamiliaAlumno";
 import { HorarioEditor } from "./HorarioTutorias";
 import { apiError, familySheetHtml, familyStatus, nextSlot, senderLabel, unreadCount, type InboxMessage } from "./tutorias";
+import { enIdioma } from "@/lib/i18n/pruebas";
+
+/** Rendered in Spanish, the language these tests were written in (#273). */
+const enEs = (node: Parameters<typeof enIdioma>[0]) => renderToStaticMarkup(enIdioma(node));
 
 const noop = () => {};
 const asyncNoop = async () => null;
@@ -23,7 +27,7 @@ const message = (over: Partial<InboxMessage> = {}): InboxMessage => ({
   ...over,
 });
 const lista = (messages: InboxMessage[] | null, loadFailed = false) =>
-  renderToStaticMarkup(
+  enEs(
     <ListaMensajes messages={messages} loadFailed={loadFailed} nameOf={(m) => m.studentName} onReply={asyncNoop} onRead={asyncNoop} />,
   );
 
@@ -66,17 +70,17 @@ describe("bandeja de tutorías (#199)", () => {
 
 describe("enlace «Tutorías» de la cabecera (#199)", () => {
   it("con el número de no leídos, anunciado con aria-live", () => {
-    const html = renderToStaticMarkup(<EnlaceTutoriasVista unread={3} />);
+    const html = enEs(<EnlaceTutoriasVista unread={3} />);
     expect(html).toContain('href="/profesor/tutorias"');
     expect(html).toContain('aria-live="polite"');
     expect(html).toContain("3<span class=\"sr-only\"> mensajes sin leer</span>");
-    expect(renderToStaticMarkup(<EnlaceTutoriasVista unread={0} />)).not.toContain("sin leer");
+    expect(enEs(<EnlaceTutoriasVista unread={0} />)).not.toContain("sin leer");
   });
 });
 
 describe("horario de tutorías (#199)", () => {
   const editor = (props: Partial<Parameters<typeof HorarioEditor>[0]>) =>
-    renderToStaticMarkup(<HorarioEditor slots={[]} timeZone="Europe/Madrid" feedback={{ kind: "idle" }} onChange={noop} onSave={noop} {...props} />);
+    enEs(<HorarioEditor slots={[]} timeZone="Europe/Madrid" feedback={{ kind: "idle" }} onChange={noop} onSave={noop} {...props} />);
 
   it("el error de la API se muestra tal cual", () => {
     const html = editor({ slots: [{ weekday: 1, start: "16:00", end: "17:00" }], feedback: { kind: "error", message: "Hay tramos que se solapan." } });
@@ -106,7 +110,7 @@ describe("horario de tutorías (#199)", () => {
 
 describe("familia en la ficha del alumno (#199)", () => {
   const vista = (props: Partial<Parameters<typeof FamiliaVista>[0]>) =>
-    renderToStaticMarkup(
+    enEs(
       <FamiliaVista
         entry={undefined}
         loading={false}

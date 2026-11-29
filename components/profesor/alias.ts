@@ -19,7 +19,7 @@ export function assignAliases(table: AliasTable, ids: readonly string[]): AliasT
   return result;
 }
 
-export const aliasLabel = (n: number) => `Alumno ${n}`;
+export const aliasLabel = (n: number, plantilla = "Alumno {n}") => plantilla.replace("{n}", String(n));
 
 /** Replaces every appearance of `name` (ignoring case) in a free text with `alias`. */
 export function hideName(text: string, name: string, alias: string): string {

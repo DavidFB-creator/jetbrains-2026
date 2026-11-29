@@ -6,6 +6,9 @@ import { Kodee, type KodeePose } from "@/components/ui/kodee";
 import { NEEDS_SUPPORT_MIN_STUCK, type ClassMap, type MapCell, type MapStudent } from "@/lib/clase/mapa";
 import type { Apariencia } from "@/lib/alumnitos/apariencia";
 import type { CellState } from "@/lib/types";
+import { useIdioma, useT } from "@/lib/i18n/cliente";
+import { LOCALE, type Idioma } from "@/lib/i18n/idiomas";
+import type { Clave } from "@/lib/i18n/tipos";
 import { ConAlumnito, Vacio, type AparienciaDe } from "./Alumno";
 import { AnimoClase } from "./AnimoClase";
 import { AtascadosSinAyuda } from "./AtascadosSinAyuda";
@@ -30,19 +33,20 @@ type NameOf = (student: MapStudent) => string;
 
 // The same cells as the student's list of exercises (#258): its check icon, its greens and its
 // rounded squares; «Sin empezar» is an empty outlined square, like a pending exercise there.
-const STATE_STYLE: Record<CellState, { label: string; symbol: ReactNode; className: string }> = {
+const STATE_STYLE: Record<CellState, { label: Clave; symbol: ReactNode; className: string }> = {
   solved: {
-    label: "Resuelto",
+    label: "profesor.mapa.estado.solved",
     symbol: <IconoCheck className="inline size-[0.9em] align-[-0.1em]" />,
     className: "bg-emerald-600 text-white",
   },
-  in_progress: { label: "Trabajando", symbol: "…", className: "bg-amber-300 text-zinc-950" },
-  stuck: { label: "Atascado", symbol: "!", className: "bg-red-700 text-white" },
-  not_started: { label: "Sin empezar", symbol: "", className: "border border-zinc-300" },
+  in_progress: { label: "profesor.mapa.estado.in_progress", symbol: "…", className: "bg-amber-300 text-zinc-950" },
+  stuck: { label: "profesor.mapa.estado.stuck", symbol: "!", className: "bg-red-700 text-white" },
+  not_started: { label: "profesor.mapa.estado.not_started", symbol: "", className: "border border-zinc-300" },
 };
 const LEGEND_ORDER: CellState[] = ["stuck", "in_progress", "solved", "not_started"];
 
 export function MapaClase() {
+  const t = useT();
   const status = usePolling<ClassMap>("/api/clase/mapa");
   // The student whose file is open (from the map or from either list), or null.
   const [selected, setSelected] = useState<MapStudent | null>(null);
@@ -52,11 +56,11 @@ export function MapaClase() {
   // For screen readers (#134): the refresh line is not a live region (it changes every
   // 3 s); only a change in «Necesitan apoyo» or in the connection is announced.
   const supportNews = useAnuncio(status.kind === "ready" ? status.data : null, (a, b) =>
-    countChange("Necesitan apoyo", a.needsSupport.length, b.needsSupport.length),
+    countChange(t("profesor.secciones.apoyo"), a.needsSupport.length, b.needsSupport.length, t),
   );
   // With the session expired the connection is fine: the alert bar says what happened (#161).
   const expired = useSessionExpired();
-  const connectionNews = useAnuncio(status.kind === "ready" ? status.error && !expired : null, connectionChange);
+  const connectionNews = useAnuncio(status.kind === "ready" ? status.error && !expired : null, (a, b) => connectionChange(a, b, t));
   // Order and filter of the rows, chosen by the teacher and stable across refreshes (#140).
   const mapRows = useMapRows(status.kind === "ready" ? status.data : null, nameOf);
   // How many students there are, for the line under the page title (#258): no second request.
@@ -66,7 +70,7 @@ export function MapaClase() {
   if (status.kind === "loading") {
     return (
       <p className="text-2xl text-zinc-700" role="status">
-        {status.failed ? "No se puede conectar con el servidor. Reintentando…" : "Cargando el mapa de la clase…"}
+        {status.failed ? t("profesor.mapa.sinServidor") : t("profesor.mapa.cargando")}
       </p>
     );
   }
@@ -81,9 +85,8 @@ export function MapaClase() {
       <Anuncio text={mapRows.news} />
 
       {map.students.length === 0 ? (
-        <EmptyState title="Todavía no ha entrado ningún alumno" kodee>
-          Cuando un alumno escriba su nombre en la pantalla de inicio, aparecerá aquí con una casilla por ejercicio y
-          verás en directo si va bien, si está trabajando o si se ha atascado.
+        <EmptyState title={t("profesor.mapa.vacioTitulo")} kodee>
+          {t("profesor.mapa.vacioTexto")}
         </EmptyState>
       ) : (
         <>
@@ -98,10 +101,10 @@ export function MapaClase() {
             </div>
             <StudentList
               id="apoyo-titulo"
-              title="Necesitan apoyo"
-              description={`Atascados en ${NEEDS_SUPPORT_MIN_STUCK} ejercicios o más.`}
+              title={t("profesor.secciones.apoyo")}
+              description={t("profesor.mapa.apoyoTexto", { n: NEEDS_SUPPORT_MIN_STUCK })}
               students={map.needsSupport}
-              empty="Nadie está atascado en varios ejercicios."
+              empty={t("profesor.mapa.apoyoVacio")}
               pose="relajado"
               onOpen={setSelected}
               nameOf={nameOf}
@@ -109,10 +112,10 @@ export function MapaClase() {
             />
             <StudentList
               id="sobrados-titulo"
-              title="Van sobrados"
-              description="Lo han resuelto todo a la primera o casi. Puedes darles un reto extra."
+              title={t("profesor.mapa.sobrados")}
+              description={t("profesor.mapa.sobradosTexto")}
               students={map.ahead}
-              empty="Nadie lo ha terminado todo todavía."
+              empty={t("profesor.mapa.sobradosVacio")}
               pose="dibujando"
               onOpen={setSelected}
               nameOf={nameOf}
@@ -121,15 +124,14 @@ export function MapaClase() {
           </div>
 
           {map.exercises.length === 0 ? (
-            <EmptyState title="Todavía no hay ejercicios">
-              Ya han entrado {map.students.length} alumnos, pero no hay ejercicios cargados. Cuando los haya, aparecerá
-              una columna por ejercicio.
+            <EmptyState title={t("profesor.mapa.sinEjerciciosTitulo")}>
+              {t("profesor.mapa.sinEjerciciosTexto", { n: map.students.length })}
             </EmptyState>
           ) : (
             <Seccion
               id="mapa-titulo"
-              titulo="Alumno por ejercicio"
-              ayuda="El número es cuántas veces ha pulsado «Comprobar». Pulsa un nombre para ver su ficha, o un ejercicio para ver qué ha respondido la clase."
+              titulo={t("profesor.secciones.mapa")}
+              ayuda={t("profesor.mapa.ayuda")}
               acciones={<Refresco error={error} expired={expired} updatedAt={updatedAt} />}
             >
               <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2">
@@ -160,27 +162,29 @@ export function MapaClase() {
 
 /** Live or not, in a few words (#241: it was a full sentence). Not a live region: it changes every 3 s. */
 function Refresco({ error, expired, updatedAt }: { error: boolean; expired: boolean; updatedAt: Date }) {
+  const { idioma, t } = useIdioma();
   return (
     <p
       className="flex items-center gap-2 text-sm text-zinc-600"
-      title={error ? undefined : `Se actualiza solo cada ${REFRESH_MS / 1000} s`}
+      title={error ? undefined : t("profesor.mapa.actualiza", { s: REFRESH_MS / 1000 })}
     >
       {/* Still: it never blinks. */}
       <span aria-hidden className={`size-2 shrink-0 rounded-full ${error ? "bg-amber-500" : "bg-emerald-500"}`} />
       {error && expired
-        ? `Sesión caducada: datos de las ${formatTime(updatedAt, true)}`
+        ? t("profesor.mapa.caducadaDatos", { hora: formatTime(updatedAt, true, idioma) })
         : error
-          ? `Sin conexión: datos de las ${formatTime(updatedAt, true)}. Reintentando…`
+          ? t("profesor.mapa.sinConexionDatos", { hora: formatTime(updatedAt, true, idioma) })
           : // Hours and minutes: a clock ticking every 3 s distracts while the teacher talks (#160).
-            `Al día · ${formatTime(updatedAt, false)}`}
+            t("profesor.mapa.alDia", { hora: formatTime(updatedAt, false, idioma) })}
       {error && !expired && <Kodee pose="patinando" size="sm" />}
     </p>
   );
 }
 
 function Legend() {
+  const t = useT();
   return (
-    <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-base text-zinc-800" aria-label="Leyenda">
+    <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 text-base text-zinc-800" aria-label={t("profesor.mapa.leyenda")}>
       {LEGEND_ORDER.map((state) => (
         <li key={state} className="flex items-center gap-1.5">
           <span
@@ -189,7 +193,7 @@ function Legend() {
           >
             {STATE_STYLE[state].symbol}
           </span>
-          {STATE_STYLE[state].label}
+          {t(STATE_STYLE[state].label)}
         </li>
       ))}
     </ul>
@@ -211,6 +215,7 @@ function Grid({
   onOpenExercise: (exercise: { id: string; title: string }) => void;
   nameOf: NameOf;
 }) {
+  const t = useT();
   const cells = new Map<string, MapCell>(map.cells.map((c) => [`${c.studentId}/${c.exerciseId}`, c]));
   return (
     // relative: the screen-reader texts of the cells (absolute, sr-only) stay inside this
@@ -219,12 +224,12 @@ function Grid({
     <div className="relative -mx-1.5 overflow-x-auto">
       <table className="w-full border-separate border-spacing-1.5 text-lg">
         <caption className="sr-only">
-          Estado de cada alumno en cada ejercicio y cuántas veces ha pulsado «Comprobar»
+          {t("profesor.mapa.caption")}
         </caption>
         <thead>
           <tr>
             <th scope="col" className="sticky left-0 bg-white px-3 py-2 text-left font-semibold text-zinc-950">
-              Alumno
+              {t("profesor.mapa.alumno")}
             </th>
             {map.exercises.map((exercise, i) => (
               <th
@@ -236,10 +241,10 @@ function Grid({
                 <button
                   type="button"
                   onClick={() => onOpenExercise({ id: exercise.id, title: exercise.title })}
-                  title={`Ver qué ha respondido la clase en «${exercise.title}»`}
+                  title={t("profesor.mapa.verEjercicio", { titulo: exercise.title })}
                   className="w-full rounded-md px-1 py-1 underline decoration-zinc-400 decoration-2 underline-offset-4 hover:bg-sky-50 hover:decoration-sky-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700"
                 >
-                  <span className="block text-base text-zinc-600">Ej. {i + 1}</span>
+                  <span className="block text-base text-zinc-600">{t("profesor.mapa.ej", { n: i + 1 })}</span>
                   <span className="line-clamp-2 text-base leading-tight">{exercise.title}</span>
                 </button>
               </th>
@@ -272,15 +277,15 @@ function Grid({
                     className={`h-12 rounded-md text-center text-xl font-bold tabular-nums ${style.className}`}
                   >
                     {state === "not_started" ? (
-                      <span className="sr-only">{style.label}</span>
+                      <span className="sr-only">{t(style.label)}</span>
                     ) : (
                       <>
                         <span aria-hidden className="mr-1">
                           {style.symbol}
                         </span>
-                        <span className="sr-only">{style.label}, </span>
+                        <span className="sr-only">{t(style.label)}, </span>
                         {attempts}
-                        <span className="sr-only"> {attempts === 1 ? "intento" : "intentos"}</span>
+                        <span className="sr-only"> {t(attempts === 1 ? "profesor.mapa.intentoUno" : "profesor.mapa.intentos")}</span>
                       </>
                     )}
                   </td>
@@ -328,12 +333,13 @@ function StudentList(props: {
 
 /** A student's name that opens their file. */
 function StudentButton({ student, onOpen, nameOf }: { student: MapStudent; onOpen: OpenFile; nameOf: NameOf }) {
+  const t = useT();
   const name = nameOf(student);
   return (
     <button
       type="button"
       onClick={() => onOpen(student)}
-      title={`Ver la ficha de ${name}`}
+      title={t("profesor.mapa.verFicha", { nombre: name })}
       className="block max-w-full truncate rounded-md px-2 py-1 text-left underline decoration-zinc-400 decoration-2 underline-offset-4 hover:bg-sky-50 hover:decoration-sky-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700"
     >
       {name}
@@ -352,6 +358,6 @@ function EmptyState({ title, kodee = false, children }: { title: string; kodee?:
   );
 }
 
-function formatTime(date: Date, seconds: boolean): string {
-  return date.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit", second: seconds ? "2-digit" : undefined });
+function formatTime(date: Date, seconds: boolean, idioma: Idioma): string {
+  return date.toLocaleTimeString(LOCALE[idioma], { hour: "2-digit", minute: "2-digit", second: seconds ? "2-digit" : undefined });
 }

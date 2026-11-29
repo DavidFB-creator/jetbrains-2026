@@ -1,6 +1,7 @@
 // One student's file (#69): state of each exercise and how their diagnosis
 // evolved turn by turn. Pure calculation; GET /api/clase/alumno/[id] loads the data.
 import type { CellState, Diagnosis, Misconception } from "@/lib/types";
+import type { T } from "@/lib/i18n/tipos";
 import type { MoodId } from "./animo";
 import { explainedBeforeSolving, type TeachingMark } from "./explicado";
 import { cellState, type MapAttempt, type MapExercise } from "./mapa";
@@ -62,10 +63,13 @@ export function buildStudentFile(input: {
   misconceptions: readonly Misconception[];
   marks?: readonly TeachingMark[]; // «Lo he explicado» marks of the class
   now: Date;
+  /** The teacher's language for «Otro error» (#273); Spanish (OTHER_NAME) by default. */
+  t?: T;
 }): StudentFile {
+  const other = input.t ? input.t("profesor.comun.otroError") : OTHER_NAME;
   const names = new Map<string, string>(input.misconceptions.map((m) => [m.id, m.name]));
   const nameOf = (category: Diagnosis["category"]) =>
-    category === "other" ? OTHER_NAME : (names.get(category) ?? category);
+    category === "other" ? other : (names.get(category) ?? category);
   const passed = input.attempts.filter((a) => a.passed);
   const explained = (exerciseId: string) => {
     const mark = explainedBeforeSolving(input.marks ?? [], input.student.id, exerciseId, passed);

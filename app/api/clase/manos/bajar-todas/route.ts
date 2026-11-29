@@ -1,5 +1,5 @@
 import { lowerAllHands } from "@/lib/clase/manos-servidor";
-import { jsonError } from "@/lib/tutorias/peticion";
+import { jsonErrorT } from "@/lib/tutorias/peticion";
 
 /** POST /api/clase/manos/bajar-todas → { lowered: n }: the teacher lowers every hand (#219). */
 export async function POST() {
@@ -7,6 +7,6 @@ export async function POST() {
     return Response.json({ lowered: await lowerAllHands() });
   } catch (e) {
     console.error("POST /api/clase/manos/bajar-todas", e);
-    return jsonError("No se han podido bajar las manos.", 500);
+    return jsonErrorT("profesor.api.bajarManos", 500);
   }
 }

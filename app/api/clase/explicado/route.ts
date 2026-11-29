@@ -7,10 +7,10 @@ import {
   unmarkExplained,
 } from "@/lib/clase/explicado-servidor";
 import { MISCONCEPTION_IDS } from "@/lib/types";
+import { jsonErrorT } from "@/lib/i18n/servidor";
+import type { Clave } from "@/lib/i18n/tipos";
 
 const bodySchema = z.object({ category: z.enum(MISCONCEPTION_IDS) });
-const error = (message: string, status: number) => Response.json({ error: message }, { status });
-
 async function readCategory(request: Request) {
   let raw: unknown;
   try {
@@ -31,28 +31,28 @@ export async function GET() {
     return Response.json({ marks: await getTeachingStatus() });
   } catch (e) {
     console.error("GET /api/clase/explicado", e);
-    return error("No se ha podido cargar qué se ha explicado.", 500);
+    return jsonErrorT("profesor.api.explicado", 500);
   }
 }
 
 /** POST /api/clase/explicado { category } → { ok: true }. «Lo he explicado», now. */
 export async function POST(request: Request) {
   const category = await readCategory(request);
-  if (!category) return error("Falta el error típico o no es uno de la lista.", 400);
+  if (!category) return jsonErrorT("profesor.api.faltaError", 400);
   try {
     await markExplained(category);
     return Response.json({ ok: true });
   } catch (e) {
-    if (e instanceof EmptyGroupError) return error(e.message, 409);
+    if (e instanceof EmptyGroupError) return jsonErrorT(e.message as Clave, 409);
     console.error("POST /api/clase/explicado", e);
-    return error("No se ha podido guardar que lo has explicado.", 500);
+    return jsonErrorT("profesor.api.guardarExplicado", 500);
   }
 }
 
 /** DELETE /api/clase/explicado { category } → { ok: true }. Undoes the mark. */
 export async function DELETE(request: Request) {
   const category = await readCategory(request);
-  if (!category) return error("Falta el error típico o no es uno de la lista.", 400);
-  if (!(await unmarkExplained(category))) return error("Ese error no estaba marcado como explicado.", 404);
+  if (!category) return jsonErrorT("profesor.api.faltaError", 400);
+  if (!(await unmarkExplained(category))) return jsonErrorT("profesor.api.noMarcado", 404);
   return Response.json({ ok: true });
 }

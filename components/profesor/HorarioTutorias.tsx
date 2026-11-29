@@ -2,14 +2,16 @@
 
 import { useEffect, useId, useState } from "react";
 import { BOTON_PRIMARIO, BOTON_SECUNDARIO, CABECERA_ISLA, CAMPO, ISLA, TITULO_ISLA } from "@/components/ui/estilos";
+import { useIdioma, useT } from "@/lib/i18n/cliente";
 import { Boton } from "./Boton";
 import { noteSession } from "./sesion";
-import { apiError, nextSlot, WEEKDAY_NAMES, type OfficeHoursStatus, type Slot } from "./tutorias";
+import { apiError, nextSlot, WEEKDAY_KEYS, type OfficeHoursStatus, type Slot } from "./tutorias";
 
 export type Feedback = { kind: "idle" } | { kind: "saved" } | { kind: "error"; message: string };
 
 /** The office hours (#199): load them, add and remove slots, and save them all at once. */
 export function HorarioTutorias() {
+  const t = useT();
   const [slots, setSlots] = useState<Slot[] | null>(null);
   const [timeZone, setTimeZone] = useState<string | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -50,14 +52,14 @@ export function HorarioTutorias() {
       noteSession(res);
       if (!res.ok) {
         // The API's words as they come: «Hay tramos que se solapan.», «La hora de inicio…».
-        setFeedback({ kind: "error", message: await apiError(res, "No se ha podido guardar el horario.") });
+        setFeedback({ kind: "error", message: await apiError(res, t("profesor.tutorias.horario.falloGuardar")) });
         return;
       }
       const data = (await res.json()) as OfficeHoursStatus;
       setSlots(data.slots);
       setFeedback({ kind: "saved" });
     } catch {
-      setFeedback({ kind: "error", message: "No hay conexión con el servidor. Inténtalo otra vez." });
+      setFeedback({ kind: "error", message: t("profesor.comun.sinConexionOtraVez") });
     } finally {
       setSaving(false);
     }
@@ -94,49 +96,56 @@ export function HorarioEditor({
   onChange: (slots: Slot[]) => void;
   onSave: () => void;
 }) {
+  const { idioma, t } = useIdioma();
   const titleId = useId();
+  const dayName = (weekday: number) => {
+    const key = WEEKDAY_KEYS[weekday - 1];
+    if (!key) return "";
+    // English keeps the capital («Monday»); Catalan and Spanish write it in lower case.
+    return idioma === "en" ? t(key) : t(key).toLowerCase();
+  };
   const update = (i: number, patch: Partial<Slot>) => onChange(slots!.map((s, j) => (j === i ? { ...s, ...patch } : s)));
 
   return (
     <section aria-labelledby={titleId} className={ISLA}>
       <header className={CABECERA_ISLA}>
         <h2 id={titleId} className={TITULO_ISLA}>
-          Horario de tutorías
+          {t("profesor.tutorias.horario.titulo")}
         </h2>
-        {timeZone && <p className="text-[13px] text-zinc-600">Hora del servidor ({timeZone})</p>}
+        {timeZone && <p className="text-[13px] text-zinc-600">{t("profesor.tutorias.horario.servidor", { zona: timeZone })}</p>}
       </header>
       <div className="flex flex-col gap-4 p-5">
         <p className="text-lg text-zinc-700">
-          Los alumnos y las familias solo pueden escribirte en estos tramos.
+          {t("profesor.tutorias.horario.texto")}
         </p>
         {slots === null ? (
           <p role="status" className="text-lg text-zinc-700">
-            {loadFailed ? "No se ha podido cargar el horario. Recarga la página." : "Cargando el horario…"}
+            {loadFailed ? t("profesor.tutorias.horario.falloCarga") : t("profesor.tutorias.horario.cargando")}
           </p>
         ) : (
           <>
             {slots.length === 0 ? (
-              <p className="text-lg font-semibold">Todavía no hay ningún tramo: nadie puede escribirte.</p>
+              <p className="text-lg font-semibold">{t("profesor.tutorias.horario.vacio")}</p>
             ) : (
               <ul className="flex flex-col gap-3">
                 {slots.map((slot, i) => (
                   <li key={i} className="flex flex-wrap items-end gap-3">
                     <label className="flex flex-col gap-1 text-base font-semibold">
-                      Día
+                      {t("profesor.tutorias.horario.dia")}
                       <select
                         value={slot.weekday}
                         onChange={(e) => update(i, { weekday: Number(e.target.value) })}
                         className={`${CAMPO} text-lg font-normal`}
                       >
-                        {WEEKDAY_NAMES.map((name, d) => (
-                          <option key={name} value={d + 1}>
-                            {name}
+                        {WEEKDAY_KEYS.map((key, d) => (
+                          <option key={key} value={d + 1}>
+                            {t(key)}
                           </option>
                         ))}
                       </select>
                     </label>
                     <label className="flex flex-col gap-1 text-base font-semibold">
-                      Desde
+                      {t("profesor.tutorias.horario.desde")}
                       <input
                         type="time"
                         value={slot.start}
@@ -145,7 +154,7 @@ export function HorarioEditor({
                       />
                     </label>
                     <label className="flex flex-col gap-1 text-base font-semibold">
-                      Hasta
+                      {t("profesor.tutorias.horario.hasta")}
                       <input
                         type="time"
                         value={slot.end}
@@ -158,7 +167,8 @@ export function HorarioEditor({
                       onClick={() => onChange(slots.filter((_, j) => j !== i))}
                       className={`${BOTON_SECUNDARIO} px-3 py-2 text-base`}
                     >
-                      Quitar<span className="sr-only"> el tramo del {WEEKDAY_NAMES[slot.weekday - 1]?.toLowerCase()}</span>
+                      {t("profesor.tutorias.horario.quitar")}
+                      <span className="sr-only">{t("profesor.tutorias.horario.quitarTramo", { dia: dayName(slot.weekday) })}</span>
                     </button>
                   </li>
                 ))}
@@ -166,10 +176,10 @@ export function HorarioEditor({
             )}
             <div className="flex flex-wrap items-center gap-3">
               <button type="button" onClick={() => onChange([...slots, nextSlot(slots)])} className={`${BOTON_SECUNDARIO} px-4 py-2 text-lg`}>
-                Añadir tramo
+                {t("profesor.tutorias.horario.anadir")}
               </button>
               <Boton type="button" inactive={saving} onClick={onSave} className={`${BOTON_PRIMARIO} px-5 py-2 text-lg`}>
-                {saving ? "Guardando…" : "Guardar horario"}
+                {saving ? t("profesor.tutorias.horario.guardando") : t("profesor.tutorias.horario.guardar")}
               </Boton>
             </div>
           </>
@@ -180,7 +190,7 @@ export function HorarioEditor({
           </p>
         )}
         <p role="status" className="text-lg text-emerald-800">
-          {feedback.kind === "saved" ? "Horario guardado." : ""}
+          {feedback.kind === "saved" ? t("profesor.tutorias.horario.guardado") : ""}
         </p>
       </div>
     </section>

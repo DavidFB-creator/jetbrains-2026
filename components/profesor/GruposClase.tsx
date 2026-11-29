@@ -15,6 +15,7 @@ import { Cuenta, Seccion } from "./Seccion";
 import { useSessionExpired } from "./sesion";
 import { sameOrder, stableOrder } from "./orden-estable";
 import { usePolling } from "./use-polling";
+import { useT } from "@/lib/i18n/cliente";
 
 // This panel shows what happens in the class; it never tells the teacher what to do.
 
@@ -22,6 +23,7 @@ type SavedByCategory = Partial<Record<string, SavedExplanation>>;
 
 /** `initialExplanations`: the latest saved proposal of each category, read on the server. */
 export function GruposClase({ initialExplanations = {} }: { initialExplanations?: SavedByCategory }) {
+  const t = useT();
   const status = usePolling<{ groups: ClassGroup[] }>("/api/clase/grupos");
   // «Lo he explicado» marks and their progress (#90), refreshed like the groups.
   const teaching = usePolling<{ marks: TeachingStatus[] }>("/api/clase/explicado");
@@ -29,10 +31,10 @@ export function GruposClase({ initialExplanations = {} }: { initialExplanations?
   const markOf = (category: string) => marks.find((m) => m.category === category);
   // For screen readers: only what changed in a refresh (#134).
   const groupsNews = useAnuncio(status.kind === "ready" ? status.data : null, (a, b) =>
-    groupChanges(sizes(a.groups), sizes(b.groups)),
+    groupChanges(sizes(a.groups), sizes(b.groups), t),
   );
   const expired = useSessionExpired();
-  const marksNews = useAnuncio(teaching.kind === "ready" ? teaching.data : null, (a, b) => markChanges(a.marks, b.marks));
+  const marksNews = useAnuncio(teaching.kind === "ready" ? teaching.data : null, (a, b) => markChanges(a.marks, b.marks, t));
 
   // Stable order while the page is open: sorted by size the first time, then each
   // card keeps its place (a reload sorts again). Updating state during render is
@@ -50,25 +52,25 @@ export function GruposClase({ initialExplanations = {} }: { initialExplanations?
       id={GROUPS_HEADING_ID}
       plegable
       abierta
-      titulo={<>Errores repetidos {sorted && <Cuenta n={sorted.items.length} />}</>}
-      ayuda={`Alumnos agrupados por la idea equivocada que ha detectado el Diagnosticador (con una confianza del ${Math.round(GROUP_MIN_CONFIDENCE * 100)} % o más).`}
+      titulo={<>{t("profesor.secciones.grupos")} {sorted && <Cuenta n={sorted.items.length} />}</>}
+      ayuda={t("profesor.grupos.ayuda", { pct: Math.round(GROUP_MIN_CONFIDENCE * 100) })}
     >
       <Anuncio text={groupsNews} />
       <Anuncio text={marksNews} />
       {status.kind === "ready" && status.error && (
         <p className="flex items-center gap-3 text-base text-zinc-700">
           {!expired && <Kodee pose="patinando" size="sm" />}
-          {expired ? "Sesión caducada: mostrando los últimos datos recibidos." : "Sin conexión: mostrando los últimos datos recibidos."}
+          {expired ? t("profesor.grupos.caducada") : t("profesor.grupos.sinConexion")}
         </p>
       )}
 
       {status.kind === "loading" ? (
         <p className="text-xl text-zinc-700" role="status">
-          {status.failed ? "No se puede conectar con el servidor. Reintentando…" : "Cargando los errores de la clase…"}
+          {status.failed ? t("profesor.comun.sinServidor") : t("profesor.grupos.cargando")}
         </p>
       ) : !sorted || (sorted.items.length === 0 && emptied.length === 0) ? (
         <p className="text-lg text-zinc-700">
-          Todavía no hay errores repetidos. Saldrán aquí cuando varios alumnos fallen por la misma idea.
+          {t("profesor.grupos.vacio")}
         </p>
       ) : (
         // A list with dividers, not cards (#241): the number and the idea, and the rest when opened.
@@ -102,10 +104,11 @@ const FLASH_MS = 2000;
 
 /** An explained group nobody is in any more. */
 function EmptiedCard({ mark, onTeachingChange }: { mark: TeachingStatus; onTeachingChange: () => void }) {
+  const t = useT();
   return (
     <div className="flex flex-col gap-2 px-2 py-3">
       <span className="text-xl font-semibold leading-tight text-zinc-950">
-        {mark.name} <span className="text-base font-normal text-zinc-600">· ya no queda nadie en el grupo</span>
+        {mark.name} <span className="text-base font-normal text-zinc-600">{t("profesor.grupos.yaNadie")}</span>
       </span>
       <ResumenExplicado mark={mark} />
       <BotonesExplicado
@@ -131,6 +134,7 @@ function GroupCard({
   saved?: SavedExplanation;
   nameOf: (student: { id: string; name: string }) => string;
 }) {
+  const t = useT();
   // Examples only carry the name: find the student to show the same alias as everywhere else.
   const exampleName = (studentName: string) => {
     const student = group.students.find((s) => s.name === studentName);
@@ -166,7 +170,7 @@ function GroupCard({
           className="min-w-12 text-center text-3xl font-bold leading-none tabular-nums text-sky-800"
         >
           {count}
-          <span className="sr-only">{count === 1 ? " alumno" : " alumnos"}</span>
+          <span className="sr-only">{count === 1 ? t("profesor.comun.srAlumnoUno") : t("profesor.comun.srAlumnos")}</span>
         </span>
         <span className="flex-1">
           <span className="block text-xl font-semibold leading-tight text-balance text-zinc-950">{group.name}</span>
@@ -180,25 +184,25 @@ function GroupCard({
 
       <div className="flex flex-col gap-4 px-2 pt-1 pb-5 sm:pl-18">
         <p className="text-lg text-zinc-900">
-          <span className="font-semibold">Quiénes:</span> {group.students.map(nameOf).join(", ")}
+          <span className="font-semibold">{t("profesor.grupos.quienes")}</span> {group.students.map(nameOf).join(", ")}
         </p>
         <div>
           <h3 className="mb-2 text-lg font-semibold text-zinc-950">
-            {group.examples.length === 1 ? "Ejemplo reciente" : "Ejemplos recientes"}
+            {group.examples.length === 1 ? t("profesor.grupos.ejemplo") : t("profesor.grupos.ejemplos")}
           </h3>
           <ul className="flex flex-col gap-3">
             {group.examples.map((example, i) => (
               <li key={i} className="rounded-lg bg-zinc-50 p-4">
                 <p className="mb-2 text-lg font-semibold text-zinc-950">{exampleName(example.studentName)}</p>
                 {example.answer ? (
-                  <pre className="mb-2 overflow-x-auto rounded-md bg-zinc-900 p-3 font-(family-name:--font-codigo) [font-variant-ligatures:none] text-base text-zinc-50">
+                  <pre className="mb-2 overflow-x-auto rounded-md border border-zinc-300 bg-zinc-50 p-3 font-(family-name:--font-codigo) [font-variant-ligatures:none] text-base text-zinc-900">
                     {example.answer}
                   </pre>
                 ) : (
-                  <p className="mb-2 text-base italic text-zinc-600">Sin respuesta guardada.</p>
+                  <p className="mb-2 text-base italic text-zinc-600">{t("profesor.grupos.sinRespuesta")}</p>
                 )}
                 <p className="text-lg text-zinc-800">
-                  <span className="font-semibold">Evidencia:</span> {hideName(example.evidence, example.studentName, exampleName(example.studentName))}
+                  <span className="font-semibold">{t("profesor.grupos.evidencia")}</span> {hideName(example.evidence, example.studentName, exampleName(example.studentName))}
                 </p>
               </li>
             ))}

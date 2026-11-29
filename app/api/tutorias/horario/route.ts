@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 import { officeHoursStatus } from "@/lib/tutorias/horario";
-import { jsonError } from "@/lib/tutorias/peticion";
+import { jsonErrorT } from "@/lib/tutorias/peticion";
 import { getSlots } from "@/lib/tutorias/servidor";
 
 /**
@@ -16,6 +16,6 @@ export async function GET() {
     return Response.json(officeHoursStatus(await getSlots(), new Date()));
   } catch (e) {
     console.error("GET /api/tutorias/horario", e);
-    return jsonError("No se ha podido cargar el horario de tutorías.", 500);
+    return jsonErrorT("profesor.api.horarioTutorias", 500);
   }
 }

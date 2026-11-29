@@ -1,5 +1,5 @@
 import { connection } from "next/server";
-import { jsonError } from "@/lib/tutorias/peticion";
+import { jsonErrorT } from "@/lib/tutorias/peticion";
 import { listInbox } from "@/lib/tutorias/servidor";
 
 /**
@@ -15,6 +15,6 @@ export async function GET() {
     return Response.json({ messages: await listInbox() });
   } catch (e) {
     console.error("GET /api/clase/tutorias/mensajes", e);
-    return jsonError("No se han podido cargar los mensajes.", 500);
+    return jsonErrorT("profesor.api.mensajes", 500);
   }
 }

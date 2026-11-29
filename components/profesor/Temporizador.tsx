@@ -6,6 +6,7 @@ import { Kodee } from "@/components/ui/kodee";
 import { Boton } from "./Boton";
 import { useProjectorMode } from "./modo-proyector";
 import { Seccion } from "./Seccion";
+import { useT } from "@/lib/i18n/cliente";
 
 export const TIMER_HEADING_ID = "temporizador-titulo";
 const PRESETS = [1, 3, 5, 10] as const;
@@ -48,6 +49,7 @@ function beep() {
  * goes on, Kodee stays still (<Kodee> uses its still image) and nothing blinks.
  */
 export function Temporizador() {
+  const t = useT();
   const projector = useProjectorMode();
   const [timer, setTimer] = useState<Timer>({ kind: "ready", durationMs: 5 * 60_000 });
   const [now, setNow] = useState(0); // only read while running: start() sets it (no Date.now() while prerendering)
@@ -61,9 +63,9 @@ export function Temporizador() {
   useEffect(() => {
     if (timer.kind !== "running") return;
     const id = setInterval(() => {
-      const t = Date.now();
-      setNow(t);
-      if (t >= timer.endsAt) {
+      const ahora = Date.now();
+      setNow(ahora);
+      if (ahora >= timer.endsAt) {
         clearInterval(id);
         setTimer({ kind: "done", durationMs: timer.durationMs });
         if (soundRef.current) beep();
@@ -77,9 +79,9 @@ export function Temporizador() {
 
   const choose = (minutes: number) => setTimer({ kind: "ready", durationMs: minutes * 60_000 });
   const start = () => {
-    const t = Date.now();
-    setNow(t);
-    setTimer((prev) => ({ kind: "running", durationMs: prev.durationMs, endsAt: t + (prev.kind === "paused" ? prev.leftMs : prev.durationMs) }));
+    const ahora = Date.now();
+    setNow(ahora);
+    setTimer((prev) => ({ kind: "running", durationMs: prev.durationMs, endsAt: ahora + (prev.kind === "paused" ? prev.leftMs : prev.durationMs) }));
   };
   const pause = () => setTimer((prev) => (prev.kind === "running" ? { kind: "paused", durationMs: prev.durationMs, leftMs: prev.endsAt - Date.now() } : prev));
   const reset = () => setTimer((prev) => ({ kind: "ready", durationMs: prev.durationMs }));
@@ -94,9 +96,9 @@ export function Temporizador() {
       plegable
       titulo={
         <>
-          Temporizador
+          {t("profesor.secciones.temporizador")}
           {busy && <span className="ml-2 font-(family-name:--font-codigo) font-normal tabular-nums text-zinc-600">{formatTimer(leftMs)}</span>}
-          {timer.kind === "done" && <span className="ml-2 rounded-md bg-amber-300 px-2 py-0.5 text-base text-zinc-950">¡Tiempo!</span>}
+          {timer.kind === "done" && <span className="ml-2 rounded-md bg-amber-300 px-2 py-0.5 text-base text-zinc-950">{t("profesor.temporizador.tiempo")}</span>}
         </>
       }
     >
@@ -116,7 +118,7 @@ export function Temporizador() {
       <p role="alert" className="min-h-0 text-center">
         {timer.kind === "done" && (
           <span className={`inline-block rounded-lg bg-amber-100 px-4 py-1 font-bold text-amber-950 ${projector ? "text-4xl" : "text-2xl"}`}>
-            ¡Tiempo!
+            {t("profesor.temporizador.tiempo")}
           </span>
         )}
       </p>
@@ -124,23 +126,23 @@ export function Temporizador() {
       <div className="flex flex-wrap items-center justify-center gap-3">
         {timer.kind === "running" ? (
           <Boton type="button" onClick={pause} className={`${BOTON_PRIMARIO} px-5 py-2 text-lg`}>
-            Pausar
+            {t("profesor.temporizador.pausar")}
           </Boton>
         ) : (
           timer.kind !== "done" && (
             <Boton type="button" onClick={start} className={`${BOTON_PRIMARIO} px-5 py-2 text-lg`}>
-              {timer.kind === "paused" ? "Seguir" : "Iniciar"}
+              {timer.kind === "paused" ? t("profesor.temporizador.seguir") : t("profesor.temporizador.iniciar")}
             </Boton>
           )
         )}
         <Boton type="button" onClick={reset} inactive={timer.kind === "ready"} className={`${BOTON_SECUNDARIO} px-5 py-2 text-lg`}>
-          Reiniciar
+          {t("profesor.temporizador.reiniciar")}
         </Boton>
       </div>
 
       {/* Choosing a time: hidden while it counts, so a click never changes it by mistake. */}
       {!busy && (
-        <div className="flex flex-wrap items-center justify-center gap-2" role="group" aria-label="Duración">
+        <div className="flex flex-wrap items-center justify-center gap-2" role="group" aria-label={t("profesor.temporizador.duracion")}>
           {PRESETS.map((m) => (
             <button
               key={m}
@@ -149,7 +151,7 @@ export function Temporizador() {
               onClick={() => choose(m)}
               className={`${BOTON_SECUNDARIO} px-3 py-1.5 text-base aria-pressed:border-sky-700 aria-pressed:bg-sky-700 aria-pressed:text-white aria-pressed:hover:bg-sky-800`}
             >
-              {m} min
+              {t("profesor.temporizador.minutos", { n: m })}
             </button>
           ))}
           <form
@@ -160,7 +162,7 @@ export function Temporizador() {
             }}
           >
             <label htmlFor="temporizador-minutos" className="text-base">
-              Otro:
+              {t("profesor.temporizador.otro")}
             </label>
             <input
               id="temporizador-minutos"
@@ -172,9 +174,9 @@ export function Temporizador() {
               onChange={(e) => setCustom(e.target.value)}
               className={`${CAMPO} w-20 text-base`}
             />
-            <span className="text-base">min</span>
+            <span className="text-base">{t("profesor.temporizador.min")}</span>
             <Boton type="submit" inactive={!customOk} className={`${BOTON_SECUNDARIO} px-3 py-1.5 text-base`}>
-              Poner
+              {t("profesor.temporizador.poner")}
             </Boton>
           </form>
         </div>
@@ -182,7 +184,7 @@ export function Temporizador() {
 
       <label className="flex items-center justify-center gap-2 text-base text-zinc-700">
         <input type="checkbox" checked={sound} onChange={(e) => setSound(e.target.checked)} className="size-4" />
-        Sonido corto al acabar
+        {t("profesor.temporizador.sonido")}
       </label>
     </Seccion>
   );

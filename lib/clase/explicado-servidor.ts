@@ -7,6 +7,7 @@ import type { ExplanationStyle, MisconceptionId } from "@/lib/types";
 import { loadGroupData } from "./datos";
 import { teachingProgress, type TeachingMark } from "./explicado";
 import { activeDiagnoses, groupMembers } from "./grupos";
+import { idiomaContenido } from "@/lib/i18n/servidor";
 
 /** What the teacher sees on a group card after «Lo he explicado». */
 export type TeachingStatus = {
@@ -20,7 +21,7 @@ export type TeachingStatus = {
 
 export class EmptyGroupError extends Error {
   constructor() {
-    super("Ahora mismo no hay ningún alumno en ese grupo.");
+    super("profesor.api.grupoVacio");
     this.name = "EmptyGroupError";
   }
 }
@@ -36,11 +37,12 @@ export async function loadTeachingMarks(): Promise<TeachingMark[]> {
 
 /** Progress of every active mark. Always read at request time. */
 export async function getTeachingStatus(): Promise<TeachingStatus[]> {
+  const idioma = await idiomaContenido();
   await connection();
   const t = schema.teachingMarks;
   const e = schema.explanations;
   const [misconceptions, rows, { passedAttempts }] = await Promise.all([
-    getMisconceptions(),
+    getMisconceptions(idioma),
     db
       .select({
         id: t.id,

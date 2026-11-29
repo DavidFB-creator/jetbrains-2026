@@ -6,6 +6,8 @@ import { IconoDescargar } from "@/components/ui/iconos";
 import type { StuckWithoutHelp } from "@/lib/clase/atascados";
 import type { ClassMap } from "@/lib/clase/mapa";
 import type { ClassSummaryWithPlan } from "@/lib/clase/resumen-servidor";
+import { useT } from "@/lib/i18n/cliente";
+import { piezas } from "@/lib/i18n/piezas";
 import { Boton } from "./Boton";
 import { buildClassCsv, csvFileName } from "./csv-clase";
 import { useProjectorMode } from "./modo-proyector";
@@ -39,6 +41,7 @@ function saveFile(text: string, fileName: string) {
  * but the screen is being projected, so the teacher decides knowingly.
  */
 export function DescargarCsv({ nameOf }: { nameOf: NameOf }) {
+  const t = useT();
   const projector = useProjectorMode();
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -68,12 +71,18 @@ export function DescargarCsv({ nameOf }: { nameOf: NameOf }) {
         stuckWithoutHelp: new Set(stuck.students.map((s) => s.student.id)),
         nameOf: withAliases ? nameOf : (s) => s.name,
         now,
+        t,
       });
       saveFile(csv, csvFileName(now));
       const n = map.students.length;
-      setMessage(`CSV descargado (${n} ${n === 1 ? "alumno" : "alumnos"}${withAliases ? ", con los alias" : ""}).`);
+      setMessage(
+        t("profesor.csv.descargado", {
+          alumnos: t(n === 1 ? "profesor.csv.alumnoUno" : "profesor.csv.alumnos", { n }),
+          alias: withAliases ? t("profesor.csv.conAliasNota") : "",
+        }),
+      );
     } catch {
-      setMessage("No se ha podido preparar el CSV: no hay conexión con el servidor. Prueba otra vez.");
+      setMessage(t("profesor.csv.fallo"));
     } finally {
       setBusy(false);
     }
@@ -90,10 +99,10 @@ export function DescargarCsv({ nameOf }: { nameOf: NameOf }) {
           className={`${BOTON_SECUNDARIO} px-4 py-2 text-lg aria-disabled:cursor-not-allowed aria-disabled:opacity-55`}
         >
           <IconoDescargar />
-          Descargar CSV
+          {t("profesor.csv.boton")}
         </Boton>
         <p role="status" className="text-base text-zinc-700">
-          {busy ? "Preparando el CSV…" : message}
+          {busy ? t("profesor.csv.preparando") : message}
         </p>
       </div>
       {asking && (
@@ -108,8 +117,10 @@ export function DescargarCsv({ nameOf }: { nameOf: NameOf }) {
           className="flex flex-col gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4"
         >
           <p id="csv-proyector" className="text-lg text-amber-950">
-            El modo proyector está activo. El archivo puede llevar los <strong>nombres reales</strong> (para la hoja del
-            centro) o los <strong>alias</strong> que se ven en pantalla.
+            {piezas(t("profesor.csv.aviso"), {
+              reales: <strong>{t("profesor.csv.reales")}</strong>,
+              alias: <strong>{t("profesor.csv.alias")}</strong>,
+            })}
           </p>
           <div className="flex flex-wrap gap-3">
             <button
@@ -118,14 +129,14 @@ export function DescargarCsv({ nameOf }: { nameOf: NameOf }) {
               onClick={() => void download(false)}
               className={`${BOTON_PRIMARIO} px-4 py-2 text-lg`}
             >
-              Con los nombres reales
+              {t("profesor.csv.conReales")}
             </button>
             <button
               type="button"
               onClick={() => void download(true)}
               className={`${BOTON_SECUNDARIO} px-4 py-2 text-lg`}
             >
-              Con los alias
+              {t("profesor.csv.conAlias")}
             </button>
             <button
               type="button"
@@ -135,7 +146,7 @@ export function DescargarCsv({ nameOf }: { nameOf: NameOf }) {
               }}
               className={`rounded text-lg font-medium text-zinc-800 underline underline-offset-4 ${FOCO}`}
             >
-              Cancelar
+              {t("profesor.comun.cancelar")}
             </button>
           </div>
         </div>

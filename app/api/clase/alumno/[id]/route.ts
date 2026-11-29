@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 import { getStudentFile } from "@/lib/clase/datos";
+import { jsonErrorT } from "@/lib/i18n/servidor";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -9,14 +10,14 @@ export async function GET(_request: Request, ctx: RouteContext<"/api/clase/alumn
   // marks the route as dynamic. The catch below must not swallow that rejection.
   await connection();
   const { id } = await ctx.params;
-  if (!UUID.test(id)) return Response.json({ error: "El identificador del alumno no es válido." }, { status: 400 });
+  if (!UUID.test(id)) return jsonErrorT("profesor.api.idAlumno", 400);
 
   try {
     const file = await getStudentFile(id);
-    if (!file) return Response.json({ error: "Ese alumno no existe." }, { status: 404 });
+    if (!file) return jsonErrorT("profesor.api.alumnoNoExiste", 404);
     return Response.json(file);
   } catch (error) {
     console.error("GET /api/clase/alumno/[id]", error);
-    return Response.json({ error: "No se ha podido cargar la ficha del alumno." }, { status: 500 });
+    return jsonErrorT("profesor.api.ficha", 500);
   }
 }

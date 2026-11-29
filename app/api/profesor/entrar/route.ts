@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { attemptLimiter, LIMIT_KEY, profesorCode, sameSecret, sessionCookie, sessionToken } from "@/lib/profesor/acceso";
+import { jsonErrorT } from "@/lib/i18n/servidor";
 
 const bodySchema = z.object({ codigo: z.string().trim().min(1).max(32) });
 
@@ -25,12 +26,12 @@ export async function POST(request: Request) {
     raw = null;
   }
   const parsed = bodySchema.safeParse(raw);
-  if (!parsed.success) return Response.json({ error: "Escribe el código de profesor." }, { status: 400 });
+  if (!parsed.success) return jsonErrorT("profesor.api.escribeCodigo", 400);
 
   const code = profesorCode();
   if (!sameSecret(parsed.data.codigo, code)) {
     attemptLimiter.fail(key, now);
-    return Response.json({ error: "Ese no es el código de profesor." }, { status: 401 });
+    return jsonErrorT("profesor.api.codigoMalo", 401);
   }
   attemptLimiter.reset(key);
   const res = Response.json({ ok: true });

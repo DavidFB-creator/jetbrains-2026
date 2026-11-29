@@ -3,6 +3,8 @@
 // it only reads the output the student's browser already saved with each attempt.
 import { normalizeOutput } from "@/lib/exercises/compare";
 import type { CellState, Misconception } from "@/lib/types";
+import type { Clave, T } from "@/lib/i18n/tipos";
+import { tDe } from "@/lib/i18n/traducir";
 import { cellState, type MapStudent } from "./mapa";
 
 export type ExerciseAttempt = {
@@ -41,27 +43,31 @@ export type ExerciseView = {
   groups: OutputGroup[];
 };
 
-// The last line of an output with an error: «NameError en la línea 3: …» (lib/pyodide/errors.ts).
-const ERROR_LINE = /^([A-Z]\w*(?:Error|Exception))(?: en la línea \d+)?(?::.*)?$/;
-const ERROR_LABEL: Record<string, string> = {
-  SyntaxError: "error de sintaxis",
-  IndentationError: "error de sangría",
-  NameError: "usa un nombre que no existe",
-  TypeError: "error de tipos",
+const ES = tDe("es");
+
+// The last line of an output with an error: «NameError en la línea 3: …» (lib/pyodide/errors.ts),
+// also in Catalan or English if the student's errors come translated.
+const ERROR_LINE = /^([A-Z]\w*(?:Error|Exception))(?: (?:en la línea|a la línia|on line) \d+)?(?::.*)?$/;
+const ERROR_LABEL: Record<string, Clave> = {
+  SyntaxError: "profesor.vista.grupo.sintaxis",
+  IndentationError: "profesor.vista.grupo.sangria",
+  NameError: "profesor.vista.grupo.nombre",
+  TypeError: "profesor.vista.grupo.tipos",
 };
 
 function classify(
   attempt: ExerciseAttempt,
   predict: boolean,
+  t: T,
 ): { key: string; kind: OutputGroupKind; output: string | null; label: string | null } {
-  if (attempt.timedOut) return { key: "timeout", kind: "timeout", output: null, label: "se pasó de tiempo" };
+  if (attempt.timedOut) return { key: "timeout", kind: "timeout", output: null, label: t("profesor.vista.grupo.tiempo") };
   const text = normalizeOutput(predict ? attempt.answer : attempt.output);
-  if (!text) return { key: "empty", kind: "empty", output: null, label: "no imprimió nada" };
+  if (!text) return { key: "empty", kind: "empty", output: null, label: t("profesor.vista.grupo.vacio") };
   const last = text.split("\n").pop() ?? "";
   const error = predict ? null : ERROR_LINE.exec(last);
   if (error) {
     const type = error[1];
-    return { key: `error:${type}`, kind: "error", output: last, label: ERROR_LABEL[type] ?? `error (${type})` };
+    return { key: `error:${type}`, kind: "error", output: last, label: t(ERROR_LABEL[type] ?? "profesor.vista.grupo.otro", { tipo: type }) };
   }
   return { key: `output:${text}`, kind: "output", output: text, label: null };
 }
@@ -73,12 +79,15 @@ export function buildExerciseView(input: {
   diagnoses: readonly ExerciseDiagnosis[];
   misconceptions: readonly Misconception[];
   now: Date;
+  /** The teacher's language for the labels (#273); Spanish by default. */
+  t?: T;
 }): ExerciseView {
   const { exercise } = input;
+  const t = input.t ?? ES;
   const predict = exercise.type === "predict";
   const expected = normalizeOutput(exercise.expectedOutput);
   const nameOf = (category: string) =>
-    input.misconceptions.find((m) => m.id === category)?.name ?? "Otro error (fuera de la lista)";
+    input.misconceptions.find((m) => m.id === category)?.name ?? t("profesor.comun.otroError");
 
   const byStudent = new Map<string, ExerciseAttempt[]>();
   for (const a of input.attempts) byStudent.set(a.studentId, [...(byStudent.get(a.studentId) ?? []), a]);
@@ -106,7 +115,7 @@ export function buildExerciseView(input: {
 
     const last = own.at(-1);
     if (!last) continue;
-    const kind = classify(last, predict);
+    const kind = classify(last, predict, t);
     const group = groups.get(kind.key) ?? {
       ...kind,
       correct: kind.kind === "output" && kind.output === expected,

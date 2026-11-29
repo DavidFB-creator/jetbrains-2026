@@ -2,6 +2,7 @@
 
 import { useId, useState, type ReactNode } from "react";
 import { FOCO, ISLA } from "@/components/ui/estilos";
+import { useT } from "@/lib/i18n/cliente";
 
 // One way to title every block of the teacher's panel: a short heading and the explanation behind
 // a «?» (#241, #257). Each block is a panel («isla») like on the student's and the family's screens,
@@ -70,6 +71,7 @@ export function Seccion({ id, titulo, ayuda, acciones, plegable = false, abierta
 
 /** The «?» next to a heading: opens and closes one sentence that says what the block is. */
 function Ayuda({ texto }: { texto: string }) {
+  const t = useT();
   const [abierta, setAbierta] = useState(false);
   const id = useId();
   return (
@@ -78,8 +80,8 @@ function Ayuda({ texto }: { texto: string }) {
         type="button"
         aria-expanded={abierta}
         aria-controls={id}
-        aria-label="Qué es esto"
-        title="Qué es esto"
+        aria-label={t("profesor.comun.queEsEsto")}
+        title={t("profesor.comun.queEsEsto")}
         onClick={() => setAbierta((a) => !a)}
         className={`grid size-6 place-items-center rounded-full border border-zinc-300 text-xs font-bold text-zinc-600 hover:border-zinc-500 hover:text-zinc-900 aria-expanded:border-sky-700 aria-expanded:text-sky-800 ${FOCO}`}
       >

@@ -5,15 +5,10 @@ import { useEffect, useRef, useState } from "react";
 import { BOTON_PRIMARIO, BOTON_SECUNDARIO, CAMPO, ETIQUETA, HUECO, TONO } from "@/components/ui/estilos";
 import { Kodee } from "@/components/ui/kodee";
 import type { SavedExplanation } from "@/lib/clase/explicaciones";
-import type { ExplanationStyle, MisconceptionId } from "@/lib/types";
+import type { MisconceptionId } from "@/lib/types";
 import { Boton } from "./Boton";
 import { noteSession } from "./sesion";
-
-const STYLE_LABEL: Record<ExplanationStyle, string> = {
-  analogia: "Analogía",
-  dibujo: "Dibujo",
-  ejemplo: "Ejemplo",
-};
+import { useT } from "@/lib/i18n/cliente";
 
 type Request = { kind: "idle" } | { kind: "busy"; what: "propose" | "save" } | { kind: "error"; message: string };
 
@@ -27,7 +22,7 @@ async function send(method: "POST" | "PATCH", body: unknown): Promise<unknown> {
   const data: unknown = await res.json().catch(() => null);
   if (!res.ok) {
     const message = (data as { error?: unknown } | null)?.error;
-    throw new Error(typeof message === "string" ? message : "No se ha podido conectar con el servidor.");
+    throw new Error(typeof message === "string" ? message : "");
   }
   return data;
 }
@@ -37,6 +32,7 @@ async function send(method: "POST" | "PATCH", body: unknown): Promise<unknown> {
  * until the teacher clicks, and the teacher can edit the chosen text.
  */
 export function Explicaciones({ category, initial }: { category: MisconceptionId; initial?: SavedExplanation }) {
+  const t = useT();
   const [proposal, setProposal] = useState<SavedExplanation | null>(initial ?? null);
   const [draft, setDraft] = useState(() => chosenText(initial ?? null));
   const [request, setRequest] = useState<Request>({ kind: "idle" });
@@ -59,7 +55,7 @@ export function Explicaciones({ category, initial }: { category: MisconceptionId
       setDraft("");
       setRequest({ kind: "idle" });
     } catch (e) {
-      setRequest({ kind: "error", message: (e as Error).message });
+      setRequest({ kind: "error", message: (e as Error).message || t("profesor.comun.sinConexionServidor") });
     }
   }
 
@@ -79,7 +75,7 @@ export function Explicaciones({ category, initial }: { category: MisconceptionId
       // Saved with a button that is gone now: choosing (no text) always is.
       if (text === undefined) setFocusEditor((n) => n + 1);
     } catch (e) {
-      setRequest({ kind: "error", message: (e as Error).message });
+      setRequest({ kind: "error", message: (e as Error).message || t("profesor.comun.sinConexionServidor") });
     }
   }
 
@@ -88,12 +84,11 @@ export function Explicaciones({ category, initial }: { category: MisconceptionId
 
   return (
     <div className="flex flex-col gap-3 border-t border-zinc-200 pt-4">
-      <h3 className="text-lg font-semibold text-zinc-950">Formas de volver a explicarlo</h3>
+      <h3 className="text-lg font-semibold text-zinc-950">{t("profesor.explicaciones.titulo")}</h3>
 
       {proposal === null ? (
         <p className="text-base text-zinc-700">
-          El Analista de clase puede proponer 2 o 3 explicaciones de estilos distintos. Ninguna queda elegida hasta
-          que la elijas.
+          {t("profesor.explicaciones.intro")}
         </p>
       ) : (
         <ul className="flex flex-col gap-3">
@@ -108,11 +103,12 @@ export function Explicaciones({ category, initial }: { category: MisconceptionId
                   <span className="inline-flex items-center gap-2 text-base font-bold uppercase tracking-wide text-sky-800">
                     {/* Kodee drawing, next to the «drawing» option (#212). */}
                     {option.style === "dibujo" && <Kodee pose="dibujando" size="sm" />}
-                    {STYLE_LABEL[option.style]}
+                    {t(`profesor.explicaciones.estilo.${option.style}`)}
                   </span>
                   {isChosen ? (
                     <span className={`${ETIQUETA} text-sm ${TONO.acento}`}>
-                      Elegida{proposal.editedText ? " · editada" : ""}
+                      {t("profesor.explicaciones.elegida")}
+                      {proposal.editedText ? t("profesor.explicaciones.editada") : ""}
                     </span>
                   ) : (
                     <Boton
@@ -121,7 +117,7 @@ export function Explicaciones({ category, initial }: { category: MisconceptionId
                       onClick={() => save(i)}
                       className={`${BOTON_SECUNDARIO} px-3 py-1.5 text-base`}
                     >
-                      Elegir esta
+                      {t("profesor.explicaciones.elegir")}
                     </Boton>
                   )}
                 </div>
@@ -135,7 +131,7 @@ export function Explicaciones({ category, initial }: { category: MisconceptionId
                     }}
                   >
                     <label className="sr-only" htmlFor={`explicacion-${category}`}>
-                      Texto de la explicación elegida
+                      {t("profesor.explicaciones.textoElegida")}
                     </label>
                     <textarea
                       ref={editorRef}
@@ -154,7 +150,7 @@ export function Explicaciones({ category, initial }: { category: MisconceptionId
                         inactive={busy || !dirty || !draft.trim()}
                         className={`${BOTON_PRIMARIO} px-3 py-1.5 text-base`}
                       >
-                        Guardar cambios
+                        {t("profesor.explicaciones.guardar")}
                       </Boton>
                       {proposal.editedText && (
                         <Boton
@@ -163,18 +159,18 @@ export function Explicaciones({ category, initial }: { category: MisconceptionId
                           onClick={() => save(i)}
                           className="text-base font-medium text-sky-800 underline aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
                         >
-                          Volver al texto original
+                          {t("profesor.explicaciones.original")}
                         </Boton>
                       )}
                       <span className="text-base text-zinc-700" role="status">
-                        {dirty ? "Cambios sin guardar" : saved ? "Guardado" : ""}
+                        {dirty ? t("profesor.explicaciones.sinGuardar") : saved ? t("profesor.explicaciones.guardado") : ""}
                       </span>
                       {/* Explaining it to the class: draw it on the whiteboard (#201). */}
                       <Link
                         href="/profesor/pizarra"
                         className="ml-auto rounded text-base font-semibold text-sky-800 underline underline-offset-4 hover:text-sky-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
                       >
-                        Explicarla en la pizarra
+                        {t("profesor.explicaciones.pizarra")}
                       </Link>
                     </div>
                   </form>
@@ -200,17 +196,17 @@ export function Explicaciones({ category, initial }: { category: MisconceptionId
             proposal === null ? `${BOTON_PRIMARIO} px-3 py-1.5 text-base` : `${BOTON_SECUNDARIO} px-3 py-1.5 text-base`
           }
         >
-          {proposal === null ? "Proponer explicaciones" : "Pedir otras propuestas"}
+          {proposal === null ? t("profesor.explicaciones.proponer") : t("profesor.explicaciones.otras")}
         </Boton>
         {request.kind === "busy" && request.what === "propose" && (
           <span className="inline-flex items-center gap-2 text-base text-zinc-700" role="status">
             <Kodee pose="corriendo-2" size="sm" />
-            El Analista está preparando las propuestas…
+            {t("profesor.explicaciones.preparando")}
           </span>
         )}
       </div>
       {proposal !== null && chosen !== null && (
-        <p className="text-sm text-zinc-600">Si pides otras propuestas, sustituyen a estas en pantalla, con la elección y los cambios incluidos.</p>
+        <p className="text-sm text-zinc-600">{t("profesor.explicaciones.sustituyen")}</p>
       )}
       {request.kind === "error" && (
         <p className="rounded-lg border border-red-200 bg-red-50 p-3 text-base text-red-800" role="alert">
