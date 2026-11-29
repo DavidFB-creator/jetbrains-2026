@@ -2,7 +2,7 @@
   "id": "cuenta-atras",
   "type": "fix",
   "title": "El cohete de papel",
-  "statement": "Antes de lanzar el cohete de papel por la ventana de clase, el programa debería hacer la cuenta atrás del 10 al 1, un número por línea, y al final imprimir «¡Despegue!».",
+  "statement": "Antes de lanzar el cohete de papel en el patio, el programa debería hacer la cuenta atrás del 10 al 1, un número por línea, y al final imprimir «¡Despegue!».",
   "targetMisconception": "off_by_one",
   "code": "for i in range(10, 1, -1):\n    print(i)\nprint(\"¡Despegue!\")\n",
   "solution": "for i in range(10, 0, -1):\n    print(i)\nprint(\"¡Despegue!\")\n",
