@@ -25,11 +25,11 @@ const useMiAlumnito = () => {
 };
 
 const mayuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-const NOMBRE_RANURA: Record<Ranura, { titulo: string; ayuda: string; vacia: string }> = {
-  sombrero: { titulo: "Sombrero", ayuda: "En la cabeza", vacia: "Todavía no hay sombreros para elegir." },
-  cuello: { titulo: "Cuello", ayuda: "Bufandas, collares…", vacia: "Todavía no hay nada para el cuello." },
-  zapatos: { titulo: "Zapatos", ayuda: "En los pies", vacia: "Todavía no hay zapatos para elegir." },
-  mano: { titulo: "En la mano", ayuda: "Algo que llevar", vacia: "Todavía no hay nada para la mano." },
+const NOMBRE_RANURA: Record<Ranura, { titulo: string; vacia: string }> = {
+  sombrero: { titulo: "Sombrero", vacia: "Todavía no hay sombreros para elegir." },
+  cuello: { titulo: "Cuello", vacia: "Todavía no hay nada para el cuello." },
+  zapatos: { titulo: "Zapatos", vacia: "Todavía no hay zapatos para elegir." },
+  mano: { titulo: "En la mano", vacia: "Todavía no hay nada para la mano." },
 };
 
 /** While the panel is open, the page behind doesn't scroll (#239). */
@@ -141,7 +141,7 @@ export function MiAlumnito({ inicial, elegido: elegidoAlEntrar, children }: { in
             </div>
 
             <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto overscroll-contain p-4">
-              <Grupo legend="Color" ayuda="El de su cuerpo" redondas>
+              <Grupo legend="Color" redondas>
                 {COLORES.map((c) => (
                   <Opcion
                     key={c.id}
@@ -160,7 +160,7 @@ export function MiAlumnito({ inicial, elegido: elegidoAlEntrar, children }: { in
               </Grupo>
 
               {RANURAS.map((ranura) => (
-                <Grupo key={ranura} legend={NOMBRE_RANURA[ranura].titulo} ayuda={NOMBRE_RANURA[ranura].ayuda}>
+                <Grupo key={ranura} legend={NOMBRE_RANURA[ranura].titulo}>
                   {/* «Nada» first, the same size as the rest, with its own icon. */}
                   <Ficha
                     pulsada={estado.borrador[ranura] === null}
@@ -185,10 +185,6 @@ export function MiAlumnito({ inicial, elegido: elegidoAlEntrar, children }: { in
                   )}
                 </Grupo>
               ))}
-
-              <p className="text-sm text-zinc-600 dark:text-zinc-400">
-                Todo se puede elegir desde el principio, y cambiarlo cuando quieras.
-              </p>
             </div>
           </div>
 
@@ -266,13 +262,10 @@ export function InvitacionAlumnito() {
   );
 }
 
-function Grupo({ legend, ayuda, redondas = false, children }: { legend: string; ayuda: string; redondas?: boolean; children: ReactNode }) {
+function Grupo({ legend, redondas = false, children }: { legend: string; redondas?: boolean; children: ReactNode }) {
   return (
     <fieldset>
-      <legend className="mb-2 flex items-baseline gap-2">
-        <span className="text-base font-bold text-zinc-950 dark:text-zinc-50">{legend}</span>
-        <span className="text-xs text-zinc-600 dark:text-zinc-400">{ayuda}</span>
-      </legend>
+      <legend className="mb-2 text-base font-bold text-zinc-950 dark:text-zinc-50">{legend}</legend>
       {/* Every thumbnail the same size, in a grid: easier to compare. */}
       <div className={redondas ? "flex flex-wrap gap-2.5" : "grid grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-2"}>{children}</div>
     </fieldset>
