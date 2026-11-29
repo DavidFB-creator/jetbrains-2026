@@ -3,6 +3,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { diagnoseStudent } from "@/lib/ai/diagnosticador";
 import { pushTestSchema } from "@/lib/db/testing";
 import { parseExercise } from "@/lib/exercises";
+import { getBanco } from "@/lib/exercises/banco";
 import { fixRaw, parsonsRaw, predictRaw } from "@/lib/exercises/test-fixtures";
 import { getStudentId } from "@/lib/session";
 import { POST } from "./route";
@@ -81,6 +82,18 @@ describe("POST /api/intento", () => {
 
     const [row] = await db.select().from(schema.attempts).where(eq(schema.attempts.id, json.attemptId));
     expect(row).toMatchObject({ studentId: STUDENT_ID, exerciseId: fixRaw.id, passed: false, timedOut: false });
+  });
+
+  it("un reto del banco (#262) se guarda igual, con su id; uno inventado da 400", async () => {
+    const [reto] = await getBanco();
+    const res = await post(attempt({ exerciseId: reto.id, answer: reto.code, passed: false }));
+    expect(res.status).toBe(200);
+    const json = await res.json();
+    const [row] = await db.select().from(schema.attempts).where(eq(schema.attempts.id, json.attemptId));
+    expect(row).toMatchObject({ studentId: STUDENT_ID, exerciseId: reto.id, passed: false });
+    expect(diagnoseStudent).toHaveBeenCalledWith(STUDENT_ID, reto.id, json.attemptId);
+
+    expect((await post(attempt({ exerciseId: "reto-inventado" }))).status).toBe(400);
   });
 
   it("parsons: también usa el passed del cliente", async () => {
