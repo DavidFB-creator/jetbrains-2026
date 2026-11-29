@@ -26,7 +26,7 @@ export default async function PizarraPage() {
       className={`flex h-dvh flex-col ${FONDO} ${fuenteCodigo.variable} ${fuenteTexto.className}`}
     >
       <header className={BARRA}>
-        <div className="flex w-full items-center gap-3 px-4 py-2.5 sm:px-6">
+        <div className="mx-auto flex w-full max-w-[100rem] items-center gap-3 px-6 py-2.5 sm:px-10 md:py-3">
           <p className="hidden text-sm font-semibold whitespace-nowrap text-zinc-700 sm:block">{NOMBRE_APP}</p>
           <span aria-hidden className="hidden h-4 w-px bg-zinc-300 sm:block" />
           <nav aria-label={t("profesor.comun.estasEn")} className="min-w-0 flex-1">
