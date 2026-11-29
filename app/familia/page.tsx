@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense, type ReactNode } from "react";
+import { DiarioDeClase } from "@/components/familia/diario";
 import { EscribirAlProfe } from "@/components/familia/escribir-al-profe";
-import { IconoBombilla, IconoBrote, IconoSobre } from "@/components/familia/iconos";
+import { IconoBombilla, IconoBrote, IconoDiario, IconoSobre } from "@/components/familia/iconos";
 import { BotonSalirFamilia } from "@/components/familia/salir";
 import { ultimoDia } from "@/components/familia/tutorias";
 import { BARRA, FONDO, ISLA } from "@/components/ui/estilos";
@@ -11,6 +12,7 @@ import { fuenteCodigo, fuenteTexto } from "@/components/ui/fuentes";
 import { LogoRadar } from "@/components/ui/iconos";
 import { BotonTema } from "@/components/ui/tema";
 import { ScriptTema } from "@/components/ui/tema-script";
+import { listarEntradas } from "@/lib/diario/servidor";
 import { getFamily, getFamilySummary } from "@/lib/familia/servidor";
 import type { FamilySummary } from "@/lib/familia/resumen";
 
@@ -41,7 +43,7 @@ async function AreaFamilia() {
   // proxy.ts only checks that the cookie is well formed: here, that its code is still active.
   const family = await getFamily();
   if (!family) redirect("/familia/entrar");
-  const summary = await getFamilySummary(family.studentId);
+  const [summary, diario] = await Promise.all([getFamilySummary(family.studentId), listarEntradas()]);
   if (!summary) redirect("/familia/entrar");
   const nombre = summary.student.name;
 
@@ -68,6 +70,16 @@ async function AreaFamilia() {
               : "Todavía no ha empezado a trabajar en clase."}
           </p>
         </div>
+
+        <Seccion
+          id="diario"
+          titulo="Diario de clase"
+          icono={<IconoDiario className="size-5" />}
+          color="border-t-amber-500 dark:border-t-amber-400"
+          tesela="bg-amber-100 text-amber-800 ring-amber-200 dark:bg-amber-400/15 dark:text-amber-300 dark:ring-amber-400/30"
+        >
+          <DiarioDeClase entradas={diario} timeZone={summary.officeHours.timeZone} />
+        </Seccion>
 
         <Seccion
           id="entendido"

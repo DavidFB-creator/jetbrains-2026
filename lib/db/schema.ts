@@ -1,6 +1,6 @@
 // Database schema: the contract in agents/FLUJO.md («Base de datos»).
 // Only ADD columns or tables here; never rename or delete them.
-import { index, integer, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { blob, index, integer, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import type { Apariencia } from "../alumnitos/apariencia"; // relative, like ../types: drizzle-kit loads this file too
 import { MISCONCEPTION_IDS, type ExplanationOption } from "../types"; // relative: drizzle-kit loads this file too
 import { MOOD_IDS } from "../clase/animo"; // relative too: that file imports nothing
@@ -205,3 +205,15 @@ export const raisedHands = sqliteTable(
   },
   (t) => [index("raised_hands_student_idx").on(t.studentId, t.loweredAt)],
 );
+
+/**
+ * Class diary for the families (#216): the day's whiteboard as a PNG and one sentence of what was
+ * learnt («Hoy hemos aprendido a contar con range»). The same for every family, and never about
+ * any student. The image is kept here (1 MB at most) and only served to a family or the teacher.
+ */
+export const classDiary = sqliteTable("class_diary", {
+  id: id(),
+  text: text("text").notNull(), // 1–200 characters
+  image: blob("image", { mode: "buffer" }).notNull(), // PNG
+  createdAt: createdAt(),
+});
