@@ -1,10 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useId, useRef, useState, useSyncExternalStore } from "react";
 import type { WorkGroupWithLooks } from "@/lib/clase/grupos-trabajo-servidor";
-import { projectableGroups, workGroupsText } from "@/lib/clase/grupos-trabajo";
+import { parseWorkGroupSize, projectableGroups, WORK_GROUP_SIZES, workGroupsText, type WorkGroupSize } from "@/lib/clase/grupos-trabajo";
 import { Alumnito } from "@/components/ui/alumnito";
-import { BOTON_PRIMARIO, BOTON_SECUNDARIO } from "@/components/ui/estilos";
+import { BOTON_PRIMARIO, BOTON_SECUNDARIO, FOCO } from "@/components/ui/estilos";
 import { Boton } from "./Boton";
 import { useProjectorMode, useStudentName } from "./modo-proyector";
 import { Seccion } from "./Seccion";
@@ -20,8 +20,35 @@ type State =
   | Ready;
 type Ready = { kind: "ready"; seed: number; groups: WorkGroupWithLooks[] };
 
+// The chosen size, for the whole session (#305): sessionStorage, read like an outside store.
+const CLAVE_TAMANO = "radar.grupos.tamano";
+const EVENTO_TAMANO = "radar:grupos-tamano";
+function leerTamano(): WorkGroupSize {
+  try {
+    return parseWorkGroupSize(sessionStorage.getItem(CLAVE_TAMANO));
+  } catch {
+    return parseWorkGroupSize(null);
+  }
+}
+function guardarTamano(size: WorkGroupSize) {
+  try {
+    sessionStorage.setItem(CLAVE_TAMANO, String(size));
+  } catch {
+    // Without storage: it lasts until the page reloads (see tamanoEnMemoria).
+  }
+  tamanoEnMemoria = size;
+  window.dispatchEvent(new Event(EVENTO_TAMANO));
+}
+let tamanoEnMemoria: WorkGroupSize | null = null;
+function suscribirTamano(aviso: () => void) {
+  window.addEventListener(EVENTO_TAMANO, aviso);
+  return () => window.removeEventListener(EVENTO_TAMANO, aviso);
+}
+const useTamano = () =>
+  useSyncExternalStore(suscribirTamano, () => tamanoEnMemoria ?? leerTamano(), () => parseWorkGroupSize(null));
+
 /**
- * «Hacer grupos de trabajo» (#217): groups of 2–4 that mix someone who has solved an exercise with
+ * «Hacer grupos de trabajo» (#217): groups of the size the teacher chooses (#305), 2–6, that mix someone who has solved an exercise with
  * classmates stuck in that same error. Asked once, on a click: it never changes by itself while
  * the teacher talks. With projector mode on: aliases, alumnitos and the exercise, never the note.
  */
@@ -33,13 +60,15 @@ export function GruposTrabajo() {
   const shown = state.kind === "ready" ? state : state.kind === "idle" ? null : state.previous;
   const nameOf = useStudentName(shown ? shown.groups.flatMap((g) => g.members.map((m) => m.id)) : []);
   const listRef = useRef<HTMLHeadingElement>(null);
+  const size = useTamano();
+  const sizeId = useId();
 
   async function make() {
     const previous = shown;
     setState({ kind: "loading", previous });
     setNews("");
     try {
-      const res = await fetch("/api/clase/grupos-trabajo", { cache: "no-store" });
+      const res = await fetch(`/api/clase/grupos-trabajo?tamano=${size}`, { cache: "no-store" });
       noteSession(res);
       const body = (await res.json().catch(() => null)) as { seed?: number; groups?: WorkGroupWithLooks[]; error?: string } | null;
       if (!res.ok || !body?.groups) throw new Error(body?.error ?? t("profesor.trabajo.fallo"));
@@ -76,6 +105,24 @@ export function GruposTrabajo() {
     >
 
       <div className="flex flex-wrap items-center gap-3">
+        {/* How many in each group (#305): it applies the next time the groups are made. */}
+        <span className="flex items-center gap-2">
+          <label htmlFor={sizeId} className="text-base font-semibold text-zinc-800">
+            {t("profesor.trabajo.tamano")}
+          </label>
+          <select
+            id={sizeId}
+            value={size}
+            onChange={(e) => guardarTamano(parseWorkGroupSize(e.target.value))}
+            className={`h-9 rounded-md border border-zinc-300 bg-white px-2 text-base font-semibold text-zinc-900 ${FOCO}`}
+          >
+            {WORK_GROUP_SIZES.map((n) => (
+              <option key={n} value={n}>
+                {n}
+              </option>
+            ))}
+          </select>
+        </span>
         <Boton type="button" inactive={busy} onClick={make} className={`${shown ? BOTON_SECUNDARIO : BOTON_PRIMARIO} px-3 py-1.5 text-base`}>
           {shown ? t("profesor.trabajo.rehacer") : t("profesor.trabajo.hacer")}
         </Boton>
