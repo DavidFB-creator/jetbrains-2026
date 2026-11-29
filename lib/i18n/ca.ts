@@ -104,6 +104,7 @@ export const ca = {
 
   // ── alumno (#272, Jan) ───────────────────────────────────────────────────────────────────────
   alumno: {
+    salir: "Surt",
     meta: {
       titulo: `Els teus exercicis - ${NOMBRE_APP}`,
     },
