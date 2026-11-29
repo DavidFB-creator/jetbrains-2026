@@ -1,3 +1,4 @@
+import { BarraFija } from "@/components/ui/barra-fija";
 import type { Metadata } from "next";
 import { HerramientasDocente } from "@/components/profesor/BarraHerramientas";
 import { Suspense } from "react";
@@ -13,7 +14,7 @@ import { MapaClase } from "@/components/profesor/MapaClase";
 import { ParaMananaServidor } from "@/components/profesor/ParaMananaServidor";
 import { PestanasClase } from "@/components/profesor/PestanasClase";
 import { SesionCaducada } from "@/components/profesor/SesionCaducada";
-import { BARRA, BOTON_SECUNDARIO, FONDO } from "@/components/ui/estilos";
+import { BARRA, FONDO } from "@/components/ui/estilos";
 import { SelectorIdioma } from "@/components/ui/selector-idioma";
 import { fuenteCodigo, fuenteTexto } from "@/components/ui/fuentes";
 import { getT } from "@/lib/i18n/servidor";
@@ -61,20 +62,24 @@ export default async function ProfesorPage() {
         ))}
       </nav>
 
-      <header className={BARRA}>
-        <div className="mx-auto flex w-full max-w-[100rem] items-center gap-3 px-6 py-2.5 sm:px-10 md:py-3">
-          <p className="text-sm font-semibold whitespace-nowrap text-zinc-700">{t("comun.app")}</p>
-          <span aria-hidden className="h-4 w-px bg-zinc-300" />
-          <p className="flex-1 truncate text-sm font-semibold">{t("profesor.comun.profesor")}</p>
-          {/* In the title bar, so the row of actions under the title keeps its layout at 1024 px (#172). */}
-          {/* Timer, whiteboard and full screen: the same in every teacher page. */}
-          <HerramientasDocente />
-          <EnlaceTutorias />
-          <SelectorIdioma />
-          <BotonSalir />
-        </div>
-        <div aria-hidden className="h-0.5 bg-linear-to-r from-sky-700 via-sky-400 to-cyan-300" />
-      </header>
+      <BarraFija>
+
+        <header className={BARRA}>
+          <div className="mx-auto flex w-full max-w-[100rem] items-center gap-3 px-6 py-2.5 sm:px-10 md:py-3">
+            <p className="text-sm font-semibold whitespace-nowrap text-zinc-700">{t("comun.app")}</p>
+            <span aria-hidden className="h-4 w-px bg-zinc-300" />
+            <p className="flex-1 truncate text-sm font-semibold">{t("profesor.comun.profesor")}</p>
+            {/* In the title bar, so the row of actions under the title keeps its layout at 1024 px (#172). */}
+            {/* Timer, whiteboard and full screen: the same in every teacher page. */}
+            <HerramientasDocente />
+            <EnlaceTutorias />
+            <SelectorIdioma />
+            <BotonSalir />
+          </div>
+          <div aria-hidden className="h-0.5 bg-linear-to-r from-sky-700 via-sky-400 to-cyan-300" />
+        </header>
+
+      </BarraFija>
 
       <div className="mx-auto flex w-full max-w-[100rem] flex-1 flex-col gap-6 px-6 py-8 sm:px-10">
         <SesionCaducada />

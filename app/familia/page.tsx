@@ -1,3 +1,4 @@
+import { BarraFija } from "@/components/ui/barra-fija";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
@@ -51,16 +52,18 @@ async function AreaFamilia() {
 
   return (
     <>
-      <header className={BARRA}>
-        <div className="mx-auto flex w-full max-w-3xl items-center gap-2 px-4 py-2.5 sm:gap-3 sm:px-6">
-          <p className="hidden text-sm font-semibold whitespace-nowrap text-zinc-700 sm:block">{t("comun.app")}</p>
-          <span aria-hidden className="hidden h-4 w-px bg-zinc-300 sm:block" />
-          <p className="min-w-0 flex-1 truncate text-sm font-semibold">{t("familia.barra", { nombre })}</p>
-          <SelectorIdioma />
-          <BotonSalirFamilia />
-        </div>
-        <div aria-hidden className="h-0.5 bg-linear-to-r from-sky-700 via-sky-400 to-cyan-300" />
-      </header>
+      <BarraFija>
+        <header className={BARRA}>
+          <div className="mx-auto flex w-full max-w-3xl items-center gap-2 px-4 py-2.5 sm:gap-3 sm:px-6">
+            <p className="hidden text-sm font-semibold whitespace-nowrap text-zinc-700 sm:block">{t("comun.app")}</p>
+            <span aria-hidden className="hidden h-4 w-px bg-zinc-300 sm:block" />
+            <p className="min-w-0 flex-1 truncate text-sm font-semibold">{t("familia.barra", { nombre })}</p>
+            <SelectorIdioma />
+            <BotonSalirFamilia />
+          </div>
+          <div aria-hidden className="h-0.5 bg-linear-to-r from-sky-700 via-sky-400 to-cyan-300" />
+        </header>
+      </BarraFija>
 
       <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8">
         <div>
