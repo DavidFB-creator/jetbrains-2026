@@ -2,7 +2,7 @@
 
 import { useT } from "@/lib/i18n/cliente";
 import { useEffect, useRef, useState } from "react";
-import { IconoCerrar, IconoPizarra } from "@/components/pizarra/iconos";
+import { IconoCerrar } from "@/components/pizarra/iconos";
 import { Lienzo } from "@/components/pizarra/lienzo";
 import { strokesSchema, type WhiteboardResponse } from "@/components/pizarra/trazos";
 import { APARECE, FOCO, ISLA } from "@/components/ui/estilos";
@@ -73,7 +73,6 @@ export function AvisoPizarra() {
             className={`border-b border-sky-200 bg-sky-50 text-sky-950 ${APARECE}`}
           >
             <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 sm:px-6">
-              <IconoPizarra className="size-5 shrink-0 text-sky-700" />
               <p className="flex-1 text-sm font-semibold">{t("alumno.pizarra.usando")}</p>
               <button
                 type="button"
@@ -95,7 +94,6 @@ export function AvisoPizarra() {
       >
         <div className="flex items-center justify-between gap-3 border-b border-zinc-200 px-4 py-2.5">
           <h2 id="pizarra-titulo" className="flex items-center gap-2 text-base font-semibold">
-            <IconoPizarra className="size-5 text-sky-700" />
             {t("alumno.pizarra.titulo")}
           </h2>
           <form method="dialog">
