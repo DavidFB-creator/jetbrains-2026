@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { HerramientasDocente } from "@/components/profesor/BarraHerramientas";
 import Link from "next/link";
 import { Suspense } from "react";
 import { BotonSalir } from "@/components/profesor/BotonSalir";
@@ -12,7 +13,7 @@ import { LineaClase } from "@/components/profesor/LineaClase";
 import { MapaClase } from "@/components/profesor/MapaClase";
 import { ParaMananaServidor } from "@/components/profesor/ParaMananaServidor";
 import { SesionCaducada } from "@/components/profesor/SesionCaducada";
-import { BARRA, BOTON_SECUNDARIO, FOCO, FONDO } from "@/components/ui/estilos";
+import { BARRA, BOTON_SECUNDARIO, FONDO } from "@/components/ui/estilos";
 import { SelectorIdioma } from "@/components/ui/selector-idioma";
 import { fuenteCodigo, fuenteTexto } from "@/components/ui/fuentes";
 import { getT } from "@/lib/i18n/servidor";
@@ -66,19 +67,8 @@ export default async function ProfesorPage() {
           <span aria-hidden className="h-4 w-px bg-zinc-300" />
           <p className="flex-1 truncate text-sm font-semibold">{t("profesor.comun.profesor")}</p>
           {/* In the title bar, so the row of actions under the title keeps its layout at 1024 px (#172). */}
-          {/* The timer and the whiteboard: two separate tools, each with its own page. */}
-          <Link
-            href="/profesor/temporizador"
-            className={`inline-flex items-center rounded-md px-2 py-1 text-sm font-semibold text-zinc-800 hover:bg-zinc-100 hover:text-zinc-950 ${FOCO}`}
-          >
-            {t("profesor.secciones.temporizador")}
-          </Link>
-          <Link
-            href="/profesor/pizarra"
-            className={`inline-flex items-center rounded-md px-2 py-1 text-sm font-semibold text-zinc-800 hover:bg-zinc-100 hover:text-zinc-950 ${FOCO}`}
-          >
-            {t("profesor.comun.pizarra")}
-          </Link>
+          {/* Timer, whiteboard and full screen: the same in every teacher page. */}
+          <HerramientasDocente />
           <EnlaceTutorias />
           <SelectorIdioma />
           <BotonSalir />

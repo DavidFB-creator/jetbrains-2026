@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { HerramientasDocente } from "@/components/profesor/BarraHerramientas";
 import Link from "next/link";
 import { BotonSalir } from "@/components/profesor/BotonSalir";
 import { SesionCaducada } from "@/components/profesor/SesionCaducada";
@@ -42,6 +43,7 @@ export default async function TemporizadorPage() {
               </li>
             </ol>
           </nav>
+          <HerramientasDocente />
           <SelectorIdioma className="ml-auto" />
           <BotonSalir />
         </div>

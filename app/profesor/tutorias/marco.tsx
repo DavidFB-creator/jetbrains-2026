@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HerramientasDocente } from "@/components/profesor/BarraHerramientas";
 import type { ReactNode } from "react";
 import { BotonSalir } from "@/components/profesor/BotonSalir";
 import { SesionCaducada } from "@/components/profesor/SesionCaducada";
@@ -64,6 +65,7 @@ export async function MarcoTutorias({
               ))}
             </ol>
           </nav>
+          <HerramientasDocente />
           <SelectorIdioma className="ml-auto" />
           <BotonSalir />
         </div>

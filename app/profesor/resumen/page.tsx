@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { HerramientasDocente } from "@/components/profesor/BarraHerramientas";
 import Link from "next/link";
 import { BotonSalir } from "@/components/profesor/BotonSalir";
 import { InterruptorProyector } from "@/components/profesor/InterruptorProyector";
@@ -46,6 +47,7 @@ export default async function ResumenPage() {
               </li>
             </ol>
           </nav>
+          <HerramientasDocente />
           <SelectorIdioma className="ml-auto" />
           <BotonSalir />
         </div>
