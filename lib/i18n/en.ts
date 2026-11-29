@@ -201,6 +201,8 @@ export const en: Diccionario = {
       ayuda: "Move with ↑ ↓ and open with Enter. You can also search with",
     },
     ejercicio: {
+      docs: "Official Python docs:",
+      docsNueva: "opens in a new tab",
       yaResuelto: "You've already solved it",
       retoExtra: "Extra challenge",
       posicion: "Exercise {n} of {total}",

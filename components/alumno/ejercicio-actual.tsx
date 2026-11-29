@@ -1,4 +1,5 @@
 import { TextoConCodigo } from "@/components/ui/texto-con-codigo";
+import { DocsPython } from "./docs-python";
 import type { T } from "@/lib/i18n/tipos";
 import type { PublicExercise } from "@/lib/types";
 import { EjercicioFix } from "./ejercicio-fix";
@@ -83,6 +84,7 @@ export function EjercicioActual({
             <p className="text-zinc-700">
               <TextoConCodigo>{exercise.statement}</TextoConCodigo>
             </p>
+            <DocsPython codigo={exercise.type === "parsons" ? exercise.lines.join("\n") : exercise.code} />
           </div>
         </header>
         {/* `key` resets the exercise state when the student moves to another one. */}
