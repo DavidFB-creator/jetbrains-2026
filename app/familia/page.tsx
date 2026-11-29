@@ -62,7 +62,7 @@ async function AreaFamilia() {
         <div aria-hidden className="h-0.5 bg-linear-to-r from-sky-700 via-sky-400 to-cyan-300" />
       </header>
 
-      <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-5 px-4 py-6 sm:px-6 sm:py-8">
+      <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8">
         <div>
           <h1 className="text-3xl font-bold tracking-tight text-balance">{t("familia.hola", { nombre })}</h1>
           <p className="mt-2 text-zinc-700">

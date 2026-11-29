@@ -1,10 +1,11 @@
 "use client";
 
+import { BotonCerrar } from "@/components/ui/boton-cerrar";
 import { useT } from "@/lib/i18n/cliente";
 import { useRef } from "react";
 import { PanelEscribir, useTutorias } from "@/components/familia/escribir-al-profe";
-import { IconoCerrar, IconoSobre } from "@/components/ui/iconos";
-import { BOTON_SECUNDARIO, FOCO } from "@/components/ui/estilos";
+import { IconoSobre } from "@/components/ui/iconos";
+import { FOCO } from "@/components/ui/estilos";
 
 /**
  * «Escribe al profe» (#200): a discreet link in the student's title bar that opens a panel of
@@ -50,14 +51,10 @@ export function EscribeAlProfe({ quien, aviso }: { quien: string; aviso?: string
         <div className="flex h-full flex-col">
           <div className="flex items-center justify-between gap-3 border-b border-zinc-300/70 bg-white px-4 py-3">
             <h2 id="escribe-titulo" className="flex items-center gap-2 text-lg font-bold">
-              <IconoSobre className="size-5 text-violet-700" />
               {t("alumno.escribe.titulo")}
             </h2>
             <form method="dialog">
-              <button className={`${BOTON_SECUNDARIO} px-3 py-1.5 text-sm`}>
-                <IconoCerrar className="size-4" />
-                {t("alumno.cerrar")}
-              </button>
+              <BotonCerrar etiqueta={t("alumno.cerrar")} />
             </form>
           </div>
           {/* A chat (#238): the conversation scrolls, and the box stays at the bottom. On a short

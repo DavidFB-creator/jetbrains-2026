@@ -1,8 +1,8 @@
 "use client";
 
+import { BotonCerrar } from "@/components/ui/boton-cerrar";
 import { useEffect, useRef, useState } from "react";
-import { BOTON_SECUNDARIO, FOCO } from "@/components/ui/estilos";
-import { IconoCerrar } from "@/components/ui/iconos";
+import { BOTON_SECUNDARIO } from "@/components/ui/estilos";
 import { Kodee } from "@/components/ui/kodee";
 import { Qr } from "./Qr";
 import { useT } from "@/lib/i18n/cliente";
@@ -65,15 +65,7 @@ function AccessDialog({ onClose }: { onClose: () => void }) {
               {t("profesor.acceso.red")}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => dialogRef.current?.close()}
-            aria-label={t("profesor.comun.cerrar")}
-            title={t("profesor.comun.cerrar")}
-            className={`-mt-1 -mr-1 shrink-0 rounded-md p-2 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 ${FOCO}`}
-          >
-            <IconoCerrar className="size-6" />
-          </button>
+          <BotonCerrar etiqueta={t("profesor.comun.cerrar")} onClick={() => dialogRef.current?.close()} className="-mt-1" />
         </header>
 
         <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-center">

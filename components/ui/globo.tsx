@@ -1,5 +1,6 @@
 "use client";
 
+import { BotonCerrar } from "./boton-cerrar";
 import { useSyncExternalStore, type ReactNode } from "react";
 
 // A speech bubble (#290): a short hint that points at something on screen, with a button to close
@@ -78,14 +79,7 @@ export function Globo({
           className={`absolute ${lado === "derecha" ? "right-4" : "left-4"} size-3 rotate-45 bg-sky-700 ${flecha === "arriba" ? "-top-1.5" : "-bottom-1.5"}`}
         />
         <p className="relative py-0.5">{children}</p>
-        <button
-          type="button"
-          onClick={onCerrar}
-          aria-label={etiquetaCerrar}
-          className="relative grid size-6 shrink-0 place-items-center rounded-md text-base leading-none hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-white"
-        >
-          <span aria-hidden>×</span>
-        </button>
+        <BotonCerrar etiqueta={etiquetaCerrar} onClick={onCerrar} pequeno sobreAcento className="relative" />
       </div>
     </div>
   );

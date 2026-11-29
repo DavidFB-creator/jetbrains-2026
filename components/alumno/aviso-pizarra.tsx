@@ -1,8 +1,8 @@
 "use client";
 
+import { BotonCerrar } from "@/components/ui/boton-cerrar";
 import { useT } from "@/lib/i18n/cliente";
 import { useEffect, useRef, useState } from "react";
-import { IconoCerrar } from "@/components/pizarra/iconos";
 import { Lienzo } from "@/components/pizarra/lienzo";
 import { strokesSchema, type WhiteboardResponse } from "@/components/pizarra/trazos";
 import { APARECE, FOCO, ISLA } from "@/components/ui/estilos";
@@ -97,13 +97,7 @@ export function AvisoPizarra() {
             {t("alumno.pizarra.titulo")}
           </h2>
           <form method="dialog">
-            <button
-              aria-label={t("alumno.cerrar")}
-              title={t("alumno.cerrar")}
-              className={`-mr-1 shrink-0 rounded-md p-2 text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 ${FOCO}`}
-            >
-              <IconoCerrar className="size-6" />
-            </button>
+            <BotonCerrar etiqueta={t("alumno.cerrar")} />
           </form>
         </div>
         <div className="p-3 sm:p-4">

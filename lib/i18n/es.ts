@@ -370,7 +370,6 @@ export const es: Diccionario = {
     alumnito: {
       titulo: "Mi alumnito",
       boton: "Cambiar tu alumnito, que ahora es {descripcion}",
-      cerrarSinGuardar: "Cerrar sin guardar",
       secretoEncontrado: "¡Has encontrado un disfraz secreto!",
       color: "Color",
       colorDe: "Color {tono}",

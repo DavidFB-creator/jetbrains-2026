@@ -1,5 +1,6 @@
 "use client";
 
+import { BotonCerrar } from "@/components/ui/boton-cerrar";
 import { Globo, marcarVisto, useUnaVez } from "@/components/ui/globo";
 import { useT } from "@/lib/i18n/cliente";
 import type { Clave, T } from "@/lib/i18n/tipos";
@@ -168,9 +169,8 @@ export function MiAlumnito({ inicial, elegido: elegidoAlEntrar, secreto = false,
               {t("alumno.alumnito.titulo")}
             </h2>
             <form method="dialog">
-              <button className={`${BOTON_SECUNDARIO} px-3 py-1.5 text-sm`} aria-label={t("alumno.alumnito.cerrarSinGuardar")}>
-                {t("alumno.cerrar")}
-              </button>
+              {/* Closing without saving: nothing is kept (see alCerrar). */}
+              <BotonCerrar etiqueta={t("alumno.cerrar")} />
             </form>
           </div>
 

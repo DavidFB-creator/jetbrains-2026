@@ -1,7 +1,8 @@
 "use client";
 
+import { BotonCerrar } from "@/components/ui/boton-cerrar";
 import { TextoConCodigo } from "@/components/ui/texto-con-codigo";
-import { BOTON_SECUNDARIO, ETIQUETA, ISLA, TONO } from "@/components/ui/estilos";
+import { ETIQUETA, ISLA, TONO } from "@/components/ui/estilos";
 import { useEffect, useRef } from "react";
 import { Kodee } from "@/components/ui/kodee";
 import { MOODS } from "@/lib/clase/animo";
@@ -64,13 +65,7 @@ export function FichaAlumno({ student, onClose }: { student: { id: string; name:
               {shown}
             </h2>
           </div>
-          <button
-            type="button"
-            onClick={() => dialogRef.current?.close()}
-            className={`${BOTON_SECUNDARIO} px-3 py-1.5 text-base`}
-          >
-            {t("profesor.comun.cerrar")} <span className="text-zinc-500">(Esc)</span>
-          </button>
+          <BotonCerrar etiqueta={t("profesor.comun.cerrar")} onClick={() => dialogRef.current?.close()} />
         </header>
 
         <div className="flex flex-1 flex-col gap-5 overflow-y-auto px-6 py-5">
