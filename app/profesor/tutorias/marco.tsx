@@ -65,6 +65,7 @@ export async function MarcoTutorias({
             </ol>
           </nav>
           <SelectorIdioma className="ml-auto" />
+          <BotonSalir />
         </div>
         <div aria-hidden className="h-0.5 bg-linear-to-r from-sky-700 via-sky-400 to-cyan-300" />
       </header>
@@ -80,7 +81,6 @@ export async function MarcoTutorias({
             >
               {enlace.texto}
             </Link>
-            <BotonSalir />
           </div>
         </div>
         {children}

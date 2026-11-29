@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BotonSalir } from "@/components/profesor/BotonSalir";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { loadWhiteboard } from "@/app/api/pizarra/datos";
@@ -47,6 +48,7 @@ export default async function PizarraPage() {
             </ol>
           </nav>
           <SelectorIdioma className="ml-auto" />
+          <BotonSalir />
         </div>
         <div aria-hidden className="h-0.5 bg-linear-to-r from-sky-700 via-sky-400 to-cyan-300" />
       </header>

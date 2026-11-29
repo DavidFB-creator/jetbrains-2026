@@ -47,6 +47,7 @@ export default async function ResumenPage() {
             </ol>
           </nav>
           <SelectorIdioma className="ml-auto" />
+          <BotonSalir />
         </div>
         <div aria-hidden className="h-0.5 bg-linear-to-r from-sky-700 via-sky-400 to-cyan-300" />
       </header>
@@ -58,7 +59,6 @@ export default async function ResumenPage() {
           <h1 className="text-4xl font-bold tracking-tight">{t("profesor.paginas.resumen")}</h1>
           <div className="flex flex-wrap items-center gap-3 print:hidden">
             <InterruptorProyector />
-            <BotonSalir />
           </div>
         </div>
         <ResumenClase />
