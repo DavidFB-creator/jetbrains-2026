@@ -71,12 +71,13 @@ export function AtascadosSinAyuda({
                 {nameOf(student)}
               </button>
               </ConAlumnito>
-              {/* #287: one readable sentence per exercise, not data joined with «·»:
-                  «L'escala de blocs: 3r intent fallit fa 14 min. Darrer diagnòstic: Creu que range(n) inclou n.» */}
-              <ul className="flex flex-col gap-1 px-2 text-base text-zinc-800">
+              {/* #287: readable sentences, not data joined with «·». #302: the exercise in bold on its own
+                  line, and the explanation under it: «L'escala de blocs:» / «3r intent fallit fa 14 min. …» */}
+              <ul className="flex flex-col gap-2 px-2 text-base text-zinc-800">
                 {exercises.map((e) => (
                   <li key={e.exerciseId}>
-                    <span className="font-semibold text-zinc-950">{e.title}:</span> {since(e.stuckSince, now, t)}
+                    <span className="block font-semibold text-zinc-950">{e.title}:</span>
+                    {since(e.stuckSince, now, t)}
                     {e.diagnosis && (
                       <>
                         {" "}
