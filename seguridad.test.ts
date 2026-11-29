@@ -60,6 +60,9 @@ const OPEN = new Set([
   // «¿Cómo os ha ido?» (#218): the route itself asks for the studentId cookie and gives each
   // student only their own answer. The class mood is GET /api/clase/animo, the teacher's.
   "/api/animo",
+  // «Levantar la mano» (#219): the route itself asks for the studentId cookie and only touches
+  // the student's own hand. The list and lowering them are /api/clase/manos/**, the teacher's.
+  "/api/mano",
 ]);
 /** The teacher's: the panel and its API. */
 const isTeacher = (route: string) => route === "/profesor" || route.startsWith("/profesor/") || route.startsWith("/api/clase/");

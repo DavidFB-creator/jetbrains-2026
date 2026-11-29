@@ -1,0 +1,183 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { BOTON_PRIMARIO, BOTON_SECUNDARIO, FOCO, ISLA } from "@/components/ui/estilos";
+import { Kodee } from "@/components/ui/kodee";
+import { Boton } from "./Boton";
+import { useProjectorMode } from "./modo-proyector";
+
+export const TIMER_HEADING_ID = "temporizador-titulo";
+const PRESETS = [1, 3, 5, 10] as const;
+const CUSTOM_MAX = 60;
+
+/** 75 s → «01:15». Always MM:SS. */
+export function formatTimer(ms: number): string {
+  const total = Math.max(0, Math.ceil(ms / 1000));
+  return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+}
+
+type Timer =
+  | { kind: "ready"; durationMs: number }
+  | { kind: "running"; durationMs: number; endsAt: number }
+  | { kind: "paused"; durationMs: number; leftMs: number }
+  | { kind: "done"; durationMs: number };
+
+/** A short, soft beep (Web Audio), only if the teacher turned the sound on. */
+function beep() {
+  try {
+    const audio = new AudioContext();
+    const tone = audio.createOscillator();
+    const gain = audio.createGain();
+    tone.frequency.value = 880;
+    gain.gain.setValueAtTime(0.15, audio.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + 0.6);
+    tone.connect(gain).connect(audio.destination);
+    tone.start();
+    tone.stop(audio.currentTime + 0.6);
+    tone.onended = () => void audio.close();
+  } catch {
+    // No sound available: the visual notice is enough.
+  }
+}
+
+/**
+ * «Temporizador» (#219): only in the teacher's browser, no API. 1, 3, 5 or 10 minutes or a custom
+ * time; start, pause, reset. Big MM:SS with projector mode on. Kodee runs while it runs and jumps
+ * when it ends, with a visual notice; sound only if turned on. With «reduce motion», the countdown
+ * goes on, Kodee stays still (<Kodee> uses its still image) and nothing blinks.
+ */
+export function Temporizador() {
+  const projector = useProjectorMode();
+  const [timer, setTimer] = useState<Timer>({ kind: "ready", durationMs: 5 * 60_000 });
+  const [now, setNow] = useState(0); // only read while running: start() sets it (no Date.now() while prerendering)
+  const [custom, setCustom] = useState("");
+  const [sound, setSound] = useState(false);
+  const soundRef = useRef(sound);
+  useEffect(() => {
+    soundRef.current = sound;
+  }, [sound]);
+
+  useEffect(() => {
+    if (timer.kind !== "running") return;
+    const id = setInterval(() => {
+      const t = Date.now();
+      setNow(t);
+      if (t >= timer.endsAt) {
+        clearInterval(id);
+        setTimer({ kind: "done", durationMs: timer.durationMs });
+        if (soundRef.current) beep();
+      }
+    }, 250);
+    return () => clearInterval(id);
+  }, [timer]);
+
+  const leftMs =
+    timer.kind === "running" ? timer.endsAt - now : timer.kind === "paused" ? timer.leftMs : timer.kind === "done" ? 0 : timer.durationMs;
+
+  const choose = (minutes: number) => setTimer({ kind: "ready", durationMs: minutes * 60_000 });
+  const start = () => {
+    const t = Date.now();
+    setNow(t);
+    setTimer((prev) => ({ kind: "running", durationMs: prev.durationMs, endsAt: t + (prev.kind === "paused" ? prev.leftMs : prev.durationMs) }));
+  };
+  const pause = () => setTimer((prev) => (prev.kind === "running" ? { kind: "paused", durationMs: prev.durationMs, leftMs: prev.endsAt - Date.now() } : prev));
+  const reset = () => setTimer((prev) => ({ kind: "ready", durationMs: prev.durationMs }));
+  const customMinutes = Number(custom);
+  const customOk = Number.isInteger(customMinutes) && customMinutes >= 1 && customMinutes <= CUSTOM_MAX;
+  const busy = timer.kind === "running" || timer.kind === "paused";
+
+  return (
+    <section
+      aria-labelledby={TIMER_HEADING_ID}
+      className={`${ISLA} flex flex-col gap-3 p-4 ${timer.kind === "done" ? "ring-4 ring-amber-400 dark:ring-amber-300" : ""}`}
+    >
+      <h2 id={TIMER_HEADING_ID} className="text-2xl font-bold text-zinc-950 dark:text-zinc-50">
+        Temporizador
+      </h2>
+
+      {/* flex-wrap: with the big projector digits, Kodee goes on its own line instead of spilling out. */}
+      <div className="flex flex-wrap items-center justify-center gap-x-4">
+        {timer.kind === "running" && <Kodee pose="corriendo-2" size="sm" />}
+        {timer.kind === "done" && <Kodee pose="saltando-1" size="sm" />}
+        {/* Not live: reading every second aloud would drown everything else. The end is announced below. */}
+        <p
+          className={`font-(family-name:--font-codigo) font-bold tabular-nums tracking-tight text-zinc-950 dark:text-zinc-50 ${projector ? "text-9xl" : "text-6xl"}`}
+        >
+          {formatTimer(leftMs)}
+        </p>
+      </div>
+
+      <p role="alert" className="min-h-0 text-center">
+        {timer.kind === "done" && (
+          <span className={`inline-block rounded-lg bg-amber-100 px-4 py-1 font-bold text-amber-950 dark:bg-amber-300/20 dark:text-amber-100 ${projector ? "text-4xl" : "text-2xl"}`}>
+            ¡Tiempo!
+          </span>
+        )}
+      </p>
+
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        {timer.kind === "running" ? (
+          <Boton type="button" onClick={pause} className={`${BOTON_PRIMARIO} px-5 py-2 text-lg`}>
+            Pausar
+          </Boton>
+        ) : (
+          timer.kind !== "done" && (
+            <Boton type="button" onClick={start} className={`${BOTON_PRIMARIO} px-5 py-2 text-lg`}>
+              {timer.kind === "paused" ? "Seguir" : "Iniciar"}
+            </Boton>
+          )
+        )}
+        <Boton type="button" onClick={reset} inactive={timer.kind === "ready"} className={`${BOTON_SECUNDARIO} px-5 py-2 text-lg`}>
+          Reiniciar
+        </Boton>
+      </div>
+
+      {/* Choosing a time: hidden while it counts, so a click never changes it by mistake. */}
+      {!busy && (
+        <div className="flex flex-wrap items-center justify-center gap-2" role="group" aria-label="Duración">
+          {PRESETS.map((m) => (
+            <button
+              key={m}
+              type="button"
+              aria-pressed={timer.durationMs === m * 60_000}
+              onClick={() => choose(m)}
+              className={`rounded-full px-3 py-1 text-base font-semibold ring-1 ring-zinc-300 aria-pressed:bg-sky-700 aria-pressed:text-white aria-pressed:ring-sky-700 dark:ring-white/20 ${FOCO}`}
+            >
+              {m} min
+            </button>
+          ))}
+          <form
+            className="flex items-center gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (customOk) choose(customMinutes);
+            }}
+          >
+            <label htmlFor="temporizador-minutos" className="text-base">
+              Otro:
+            </label>
+            <input
+              id="temporizador-minutos"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={CUSTOM_MAX}
+              value={custom}
+              onChange={(e) => setCustom(e.target.value)}
+              className={`w-16 rounded-md bg-white px-2 py-1 text-base ring-1 ring-zinc-400 dark:bg-[#131417] dark:ring-white/20 ${FOCO}`}
+            />
+            <span className="text-base">min</span>
+            <Boton type="submit" inactive={!customOk} className={`${BOTON_SECUNDARIO} px-3 py-1 text-base`}>
+              Poner
+            </Boton>
+          </form>
+        </div>
+      )}
+
+      <label className="flex items-center justify-center gap-2 text-base text-zinc-700 dark:text-zinc-300">
+        <input type="checkbox" checked={sound} onChange={(e) => setSound(e.target.checked)} className="size-4" />
+        Sonido corto al acabar
+      </label>
+    </section>
+  );
+}

@@ -187,3 +187,21 @@ export const moodCheckins = sqliteTable(
   },
   (t) => [index("mood_checkins_student_idx").on(t.studentId, t.createdAt)],
 );
+
+/**
+ * «Levantar la mano» (#219): one row each time a student raises their hand. `loweredAt` is set
+ * when they lower it or the teacher does; a hand also goes down by itself after 30 minutes
+ * (lib/clase/manos.ts). At most one raised hand per student at a time.
+ */
+export const raisedHands = sqliteTable(
+  "raised_hands",
+  {
+    id: id(),
+    studentId: text("student_id")
+      .notNull()
+      .references(() => students.id),
+    createdAt: createdAt(),
+    loweredAt: integer("lowered_at", { mode: "timestamp_ms" }),
+  },
+  (t) => [index("raised_hands_student_idx").on(t.studentId, t.loweredAt)],
+);

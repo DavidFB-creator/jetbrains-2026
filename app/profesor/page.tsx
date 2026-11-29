@@ -8,9 +8,11 @@ import { GruposClase } from "@/components/profesor/GruposClase";
 import { GruposServidor } from "@/components/profesor/GruposServidor";
 import { GruposTrabajo } from "@/components/profesor/GruposTrabajo";
 import { InterruptorProyector } from "@/components/profesor/InterruptorProyector";
+import { ManosLevantadas } from "@/components/profesor/ManosLevantadas";
 import { MapaClase } from "@/components/profesor/MapaClase";
 import { ParaMananaServidor } from "@/components/profesor/ParaMananaServidor";
 import { SesionCaducada } from "@/components/profesor/SesionCaducada";
+import { Temporizador } from "@/components/profesor/Temporizador";
 import { IconoPizarra } from "@/components/pizarra/iconos";
 import { BARRA, FOCO, FOCO_SOBRE_BARRA, FONDO } from "@/components/ui/estilos";
 import { fuenteCodigo, fuenteTexto } from "@/components/ui/fuentes";
@@ -43,6 +45,8 @@ export default function ProfesorPage() {
         {[
           ["#atascados-titulo", "Atascados sin pedir ayuda"],
           ["#animo-titulo", "¿Cómo os ha ido?"],
+          ["#temporizador-titulo", "Temporizador"],
+          ["#manos-titulo", "Manos levantadas"],
           ["#grupos-titulo", "Errores repetidos"],
           ["#grupos-trabajo-titulo", "Grupos de trabajo"],
           ["#manana-titulo", "Para mañana"],
@@ -112,6 +116,11 @@ export default function ProfesorPage() {
           </div>
         </div>
         <MapaClase />
+        {/* Teacher's tools (#219): the timer (only this browser) and the raised hands. */}
+        <div className="grid items-start gap-6 lg:grid-cols-2">
+          <Temporizador />
+          <ManosLevantadas />
+        </div>
         {/* While the saved explanations load, the groups already show (without them). */}
         <Suspense fallback={<GruposClase />}>
           <GruposServidor />
