@@ -1,5 +1,4 @@
 import { BARRA, CABECERA_ISLA, ISLA } from "@/components/ui/estilos";
-import { LogoRadar } from "@/components/ui/iconos";
 
 /** A grey block that stands for content still loading. It pulses softly (not with reduced motion). */
 function Bloque({ className }: { className: string }) {
@@ -19,7 +18,8 @@ export function EsqueletoAlumno() {
       <div aria-hidden className="flex flex-1 flex-col">
         <div className={BARRA}>
           <div className="mx-auto flex w-full max-w-7xl items-center gap-3 px-4 py-2.5 sm:px-6 md:py-3">
-            <LogoRadar className="size-7" />
+            {/* Where the alumnito goes (#236: no logo in the bar). */}
+            <span className="block size-8 rounded-full bg-white/15" />
             <span className="block h-3 w-32 rounded bg-white/15" />
           </div>
           <div className="h-0.5 bg-linear-to-r from-sky-700 via-sky-400 to-cyan-300" />
