@@ -11,6 +11,7 @@ const mensaje = (id: number, reply: string | null): OwnMessage => ({
   readAt: null,
   reply,
   repliedAt: reply ? "2026-11-28T16:00:00.000Z" : null,
+  replyReadAt: null,
 });
 
 describe("horario de tutorías en palabras (#200)", () => {

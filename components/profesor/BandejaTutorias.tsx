@@ -281,8 +281,11 @@ function Conversacion({
             quien: t("profesor.tutorias.bandeja.tu"),
             text: m.reply,
             pie: m.repliedAt ? shortWhen(m.repliedAt, undefined, idioma, true) : undefined,
-            // Sent: whether they have read it is not saved, so one tick, never two.
-            estado: { leido: false, texto: t("profesor.tutorias.bandeja.enviado") },
+            // Sent (one grey tick) or seen by the student or the family (two blue ticks, #346).
+            estado:
+              m.replyReadAt !== null
+                ? { leido: true, texto: t("profesor.tutorias.bandeja.respuestaLeida") }
+                : { leido: false, texto: t("profesor.tutorias.bandeja.enviado") },
           },
         ]
       : []),

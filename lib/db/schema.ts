@@ -151,6 +151,8 @@ export const messages = sqliteTable(
     readAt: integer("read_at", { mode: "timestamp_ms" }),
     reply: text("reply"), // 1–1000 characters
     repliedAt: integer("replied_at", { mode: "timestamp_ms" }),
+    // When the student or the family saw the reply (#346): the teacher's double blue tick.
+    replyReadAt: integer("reply_read_at", { mode: "timestamp_ms" }),
   },
   (t) => [index("messages_student_from_idx").on(t.studentId, t.from)],
 );

@@ -50,6 +50,22 @@ export function useTutorias(siempreVisible = false, trato: Trato = "alumno"): Tu
   const [destacadas, setDestacadas] = useState<ReadonlySet<number>>(new Set());
   const [ronda, setRonda] = useState(0);
   const mostrando = useRef(siempreVisible);
+  // Replies already reported as seen to the server (#346), so each one is sent once.
+  const avisadas = useRef(new Set<number>());
+
+  /** The replies on screen that the server doesn't have as seen yet: the teacher's double tick (#346). */
+  function avisarVistas(lista: readonly OwnMessage[] | null) {
+    const ids = (lista ?? []).filter((m) => m.reply !== null && m.replyReadAt === null && !avisadas.current.has(m.id)).map((m) => m.id);
+    if (ids.length === 0) return;
+    for (const id of ids) avisadas.current.add(id);
+    void fetch("/api/tutorias/mensajes", {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ vistos: ids }),
+    }).catch(() => {
+      for (const id of ids) avisadas.current.delete(id); // next time
+    });
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -74,6 +90,7 @@ export function useTutorias(siempreVisible = false, trato: Trato = "alumno"): Tu
             setHorario(nuevoHorario);
             setMensajes(messages);
             setFallo(null);
+            if (mostrando.current) avisarVistas(messages);
             const pendientes = respuestasSinVer(messages, leerVistas());
             if (mostrando.current && pendientes.length > 0) {
               guardarVistas([...leerVistas(), ...pendientes]);
@@ -104,6 +121,7 @@ export function useTutorias(siempreVisible = false, trato: Trato = "alumno"): Tu
 
   function mostrar(si: boolean) {
     mostrando.current = si;
+    if (si) avisarVistas(mensajes);
     if (si && sinVer.length > 0) {
       guardarVistas([...leerVistas(), ...sinVer]);
       setDestacadas((prev) => new Set([...prev, ...sinVer]));

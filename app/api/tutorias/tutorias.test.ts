@@ -10,7 +10,7 @@ import { pushTestSchema } from "@/lib/db/testing";
 import { familyLimiter } from "@/lib/familia/acceso";
 import { getStudentId } from "@/lib/session";
 import { GET as getHorario } from "./horario/route";
-import { GET as getMensajes, POST as postMensaje } from "./mensajes/route";
+import { GET as getMensajes, PATCH as patchMensajes, POST as postMensaje } from "./mensajes/route";
 
 vi.mock("next/server", async (importOriginal) => ({
   ...(await importOriginal<typeof import("next/server")>()),
@@ -180,5 +180,58 @@ describe("bandeja del profesor (#198)", () => {
     expect((await postRespuesta(json("http://localhost", "POST", { reply: "" }), idParams(1))).status).toBe(400);
     expect((await postRespuesta(json("http://localhost", "POST", { reply: "a".repeat(1001) }), idParams(1))).status).toBe(400);
     expect((await postLeido(new Request("http://localhost", { method: "POST" }), idParams(99999))).status).toBe(404);
+  });
+});
+
+describe("el «visto» de las respuestas del docente (#346)", () => {
+  // The next Monday: the earlier tests have used up this Monday's 5 messages an hour.
+  const nextMonday = (h: number, m = 0) => new Date(2026, 11, 7, h, m);
+  type Inbox = { messages: { id: number; body: string; reply: string | null; replyReadAt: string | null }[] };
+  const inbox = async () => (await (await getInbox()).json()) as Inbox;
+  const vistos = (ids: number[], cookie?: string) => patchMensajes(json("http://localhost/api/tutorias/mensajes", "PATCH", { vistos: ids }, cookie));
+
+  it("sin leer hasta que el alumno la ve; entonces el docente lo ve leído, y una respuesta nueva vuelve a estar sin leer", async () => {
+    at(nextMonday(16, 30));
+    as(ANA);
+    const sent = (await (await send("¿Cuándo es la excursión?")).json()) as { id: number };
+    at(nextMonday(19));
+    await postRespuesta(json("http://localhost", "POST", { reply: "El viernes." }), idParams(sent.id));
+    expect((await inbox()).messages.find((m) => m.id === sent.id)).toMatchObject({ reply: "El viernes.", replyReadAt: null });
+
+    as(ANA);
+    expect(await (await vistos([sent.id])).json()).toEqual({ marcados: 1 });
+    const read = (await inbox()).messages.find((m) => m.id === sent.id)!;
+    expect(read.replyReadAt).toEqual(expect.any(String));
+    expect((await mine()).messages.find((m) => m.id === sent.id)).toMatchObject({ replyReadAt: read.replyReadAt });
+
+    // Seen again: it keeps the first time.
+    at(nextMonday(19, 30));
+    await vistos([sent.id]);
+    expect((await inbox()).messages.find((m) => m.id === sent.id)!.replyReadAt).toBe(read.replyReadAt);
+
+    // A new reply is unseen again.
+    await postRespuesta(json("http://localhost", "POST", { reply: "El viernes a las 9." }), idParams(sent.id));
+    expect((await inbox()).messages.find((m) => m.id === sent.id)!.replyReadAt).toBeNull();
+  });
+
+  it("solo cuenta en sus propios mensajes con respuesta: ni los de otro alumno, ni los de su familia, ni los sin contestar", async () => {
+    at(nextMonday(17));
+    as(ANA);
+    const own = (await (await send("Sin contestar todavía")).json()) as { id: number };
+    as(BRUNO);
+    const bruno = (await (await send("Soy Bruno")).json()) as { id: number };
+    await postRespuesta(json("http://localhost", "POST", { reply: "Hola, Bruno." }), idParams(bruno.id));
+
+    as(ANA);
+    expect(await (await vistos([own.id, bruno.id])).json()).toEqual({ marcados: 0 });
+    expect(await (await vistos([bruno.id], anaFamily)).json()).toEqual({ marcados: 0 });
+    expect((await inbox()).messages.find((m) => m.id === bruno.id)!.replyReadAt).toBeNull();
+  });
+
+  it("401 sin alumno ni familia; 400 si no son ids", async () => {
+    as(null);
+    expect((await vistos([1])).status).toBe(401);
+    as(ANA);
+    expect((await patchMensajes(json("http://localhost/api/tutorias/mensajes", "PATCH", { vistos: ["x"] }))).status).toBe(400);
   });
 });

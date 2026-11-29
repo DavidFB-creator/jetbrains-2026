@@ -1001,6 +1001,7 @@ export const es: Diccionario = {
         tu: "Tú",
         enviado: "Enviado",
         respuestaPara: "Respuesta para {nombre}",
+        respuestaLeida: "Leído",
       },
       horario: {
         titulo: "Horario de tutorías",

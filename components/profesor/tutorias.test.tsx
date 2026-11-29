@@ -36,6 +36,7 @@ const message = (over: Partial<InboxMessage> = {}): InboxMessage => ({
   readAt: null,
   reply: null,
   repliedAt: null,
+  replyReadAt: null,
   ...over,
 });
 const lista = (messages: InboxMessage[] | null, loadFailed = false, abierta: string | null = null) =>
