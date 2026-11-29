@@ -112,4 +112,4 @@ Siempre el mismo término para lo mismo, en toda la app.
 | enllaç (de la família) | enlace (de la familia) | link |
 | àlies | alias | alias |
 | diari de les famílies | diario de las familias | families' diary |
-| Radar de clase | Radar de clase | Radar de clase (nombre propio: no se traduce) |
+| BrainStorm | BrainStorm | BrainStorm (nombre propio, en `lib/marca.ts`: no se traduce) |

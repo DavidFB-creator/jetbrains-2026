@@ -9,6 +9,7 @@ import { db, schema } from "@/lib/db";
 import { buscarEjercicio } from "@/lib/clase/retos-servidor";
 import { getMisconceptions } from "@/lib/exercises";
 import { MISCONCEPTION_IDS, type Diagnosis, type Exercise, type Misconception, type MisconceptionId } from "@/lib/types";
+import { NOMBRE_APP } from "@/lib/marca";
 
 const MAX_TEXT = 4_000; // per block sent to the model
 const MAX_MESSAGES = 20; // latest tutor messages of this exercise
@@ -72,7 +73,7 @@ const EVIDENCIA_GENERICA: Record<Idioma, string> = {
   en: "The student's answer fits this typical mistake.",
 };
 
-const instructions = (confidenceRule: string, idioma: Idioma = IDIOMA_POR_DEFECTO) => `Eres el Diagnosticador de Radar de clase, una herramienta para clases de programación en Python (bucles y range).
+const instructions = (confidenceRule: string, idioma: Idioma = IDIOMA_POR_DEFECTO) => `Eres el Diagnosticador de ${NOMBRE_APP}, una herramienta para clases de programación en Python (bucles y range).
 No hablas con el alumno: tu diagnóstico lo usan el sistema y el profesor.
 
 Tu tarea: identificar la idea equivocada de fondo que explica el error del alumno, no solo el síntoma. Usa el ejercicio, la respuesta del alumno, la salida de su código, su conversación con el Tutor y sus diagnósticos anteriores.

@@ -1,4 +1,4 @@
-// The radar: the app's signature. «Radar de clase» is what the teacher sees
+// The radar: the app's signature. It is what the teacher sees
 // of the class; here it shows up as drawings and as the Tutor's face.
 // Always decorative (aria-hidden): the text around them says what matters.
 import { useId } from "react";

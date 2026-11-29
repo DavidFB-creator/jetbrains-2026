@@ -1,4 +1,4 @@
-# Radar de clase
+# BrainStorm
 
 Una herramienta para una clase de programación (bucles y `range` en Python). **El alumno** arregla, predice u ordena código, nunca lo escribe desde cero, y un Tutor de IA le guía con preguntas y pistas **sin darle la solución**. **El profesor** ve los errores de toda la clase agrupados por su causa de fondo, recibe propuestas de la IA para explicarlos y **decide él**.
 
