@@ -1,13 +1,15 @@
 // Sort and filter the rows of the class map (#140): pure, no React.
 import type { ClassMap } from "@/lib/clase/mapa";
+import type { Clave } from "@/lib/i18n/tipos";
 
 export const MAP_SORTS = ["nombre", "atascados", "avance"] as const;
 export type MapSort = (typeof MAP_SORTS)[number];
 
-export const SORT_LABEL: Record<MapSort, string> = {
-  nombre: "Nombre",
-  atascados: "Más atascados primero",
-  avance: "Menos avance primero",
+/** The name of each order, in the chosen language (#273). */
+export const SORT_LABEL: Record<MapSort, Clave> = {
+  nombre: "profesor.orden.nombre",
+  atascados: "profesor.orden.atascados",
+  avance: "profesor.orden.avance",
 };
 
 export type RowStats = {

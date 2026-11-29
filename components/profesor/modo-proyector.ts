@@ -3,13 +3,12 @@
 // Projector mode (#79): browser part. The mode and the alias table live outside
 // React (localStorage + a tiny store) so every panel of /profesor shares them.
 import { useCallback, useEffect, useSyncExternalStore } from "react";
+import { useT } from "@/lib/i18n/cliente";
 import { aliasLabel, assignAliases, parseAliasTable, type AliasTable } from "./alias";
 
 const MODE_KEY = "radar:modo-proyector";
 const ALIAS_KEY = "radar:alias-alumnos";
 const URL_PARAM = "proyector";
-/** Shown for the instant before a new student gets their number. Never a real name. */
-const PENDING_ALIAS = "Alumno";
 const EMPTY: AliasTable = {};
 
 const listeners = new Set<() => void>();
@@ -88,6 +87,7 @@ function registerStudents(ids: readonly string[]) {
  * mode. Registers `ids` so each one gets an alias as soon as it appears.
  */
 export function useStudentName(ids: readonly string[]) {
+  const t = useT();
   const on = useProjectorMode();
   const table = useSyncExternalStore(subscribe, getAliases, () => EMPTY);
   const key = ids.join("\n");
@@ -100,8 +100,9 @@ export function useStudentName(ids: readonly string[]) {
     (student: { id: string; name: string }) => {
       if (!on) return student.name;
       const n = table[student.id];
-      return n ? aliasLabel(n) : PENDING_ALIAS;
+      // Before a new student gets their number: «Alumno», never a real name.
+      return n ? aliasLabel(n, t("profesor.comun.alias")) : t("profesor.mapa.alumno");
     },
-    [on, table],
+    [on, table, t],
   );
 }

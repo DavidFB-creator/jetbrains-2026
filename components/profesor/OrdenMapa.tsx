@@ -4,6 +4,7 @@ import { BOTON_SECUNDARIO, CAMPO } from "@/components/ui/estilos";
 import { useState } from "react";
 import type { ClassMap, MapStudent } from "@/lib/clase/mapa";
 import { Boton } from "./Boton";
+import { useT } from "@/lib/i18n/cliente";
 import {
   MAP_SORTS,
   parseMapView,
@@ -55,6 +56,7 @@ export type MapRows = {
  * row jump. The choice is remembered in this browser.
  */
 export function useMapRows(map: ClassMap | null, nameOf: (s: MapStudent) => string): MapRows {
+  const t = useT();
   // Read in the browser only: on the server (and while loading) the map is not drawn.
   const [view, setView] = useState<View>(readView);
   const [shown, setShown] = useState<string[] | null>(null);
@@ -89,7 +91,7 @@ export function useMapRows(map: ClassMap | null, nameOf: (s: MapStudent) => stri
     setView(next);
     setNews(sentence);
   };
-  const countText = (n: number) => `se muestran ${n} de ${students.length} alumnos`;
+  const countText = (n: number) => t("profesor.orden.cuenta", { n, total: students.length });
 
   return {
     rows,
@@ -99,30 +101,31 @@ export function useMapRows(map: ClassMap | null, nameOf: (s: MapStudent) => stri
     news,
     choose: (sort) => {
       const list = view.onlyStuck ? withStuck(sortStudents(students, stats, sort, nameOf), stats) : students;
-      update({ ...view, sort }, `Ordenado por «${SORT_LABEL[sort]}»: ${countText(list.length)}.`);
+      update({ ...view, sort }, t("profesor.orden.ordenado", { orden: t(SORT_LABEL[sort]), cuenta: countText(list.length) }));
     },
     setOnlyStuck: (on) => {
       const n = on ? withStuck(sorted, stats).length : students.length;
       update(
         { ...view, onlyStuck: on },
-        on ? `Solo con algún atascado: ${countText(n)}.` : `Todos los alumnos: ${countText(n)}.`,
+        on ? t("profesor.orden.soloAtascado", { cuenta: countText(n) }) : t("profesor.orden.todos", { cuenta: countText(n) }),
       );
     },
     reorder: () => {
       setShown(null);
-      setNews(`Reordenado por «${SORT_LABEL[view.sort]}»: ${countText(fresh.length)}.`);
+      setNews(t("profesor.orden.reordenado", { orden: t(SORT_LABEL[view.sort]), cuenta: countText(fresh.length) }));
     },
   };
 }
 
 /** «Ordenar por», «Solo con algún atascado» and «Reordenar», above the map. */
 export function ControlesMapa({ state }: { state: MapRows }) {
+  const t = useT();
   const { view, moved, rows, total } = state;
   return (
     // No card around it (#241): one row over the map.
     <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-base">
       <label className="flex items-center gap-2">
-        <span className="font-medium whitespace-nowrap text-zinc-800">Ordenar por</span>
+        <span className="font-medium whitespace-nowrap text-zinc-800">{t("profesor.orden.ordenarPor")}</span>
         <select
           value={view.sort}
           onChange={(e) => state.choose(e.target.value as MapSort)}
@@ -130,7 +133,7 @@ export function ControlesMapa({ state }: { state: MapRows }) {
         >
           {MAP_SORTS.map((sort) => (
             <option key={sort} value={sort}>
-              {SORT_LABEL[sort]}
+              {t(SORT_LABEL[sort])}
             </option>
           ))}
         </select>
@@ -142,7 +145,7 @@ export function ControlesMapa({ state }: { state: MapRows }) {
           onChange={(e) => state.setOnlyStuck(e.target.checked)}
           className="h-5 w-5 accent-sky-700"
         />
-        <span className="text-zinc-950">Solo con algún atascado</span>
+        <span className="text-zinc-950">{t("profesor.orden.soloCheck")}</span>
       </label>
       <div className="flex flex-wrap items-center gap-3">
         <Boton
@@ -152,17 +155,17 @@ export function ControlesMapa({ state }: { state: MapRows }) {
           aria-describedby="mapa-reordenar"
           className={`${BOTON_SECUNDARIO} px-3 py-1.5 text-base aria-disabled:cursor-not-allowed aria-disabled:opacity-55`}
         >
-          Reordenar
+          {t("profesor.orden.reordenar")}
         </Boton>
         <span id="mapa-reordenar" className="text-base text-zinc-700">
           {moved === 0
-            ? "El orden está al día"
-            : `${moved} ${moved === 1 ? "fila cambiaría" : "filas cambiarían"} de sitio`}
+            ? t("profesor.orden.alDia")
+            : t(moved === 1 ? "profesor.orden.filaUno" : "profesor.orden.filas", { n: moved })}
         </span>
       </div>
       {view.onlyStuck && (
         <p className="w-full text-base text-zinc-700">
-          Se muestran {rows.length} de {total} alumnos.
+          {t("profesor.orden.seMuestran", { n: rows.length, total })}
         </p>
       )}
     </div>
