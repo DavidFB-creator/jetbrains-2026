@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { db, schema } from "@/lib/db";
 import { getExercises, getMisconceptions } from "@/lib/exercises";
 import { buildStuckWithoutHelp, type StuckWithoutHelp } from "./atascados";
+import { soloDeClase } from "./parecido";
 
 /**
  * «Atascados sin pedir ayuda», read now from the database.
@@ -43,12 +44,14 @@ export async function getStuckWithoutHelp(): Promise<StuckWithoutHelp[]> {
       })
       .from(diagnoses),
   ]);
+  // Only the class's exercises: the bank's retos (#262) are extra practice, not class work.
+  const ids = new Set(exercises.map((exercise) => exercise.id));
   return buildStuckWithoutHelp({
     students: studentRows,
     exercises: exercises.map(({ id, title }) => ({ id, title })),
-    attempts: attemptRows,
-    messages: messageRows,
-    diagnoses: diagnosisRows,
+    attempts: soloDeClase(attemptRows, ids),
+    messages: soloDeClase(messageRows, ids),
+    diagnoses: soloDeClase(diagnosisRows, ids),
     misconceptions,
   });
 }

@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { diagnoseStudent } from "@/lib/ai/diagnosticador";
 import { db, schema } from "@/lib/db";
-import { getExercise } from "@/lib/exercises";
+import { buscarEjercicio } from "@/lib/clase/retos-servidor";
 import { outputsMatch } from "@/lib/exercises/compare";
 import { getStudentId } from "@/lib/session";
 
@@ -36,7 +36,8 @@ export async function POST(request: Request) {
   if (!parsed.success) return error("Faltan datos del intento o no son válidos.", 400);
   const body = parsed.data;
 
-  const exercise = await getExercise(body.exerciseId);
+  // A class exercise or a reto of the bank (#262): saved the same way, by its id.
+  const exercise = await buscarEjercicio(body.exerciseId);
   if (!exercise) return error("Ese ejercicio no existe.", 400);
 
   // fix and parsons: the client runs the code with Pyodide and sends `passed`.

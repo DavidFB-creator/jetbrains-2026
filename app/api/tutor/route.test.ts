@@ -1,5 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { pushTestSchema } from "@/lib/db/testing";
+import { getBanco } from "@/lib/exercises/banco";
 import { fixRaw, hints } from "@/lib/exercises/test-fixtures";
 import { getStudentId } from "@/lib/session";
 import { POST } from "./route";
@@ -57,6 +58,14 @@ describe("POST /api/tutor", () => {
     const unknown = await post({ exerciseId: "no-existe", message: "hola" });
     await expect(unknown.json()).resolves.toEqual({ error: "Ese ejercicio no existe." });
     expect((await post("no es json")).status).toBe(400);
+  });
+
+  it("a reto of the bank (#262) gets an answer too, with its own hints", async () => {
+    const [reto] = await getBanco();
+    const response = await post({ exerciseId: reto.id, message: "no lo entiendo" });
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual({ reply: reto.hints[0], hintLevel: 1 });
+    await db.delete(schema.tutorMessages);
   });
 
   it("answers with the reference hint when the AI is not configured, and saves the conversation", async () => {

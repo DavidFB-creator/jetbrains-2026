@@ -4,7 +4,8 @@ import { zodTextFormat } from "openai/helpers/zod";
 import { z } from "zod";
 import { aiErrorHint, AiUnavailableError, getAiClient, reasoningParams, type AiClient } from "@/lib/ai/client";
 import { db, schema } from "@/lib/db";
-import { getExercise, getMisconceptions } from "@/lib/exercises";
+import { buscarEjercicio } from "@/lib/clase/retos-servidor";
+import { getMisconceptions } from "@/lib/exercises";
 import { MISCONCEPTION_IDS, type Diagnosis, type Exercise, type Misconception, type MisconceptionId } from "@/lib/types";
 
 const MAX_TEXT = 4_000; // per block sent to the model
@@ -138,7 +139,7 @@ export async function diagnoseStudent(
 }
 
 async function loadInput(studentId: string, exerciseId: string, attemptId?: number): Promise<DiagnoseInput | null> {
-  const exercise = await getExercise(exerciseId);
+  const exercise = await buscarEjercicio(exerciseId); // also a reto of the bank (#262)
   if (!exercise) return null;
 
   const { attempts, tutorMessages, diagnoses } = schema;

@@ -4,7 +4,7 @@ import { CargandoEnlace } from "@/components/ui/cargando-enlace";
 import { APARECE, BOTON_PRIMARIO, CODIGO, FOCO, HUECO } from "@/components/ui/estilos";
 import { IconoAviso, IconoCheck, IconoError, IconoFlecha, IconoPlay, IconoReloj } from "@/components/ui/iconos";
 import { Kodee, type KodeePose } from "@/components/ui/kodee";
-import { AnimoEjercicio } from "./animo";
+import { AnimoSiEsDeClase, BotonOtroParecido } from "./otro-parecido";
 import { compararLineas, type Verdict } from "./resultado";
 
 type Props = {
@@ -136,6 +136,7 @@ function fraseAcierto(semilla: string): string {
 
 /**
  * Solved: the reward moment, a radar ping from the check, and the next exercise one click away.
+ * «Otro parecido» (#262) next to it: a reto of the bank with the same typical error.
  * Below, «¿Cómo te ha ido con este ejercicio?» (#237): only here, once it is solved.
  */
 export function Correcto({
@@ -154,17 +155,20 @@ export function Correcto({
   return (
     <Caja tone="green" title={fraseAcierto(semilla)} ping kodee={kodee}>
       <p className="mt-1 text-sm text-zinc-700">{children}</p>
-      {nextExerciseId && (
-        <Link
-          href={`/alumno?ejercicio=${encodeURIComponent(nextExerciseId)}`}
-          className={`mt-3 inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-3.5 py-2 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 ${FOCO}`}
-        >
-          Siguiente ejercicio
-          <IconoFlecha className="size-4" />
-          <CargandoEnlace />
-        </Link>
-      )}
-      <AnimoEjercicio exerciseId={semilla} />
+      <div className="flex flex-wrap gap-x-2">
+        {nextExerciseId && (
+          <Link
+            href={`/alumno?ejercicio=${encodeURIComponent(nextExerciseId)}`}
+            className={`mt-3 inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-3.5 py-2 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 ${FOCO}`}
+          >
+            Siguiente ejercicio
+            <IconoFlecha className="size-4" />
+            <CargandoEnlace />
+          </Link>
+        )}
+        <BotonOtroParecido />
+      </div>
+      <AnimoSiEsDeClase exerciseId={semilla} />
     </Caja>
   );
 }

@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AvisoPizarra } from "@/components/alumno/aviso-pizarra";
 import { EjercicioActual } from "@/components/alumno/ejercicio-actual";
+import { OtroParecidoProvider } from "@/components/alumno/otro-parecido";
 import { EscribeAlProfe } from "@/components/alumno/escribe-al-profe";
 import { AvisoMano, BotonMano } from "@/components/alumno/mano";
 import { BotonAlumnito, InvitacionAlumnito, MiAlumnito } from "@/components/alumno/mi-alumnito";
@@ -15,7 +16,9 @@ import { ListaEjercicios } from "@/components/alumno/lista-ejercicios";
 import { BuscarEjercicio } from "@/components/alumno/buscar";
 import { TutorChat } from "@/components/alumno/tutor-chat";
 import { getConversation } from "@/lib/ai/tutor-servicio";
+import { elegirParecido } from "@/lib/clase/parecido";
 import { getExercises, toPublic } from "@/lib/exercises";
+import { getBanco } from "@/lib/exercises/banco";
 import { getFamily } from "@/lib/familia/servidor";
 import { getStudentId } from "@/lib/session";
 import type { Exercise } from "@/lib/types";
@@ -43,15 +46,24 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
   const student = await findStudent(studentId);
   if (!student) redirect("/");
 
-  const [exercises, solvedIds, params, escribe, alumnito] = await Promise.all([
+  const [exercises, banco, solvedIds, params, escribe, alumnito] = await Promise.all([
     getExercises(),
+    getBanco(),
     getSolvedExerciseIds(studentId),
     searchParams,
     quienEscribe(student),
     miAlumnito(studentId),
   ]);
   const requestedId = typeof params.ejercicio === "string" ? params.ejercicio : undefined;
-  const current = pickCurrentExercise(exercises, solvedIds, requestedId);
+  // «Otro parecido» (#262): ?reto=<id> opens a reto of the bank. Also ?ejercicio=<id of a reto>:
+  // after a correct answer the page stays on the exercise with ?ejercicio (useAfterAttempt).
+  // An unknown id: the class as usual.
+  const retoId = typeof params.reto === "string" ? params.reto : requestedId;
+  const reto = banco.find((r) => r.id === retoId) ?? null;
+  const current = reto ?? pickCurrentExercise(exercises, solvedIds, requestedId);
+  // The class's progress (0/8, Kodee) never counts the bank's retos.
+  const solvedInClass = exercises.filter((exercise) => solvedIds.has(exercise.id)).length;
+  const parecido = current ? elegirParecido(banco, current, solvedIds) : null;
   const publicExercises = exercises.map(toPublic);
   const [conversation, hasFailed, pendingPrediction] = current
     ? await Promise.all([
@@ -121,15 +133,24 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
             <div className="flex min-w-0 flex-1 flex-col gap-3 sm:gap-4 xl:flex-row">
               <section className="min-w-0 flex-1">
                 {current ? (
-                  <EjercicioActual
-                    exercise={toPublic(current)}
-                    position={position}
-                    total={exercises.length}
-                    solved={solvedIds.has(current.id)}
-                    nextExerciseId={nextUnsolvedExercise(exercises, solvedIds, current.id)?.id ?? null}
-                    pendingPrediction={pendingPrediction}
-                    solvedCount={solvedIds.size}
-                  />
+                  <OtroParecidoProvider retoId={parecido?.id ?? null} esReto={reto !== null}>
+                    <EjercicioActual
+                      exercise={toPublic(current)}
+                      position={position}
+                      total={exercises.length}
+                      solved={solvedIds.has(current.id)}
+                      // From a reto, back to the class: its first exercise left to solve.
+                      nextExerciseId={
+                        (reto
+                          ? pickCurrentExercise(exercises, solvedIds)
+                          : nextUnsolvedExercise(exercises, solvedIds, current.id)
+                        )?.id ?? null
+                      }
+                      pendingPrediction={pendingPrediction}
+                      solvedCount={solvedInClass}
+                      extra={reto !== null}
+                    />
+                  </OtroParecidoProvider>
                 ) : (
                   <div className={`${ISLA} flex flex-col items-center gap-3 p-10 text-center`}>
                     {/* The whole class on the radar, all solved: one green blip per exercise. */}

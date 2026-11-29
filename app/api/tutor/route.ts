@@ -3,8 +3,8 @@ import { z } from "zod";
 import { diagnoseStudent } from "@/lib/ai/diagnosticador";
 import { openAiTutorModel } from "@/lib/ai/tutor-modelo";
 import { answerStudent } from "@/lib/ai/tutor-servicio";
+import { buscarEjercicio } from "@/lib/clase/retos-servidor";
 import { db, schema } from "@/lib/db";
-import { getExercise } from "@/lib/exercises";
 import { getStudentId } from "@/lib/session";
 import { MAX_MESSAGE_LENGTH } from "./limites";
 
@@ -38,7 +38,8 @@ export async function POST(request: Request) {
     );
   }
 
-  const exercise = await getExercise(parsed.data.exerciseId);
+  // Also a reto of the bank (#262): the Tutor helps with it like with any exercise.
+  const exercise = await buscarEjercicio(parsed.data.exerciseId);
   if (!exercise) return error("Ese ejercicio no existe.", 400);
 
   const { reply, hintLevel } = await answerStudent(
