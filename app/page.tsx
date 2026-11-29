@@ -14,9 +14,9 @@ import { getStudentId } from "@/lib/session";
 const QUE_HACES = ["fix", "predict", "parsons"] as const;
 
 /** The three choices, with «Seguir como …» for the sessions this browser already has. */
-async function EntradaConSesion() {
+async function EntradaConSesion({ otro }: { otro: Promise<boolean> }) {
   await connection();
-  return <ElegirEntrada sesiones={await sesiones()} />;
+  return <ElegirEntrada sesiones={await sesiones()} otroNombre={await otro} />;
 }
 
 /**
@@ -37,7 +37,9 @@ async function sesiones(): Promise<Sesiones> {
   };
 }
 
-export default async function Home() {
+export default async function Home({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  // «No soy …» comes with ?otro=1: the name form opens straight away, with «Better go on as …».
+  const otro = searchParams.then((params) => params.otro === "1");
   const t = await getT();
   return (
     <main
@@ -84,7 +86,7 @@ export default async function Home() {
           </h2>
           {/* The page stays static; who already has a session is read per visit (#220). */}
           <Suspense fallback={<ElegirEntrada sesiones={SIN_SESION} />}>
-            <EntradaConSesion />
+            <EntradaConSesion otro={otro} />
           </Suspense>
         </section>
       </div>
