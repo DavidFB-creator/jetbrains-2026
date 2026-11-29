@@ -81,7 +81,7 @@ Siempre el mismo término para lo mismo, en toda la app.
 | Català | Castellano | English |
 |---|---|---|
 | alumne, alumna | alumno, alumna | student |
-| docent | profe | teacher |
+| docent | docente | teacher |
 | família | familia | family |
 | exercici | ejercicio | exercise |
 | programa | programa | program |

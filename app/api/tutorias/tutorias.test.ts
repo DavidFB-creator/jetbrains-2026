@@ -96,7 +96,7 @@ describe("mensajes al profe (#198)", () => {
     const closed = await send("¿Mañana hay examen?");
     expect(closed.status).toBe(409);
     expect(await closed.json()).toEqual({
-      error: "El profe atiende mensajes en su horario: lunes de 09:00 a 13:00 y lunes de 16:00 a 20:00.",
+      error: "El docente atiende mensajes en su horario: lunes de 09:00 a 13:00 y lunes de 16:00 a 20:00.",
     });
 
     at(monday(12, 59));
