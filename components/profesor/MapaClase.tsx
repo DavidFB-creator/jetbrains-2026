@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
-import { IconoCheck } from "@/components/ui/iconos";
+import { useEffect, useState } from "react";
 import { Kodee, type KodeePose } from "@/components/ui/kodee";
 import { NEEDS_SUPPORT_MIN_STUCK, type ClassMap, type MapCell, type MapStudent } from "@/lib/clase/mapa";
 import type { Apariencia } from "@/lib/alumnitos/apariencia";
@@ -31,17 +30,19 @@ type OpenFile = (student: MapStudent) => void;
 /** Name or, in projector mode, stable alias. */
 type NameOf = (student: MapStudent) => string;
 
-// The same cells as the student's list of exercises (#258): its check icon, its greens and its
-// rounded squares; «Sin empezar» is an empty outlined square, like a pending exercise there.
-const STATE_STYLE: Record<CellState, { label: Clave; symbol: ReactNode; className: string }> = {
-  solved: {
-    label: "profesor.mapa.estado.solved",
-    symbol: <IconoCheck className="inline size-[0.9em] align-[-0.1em]" />,
-    className: "bg-emerald-600 text-white",
-  },
-  in_progress: { label: "profesor.mapa.estado.in_progress", symbol: "…", className: "bg-amber-300 text-zinc-950" },
-  stuck: { label: "profesor.mapa.estado.stuck", symbol: "!", className: "bg-red-700 text-white" },
-  not_started: { label: "profesor.mapa.estado.not_started", symbol: "", className: "border border-zinc-300" },
+// Colours only, no symbols, and readable with colour blindness (#310). The palette is Okabe-Ito's,
+// with very different lightnesses, and each state has a second cue that is not the hue, so the four
+// can be told apart in greyscale too:
+// - solved: filled blue (#0072B2), white number (5.19:1);
+// - working: very light orange with a thick dark orange border (#B36B00, 4.18:1 on the table);
+// - stuck: filled very dark vermilion (#8A2D00, white number 8.55:1) with a white frame inside;
+// - not started: empty, with a grey outline (#71717A, 4.83:1).
+// Each cell still says its state to screen readers.
+const STATE_STYLE: Record<CellState, { label: Clave; className: string }> = {
+  solved: { label: "profesor.mapa.estado.solved", className: "bg-[#0072B2] text-white" },
+  in_progress: { label: "profesor.mapa.estado.in_progress", className: "border-[3px] border-[#B36B00] bg-[#FFF1D6] text-zinc-950" },
+  stuck: { label: "profesor.mapa.estado.stuck", className: "bg-[#8A2D00] text-white ring-2 ring-white ring-inset" },
+  not_started: { label: "profesor.mapa.estado.not_started", className: "border border-[#71717A] bg-white" },
 };
 const LEGEND_ORDER: CellState[] = ["stuck", "in_progress", "solved", "not_started"];
 
@@ -189,10 +190,8 @@ function Legend() {
         <li key={state} className="flex items-center gap-1.5">
           <span
             aria-hidden
-            className={`inline-flex size-6 items-center justify-center rounded-md text-xs font-bold ${STATE_STYLE[state].className}`}
-          >
-            {STATE_STYLE[state].symbol}
-          </span>
+            className={`inline-block size-6 rounded-md ${STATE_STYLE[state].className}`}
+          />
           {t(STATE_STYLE[state].label)}
         </li>
       ))}
@@ -293,9 +292,9 @@ function Grid({
                   const attempts = cell?.attempts ?? 0;
                   const style = STATE_STYLE[state];
                   return (
-                    // The symbol is hidden from screen readers and its name is read instead
-                    // («Atascado, 3 intentos»). Student and exercise come from the row and
-                    // column headers, so they are not repeated in every cell (#134).
+                    // The colour is not read: the state's name is («Atascado, 3 intentos»).
+                    // Student and exercise come from the row and column headers, so they are
+                    // not repeated in every cell (#134).
                     <td
                       key={exercise.id}
                       className={`h-12 rounded-md text-center text-xl font-bold tabular-nums ${style.className}`}
@@ -304,9 +303,6 @@ function Grid({
                         <span className="sr-only">{t(style.label)}</span>
                       ) : (
                         <>
-                          <span aria-hidden className="mr-1">
-                            {style.symbol}
-                          </span>
                           <span className="sr-only">{t(style.label)}, </span>
                           {attempts}
                           <span className="sr-only"> {t(attempts === 1 ? "profesor.mapa.intentoUno" : "profesor.mapa.intentos")}</span>
