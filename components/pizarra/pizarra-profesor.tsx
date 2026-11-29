@@ -5,6 +5,7 @@ import { loginUrl } from "@/components/profesor/sesion";
 import { BOTON_PRIMARIO, BOTON_SECUNDARIO, FOCO, ISLA } from "@/components/ui/estilos";
 import { IconoArreglar, IconoDescargar } from "@/components/ui/iconos";
 import { Kodee } from "@/components/ui/kodee";
+import { TemporizadorCompacto } from "@/components/profesor/Temporizador";
 import { useT } from "@/lib/i18n/cliente";
 import { piezas } from "@/lib/i18n/piezas";
 import type { Clave } from "@/lib/i18n/tipos";
@@ -142,8 +143,9 @@ export function PizarraProfesor({ initial }: { initial: { strokes: Stroke[]; sha
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3 px-4 py-3 sm:px-6">
-      <div className={`${ISLA} flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2`}>
+    <div className="flex min-h-0 flex-1 flex-col">
+      {/* The tools don't float over the board (#313): a bar pinned under the top bar, full width. */}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-zinc-200 bg-white px-4 py-2 sm:px-6">
         <Grupo label={t("profesor.pizarra.herramienta")}>
           <button type="button" aria-pressed={tool === "pen"} onClick={() => setTool("pen")} className={HERRAMIENTA}>
             <IconoArreglar className="size-4" />
@@ -252,7 +254,11 @@ export function PizarraProfesor({ initial }: { initial: { strokes: Stroke[]; sha
           </span>
           {t("profesor.pizarra.compartir")}
         </button>
+        {/* The same timer as the panel's (#313), small: both tools in one place. */}
+        <TemporizadorCompacto />
       </div>
+
+      <div className="flex min-h-0 flex-1 flex-col gap-3 px-4 py-3 sm:px-6">
 
       {/* The board as big as it fits, always 16:9 (the students see the same shape). */}
       <div className="grid min-h-0 flex-1 place-items-center [container-type:size]">
@@ -278,7 +284,8 @@ export function PizarraProfesor({ initial }: { initial: { strokes: Stroke[]; sha
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 text-sm text-zinc-600">
-        <p className="max-sm:hidden">
+        {/* The shortcuts, only for screen readers (#313), like the editor's (#289). */}
+        <p className="sr-only">
           {piezas(t("profesor.pizarra.atajos"), { deshacer: <Tecla>Ctrl+Z</Tecla>, rehacer: <Tecla>Ctrl+Y</Tecla> })}
         </p>
         <p className={shared ? "font-semibold text-emerald-800" : ""}>
@@ -298,6 +305,7 @@ export function PizarraProfesor({ initial }: { initial: { strokes: Stroke[]; sha
         </p>
       </div>
 
+      </div>
       <dialog
         ref={confirmar}
         aria-labelledby="borrar-titulo"
