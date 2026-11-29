@@ -1,6 +1,6 @@
 # Chuleta de la demo · BrainStorm
 
-**Antes** (unos 15 min antes): `PROFESOR_CODIGO=<6 cifras>` en `.env.local` → `npm run demo:preparar` → todo ✅, «Pyodide en local», «IA … responde», grupos tipo **5–6 · 4–5 · 3–4**, con «range(n) incluye n» primero, «Familias y tutorías» todo ✅ (horario «abierto ahora»), «Ánimo, manos y diario» todo ✅, «Demo lista en ~60 s». **Lánzalo como mucho 30 min antes**: la mano de Elena Rubio baja sola a los 30 min (el horario de tutorías aguanta 2 h). Abre `/profesor` y **entra con el código** (12 h de sesión), y la portada; zoom 125 %. **Un móvil en la misma wifi**, con la cámara a mano. **Al acabar**: `npm run demo:parar`.
+**Antes** (unos 15 min antes): `npm run build` → `npm start` → «✅ Clase de demo cargada», «Pyodide en local», «Pyodide en local», «IA … responde», grupos tipo **5–6 · 4–5 · 3–4**, con «range(n) incluye n» primero, «Familias y tutorías» todo ✅ (horario «abierto ahora»), «Ánimo, manos y diario» todo ✅, «Demo lista en ~60 s». **Lánzalo como mucho 30 min antes**: la mano de Elena Rubio baja sola a los 30 min (el horario de tutorías aguanta 2 h). Abre `/profesor` y **entra con el código** (12 h de sesión), y la portada; zoom 125 %. **Un móvil en la misma wifi**, con la cámara a mano. **Al acabar**: Ctrl+C.
 
 | Min | Pulsa | Di | Esperas ver | Plan B |
 |---|---|---|---|---|
@@ -20,11 +20,11 @@
 | 4:15 | — (señala en el panel **¿Cómo os ha ido?** y **Manos levantadas**) | «Y además: “Para mañana” prepara el calentamiento, la pizarra va al diario de las familias, hay tutorías, y el profe tiene el ánimo con Kodee, las manos levantadas y un temporizador para el proyector. **Sin puntos ni rankings**». | Marta Soler «Perdido» · Elena Rubio con la mano levantada | Si la mano ya ha bajado (más de 30 min): no la señales |
 | 4:25 | `docs/proceso-agentes.md` | «4 agentes y 1 revisor; el revisor prueba y pide cambios». | #32 (las #40 y #62 se recortan por tiempo) | — |
 
-¿Código olvidado? Sale en la salida de `demo:preparar` y en `PROFESOR_CODIGO` de `.env.local`. Detalle de cada plan B: `docs/demo.md`, «Plan B».
+¿Código olvidado? Con el modo demo no hace falta; si no, está en `PROFESOR_CODIGO` de `.env.local`. Detalle de cada plan B: `docs/demo.md`, «Plan B».
 
 **5 números para citar**
 1. **Diagnosticador**: 31/32 claros, 7/7 ambiguos, 7/7 «ninguno» (`other`); demasiado seguro en los ambiguos (0,98–0,99). — `docs/eval-diagnosticador.md`, `docs/evidencias.md`
 2. **Razonar más no lo arregla**: `medium` deja la confianza en los ambiguos en 0,94, igual que `low`, y tarda un 42 % más. — `docs/eval-esfuerzo.md` (#112)
 3. **501 tests** pasan (2026-11-28, 21:00). — `docs/evidencias.md`
-4. **~50 s** para dejar la demo lista con `npm run demo:preparar`. — `docs/demo.md`, «Ensayo cronometrado»
+4. **Unos segundos** para dejar la demo lista con `npm start` (carga una clase ya simulada). — `docs/demo.md`, «Ensayo cronometrado»
 5. **103 PR, 448 commits, 103 rondas de review** (14 con cambios pedidos), a las 21:03. — `docs/proceso-agentes.md` (regenerar antes)

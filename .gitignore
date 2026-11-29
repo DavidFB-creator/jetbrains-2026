@@ -13,6 +13,7 @@ build/
 .env.*
 !.env.example
 *.db
+!lib/seed/clases/*.db
 *.sqlite
 .agent-tmp/
 .idea/workspace.xml

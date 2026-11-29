@@ -24,16 +24,19 @@ Hace falta Node 20.9 o superior (mejor una versión LTS) y una clave de OpenAI.
 ```bash
 npm ci
 cp .env.example .env.local     # y rellena OPENAI_API_KEY y OPENAI_MODEL
-npm run demo:preparar          # base de datos, build, servidor, comprobación y una clase simulada
+npm run build
+npm start                      # o npm run dev mientras programas
 ```
 
-Al acabar enseña las direcciones:
-- **Modo demo** (`MODO_DEMO=1`, por defecto en `demo:preparar` y en `.env.example`): el docente entra sin código y las familias con el nombre del alumno. **Cualquiera que abra la URL ve el panel del profesor y las vistas de las familias**: es aceptable porque los datos son de demo; con datos reales, pon `MODO_DEMO=0`.
-- **Profesor:** http://localhost:3000/profesor. Sin el modo demo, pide un **código de profesor** de 6 cifras: lo imprime `demo:preparar` en esa misma línea («código de profesor: …»). Si quieres que sea siempre el mismo, añade `PROFESOR_CODIGO=<6 cifras>` a `.env.local` antes de preparar.
-- **Alumno:** http://localhost:3000/alumno (sin sesión, te lleva a la portada para poner un nombre)
-- **Familia:** la línea «Familia:», con un código de familia para Hugo Medina, el alumno del guion. La demo deja también un horario de tutorías abierto a esa hora y dos mensajes en la bandeja del profesor (#202), y 3 respuestas a «¿Cómo os ha ido?», una mano levantada y una entrada del diario de clase (#223).
+`npm start` y `npm run dev` preparan solos la base de datos (`data/app.db`) y, si está vacía, cargan **una de las 5 clases ya simuladas** de `lib/seed/clases/`, al azar, con las fechas movidas a ahora: tarda unos segundos y no gasta IA. Lo que hagas se queda para el siguiente arranque. Otra clase: `npm run clase:nueva`. Base vacía, para una clase de verdad: `CLASE_DEMO=0 npm start`. Para volver a simular las clases con la IA (cuando cambien los ejercicios): `npm run clases:generar -- 5`.
 
-Para pararlo: `npm run demo:parar`. Para una clase de verdad, sin alumnos inventados: `npm run demo:preparar -- --clase` (ver la [guía del profesor](docs/guia-profesor.md)).
+Direcciones:
+- **Modo demo** (activo salvo con `MODO_DEMO=0`): el docente entra sin código y las familias con el nombre del alumno. **Cualquiera que abra la URL ve el panel del profesor y las vistas de las familias**: es aceptable porque los datos son de demo; con datos reales, pon `MODO_DEMO=0`.
+- **Profesor:** http://localhost:3000/profesor. Sin el modo demo, pide un **código de profesor** de 6 cifras: fíjalo con `PROFESOR_CODIGO=<6 cifras>` en `.env.local`.
+- **Alumno:** http://localhost:3000/alumno (sin sesión, te lleva a la portada para poner un nombre)
+- **Familia:** http://localhost:3000/familia/entrar, escribiendo «Hugo» (Hugo Medina, el alumno del guion). Cada clase guardada deja también un horario de tutorías abierto a esa hora y dos mensajes en la bandeja del profesor (#202), y 3 respuestas a «¿Cómo os ha ido?», una mano levantada y una entrada del diario de clase (#223).
+
+Para una clase de verdad, ver la [guía del profesor](docs/guia-profesor.md).
 
 ## Cómo encaja con el reto
 
@@ -69,7 +72,7 @@ lib/ai/       Tutor, Diagnosticador y Analista de clase (OpenAI, solo en el serv
 lib/db/       SQLite
 lib/exercises/data/   ejercicios y lista de errores típicos (JSON)
 lib/seed/     clase simulada para la demo y casos de evaluación
-scripts/      demo:preparar, evaluaciones e informe del proceso
+scripts/      preparación al arrancar, clases guardadas, evaluaciones e informe del proceso
 docs/         guion, guía, evidencias, evaluaciones y presentación
 ```
 

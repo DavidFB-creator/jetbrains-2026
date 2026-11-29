@@ -12,7 +12,8 @@ export default defineConfig({
   test: {
     environment: "node",
     // Tests never touch data/app.db: each test file gets its own in-memory SQLite.
-    env: { DATABASE_URL: ":memory:" },
+    // MODO_DEMO=0: tests start in real-class mode; demo-mode tests turn it on themselves.
+    env: { DATABASE_URL: ":memory:", MODO_DEMO: "0" },
     include: ["**/*.test.ts", "**/*.test.tsx"],
     exclude: ["node_modules/**", ".next/**"],
   },
