@@ -21,7 +21,7 @@ describe("Kodee (#197)", () => {
   });
 
   it("cada pose apunta a un fichero que está en public/kodee", () => {
-    expect(KODEE_POSES).toHaveLength(25); // las 22 del post, con «Drawing» adaptada (#212), y las 3 de la portada (#243)
+    expect(KODEE_POSES).toHaveLength(31); // las 22 del post, con «Drawing» adaptada (#212), las 3 de la portada (#243) y las 6 de «¿Cómo te ha ido?» (#244)
     for (const pose of KODEE_POSES) {
       const { src, quieto } = kodeeImage(pose);
       for (const file of [src, quieto].filter(Boolean) as string[]) {
