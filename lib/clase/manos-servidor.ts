@@ -1,11 +1,16 @@
 import "server-only";
-import { and, asc, eq, gte, isNull } from "drizzle-orm";
+import { and, asc, eq, gte, isNull, or } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
-import { HAND_EXPIRY_MS, type RaisedHand } from "./manos";
+import { HAND_EXPIRY_MS, HAND_PRESENCE_MS, type RaisedHand } from "./manos";
 
 const t = schema.raisedHands;
-/** Not lowered and raised less than 30 minutes ago. */
-const up = (now: Date) => and(isNull(t.loweredAt), gte(t.createdAt, new Date(now.getTime() - HAND_EXPIRY_MS + 1)));
+/** Not lowered, raised less than 30 minutes ago and, if the page sent signs of life, a recent one. */
+const up = (now: Date) =>
+  and(
+    isNull(t.loweredAt),
+    gte(t.createdAt, new Date(now.getTime() - HAND_EXPIRY_MS + 1)),
+    or(isNull(t.seenAt), gte(t.seenAt, new Date(now.getTime() - HAND_PRESENCE_MS + 1))),
+  );
 
 /** This student's raised hand (since when), or null. Only theirs. */
 export async function ownHand(studentId: string, now: Date = new Date()): Promise<{ since: Date } | null> {
@@ -53,4 +58,13 @@ export async function lowerHand(studentId: string, now: Date = new Date()): Prom
 export async function lowerAllHands(now: Date = new Date()): Promise<number> {
   const rows = await db.update(t).set({ loweredAt: now }).where(up(now)).returning({ id: t.id });
   return rows.length;
+}
+
+/**
+ * The student's page is still open with the hand up (every 20 s). Never raises it: if the teacher
+ * lowered it, it stays down. Whether it is still up.
+ */
+export async function touchOwnHand(studentId: string, now: Date = new Date()): Promise<boolean> {
+  const rows = await db.update(t).set({ seenAt: now }).where(and(eq(t.studentId, studentId), up(now))).returning({ id: t.id });
+  return rows.length > 0;
 }

@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 import { z } from "zod";
-import { ownHand, setOwnHand } from "@/lib/clase/manos-servidor";
+import { ownHand, setOwnHand, touchOwnHand } from "@/lib/clase/manos-servidor";
 import { idiomaDeCookies } from "@/lib/i18n/idiomas";
 import { tDe } from "@/lib/i18n/traducir";
 import type { T } from "@/lib/i18n/tipos";
@@ -49,6 +49,22 @@ export async function GET(request?: Request) {
     return Response.json({ raised: hand !== null, since: hand?.since ?? null }, { headers: { "cache-control": "no-store" } });
   } catch (e) {
     console.error("GET /api/mano", e);
+    return jsonError(t("alumno.api.mano.noSabe"), 500);
+  }
+}
+
+/**
+ * PATCH /api/mano → { raised }: the student's page is still open with the hand up (every 20 s).
+ * Never raises a hand; once the page stops (the student left), the hand goes down by itself.
+ */
+export async function PATCH(request: Request) {
+  const t = tPara(request);
+  try {
+    const studentId = await currentStudent();
+    if (!studentId) return jsonError(t("alumno.api.hayQueEntrar"), 401);
+    return Response.json({ raised: await touchOwnHand(studentId) }, { headers: { "cache-control": "no-store" } });
+  } catch (e) {
+    console.error("PATCH /api/mano", e);
     return jsonError(t("alumno.api.mano.noSabe"), 500);
   }
 }

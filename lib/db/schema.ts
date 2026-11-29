@@ -209,6 +209,9 @@ export const raisedHands = sqliteTable(
       .references(() => students.id),
     createdAt: createdAt(),
     loweredAt: integer("lowered_at", { mode: "timestamp_ms" }),
+    // Last sign of life from the student's page while the hand is up (null: never sent, as with
+    // the demo scripts; then only the 30-minute expiry applies). See HAND_PRESENCE_MS.
+    seenAt: integer("seen_at", { mode: "timestamp_ms" }),
   },
   (t) => [index("raised_hands_student_idx").on(t.studentId, t.loweredAt)],
 );
