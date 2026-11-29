@@ -108,7 +108,6 @@ export function TutorChat({ exerciseId, initialMessages, hasFailed }: Props) {
             Tutor
           </h2>
         </div>
-        <p className="text-xs text-zinc-600 dark:text-zinc-400">Pistas, nunca la solución</p>
       </header>
 
       <div ref={logRef} role="log" aria-live="polite" className="flex flex-1 flex-col gap-2.5 overflow-y-auto p-4">
@@ -155,9 +154,14 @@ export function TutorChat({ exerciseId, initialMessages, hasFailed }: Props) {
           onKeyDown={onKeyDown}
           rows={2}
           maxLength={MAX_MESSAGE_LENGTH}
-          placeholder="Escribe aquí. Enter envía; Mayús + Enter, salto de línea."
+          placeholder="Escribe aquí"
+          aria-describedby={`${inputId}-teclas`}
           className={`resize-none text-sm ${CAMPO}`}
         />
+        {/* The keys were in the placeholder (#235): screen readers still hear them. */}
+        <p id={`${inputId}-teclas`} className="sr-only">
+          Enter envía; Mayús + Enter, salto de línea.
+        </p>
         {error && (
           <div className="flex items-center gap-2">
             {/* The AI failed, never the student's fault (#197). */}
