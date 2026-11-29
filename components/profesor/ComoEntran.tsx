@@ -66,7 +66,7 @@ function AccessDialog({ onClose }: { onClose: () => void }) {
           <button
             type="button"
             onClick={() => dialogRef.current?.close()}
-            className="rounded-md bg-white px-4 py-2 text-lg font-semibold text-zinc-900 ring-1 ring-zinc-400 hover:bg-zinc-100 dark:bg-[#1b1c20] dark:text-zinc-100 dark:ring-white/20 dark:hover:bg-white/[0.06]"
+            className={`${BOTON_SECUNDARIO} px-3 py-1.5 text-base`}
           >
             Cerrar <span className="text-zinc-500 dark:text-zinc-400">(Esc)</span>
           </button>

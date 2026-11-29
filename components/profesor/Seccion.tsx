@@ -1,10 +1,11 @@
 "use client";
 
 import { useId, useState, type ReactNode } from "react";
-import { FOCO } from "@/components/ui/estilos";
+import { FOCO, ISLA } from "@/components/ui/estilos";
 
-// One way to title every block of the teacher's panel (#241): a short heading, the explanation
-// behind a «?», and no card, tile or coloured stripe around it. Hierarchy with type and space.
+// One way to title every block of the teacher's panel: a short heading and the explanation behind
+// a «?» (#241, #257). Each block is a panel («isla») like on the student's and the family's screens,
+// with the family's title scale (#258), and still one accent: no coloured stripes or icon tiles.
 
 type Props = {
   /** The heading's id: the skip links and the focus after an action use it. */
@@ -22,25 +23,29 @@ type Props = {
   children: ReactNode;
 };
 
-const TITULO = "text-xl font-semibold tracking-tight text-zinc-950 dark:text-zinc-50";
+/** The section title of the app: the family's sections use the same scale. */
+export const TITULO_SECCION = "text-xl font-bold tracking-tight text-zinc-950 dark:text-zinc-50";
 
 export function Seccion({ id, titulo, ayuda, acciones, plegable = false, abierta = false, className = "", children }: Props) {
   if (plegable) {
     return (
-      <details open={abierta} className={`group border-t border-zinc-300/80 pt-4 dark:border-white/10 ${className}`}>
+      // Like the student's folded list of exercises: the panel, the chevron on the right, a line under the title.
+      <details open={abierta} className={`group ${ISLA} ${className}`}>
         {/* The heading goes inside <summary>: closed, it is still there for the skip links. */}
-        <summary className={`flex cursor-pointer list-none items-center gap-2 rounded-md [&::-webkit-details-marker]:hidden ${FOCO}`}>
-          <span aria-hidden className="text-zinc-500 transition-transform group-open:rotate-90 motion-reduce:transition-none dark:text-zinc-400">
-            ▸
-          </span>
-          <h2 id={id} tabIndex={-1} className={TITULO}>
+        <summary
+          className={`flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-3 sm:px-5 [&::-webkit-details-marker]:hidden ${FOCO}`}
+        >
+          <h2 id={id} tabIndex={-1} className={TITULO_SECCION}>
             {titulo}
           </h2>
+          <span aria-hidden className="text-zinc-600 transition-transform group-open:rotate-180 motion-reduce:transition-none dark:text-zinc-400">
+            ▾
+          </span>
         </summary>
-        <div className="mt-4 flex flex-col gap-3">
+        <div className="flex flex-col gap-3 border-t border-zinc-200 px-4 py-4 sm:px-5 dark:border-white/[0.07]">
           {/* #257: behind its «?», as in the other blocks: open, the block itself is what matters. */}
           {ayuda && (
-            <div className="-mt-1 flex flex-wrap items-center gap-2 pl-[1.3rem]">
+            <div className="flex flex-wrap items-center gap-2">
               <Ayuda texto={ayuda} />
             </div>
           )}
@@ -50,9 +55,9 @@ export function Seccion({ id, titulo, ayuda, acciones, plegable = false, abierta
     );
   }
   return (
-    <section aria-labelledby={id} className={`flex flex-col gap-3 ${className}`}>
+    <section aria-labelledby={id} className={`flex flex-col gap-3 ${ISLA} p-4 sm:p-5 ${className}`}>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <h2 id={id} tabIndex={-1} className={TITULO}>
+        <h2 id={id} tabIndex={-1} className={TITULO_SECCION}>
           {titulo}
         </h2>
         {ayuda && <Ayuda texto={ayuda} />}
