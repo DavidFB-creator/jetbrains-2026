@@ -940,6 +940,7 @@ export const en: Diccionario = {
       vacioTexto: "When students come in and work, you'll see the class figures here, today's mistakes (and, if you explained them, how many solved them afterwards), the warm-up approved for tomorrow and a line per student with what they found hardest.",
       nadie: "nobody",
       cifras: "Class figures",
+      alumnos: "Students",
       resueltos: "exercises solved out of {celdas} (each student has {n})",
       apoyo: "need support",
       sobrados: "racing ahead",

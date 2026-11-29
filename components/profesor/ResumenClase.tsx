@@ -8,6 +8,7 @@ import type { ClassSummaryWithPlan } from "@/lib/clase/resumen-servidor";
 import type { SummaryStudent } from "@/lib/clase/resumen";
 import type { ExerciseType } from "@/lib/types";
 import { hideName } from "./alias";
+import { Cuenta, TITULO_SECCION } from "./Seccion";
 import { FichaAlumno } from "./FichaAlumno";
 import { formatClock } from "./LoHeExplicado";
 import { useStudentName } from "./modo-proyector";
@@ -56,14 +57,10 @@ export function ResumenClase() {
   });
 
   return (
-    <div className="flex flex-col gap-12">
-      {/* #302: the day, and under it, on a line of its own, when the data is from. No icon. */}
+    <div className="flex flex-col gap-10">
       <div className="flex flex-col gap-1">
         <p className="text-xl text-zinc-700">{t("profesor.resumen.claseDel", { dia: day })}</p>
-        <p className="text-base text-zinc-600">
-          {t("profesor.resumen.actualizado", { hora: formatClock(status.updatedAt.toISOString(), idioma) })}
-          {status.error && <span className="print:hidden">{t("profesor.resumen.sinConexion")}</span>}
-        </p>
+        {status.error && <p className="text-base text-zinc-600 print:hidden">{t("profesor.resumen.sinConexion")}</p>}
       </div>
 
       {summary.students === 0 ? (
@@ -75,7 +72,7 @@ export function ResumenClase() {
         </div>
       ) : (
         <>
-          <Cifras summary={summary} nameOf={nameOf} />
+          <Alumnos summary={summary} nameOf={nameOf} onOpen={setSelected} />
           <Errores summary={summary} />
           <Manana summary={summary} nameOf={nameOf} />
           <PorAlumno summary={summary} nameOf={nameOf} onOpen={setSelected} />
@@ -88,10 +85,10 @@ export function ResumenClase() {
 }
 
 /** A block of the summary: just its title, like the panel's (#302: no icon tiles). */
-function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
+function Section({ id, title, children }: { id: string; title: React.ReactNode; children: React.ReactNode }) {
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-4 break-inside-avoid-page">
-      <h2 id={id} className="text-3xl font-bold tracking-tight text-zinc-950">
+    <section aria-labelledby={id} className="flex flex-col gap-3 break-inside-avoid-page">
+      <h2 id={id} className={TITULO_SECCION}>
         {title}
       </h2>
       {children}
@@ -99,68 +96,52 @@ function Section({ id, title, children }: { id: string; title: string; children:
   );
 }
 
-const names = (list: { id: string; name: string }[], nameOf: NameOf, t: T) =>
-  list.length === 0 ? t("profesor.resumen.nadie") : list.map(nameOf).join(", ");
 
-function Cifras({ summary, nameOf }: { summary: ClassSummaryWithPlan; nameOf: NameOf }) {
+/**
+ * The class's students, like the panel's map: the title with the number, then who needs support
+ * and who is ahead, as names to open their card. No figure cards.
+ */
+function Alumnos({ summary, nameOf, onOpen }: { summary: ClassSummaryWithPlan; nameOf: NameOf; onOpen: (s: { id: string; name: string }) => void }) {
   const t = useT();
-  const cells = summary.students * summary.exercises;
   return (
-    <Section id="resumen-cifras" title={t("profesor.resumen.cifras")}>
-      <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Figure
-          label={summary.students === 1 ? t("profesor.vista.alumnoUno") : t("profesor.vista.alumnos")}
-          value={summary.students}
-          accent="border-t-sky-600"
-        />
-        <Figure
-          label={t("profesor.resumen.resueltos", { celdas: cells, n: summary.exercises })}
-          value={summary.solved}
-          accent="border-t-emerald-600"
-          share={cells > 0 ? summary.solved / cells : undefined}
-        />
-        <Figure
-          label={t("profesor.resumen.apoyo")}
-          value={summary.needsSupport.length}
-          detail={names(summary.needsSupport, nameOf, t)}
-          accent="border-t-red-600"
-        />
-        <Figure
-          label={t("profesor.resumen.sobrados")}
-          value={summary.ahead.length}
-          detail={names(summary.ahead, nameOf, t)}
-          accent="border-t-teal-600"
-        />
-      </dl>
+    <Section id="resumen-alumnos" title={<>{t("profesor.resumen.alumnos")} <Cuenta n={summary.students} /></>}>
+      <div className={`grid gap-6 ${ISLA} p-5 md:grid-cols-2`}>
+        <Grupo titulo={t("profesor.secciones.apoyo")} lista={summary.needsSupport} nameOf={nameOf} onOpen={onOpen} />
+        <Grupo titulo={t("profesor.mapa.sobrados")} lista={summary.ahead} nameOf={nameOf} onOpen={onOpen} />
+      </div>
     </Section>
   );
 }
 
-function Figure({
-  label,
-  value,
-  detail,
-  accent,
-  share,
-}: {
-  label: string;
-  value: number;
-  detail?: string;
-  /** Colour of the top stripe (`border-t-…`). */
-  accent: string;
-  /** 0 to 1: drawn as a bar under the number (the label already says it in words). */
-  share?: number;
+function Grupo({ titulo, lista, nameOf, onOpen }: {
+  titulo: string;
+  lista: { id: string; name: string }[];
+  nameOf: NameOf;
+  onOpen: (s: { id: string; name: string }) => void;
 }) {
+  const t = useT();
   return (
-    <div className={`flex flex-col gap-1.5 ${ISLA} border-t-[3px] p-5 ${accent}`}>
-      <dt className="order-2 text-lg font-medium text-zinc-700">{label}</dt>
-      <dd className="order-1 text-5xl font-bold leading-none tabular-nums text-zinc-950">{value}</dd>
-      {share !== undefined && (
-        <dd aria-hidden className="order-3 mt-1 h-2 overflow-hidden rounded-full bg-zinc-200 print:hidden">
-          <span className="block h-full rounded-full bg-emerald-600" style={{ width: `${Math.round(share * 100)}%` }} />
-        </dd>
+    <div className="flex flex-col gap-2">
+      <h3 className="text-lg font-semibold text-zinc-950">
+        {titulo} <Cuenta n={lista.length} />
+      </h3>
+      {lista.length === 0 ? (
+        <p className="text-base text-zinc-600">{t("profesor.resumen.nadie")}</p>
+      ) : (
+        <ul className="flex flex-wrap gap-x-4 gap-y-1">
+          {lista.map((s) => (
+            <li key={s.id}>
+              <button
+                type="button"
+                onClick={() => onOpen(s)}
+                className={`rounded text-base text-zinc-900 underline decoration-zinc-400 decoration-2 underline-offset-4 hover:decoration-sky-700 ${FOCO}`}
+              >
+                {nameOf(s)}
+              </button>
+            </li>
+          ))}
+        </ul>
       )}
-      {detail && <dd className="order-3 text-base text-zinc-800">{detail}</dd>}
     </div>
   );
 }

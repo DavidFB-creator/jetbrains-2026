@@ -5,6 +5,7 @@ import { ISLA } from "@/components/ui/estilos";
 import type { Apariencia } from "@/lib/alumnitos/apariencia";
 import type { ClassMap, MapStudent } from "@/lib/clase/mapa";
 import { useT } from "@/lib/i18n/cliente";
+import { Cuenta, TITULO_SECCION } from "./Seccion";
 import { usePolling } from "./use-polling";
 
 /** GET /api/clase/mapa also brings each student's alumnito (#214). */
@@ -29,6 +30,11 @@ export function VistaClase() {
   if (students.length === 0) return <p className="text-2xl text-zinc-700">{t("profesor.clase.vacio")}</p>;
 
   return (
+    <section aria-labelledby="clase-alumnos" className="flex flex-col gap-3">
+      {/* The number of students like the panel's sections: «Alumnes (24)». */}
+      <h2 id="clase-alumnos" className={TITULO_SECCION}>
+        {t("profesor.resumen.alumnos")} <Cuenta n={students.length} />
+      </h2>
     <ul className="grid grid-cols-3 gap-4 sm:grid-cols-4 md:grid-cols-6 xl:grid-cols-8">
       {students.map((s) => (
         <li key={s.id} className={`${ISLA} flex flex-col items-center gap-2 p-3`}>
@@ -37,5 +43,6 @@ export function VistaClase() {
         </li>
       ))}
     </ul>
+    </section>
   );
 }
