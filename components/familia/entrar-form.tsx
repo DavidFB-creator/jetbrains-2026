@@ -159,8 +159,13 @@ export function FormularioFamiliaNombre() {
       <input
         ref={inputRef}
         id="nombre-familia"
-        name="nombre"
+        // No `name` and no autocomplete: the browser must not offer, in its own dropdown, the names
+        // typed before on this computer (other children of the class).
         autoComplete="off"
+        autoCorrect="off"
+        spellCheck={false}
+        data-1p-ignore
+        data-lpignore="true"
         maxLength={80}
         value={nombre}
         onChange={(e) => setNombre(e.target.value)}
