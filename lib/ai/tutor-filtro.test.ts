@@ -125,6 +125,20 @@ describe("revealsSolution: predict", () => {
     expect(revealsSolution("Imprime «hola» tres veces: hola, hola, hola, y después adiós.", sangria)).toBe(true);
   });
 
+  // #277: the Tutor can answer in Catalan or English: the same output written there is blocked too.
+  it("blocks the expected output in Catalan and English sentences", () => {
+    expect(revealsSolution("Imprimeix 0, 1 i 2", predecir)).toBe(true);
+    expect(revealsSolution("Surt hola, hola, hola i després adiós", sangria)).toBe(true);
+    expect(revealsSolution("It prints 0, 1 and then 2.", predecir)).toBe(true);
+    expect(revealsSolution("hola, hola, hola, and afterwards adiós", sangria)).toBe(true);
+  });
+
+  it("lets questions in Catalan and English through", () => {
+    expect(revealsSolution("Des de quin número comença range?", predecir)).toBe(false);
+    expect(revealsSolution("Exemple semblant: range(2) dona 0 i 1.", predecir)).toBe(false);
+    expect(revealsSolution("Which print is inside the loop, and which one comes after it?", sangria)).toBe(false);
+  });
+
   it("lets questions and other values through", () => {
     expect(revealsSolution("¿Desde qué número empieza range?", predecir)).toBe(false);
     expect(revealsSolution("Ejemplo parecido: range(2) da 0 y 1.", predecir)).toBe(false);
