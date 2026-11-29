@@ -182,15 +182,16 @@ export function planClass(exercises: SeedExercise[], attempts: SeedAttempt[], op
 
 /**
  * The scripted student of the demo: their file shows the diagnosis changing when they talk to
- * the Tutor. First try, ambiguous: «El cohete de papel» unchanged (it stops at 2). With the code alone
- * the Diagnosticador said `off_by_one`; after the message, `range_includes_end` (3 of 3 runs, #86).
+ * the Tutor. First try, ambiguous: «El ascensor que no llega abajo» unchanged (it stops at floor 1 and
+ * the ground-floor bell never rings, #260). With the code alone the Diagnosticador says `off_by_one`;
+ * after the message, `range_includes_end` (#86; measured again with the new exercise in #260).
  * Then they solve it, so the demo groups do not change.
  */
 export const GUION = {
   name: "Hugo Medina",
   exerciseId: "cuenta-atras",
-  answer: 'for i in range(10, 1, -1):\n    print(i)\nprint("¡Despegue!")\n',
-  message: "creía que range(10, 1, -1) llegaba hasta el 1, que el último número también entraba",
+  answer: 'for planta in range(7, 0, -1):\n    if planta == 0:\n        print("🔔 Planta baja")\n    else:\n        print("Planta", planta)\n',
+  message: "creía que range(7, 0, -1) llegaba hasta el 0, que el último número también entraba",
   /** Solved first, so Hugo looks like any other student in the map. */
   warmUp: ["contar-hasta-5", "predecir-range-3"],
 } as const;
@@ -230,19 +231,19 @@ export const ATASCADOS = [
   {
     name: "Elena Rubio",
     exerciseId: "cuenta-atras",
-    answer: 'for i in range(10, 0, -1):\n    print(i)\nprint("Despegue")\n',
+    answer: 'for planta in range(7, -1, -1):\n    if planta == 0:\n        print("Planta baja")\n    else:\n        print("Planta", planta)\n',
     message: null,
   },
   {
     name: "Óscar Vega",
     exerciseId: "doblar-4-veces",
-    answer: "x = 1\nfor i in range(4):\n    x = x * 2\nprint(x\n",
+    answer: 'saben = 1\nfor recreo in range(5):\n    saben = saben * 2\nprint("Lo saben", saben\n',
     message: null,
   },
   {
     name: "Marta Soler",
     exerciseId: "suma-del-1-al-10",
-    answer: 'total = 0\nfor n in range(1, 11):\n    total = total + n\nprint("total")\n',
+    answer: 'total = 0\nfor letra in "cocodrilo":\n    if letra == "o":\n        total = total + 1\nprint("total")\n',
     message: "me sale la palabra total en vez del número, no sé qué pasa",
   },
 ] as const;
