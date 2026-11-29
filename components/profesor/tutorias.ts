@@ -52,13 +52,6 @@ export async function apiError(res: Response, fallback: string): Promise<string>
   }
 }
 
-/** A new slot to add: the day after the last one, at the same time, or Monday 16:00–17:00. */
-export function nextSlot(slots: readonly Slot[]): Slot {
-  const last = slots.at(-1);
-  if (!last) return { weekday: 1, start: "16:00", end: "17:00" };
-  return { weekday: (last.weekday % 7) + 1, start: last.start, end: last.end };
-}
-
 // ── Family link ───────────────────────────────────────────────────────────────────────
 
 export type FamilyEntry = { id: string; name: string; hasActiveCode: boolean; createdAt: string | null };
@@ -182,4 +175,33 @@ export function shortWhen(iso: string, now: Date = new Date(), idioma: Idioma = 
   if (date.toDateString() === now.toDateString()) return hora;
   const dia = date.toLocaleDateString(LOCALE[idioma], { day: "2-digit", month: "2-digit" });
   return hour ? `${dia} ${hora}` : dia;
+}
+
+// ── The timetable (#330): what is wrong with each slot, while it is being edited ────────────────
+
+/**
+ * Which slots (by their index) end before they start, and which overlap another of the same day
+ * (one that ends when another starts is fine). The same rules as the API, to say it next to the
+ * slot before saving.
+ */
+export function slotProblems(slots: readonly Slot[]): { orden: Set<number>; solape: Set<number> } {
+  const orden = new Set<number>();
+  const solape = new Set<number>();
+  slots.forEach((s, i) => {
+    if (s.start >= s.end) orden.add(i);
+    slots.forEach((o, j) => {
+      if (j !== i && o.weekday === s.weekday && s.start < o.end && o.start < s.end) solape.add(i);
+    });
+  });
+  return { orden, solape };
+}
+
+/** A new slot on `weekday`: right after the last one of that day, an hour long; or 16:00–17:00. */
+export function nextSlotOn(slots: readonly Slot[], weekday: number): Slot {
+  const last = slots.filter((s) => s.weekday === weekday).sort((a, b) => a.end.localeCompare(b.end)).at(-1);
+  if (!last) return { weekday, start: "16:00", end: "17:00" };
+  const [h, m] = last.end.split(":").map(Number);
+  const end = Math.min(h * 60 + m + 60, 23 * 60 + 59);
+  const hhmm = (min: number) => `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
+  return { weekday, start: last.end, end: hhmm(end) };
 }

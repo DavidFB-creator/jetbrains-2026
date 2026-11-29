@@ -12,9 +12,10 @@ import {
   familySheetHtml,
   familyStatus,
   joinReply,
-  nextSlot,
+  nextSlotOn,
   replyTarget,
   senderLabel,
+  slotProblems,
   unreadCount,
   type InboxMessage,
 } from "./tutorias";
@@ -153,9 +154,38 @@ describe("horario de tutorías (#199)", () => {
     expect(editor({ slots: null, loadFailed: true })).toContain("No se ha podido cargar el horario.");
   });
 
-  it("un tramo nuevo va al día siguiente del último, a la misma hora", () => {
-    expect(nextSlot([])).toEqual({ weekday: 1, start: "16:00", end: "17:00" });
-    expect(nextSlot([{ weekday: 7, start: "10:00", end: "11:00" }])).toEqual({ weekday: 1, start: "10:00", end: "11:00" });
+  it("los siete días, cada uno con sus tramos o «Sin tramos» (#330)", () => {
+    const html = editor({ slots: [{ weekday: 3, start: "16:00", end: "17:00" }] });
+    for (const dia of ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"]) expect(html).toContain(dia);
+    expect(html.match(/Sin tramos/g)).toHaveLength(6);
+    expect(html).toContain('value="16:00"');
+    expect(html).toContain(" el miércoles");
+  });
+
+  it("dos tramos que se solapan lo dicen al lado, y no se puede guardar hasta arreglarlo (#330)", () => {
+    const html = editor({
+      slots: [
+        { weekday: 1, start: "16:00", end: "17:00" },
+        { weekday: 1, start: "16:30", end: "18:00" },
+      ],
+    });
+    expect(html.match(/Este tramo se solapa con otro del mismo día\./g)).toHaveLength(2);
+    expect(html).toContain("Corrige los tramos marcados en rojo para poder guardar el horario.");
+    expect(html).toContain('aria-invalid="true"');
+    // Seguidos (uno acaba cuando empieza el otro) no se solapan; al revés, el tramo lo dice.
+    expect(slotProblems([{ weekday: 1, start: "16:00", end: "17:00" }, { weekday: 1, start: "17:00", end: "18:00" }]).solape.size).toBe(0);
+    expect(slotProblems([{ weekday: 2, start: "18:00", end: "17:00" }]).orden).toEqual(new Set([0]));
+    expect(slotProblems([{ weekday: 1, start: "16:00", end: "17:00" }, { weekday: 2, start: "16:00", end: "17:00" }]).solape.size).toBe(0);
+  });
+
+  it("un tramo nuevo va detrás del último de ese día, de una hora; si no hay, de 16:00 a 17:00", () => {
+    expect(nextSlotOn([], 3)).toEqual({ weekday: 3, start: "16:00", end: "17:00" });
+    expect(nextSlotOn([{ weekday: 3, start: "16:00", end: "17:00" }, { weekday: 1, start: "10:00", end: "11:00" }], 3)).toEqual({
+      weekday: 3,
+      start: "17:00",
+      end: "18:00",
+    });
+    expect(nextSlotOn([{ weekday: 5, start: "22:00", end: "23:30" }], 5)).toEqual({ weekday: 5, start: "23:30", end: "23:59" });
   });
 
   it("apiError: el texto de la API, o el de reserva si no hay", async () => {
