@@ -41,7 +41,7 @@ type NameOf = (student: MapStudent) => string;
 const STATE_STYLE: Record<CellState, { label: Clave; className: string }> = {
   solved: { label: "profesor.mapa.estado.solved", className: "bg-[#0072B2] text-white" },
   in_progress: { label: "profesor.mapa.estado.in_progress", className: "border-[3px] border-[#B36B00] bg-[#FFF1D6] text-zinc-950" },
-  stuck: { label: "profesor.mapa.estado.stuck", className: "bg-[#8A2D00] text-white ring-2 ring-white ring-inset" },
+  stuck: { label: "profesor.mapa.estado.stuck", className: "bg-[#8A2D00] text-white outline-2 -outline-offset-4 outline-white" },
   not_started: { label: "profesor.mapa.estado.not_started", className: "border border-[#71717A] bg-white" },
 };
 const LEGEND_ORDER: CellState[] = ["stuck", "in_progress", "solved", "not_started"];
