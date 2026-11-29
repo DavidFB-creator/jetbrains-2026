@@ -1,7 +1,5 @@
 "use client";
 
-import { Globo, useUnaVez } from "@/components/ui/globo";
-import { GLOBO_ALUMNITO, useMiAlumnito } from "./mi-alumnito";
 import type { Clave } from "@/lib/i18n/tipos";
 import { useT } from "@/lib/i18n/cliente";
 import { useSyncExternalStore } from "react";
@@ -98,31 +96,18 @@ function IconoMano({ className }: { className?: string }) {
   );
 }
 
-/** localStorage key: the hand's bubble has been seen (closed, or the hand raised once). */
-const GLOBO_MANO = "radar.globo.mano";
-
 /**
  * «Aixeca la mà» (#290): a big floating button, bottom right since #301, with a hand
  * and the words, instead of the ✋ of the bar. Amber while the hand is up. The words say what a
- * press will do; a status line tells screen readers that the teacher sees it. The first time, a
- * bubble next to it, but never at the same time as the alumnito's: after that one is gone.
+ * press will do; a status line tells screen readers that the teacher sees it.
  * It never covers the Tutor's box or «Envia»: the page leaves room for it at the bottom (pb-24), and
  * on wide screens the Tutor's column stops above it (app/alumno/page.tsx).
  */
 export function ManoFlotante() {
   const t = useT();
   const { raised, cargando, error } = useMano();
-  const { elegido } = useMiAlumnito();
-  const [alumnitoVisto] = useUnaVez(GLOBO_ALUMNITO);
-  const [visto, marcar] = useUnaVez(GLOBO_MANO);
-  const globo = !visto && (elegido || alumnitoVisto);
   return (
     <div className="fixed right-4 bottom-4 z-30 flex flex-col items-end gap-3 sm:right-6 sm:bottom-6">
-      {globo && (
-        <Globo data-globo="mano" flecha="abajo" lado="derecha" onCerrar={marcar} etiquetaCerrar={t("alumno.cerrar")}>
-          {t("alumno.globos.mano")}
-        </Globo>
-      )}
       {error && (
         <p role="alert" className="max-w-[16rem] rounded-lg bg-red-50 px-3 py-2 text-sm font-semibold text-red-900 shadow ring-1 ring-red-200">
           {t(error as Clave)}
@@ -134,7 +119,6 @@ export function ManoFlotante() {
         aria-disabled={cargando || undefined}
         onClick={() => {
           if (cargando) return;
-          marcar();
           void cambiar(!raised);
         }}
         className={`inline-flex h-14 items-center gap-2.5 rounded-full px-5 text-base font-bold shadow-lg ring-1 transition-colors ${

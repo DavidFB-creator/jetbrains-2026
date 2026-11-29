@@ -4,7 +4,7 @@ import { BotonCerrar } from "@/components/ui/boton-cerrar";
 import { Globo, marcarVisto, useUnaVez } from "@/components/ui/globo";
 import { useT } from "@/lib/i18n/cliente";
 import type { Clave, T } from "@/lib/i18n/tipos";
-import { createContext, useContext, useId, useReducer, useRef, useState, type ReactNode, type RefObject } from "react";
+import { createContext, type ReactNode, type RefObject, useContext, useId, useReducer, useRef, useState, useSyncExternalStore } from "react";
 import { Alumnito } from "@/components/ui/alumnito";
 import { BOTON_PRIMARIO, BOTON_SECUNDARIO, FOCO } from "@/components/ui/estilos";
 import { IconoCheck } from "@/components/ui/iconos";
@@ -315,21 +315,33 @@ export function BotonAlumnito() {
 /** localStorage key: the alumnito's bubble has been seen (closed, or the dressing room opened). */
 export const GLOBO_ALUMNITO = "radar.globo.alumnito";
 
+// After the first time, the bubble comes back on about 1 in 10 page loads, as a gentle reminder.
+// Decided once per load in the browser (the server never shows it).
+let suerte: boolean | undefined;
+const leerSuerte = () => (suerte ??= Math.random() < 0.1);
+const sinSuscripcion = () => () => {};
+
 /**
- * The first time (nothing chosen yet): a bubble under the alumnito of the bar (#290), instead of
- * the strip under the bar. Once per browser: × closes it, and opening the dressing room too.
+ * A bubble under the alumnito of the bar (#290). Always the first time (nothing chosen and never
+ * closed); after that, on about 10 % of the page loads. × hides it for this load.
  * The parent puts it next to <BotonAlumnito> in a `relative` box.
  */
 export function InvitacionAlumnito() {
   const t = useT();
   const { elegido, saltar } = useMiAlumnito();
   const [visto, marcar] = useUnaVez(GLOBO_ALUMNITO);
-  // × is the old «Ara no»: it keeps the alumnito it already has, so the bubble does not come back.
+  const deNuevo = useSyncExternalStore(sinSuscripcion, leerSuerte, () => false);
+  const [cerrado, setCerrado] = useState(false);
+  const primeraVez = !elegido && !visto;
+  // × is the old «Ara no»: the first time it keeps the alumnito it already has.
   const cerrar = () => {
-    marcar();
-    void saltar();
+    setCerrado(true);
+    if (primeraVez) {
+      marcar();
+      void saltar();
+    }
   };
-  if (elegido || visto) return null;
+  if (cerrado || !(primeraVez || deNuevo)) return null;
   return (
     <Globo data-globo="alumnito" onCerrar={cerrar} etiquetaCerrar={t("alumno.cerrar")} className="absolute top-full left-0 mt-3">
       {t("alumno.globos.alumnito")}
