@@ -244,7 +244,7 @@ describe("buildWorkGroups", () => {
     checkShape(groups, all.length, 4);
     expect(groups.map((g) => g.members.length)).toEqual([4, 4, 5]);
     // Who joined a group with an exercise is in the note, as «también».
-    for (const g of groups.filter((g) => g.exercise)) expect(g.note).toMatch(/También va /);
+    for (const g of groups.filter((g) => g.exercise)) expect(g.note).toMatch(/también /);
   });
 
   it("de 4: 1 que lo ha resuelto y 3 con el error", () => {
