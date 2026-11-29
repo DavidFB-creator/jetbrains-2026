@@ -16,6 +16,8 @@ import { useSessionExpired } from "./sesion";
 import { sameOrder, stableOrder } from "./orden-estable";
 import { usePolling } from "./use-polling";
 import { useT } from "@/lib/i18n/cliente";
+import type { Clave, T } from "@/lib/i18n/tipos";
+import { TextoConCodigo } from "@/components/ui/texto-con-codigo";
 
 // This panel shows what happens in the class; it never tells the teacher what to do.
 
@@ -97,6 +99,17 @@ export function GruposClase({ initialExplanations = {} }: { initialExplanations?
   );
 }
 
+/**
+ * «6 alumnes» and «creuen que `range(n)` inclou `n`» (#311): the card reads as a sentence, with the
+ * plural right. `que` is null for an error without a sentence of its own (then its name).
+ */
+export function fraseGrupo(category: string, n: number, t: T): { quien: string; que: string | null } {
+  const forma = n === 1 ? "uno" : "varios";
+  const clave = `profesor.grupos.frase.${category}.${forma}` as Clave;
+  const que = t(clave);
+  return { quien: t(`profesor.grupos.quien.${forma}`, { n }), que: que === clave ? null : que };
+}
+
 const sizes = (groups: ClassGroup[]) => groups.map((g) => ({ category: g.category, name: g.name, size: g.students.length }));
 
 /** How long the number of a card stays highlighted after it changes. */
@@ -108,7 +121,7 @@ function EmptiedCard({ mark, onTeachingChange }: { mark: TeachingStatus; onTeach
   return (
     <div className="flex flex-col gap-2 px-2 py-3">
       <span className="text-xl font-semibold leading-tight text-zinc-950">
-        {mark.name} <span className="text-base font-normal text-zinc-600">{t("profesor.grupos.yaNadie")}</span>
+        <TextoConCodigo>{mark.name}</TextoConCodigo> <span className="text-base font-normal text-zinc-600">{t("profesor.grupos.yaNadie")}</span>
       </span>
       <ResumenExplicado mark={mark} />
       <BotonesExplicado
@@ -142,6 +155,7 @@ function GroupCard({
     return nameOf(student ?? { id: "", name: studentName });
   };
   const count = group.students.length;
+  const frase = fraseGrupo(group.category, count, t);
   const countRef = useRef<HTMLSpanElement>(null);
   const previousCount = useRef(count);
 
@@ -165,15 +179,14 @@ function GroupCard({
     // Uncontrolled <details>: it stays open across refreshes because React keeps the node.
     <details className="group/grupo">
       <summary className="flex cursor-pointer list-none items-center gap-4 rounded-md px-2 py-3 transition-colors hover:bg-zinc-50 [&::-webkit-details-marker]:hidden">
-        <span
-          ref={countRef}
-          className="min-w-12 text-center text-3xl font-bold leading-none tabular-nums text-sky-800"
-        >
-          {count}
-          <span className="sr-only">{count === 1 ? t("profesor.comun.srAlumnoUno") : t("profesor.comun.srAlumnos")}</span>
-        </span>
+        {/* A sentence (#311): «**6 alumnes** creuen que `range(n)` inclou `n`», the number stands out. */}
         <span className="flex-1">
-          <span className="block text-xl font-semibold leading-tight text-balance text-zinc-950">{group.name}</span>
+          <span className="block text-xl leading-snug text-balance text-zinc-950">
+            <span ref={countRef} className="inline-block font-bold whitespace-nowrap tabular-nums text-sky-800">
+              {frase.quien}
+            </span>{" "}
+            <TextoConCodigo>{frase.que ?? group.name}</TextoConCodigo>
+          </span>
           {mark && <ResumenExplicado mark={mark} />}
         </span>
         {/* The same chevron as every folded block of the app (#258). */}
@@ -202,7 +215,8 @@ function GroupCard({
                   <p className="mb-2 text-base italic text-zinc-600">{t("profesor.grupos.sinRespuesta")}</p>
                 )}
                 <p className="text-lg text-zinc-800">
-                  <span className="font-semibold">{t("profesor.grupos.evidencia")}</span> {hideName(example.evidence, example.studentName, exampleName(example.studentName))}
+                  <span className="font-semibold">{t("profesor.grupos.evidencia")}</span>{" "}
+                  <TextoConCodigo>{hideName(example.evidence, example.studentName, exampleName(example.studentName))}</TextoConCodigo>
                 </p>
               </li>
             ))}

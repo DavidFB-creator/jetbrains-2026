@@ -113,8 +113,8 @@ describe("bandeja de tutorías (#199)", () => {
   });
 
   it("si no carga, lo dice (y reintenta)", () => {
-    expect(lista(null, true)).toContain("No se pueden cargar los mensajes. Reintentando…");
-    expect(lista([message()], true)).toContain("Sin conexión: mostrando los últimos mensajes recibidos.");
+    expect(lista(null, true)).toContain("No se han podido cargar los mensajes. Lo vuelvo a intentar…");
+    expect(lista([message()], true)).toContain("No hay conexión: ves los últimos mensajes que llegaron.");
   });
 
   it("quién escribe y cuántos sin leer", () => {
@@ -145,7 +145,7 @@ describe("horario de tutorías (#199)", () => {
 
   it("sin tramos lo dice, y dice la zona horaria del servidor", () => {
     const html = editor({});
-    expect(html).toContain("Todavía no hay ningún tramo: nadie puede escribirte.");
+    expect(html).toContain("Todavía no hay ningún tramo, así que nadie puede escribirte.");
     expect(html).toContain("Hora del servidor (Europe/Madrid)");
   });
 
@@ -187,7 +187,7 @@ describe("familia en la ficha del alumno (#199)", () => {
     expect(vista({})).toContain("Sin enlace");
     expect(vista({})).toContain("Generar enlace para la familia");
     const active = vista({ entry: { id: "x", name: "Lucía", hasActiveCode: true, createdAt: "2026-11-28T09:42:00.000Z" } });
-    expect(active).toContain("Tiene enlace activo desde");
+    expect(active).toContain("Tiene un enlace activo desde");
     expect(active).toContain("Revocar");
     expect(familyStatus({ hasActiveCode: false, createdAt: null })).toBe("Sin enlace");
   });

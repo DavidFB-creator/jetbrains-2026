@@ -1,3 +1,4 @@
+import { TextoConCodigo } from "@/components/ui/texto-con-codigo";
 import type { T } from "@/lib/i18n/tipos";
 import type { PublicExercise } from "@/lib/types";
 import { EjercicioFix } from "./ejercicio-fix";
@@ -97,7 +98,9 @@ export function EjercicioActual({
           </p>
           <div className="flex min-w-0 flex-col gap-1.5">
             <h2 className="text-2xl font-bold tracking-tight text-balance">{exercise.title}</h2>
-            <p className="text-zinc-700">{exercise.statement}</p>
+            <p className="text-zinc-700">
+              <TextoConCodigo>{exercise.statement}</TextoConCodigo>
+            </p>
           </div>
         </header>
         {/* `key` resets the exercise state when the student moves to another one. */}

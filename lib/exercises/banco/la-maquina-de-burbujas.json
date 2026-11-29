@@ -7,9 +7,9 @@
     "en": "The bubble machine"
   },
   "statement": {
-    "ca": "Una màquina bufa tres vegades per fer bombolles. Llegeix el programa i escriu exactament el que imprimirà, una línia per cada print.",
-    "es": "Una máquina sopla tres veces para hacer burbujas. Lee el programa y escribe exactamente lo que imprimirá, una línea por cada print.",
-    "en": "A machine blows three times to make bubbles. Read the program and write exactly what it will print, one line for each print."
+    "ca": "Una màquina bufa tres vegades per fer bombolles. Llegeix el programa i escriu exactament el que imprimirà, una línia per cada `print`.",
+    "es": "Una máquina sopla tres veces para hacer burbujas. Lee el programa y escribe exactamente lo que imprimirá, una línea por cada `print`.",
+    "en": "A machine blows three times to make bubbles. Read the program and write exactly what it will print, one line for each `print`."
   },
   "targetMisconception": "assign_vs_compare",
   "code": "burbujas = 2\nfor soplido in range(3):\n    burbujas == burbujas + 1\n    print(\"Burbujas:\", burbujas)\nprint(\"Fin\")\n",

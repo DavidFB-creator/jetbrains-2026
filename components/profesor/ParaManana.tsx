@@ -1,5 +1,6 @@
 "use client";
 
+import { TextoConCodigo } from "@/components/ui/texto-con-codigo";
 import { BOTON_PELIGRO, BOTON_PRIMARIO, BOTON_SECUNDARIO, CAMPO, ETIQUETA, TONO } from "@/components/ui/estilos";
 import { useState } from "react";
 import { Kodee } from "@/components/ui/kodee";
@@ -109,7 +110,9 @@ export function ParaManana({ initial }: { initial: SavedPlan | null }) {
             <span className="text-base font-medium text-zinc-700">{t(TYPE_LABEL[plan.proposal.type])}</span>
           </div>
           <h3 className="text-2xl font-bold text-zinc-950">{plan.proposal.title}</h3>
-          <p className="text-lg text-zinc-900">{plan.proposal.statement}</p>
+          <p className="text-lg text-zinc-900">
+            <TextoConCodigo>{plan.proposal.statement}</TextoConCodigo>
+          </p>
           <pre className="overflow-x-auto rounded-md border border-zinc-300 bg-white p-4 font-(family-name:--font-codigo) [font-variant-ligatures:none] text-lg text-zinc-900">{plan.proposal.code}</pre>
           <div>
             <p className="mb-1 text-base font-semibold text-zinc-700">{t("profesor.manana.salida")}</p>

@@ -56,13 +56,13 @@ describe("GET /api/clase/resumen", () => {
     expect(draft.errors).toEqual([
       {
         category: "range_includes_end",
-        name: "Cree que range(n) incluye n",
+        name: "Cree que `range(n)` incluye `n`",
         had: 1,
         still: 1,
         mark: { explainedAt: expect.any(String), total: 1, solved: 0 },
       },
     ]);
-    expect(draft.perStudent[0]).toMatchObject({ id: ANA, error: "Cree que range(n) incluye n" });
+    expect(draft.perStudent[0]).toMatchObject({ id: ANA, error: "Cree que `range(n)` incluye `n`" });
     expect(draft.plan).toBeNull();
 
     await db.update(schema.plans).set({ status: "approved", teacherNotes: "Empezar por aquí" });

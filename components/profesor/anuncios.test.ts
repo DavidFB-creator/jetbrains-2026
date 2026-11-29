@@ -67,7 +67,7 @@ describe("countChange y connectionChange", () => {
     expect(countChange("Necesitan apoyo", 3, 3)).toEqual([]);
     expect(countChange("Necesitan apoyo", 3, 4)).toEqual(["Necesitan apoyo: ahora 4 alumnos"]);
     expect(connectionChange(false, false)).toEqual([]);
-    expect(connectionChange(false, true)).toEqual(["Sin conexión con el servidor: se muestran los últimos datos"]);
+    expect(connectionChange(false, true)).toEqual(["Sin conexión con el servidor: estos son los últimos datos"]);
     expect(connectionChange(true, false)).toEqual(["Conexión recuperada"]);
   });
 });

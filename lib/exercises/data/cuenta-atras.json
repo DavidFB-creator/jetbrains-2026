@@ -7,9 +7,9 @@
     "en": "The lift that never reaches the bottom"
   },
   "statement": {
-    "ca": "L'ascensor baixa de la planta 7 a la planta baixa, la 0, i diu cada planta. En arribar a la 0 hauria de sonar el timbre de «Planta baja», però no sona mai.",
-    "es": "El ascensor baja de la planta 7 a la planta baja, la 0, diciendo cada planta. Al llegar a la 0 debería sonar el timbre de «Planta baja», pero nunca suena.",
-    "en": "The lift goes down from floor 7 to the ground floor, floor 0, saying each floor. When it gets to 0, the ‘Planta baja’ (ground floor) bell should ring, but it never does."
+    "ca": "L'ascensor baixa de la planta 7 a la planta baixa, la 0, i diu cada planta. En arribar a la 0 hauria de sonar el timbre de `Planta baja`, però no sona mai.",
+    "es": "El ascensor baja de la planta 7 a la planta baja, la 0, diciendo cada planta. Al llegar a la 0 debería sonar el timbre de `Planta baja`, pero nunca suena.",
+    "en": "The lift goes down from floor 7 to the ground floor, floor 0, saying each floor. When it gets to 0, the `Planta baja` (ground floor) bell should ring, but it never does."
   },
   "targetMisconception": "off_by_one",
   "code": "for planta in range(7, 0, -1):\n    if planta == 0:\n        print(\"🔔 Planta baja\")\n    else:\n        print(\"Planta\", planta)\n",

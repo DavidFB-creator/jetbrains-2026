@@ -7,9 +7,9 @@
     "en": "The waves on the shore"
   },
   "statement": {
-    "ca": "A la platja van arribant ones a la vora. Llegeix el programa i escriu exactament el que imprimirà, una línia per cada print.",
-    "es": "En la playa van llegando olas a la orilla. Lee el programa y escribe exactamente lo que imprimirá, una línea por cada print.",
-    "en": "On the beach, waves keep reaching the shore. Read the program and write exactly what it will print, one line for each print."
+    "ca": "A la platja van arribant ones a la vora. Llegeix el programa i escriu exactament el que imprimirà, una línia per cada `print`.",
+    "es": "En la playa van llegando olas a la orilla. Lee el programa y escribe exactamente lo que imprimirá, una línea por cada `print`.",
+    "en": "On the beach, waves keep reaching the shore. Read the program and write exactly what it will print, one line for each `print`."
   },
   "targetMisconception": "indentation_scope",
   "code": "print(\"🐚 Día de playa\")\nfor ola in range(3):\n    print(\"🌊\")\n    print(\"La marea baja\")\n",

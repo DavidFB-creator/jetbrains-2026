@@ -12,7 +12,8 @@ function hojas(nodo: unknown, prefijo = ""): Map<string, string> {
   return out;
 }
 const textos = Object.fromEntries(IDIOMAS.map((i) => [i, hojas(DICCIONARIOS[i])])) as Record<(typeof IDIOMAS)[number], Map<string, string>>;
-const marcas = (texto: string) => [...texto.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
+// `{nombre}` and the plurals `{n|uno|varios}` (#307): the same names in the three languages.
+const marcas = (texto: string) => [...new Set([...texto.matchAll(/\{(\w+)(?:\|[^{}]*)?\}/g)].map((m) => m[1]))].sort();
 
 describe("diccionarios (#265)", () => {
   it("los tres tienen exactamente las mismas claves: falla si falta una en algún idioma", () => {

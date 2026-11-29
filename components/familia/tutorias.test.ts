@@ -23,9 +23,9 @@ describe("horario de tutorías en palabras (#200)", () => {
     expect(proximaTutoria("2026-12-01T15:00:00.000Z", TZ, "es")).toBe("martes 16:00");
   });
 
-  it("abierto: «Ahora atiende mensajes», sin la próxima apertura (que apuntaría a la semana que viene)", () => {
+  it("abierto: «Ahora el profe atiende mensajes», sin la próxima apertura (que apuntaría a la semana que viene)", () => {
     const estado = estadoHorario({ slots: [], openNow: true, nextOpen: "2026-12-08T15:00:00.000Z", timeZone: TZ }, es, "es");
-    expect(estado).toEqual({ abierto: true, texto: "Ahora atiende mensajes" });
+    expect(estado).toEqual({ abierto: true, texto: "Ahora el profe atiende mensajes" });
   });
 
   it("cerrado: la próxima tutoría; sin horario, lo dice", () => {
