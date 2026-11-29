@@ -34,7 +34,8 @@ describe("disfraz secreto de capibara en el vestidor (#259)", () => {
     const html = vestidor(true);
     expect(html).toContain("Secreto</legend>");
     for (const nombre of ["Color capibara", "Capucha de capibara", "Una mandarina"]) expect(html).toContain(nombre);
-    expect(html.lastIndexOf("<legend")).toBe(html.indexOf("<legend class=\"mb-2 text-base font-bold text-zinc-950 dark:text-zinc-50\"><span aria-hidden=\"true\">🐾 </span>Secreto"));
+    // The last group of the panel: after its <legend> there is no other one.
+    expect(html.slice(html.lastIndexOf("<legend"))).toMatch(/^<legend[^>]*><span aria-hidden="true">🐾 <\/span>Secreto<\/legend>/);
   });
 
   it("a los demás no les sale nada, ni pistas de que exista", () => {
