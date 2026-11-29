@@ -166,8 +166,13 @@ export function buildWorkGroups(input: {
     }
   }
 
-  // Everyone else, at random and without saying why.
+  // Everyone else, at random and without saying why. First, into the groups above that are not
+  // full yet (#305: an error with few students leaves room), so that every group is of the chosen
+  // size and only the last one takes whoever is left. Their names go in the note as «también».
   const rest = shuffle(input.students.filter((s) => !assigned.has(s.id)), random);
+  for (const d of drafts) {
+    while (sizeOf(d) < size && rest.length > 0) d.others.push(rest.shift()!);
+  }
   let start = 0;
   for (const n of groupSizes(rest.length, size)) {
     drafts.push({ helper: null, stuck: [], others: rest.slice(start, start + n), exercise: null, error: null });
@@ -178,13 +183,14 @@ export function buildWorkGroups(input: {
   return drafts.map((d) => toGroup(d, input.t ?? ES));
 }
 
+const sizeOf = (d: Draft) => (d.helper ? 1 : 0) + d.stuck.length + d.others.length;
+
 /**
  * The only one left (#305): into the smallest group with room, and if every group is full, into
  * the last one, which becomes one bigger. Never a group of 1; a class of 1 has no groups.
  */
 function placeAlone(alone: WorkGroupMember, drafts: Draft[], size: number) {
-  const count = (d: Draft) => (d.helper ? 1 : 0) + d.stuck.length + d.others.length;
-  const room = drafts.filter((d) => count(d) < size).sort((a, b) => count(a) - count(b))[0];
+  const room = drafts.filter((d) => sizeOf(d) < size).sort((a, b) => sizeOf(a) - sizeOf(b))[0];
   (room ?? drafts.at(-1))?.others.push(alone);
 }
 

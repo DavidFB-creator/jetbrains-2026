@@ -227,6 +227,24 @@ describe("buildWorkGroups", () => {
     }
   });
 
+  it("un error con pocos alumnos deja sitio: se llena con los demás y solo el último grupo es más pequeño (#305)", () => {
+    // 1 with each error (2 groups of 2 before), and 9 more with nothing pending: 13 in 4s.
+    const all = ["Ana", "Bea", "Carlos", "Dani", "Elena", "Hugo", "Iker", "Marta", "Nora", "Óscar", "Pablo", "Raquel", "Sara"].map(student);
+    const groups = buildWorkGroups({
+      students: all,
+      exercises,
+      active: [diag("Ana", "contar", "range_includes_end"), diag("Bea", "sumar", "accumulator_reset")],
+      solved: new Set(["marta contar", "óscar sumar"]),
+      misconceptions,
+      seed: 6,
+      size: 4,
+    });
+    checkShape(groups, all.length, 4);
+    expect(groups.map((g) => g.members.length)).toEqual([4, 4, 5]);
+    // Who joined a group with an exercise is in the note, as «también».
+    for (const g of groups.filter((g) => g.exercise)) expect(g.note).toMatch(/También va /);
+  });
+
   it("de 4: 1 que lo ha resuelto y 3 con el error", () => {
     const stuck = ["Ana", "Bea", "Carlos", "Dani", "Elena", "Hugo"];
     const all = [...stuck, "Iker", "Marta", "Óscar", "Pablo"].map(student);
