@@ -438,7 +438,6 @@ export const es: Diccionario = {
         silbato: "silbato",
         "collar-flores": "collar de flores",
         "zapatillas-deportivas": "zapatillas deportivas",
-        "botas-agua": "botas de agua amarillas",
         "botas-montana": "botas de montaña",
         patines: "patines de ruedas",
         "zapatos-claque": "zapatos de claqué",

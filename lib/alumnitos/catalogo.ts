@@ -65,7 +65,6 @@ export const OBJETOS: Record<Ranura, readonly Objeto[]> = {
   ],
   zapatos: [
     objeto("zapatos", "zapatillas-deportivas", "zapatillas deportivas"),
-    objeto("zapatos", "botas-agua", "botas de agua amarillas"),
     objeto("zapatos", "botas-montana", "botas de montaña"),
     objeto("zapatos", "patines", "patines de ruedas"),
     objeto("zapatos", "zapatos-claque", "zapatos de claqué"),

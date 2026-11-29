@@ -3,7 +3,7 @@ import { aparienciaSchemaPara, resolverApariencia, type Apariencia } from "./apa
 import { veSecreto } from "./secreto";
 
 const ID = "0b0e7c1e-6a3f-4c55-9d2e-5f1a2b3c4d5e";
-const CAPIBARA: Apariencia = { color: "capibara", sombrero: "capucha-capibara", cuello: "bufanda", zapatos: "botas-agua", mano: "mandarina" };
+const CAPIBARA: Apariencia = { color: "capibara", sombrero: "capucha-capibara", cuello: "bufanda", zapatos: "botas-montana", mano: "mandarina" };
 
 describe("quién ve el disfraz secreto de capibara (#259)", () => {
   it("el primer nombre es María, sin mayúsculas ni tildes", () => {
@@ -22,7 +22,7 @@ describe("quién ve el disfraz secreto de capibara (#259)", () => {
   it("resolverApariencia se las quita a quien no le corresponden, y deja lo demás", () => {
     expect(resolverApariencia(CAPIBARA, ID, true)).toEqual(CAPIBARA);
     const sin = resolverApariencia(CAPIBARA, ID, false);
-    expect(sin).toMatchObject({ sombrero: null, cuello: "bufanda", zapatos: "botas-agua", mano: null });
+    expect(sin).toMatchObject({ sombrero: null, cuello: "bufanda", zapatos: "botas-montana", mano: null });
     expect(sin.color).not.toBe("capibara");
     expect(resolverApariencia(CAPIBARA, ID)).toEqual(sin); // sin decirlo, como si no fuera María
   });
