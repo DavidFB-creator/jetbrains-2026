@@ -468,12 +468,11 @@ export const en: Diccionario = {
       escribir: "Write to the teacher",
     },
     quien: "{nombre}'s family",
-    soloSuyo: "Only {nombre}'s work appears here: it's never compared with the rest of the class.",
-    entendidoVacio: "No exercises solved yet. What your child understands will appear here.",
+    entendidoVacio: "Your child hasn't solved any exercises yet. What they understand will appear here as they go.",
     enEjercicio: "In “{titulo}”",
     entreComillas: "“{titulo}”",
-    trabajandoVacio: "Nothing half-finished right now.",
-    ideaCasa: "An idea for home:",
+    trabajandoVacio: "Nothing in progress right now.",
+    ideaCasa: "Something to try at home:",
     dias: {
       hoy: "today",
       ayer: "yesterday",
@@ -481,7 +480,7 @@ export const en: Diccionario = {
     },
     tutorias: {
       tramo: "{dia} from {inicio} to {fin}",
-      abierto: "The teacher is available now",
+      abierto: "Answering messages now",
       sinHorario: "The teacher hasn't set office hours yet",
       proxima: "Next office hours: {cuando}",
     },
@@ -507,9 +506,8 @@ export const en: Diccionario = {
     },
     chat: {
       hayQueEntrar: "You need to sign in again to write to the teacher.",
-      noCarga: "Couldn't load. Trying again…",
+      noCarga: "Couldn't load. Retrying…",
       leido: "Read",
-      sinLeer: "Unread",
       elProfe: "The teacher",
       nueva: "New",
       horario: "Office hours: {tramos}.",
@@ -538,6 +536,7 @@ export const en: Diccionario = {
         noEnviado: "It couldn't be sent. Try again.",
         sinConexion: "Couldn't connect to the server. Try again.",
       },
+      estadoEnviado: "Sent",
     },
     api: {
       escribeNombre: "Type your child's name.",
@@ -553,7 +552,7 @@ export const en: Diccionario = {
       idInvalido: "The entry's ID isn't valid.",
       hayQueEntrar: "The family code is needed.",
       noEntrada: "That entry doesn't exist.",
-      noImagen: "We couldn't load the picture.",
+      noImagen: "We couldn't load the image.",
     },
   },
 

@@ -460,7 +460,7 @@ export const ca = {
     },
     barra: "Família de {nombre}",
     hola: "Hola, família de {nombre}",
-    ultimoDia: "L'últim dia que {nombre} va treballar a classe va ser {dia}.",
+    ultimoDia: "{nombre} va treballar a classe per última vegada {dia}.",
     sinEmpezar: "{nombre} encara no ha començat a treballar a classe.",
     secciones: {
       diario: "Diari de classe",
@@ -469,8 +469,7 @@ export const ca = {
       escribir: "Escriure al docent",
     },
     quien: "la família de {nombre}",
-    soloSuyo: "Aquí només hi surt el que fa {nombre}: mai no es compara amb la resta de la classe.",
-    entendidoVacio: "Encara no ha resolt cap exercici. Aquí hi anirà apareixent el que vagi entenent.",
+    entendidoVacio: "Encara no ha resolt cap exercici. Aquí hi anirà sortint el que vagi entenent.",
     enEjercicio: "A «{titulo}»",
     entreComillas: "«{titulo}»",
     trabajandoVacio: "Ara mateix no té res a mitges.",
@@ -482,9 +481,9 @@ export const ca = {
     },
     tutorias: {
       tramo: "{dia} de {inicio} a {fin}",
-      abierto: "Ara està atenent",
+      abierto: "Ara atén missatges",
       sinHorario: "El docent encara no ha posat horari de tutories",
-      proxima: "Propera tutoria: {cuando}",
+      proxima: "Pròxima tutoria: {cuando}",
     },
     diario: {
       vacio: "Encara no hi ha res al diari. Quan el docent expliqui què s'ha après a classe, sortirà aquí.",
@@ -508,14 +507,13 @@ export const ca = {
     },
     chat: {
       hayQueEntrar: "Cal tornar a entrar per escriure al docent.",
-      noCarga: "No s'ha pogut carregar. Ho torno a provar…",
+      noCarga: "No s'ha pogut carregar. S'està tornant a provar…",
       leido: "Llegit",
-      sinLeer: "Sense llegir",
       elProfe: "El docent",
       nueva: "Nova",
       horario: "Horari de tutories: {tramos}.",
       etiqueta: "Missatge per al docent",
-      enviado: "Enviat! El llegirà en el seu horari.",
+      enviado: "Enviat! El docent el llegirà en el seu horari de tutories.",
       cerrado: "Ara no es poden enviar missatges: el docent els atén en el seu horari de tutories.",
       alumno: {
         yo: "Tu",
@@ -539,6 +537,7 @@ export const ca = {
         noEnviado: "No s'ha pogut enviar. Torneu-ho a provar.",
         sinConexion: "No s'ha pogut connectar amb el servidor. Torneu-ho a provar.",
       },
+      estadoEnviado: "Enviat",
     },
     api: {
       escribeNombre: "Escriviu el nom del vostre fill o filla.",

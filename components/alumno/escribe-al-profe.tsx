@@ -3,7 +3,7 @@
 import { useT } from "@/lib/i18n/cliente";
 import { useRef } from "react";
 import { PanelEscribir, useTutorias } from "@/components/familia/escribir-al-profe";
-import { IconoCerrar, IconoSobre } from "@/components/familia/iconos";
+import { IconoCerrar, IconoSobre } from "@/components/ui/iconos";
 import { BOTON_SECUNDARIO, FOCO } from "@/components/ui/estilos";
 
 /**

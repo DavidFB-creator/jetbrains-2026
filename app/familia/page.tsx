@@ -4,7 +4,6 @@ import { connection } from "next/server";
 import { Suspense, type ReactNode } from "react";
 import { DiarioDeClase } from "@/components/familia/diario";
 import { EscribirAlProfe } from "@/components/familia/escribir-al-profe";
-import { IconoBombilla, IconoBrote, IconoDiario, IconoSobre } from "@/components/familia/iconos";
 import { BotonSalirFamilia } from "@/components/familia/salir";
 import { ultimoDia } from "@/components/familia/tutorias";
 import { BARRA, FONDO, ISLA } from "@/components/ui/estilos";
@@ -76,9 +75,7 @@ async function AreaFamilia() {
         <Seccion
           id="diario"
           titulo={t("familia.secciones.diario")}
-          icono={<IconoDiario className="size-5" />}
           color="border-t-amber-500"
-          tesela="bg-amber-100 text-amber-800 ring-amber-200"
         >
           <DiarioDeClase entradas={diario} timeZone={timeZone} t={t} idioma={idioma} />
         </Seccion>
@@ -86,9 +83,7 @@ async function AreaFamilia() {
         <Seccion
           id="entendido"
           titulo={t("familia.secciones.entendido")}
-          icono={<IconoBombilla className="size-5" />}
           color="border-t-emerald-500"
-          tesela="bg-emerald-100 text-emerald-800 ring-emerald-200"
         >
           <Entendido solved={summary.solved} t={t} />
         </Seccion>
@@ -96,9 +91,7 @@ async function AreaFamilia() {
         <Seccion
           id="trabajando"
           titulo={t("familia.secciones.trabajando")}
-          icono={<IconoBrote className="size-5" />}
           color="border-t-sky-500"
-          tesela="bg-sky-100 text-sky-800 ring-sky-200"
         >
           <Trabajando working={summary.working} t={t} />
         </Seccion>
@@ -106,40 +99,20 @@ async function AreaFamilia() {
         <Seccion
           id="escribir"
           titulo={t("familia.secciones.escribir")}
-          icono={<IconoSobre className="size-5" />}
           color="border-t-violet-500"
-          tesela="bg-violet-100 text-violet-800 ring-violet-200"
         >
           <EscribirAlProfe quien={t("familia.quien", { nombre })} />
         </Seccion>
 
-        <p className="text-sm text-zinc-600">{t("familia.soloSuyo", { nombre })}</p>
       </div>
     </>
   );
 }
 
-function Seccion({
-  id,
-  titulo,
-  icono,
-  color,
-  tesela,
-  children,
-}: {
-  id: string;
-  titulo: string;
-  icono: ReactNode;
-  color: string;
-  tesela: string;
-  children: ReactNode;
-}) {
+function Seccion({ id, titulo, color, children }: { id: string; titulo: string; color: string; children: ReactNode }) {
   return (
     <section aria-labelledby={`${id}-titulo`} className={`${ISLA} border-t-[3px] ${color} p-4 sm:p-6`}>
-      <h2 id={`${id}-titulo`} className="mb-4 flex items-center gap-3 text-xl font-bold">
-        <span aria-hidden className={`grid size-9 shrink-0 place-items-center rounded-lg ring-1 ${tesela}`}>
-          {icono}
-        </span>
+      <h2 id={`${id}-titulo`} className="mb-4 text-xl font-bold">
         {titulo}
       </h2>
       {children}
