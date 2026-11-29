@@ -62,7 +62,6 @@ export function EjercicioActual({
       {/* From sm: a header row with the kind of exercise. On phones it goes inside, to save a row. */}
       <div className={`${CABECERA_ISLA} max-sm:hidden`}>
         <p className={`${ETIQUETA} text-xs ${tipo.chip}`}>
-          <tipo.Icon className="size-3.5" />
           {t(tipo.label)}
         </p>
         {reto}
@@ -72,7 +71,6 @@ export function EjercicioActual({
         <div className="flex items-center justify-between gap-2 sm:hidden">
           <div className="flex flex-wrap items-center gap-1.5">
             <p className={`${ETIQUETA} text-xs ${tipo.chip}`}>
-              <tipo.Icon className="size-3.5" />
               {t(tipo.label)}
             </p>
             {reto}
