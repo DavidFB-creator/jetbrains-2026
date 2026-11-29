@@ -7,7 +7,6 @@ import { ResumenClase } from "@/components/profesor/ResumenClase";
 import { SesionCaducada } from "@/components/profesor/SesionCaducada";
 import { BARRA, FOCO_SOBRE_BARRA, FONDO } from "@/components/ui/estilos";
 import { fuenteCodigo, fuenteTexto } from "@/components/ui/fuentes";
-import { LogoRadar } from "@/components/ui/iconos";
 import { RadarIlustracion } from "@/components/ui/radar";
 
 export const metadata: Metadata = { title: "Resumen de la clase · Radar de clase" };
@@ -23,7 +22,6 @@ export default function ResumenPage() {
     >
       <header className={`${BARRA} print:hidden`}>
         <div className="mx-auto flex w-full max-w-6xl items-center gap-3 px-6 py-2.5 sm:px-10 md:py-3">
-          <LogoRadar className="size-7 shrink-0" />
           <p className="hidden text-sm font-semibold whitespace-nowrap text-zinc-300 sm:block">Radar de clase</p>
           <span aria-hidden className="hidden h-4 w-px bg-white/15 sm:block" />
           <nav aria-label="Estás en" className="min-w-0 flex-1">

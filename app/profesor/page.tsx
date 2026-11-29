@@ -16,7 +16,6 @@ import { Temporizador } from "@/components/profesor/Temporizador";
 import { IconoPizarra } from "@/components/pizarra/iconos";
 import { BARRA, FOCO, FOCO_SOBRE_BARRA, FONDO } from "@/components/ui/estilos";
 import { fuenteCodigo, fuenteTexto } from "@/components/ui/fuentes";
-import { LogoRadar } from "@/components/ui/iconos";
 import { RadarIlustracion } from "@/components/ui/radar";
 import { BotonTema } from "@/components/ui/tema";
 import { ScriptTema } from "@/components/ui/tema-script";
@@ -63,7 +62,6 @@ export default function ProfesorPage() {
 
       <header className={BARRA}>
         <div className="mx-auto flex w-full max-w-[100rem] items-center gap-3 px-6 py-2.5 sm:px-10 md:py-3">
-          <LogoRadar className="size-7 shrink-0" />
           <p className="text-sm font-semibold whitespace-nowrap text-zinc-300">Radar de clase</p>
           <span aria-hidden className="h-4 w-px bg-white/15" />
           <p className="flex-1 truncate text-sm font-semibold">Profesor</p>

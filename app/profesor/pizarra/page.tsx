@@ -6,7 +6,6 @@ import { loadWhiteboard } from "@/app/api/pizarra/datos";
 import { PizarraProfesor } from "@/components/pizarra/pizarra-profesor";
 import { BARRA, FOCO_SOBRE_BARRA, FONDO } from "@/components/ui/estilos";
 import { fuenteCodigo, fuenteTexto } from "@/components/ui/fuentes";
-import { LogoRadar } from "@/components/ui/iconos";
 import { BotonTema } from "@/components/ui/tema";
 import { ScriptTema } from "@/components/ui/tema-script";
 
@@ -26,7 +25,6 @@ export default function PizarraPage() {
       <ScriptTema />
       <header className={BARRA}>
         <div className="flex w-full items-center gap-3 px-4 py-2.5 sm:px-6">
-          <LogoRadar className="size-7 shrink-0" />
           <p className="hidden text-sm font-semibold whitespace-nowrap text-zinc-300 sm:block">Radar de clase</p>
           <span aria-hidden className="hidden h-4 w-px bg-white/15 sm:block" />
           <nav aria-label="Estás en" className="min-w-0 flex-1">
