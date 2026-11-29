@@ -145,5 +145,6 @@ describe("el banco (lib/exercises/banco)", () => {
       const result = validarReto(reto, runPython);
       expect(result.ok || result.motivos, reto.id).toBe(true);
     }
-  });
+    // Runs python3 several times per reto: with the whole suite in parallel it takes longer than the default 5 s.
+  }, 60_000);
 });
