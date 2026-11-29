@@ -1,3 +1,4 @@
+import { BarraFija } from "@/components/ui/barra-fija";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -45,13 +46,15 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
     <main
       className={`relative flex flex-1 flex-col overflow-hidden ${FONDO} ${fuenteTexto.className}`}
     >
-      <header className={BARRA}>
-        <div className="mx-auto flex w-full max-w-5xl items-center gap-3 px-4 py-2.5 sm:px-6">
-          <span className="flex-1 text-sm font-semibold">{t("comun.app")}</span>
-          <SelectorIdioma />
-        </div>
-        <div aria-hidden className="h-0.5 bg-linear-to-r from-sky-700 via-sky-400 to-cyan-300" />
-      </header>
+      <BarraFija>
+        <header className={BARRA}>
+          <div className="mx-auto flex w-full max-w-5xl items-center gap-3 px-4 py-2.5 sm:px-6">
+            <span className="flex-1 text-sm font-semibold">{t("comun.app")}</span>
+            <SelectorIdioma />
+          </div>
+          <div aria-hidden className="h-0.5 bg-linear-to-r from-sky-700 via-sky-400 to-cyan-300" />
+        </header>
+      </BarraFija>
 
       <div className="relative mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center gap-8 px-4 py-8 sm:px-6 md:flex-row md:items-center md:gap-16 md:py-10">
         {/* On phones this column dissolves (`contents`) so the form comes right after the title,

@@ -1,3 +1,4 @@
+import { BarraFija } from "@/components/ui/barra-fija";
 import type { Metadata } from "next";
 import { HerramientasDocente } from "@/components/profesor/BarraHerramientas";
 import Link from "next/link";
@@ -26,34 +27,36 @@ export default async function ResumenPage() {
     <main
       className={`flex flex-1 flex-col ${FONDO} ${fuenteCodigo.variable} ${fuenteTexto.className} print:bg-white print:[background-image:none] print:text-black print:**:bg-white! print:**:text-black!`}
     >
-      <header className={`${BARRA} print:hidden`}>
-        <div className="mx-auto flex w-full max-w-[100rem] items-center gap-3 px-6 py-2.5 sm:px-10 md:py-3">
-          <p className="hidden text-sm font-semibold whitespace-nowrap text-zinc-700 sm:block">{NOMBRE_APP}</p>
-          <span aria-hidden className="hidden h-4 w-px bg-zinc-300 sm:block" />
-          <nav aria-label={t("profesor.comun.estasEn")} className="min-w-0 flex-1">
-            <ol className="flex items-center gap-2 text-sm font-semibold">
-              <li>
-                <Link
-                  href="/profesor"
-                  className={`rounded text-zinc-700 underline-offset-4 hover:text-zinc-950 hover:underline ${FOCO}`}
-                >
-                  {t("profesor.comun.profesor")}
-                </Link>
-              </li>
-              <li aria-hidden className="text-zinc-500">
-                /
-              </li>
-              <li aria-current="page" className="truncate">
-                {t("profesor.comun.resumen")}
-              </li>
-            </ol>
-          </nav>
-          <HerramientasDocente />
-          <SelectorIdioma className="ml-auto" />
-          <BotonSalir />
-        </div>
-        <div aria-hidden className="h-0.5 bg-linear-to-r from-sky-700 via-sky-400 to-cyan-300" />
-      </header>
+      <BarraFija>
+        <header className={`${BARRA} print:hidden`}>
+          <div className="mx-auto flex w-full max-w-[100rem] items-center gap-3 px-6 py-2.5 sm:px-10 md:py-3">
+            <p className="hidden text-sm font-semibold whitespace-nowrap text-zinc-700 sm:block">{NOMBRE_APP}</p>
+            <span aria-hidden className="hidden h-4 w-px bg-zinc-300 sm:block" />
+            <nav aria-label={t("profesor.comun.estasEn")} className="min-w-0 flex-1">
+              <ol className="flex items-center gap-2 text-sm font-semibold">
+                <li>
+                  <Link
+                    href="/profesor"
+                    className={`rounded text-zinc-700 underline-offset-4 hover:text-zinc-950 hover:underline ${FOCO}`}
+                  >
+                    {t("profesor.comun.profesor")}
+                  </Link>
+                </li>
+                <li aria-hidden className="text-zinc-500">
+                  /
+                </li>
+                <li aria-current="page" className="truncate">
+                  {t("profesor.comun.resumen")}
+                </li>
+              </ol>
+            </nav>
+            <HerramientasDocente />
+            <SelectorIdioma className="ml-auto" />
+            <BotonSalir />
+          </div>
+          <div aria-hidden className="h-0.5 bg-linear-to-r from-sky-700 via-sky-400 to-cyan-300" />
+        </header>
+      </BarraFija>
 
       <div className="mx-auto flex w-full max-w-[100rem] flex-1 flex-col gap-6 px-6 py-8 sm:px-10 print:max-w-none print:px-1 print:py-0">
         <SesionCaducada />
