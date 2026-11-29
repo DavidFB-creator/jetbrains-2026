@@ -32,28 +32,28 @@ export function ListaEjercicios({ exercises, solvedIds, currentId }: Props) {
               href={`/alumno?ejercicio=${encodeURIComponent(exercise.id)}`}
               aria-current={current ? "page" : undefined}
               className={`flex items-center gap-3 rounded-lg px-2 py-1.5 transition-colors ${FOCO} ${
-                current ? "bg-sky-50 dark:bg-sky-400/10" : "hover:bg-zinc-100 dark:hover:bg-white/[0.05]"
+                current ? "bg-sky-50" : "hover:bg-zinc-100"
               }`}
             >
               <span
                 aria-hidden
                 className={`flex size-6 shrink-0 items-center justify-center rounded-md text-xs font-semibold tabular-nums ${
                   solved
-                    ? "bg-emerald-600 text-white dark:bg-emerald-500 dark:text-zinc-950"
+                    ? "bg-emerald-600 text-white"
                     : current
                       ? "bg-sky-700 text-white"
-                      : "border border-zinc-300 text-zinc-700 dark:border-white/15 dark:text-zinc-300"
+                      : "border border-zinc-300 text-zinc-700"
                 }`}
               >
                 {solved ? <IconoCheck className="size-3.5" /> : index + 1}
               </span>
               <span className="flex min-w-0 flex-1 flex-col">
                 <span
-                  className={`text-sm leading-snug ${current ? "font-semibold text-zinc-950 dark:text-white" : "font-medium"}`}
+                  className={`text-sm leading-snug ${current ? "font-semibold text-zinc-950" : "font-medium"}`}
                 >
                   {exercise.title}
                 </span>
-                <span className="text-xs text-zinc-600 dark:text-zinc-400">{tipo.short}</span>
+                <span className="text-xs text-zinc-600">{tipo.short}</span>
               </span>
               <CargandoEnlace />
               <span className="sr-only">{`(ejercicio ${index + 1}${solved ? ", resuelto" : ""})`}</span>
@@ -82,8 +82,8 @@ export function ListaEjercicios({ exercises, solvedIds, currentId }: Props) {
                     solvedIds.has(exercise.id)
                       ? "bg-emerald-500"
                       : exercise.id === currentId
-                        ? "bg-sky-600 dark:bg-sky-400"
-                        : "bg-zinc-200 dark:bg-white/10"
+                        ? "bg-sky-600"
+                        : "bg-zinc-200"
                   }`}
                 />
               ))}
@@ -91,12 +91,12 @@ export function ListaEjercicios({ exercises, solvedIds, currentId }: Props) {
           </span>
           <span
             aria-hidden
-            className="text-zinc-600 transition-transform group-open:rotate-180 motion-reduce:transition-none dark:text-zinc-400"
+            className="text-zinc-600 transition-transform group-open:rotate-180 motion-reduce:transition-none"
           >
             ▾
           </span>
         </summary>
-        <nav aria-label="Ejercicios" className="border-t border-zinc-200 p-2 dark:border-white/[0.07]">
+        <nav aria-label="Ejercicios" className="border-t border-zinc-200 p-2">
           {list}
         </nav>
       </details>
@@ -104,7 +104,7 @@ export function ListaEjercicios({ exercises, solvedIds, currentId }: Props) {
       <nav aria-label="Ejercicios" className={`hidden md:block ${ISLA}`}>
         <div className={CABECERA_ISLA}>
           <h2 className={TITULO_ISLA}>Ejercicios</h2>
-          <span className="text-xs font-medium text-zinc-600 tabular-nums dark:text-zinc-400">
+          <span className="text-xs font-medium text-zinc-600 tabular-nums">
             {solvedCount}/{exercises.length}
             <span className="sr-only"> resueltos</span>
           </span>

@@ -26,7 +26,7 @@ function blipXY({ angulo, distancia }: Blip) {
 export function RadarIlustracion({ blips, className = "" }: { blips: Blip[]; className?: string }) {
   const id = useId();
   return (
-    <svg aria-hidden viewBox="0 0 200 200" className={`text-sky-800/30 dark:text-sky-300/20 ${className}`}>
+    <svg aria-hidden viewBox="0 0 200 200" className={`text-sky-800/30 ${className}`}>
       <defs>
         <radialGradient id={`${id}-barrido`} cx="100" cy="100" r="92" gradientUnits="userSpaceOnUse">
           <stop offset="0" stopColor="#38bdf8" stopOpacity="0" />

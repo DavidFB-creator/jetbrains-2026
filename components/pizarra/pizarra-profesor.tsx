@@ -15,13 +15,13 @@ import { addPoint, COLORES, toBoard, type ColorId, type Stroke } from "./trazos"
 
 type Size = Stroke["size"];
 
-/** The swatch of each ink, in the theme of the page (the same colours as dibujar.ts). */
+/** The swatch of each ink (the same colours as dibujar.ts). */
 const MUESTRA: Record<ColorId, string> = {
-  tinta: "bg-zinc-900 dark:bg-zinc-100",
-  azul: "bg-sky-700 dark:bg-sky-400",
-  rojo: "bg-red-600 dark:bg-red-400",
-  verde: "bg-green-700 dark:bg-green-400",
-  naranja: "bg-orange-700 dark:bg-orange-400",
+  tinta: "bg-zinc-900",
+  azul: "bg-sky-700",
+  rojo: "bg-red-600",
+  verde: "bg-green-700",
+  naranja: "bg-orange-700",
 };
 const GROSOR: { size: Size; nombre: string; punto: string }[] = [
   { size: 0, nombre: "Fino", punto: "size-1.5" },
@@ -30,7 +30,7 @@ const GROSOR: { size: Size; nombre: string; punto: string }[] = [
 ];
 
 // A tool button: pressed in blue, like the main action.
-const HERRAMIENTA = `${BOTON_SECUNDARIO} h-10 min-w-10 px-2.5 text-sm aria-pressed:border-sky-700 aria-pressed:bg-sky-700 aria-pressed:text-white aria-pressed:hover:bg-sky-800 dark:aria-pressed:border-sky-400 dark:aria-pressed:bg-sky-400 dark:aria-pressed:text-zinc-950 dark:aria-pressed:hover:bg-sky-300`;
+const HERRAMIENTA = `${BOTON_SECUNDARIO} h-10 min-w-10 px-2.5 text-sm aria-pressed:border-sky-700 aria-pressed:bg-sky-700 aria-pressed:text-white aria-pressed:hover:bg-sky-800`;
 const ACCION = `${BOTON_SECUNDARIO} size-10`;
 
 const MENSAJE: Record<Exclude<Guardado, "sesion">, string> = {
@@ -177,9 +177,9 @@ export function PizarraProfesor({ initial }: { initial: { strokes: Stroke[]; sha
                 setColor(c);
                 setTool("pen"); // picking a colour means drawing with it
               }}
-              className={`grid size-9 place-items-center rounded-lg ring-zinc-900 aria-pressed:ring-2 dark:ring-zinc-100 ${FOCO}`}
+              className={`grid size-9 place-items-center rounded-lg ring-zinc-900 aria-pressed:ring-2 ${FOCO}`}
             >
-              <span aria-hidden className={`size-6 rounded-full ring-1 ring-black/10 dark:ring-white/20 ${MUESTRA[c]}`} />
+              <span aria-hidden className={`size-6 rounded-full ring-1 ring-black/10 ${MUESTRA[c]}`} />
             </button>
           ))}
         </Grupo>
@@ -240,7 +240,7 @@ export function PizarraProfesor({ initial }: { initial: { strokes: Stroke[]; sha
         >
           <span
             aria-hidden
-            className={`relative h-6 w-10 rounded-full transition-colors duration-150 motion-reduce:transition-none ${shared ? "bg-emerald-600 dark:bg-emerald-500" : "bg-zinc-300 dark:bg-white/20"}`}
+            className={`relative h-6 w-10 rounded-full transition-colors duration-150 motion-reduce:transition-none ${shared ? "bg-emerald-600" : "bg-zinc-300"}`}
           >
             <span
               className={`absolute top-1 left-1 size-4 rounded-full bg-white shadow-sm transition-transform duration-150 motion-reduce:transition-none ${shared ? "translate-x-4" : ""}`}
@@ -267,20 +267,20 @@ export function PizarraProfesor({ initial }: { initial: { strokes: Stroke[]; sha
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3">
               {/* Kodee drawing, while the board is empty (#212). */}
               <Kodee pose="dibujando" size="md" />
-              <p className="text-center text-2xl font-semibold text-zinc-500 dark:text-zinc-400">Empieza a dibujar</p>
+              <p className="text-center text-2xl font-semibold text-zinc-500">Empieza a dibujar</p>
             </div>
           )}
         </Lienzo>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 text-sm text-zinc-600 dark:text-zinc-400">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 text-sm text-zinc-600">
         <p className="max-sm:hidden">
           Atajos: <Tecla>Ctrl+Z</Tecla> deshacer · <Tecla>Ctrl+Y</Tecla> rehacer
         </p>
-        <p className={shared ? "font-semibold text-emerald-800 dark:text-emerald-300" : ""}>
+        <p className={shared ? "font-semibold text-emerald-800" : ""}>
           {shared ? "La clase la está viendo" : "Solo la ves tú"}
         </p>
-        <p role="status" className={estado === "error" || estado === "llena" || estado === "sesion" ? "font-semibold text-red-700 dark:text-red-400" : ""}>
+        <p role="status" className={estado === "error" || estado === "llena" || estado === "sesion" ? "font-semibold text-red-700" : ""}>
           {estado === "sesion" ? (
             <>
               La sesión de profesor ha caducado y no se guarda.{" "}
@@ -297,12 +297,12 @@ export function PizarraProfesor({ initial }: { initial: { strokes: Stroke[]; sha
       <dialog
         ref={confirmar}
         aria-labelledby="borrar-titulo"
-        className={`${ISLA} m-auto w-[min(26rem,calc(100vw-2rem))] p-5 text-zinc-900 backdrop:bg-zinc-950/50 dark:text-zinc-100`}
+        className={`${ISLA} m-auto w-[min(26rem,calc(100vw-2rem))] p-5 text-zinc-900 backdrop:bg-zinc-950/50`}
       >
         <h2 id="borrar-titulo" className="text-lg font-bold">
           ¿Borrar toda la pizarra?
         </h2>
-        <p className="mt-2 text-zinc-700 dark:text-zinc-300">Si te arrepientes, la recuperas con Deshacer.</p>
+        <p className="mt-2 text-zinc-700">Si te arrepientes, la recuperas con Deshacer.</p>
         {/* showModal() puts the focus on the first button: Cancelar, the safe one. */}
         <form method="dialog" className="mt-5 flex justify-end gap-2">
           <button className={`${BOTON_SECUNDARIO} px-4 py-2`}>
@@ -327,7 +327,7 @@ function Grupo({ label, children }: { label: string; children: ReactNode }) {
 
 function Tecla({ children }: { children: ReactNode }) {
   return (
-    <kbd className="rounded border border-zinc-300 bg-white px-1.5 py-0.5 font-(family-name:--font-codigo) text-xs text-zinc-800 dark:border-white/15 dark:bg-white/[0.06] dark:text-zinc-200">
+    <kbd className="rounded border border-zinc-300 bg-white px-1.5 py-0.5 font-(family-name:--font-codigo) text-xs text-zinc-800">
       {children}
     </kbd>
   );

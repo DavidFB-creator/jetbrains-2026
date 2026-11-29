@@ -149,7 +149,7 @@ export function EjercicioPredict({ exercise, nextExerciseId, pendingPrediction, 
           spellCheck={false}
           className={`${CAMPO} p-3 text-sm ${CODIGO}`}
         />
-        <p id={`${inputId}-atajo`} className="hidden text-xs text-zinc-600 sm:block dark:text-zinc-400">
+        <p id={`${inputId}-atajo`} className="hidden text-xs text-zinc-600 sm:block">
           <Tecla>Ctrl</Tecla> + <Tecla>Enter</Tecla> comprueba.
         </p>
       </div>
@@ -164,7 +164,7 @@ export function EjercicioPredict({ exercise, nextExerciseId, pendingPrediction, 
         atajo
       />
       {mustExplain && (
-        <p id={lockId} className="-mt-3 text-sm text-zinc-600 dark:text-zinc-400">
+        <p id={lockId} className="-mt-3 text-sm text-zinc-600">
           Para volver a comprobar, primero cuéntale al Tutor por qué crees que sale esto.
         </p>
       )}
@@ -177,7 +177,7 @@ export function EjercicioPredict({ exercise, nextExerciseId, pendingPrediction, 
             </Correcto>
           ) : real?.kind === "failed" ? (
             <Caja tone="amber" title="No es lo que imprime" kodee="sentado">
-              <p className="mt-1 text-sm text-zinc-700 dark:text-zinc-300">
+              <p className="mt-1 text-sm text-zinc-700">
                 No se ha podido ejecutar el programa en tu navegador, así que no puedo enseñarte lo que imprime. Síguelo
                 línea a línea y apunta qué imprime cada vez que pasa por un print.
               </p>
@@ -188,7 +188,7 @@ export function EjercicioPredict({ exercise, nextExerciseId, pendingPrediction, 
             </Caja>
           ) : (
             <Caja tone="amber" title="No es lo que imprime" kodee="sentado">
-              <p className="mt-1 text-sm text-zinc-700 dark:text-zinc-300">
+              <p className="mt-1 text-sm text-zinc-700">
                 Compara tu predicción con lo que ha impreso el programa al ejecutarlo. ¿En qué línea empiezan a
                 diferenciarse?
               </p>
@@ -197,7 +197,7 @@ export function EjercicioPredict({ exercise, nextExerciseId, pendingPrediction, 
                 {real?.kind === "ran" ? (
                   <Salida title="Salida real" text={realOutput(real.result)} />
                 ) : (
-                  <p className="text-sm text-zinc-500 dark:text-zinc-400">
+                  <p className="text-sm text-zinc-500">
                     Ejecutando el programa en tu navegador para enseñarte lo que imprime…
                   </p>
                 )}
@@ -206,7 +206,7 @@ export function EjercicioPredict({ exercise, nextExerciseId, pendingPrediction, 
             </Caja>
           ))}
         {notice && (
-          <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+          <p role="alert" className="text-sm text-red-600">
             {notice}
           </p>
         )}
@@ -219,22 +219,22 @@ export function EjercicioPredict({ exercise, nextExerciseId, pendingPrediction, 
 function Explicar({ mustExplain, onAsk }: { mustExplain: boolean; onAsk: () => void }) {
   if (!mustExplain) {
     return (
-      <p className="mt-3 text-sm text-zinc-700 dark:text-zinc-300">
+      <p className="mt-3 text-sm text-zinc-700">
         Cuando lo tengas claro, cambia tu predicción y vuelve a comprobar.
       </p>
     );
   }
   return (
-    <div className="mt-3 flex flex-col gap-2 border-t border-amber-300/70 pt-3 dark:border-amber-400/25">
-      <p className="font-semibold text-amber-900 dark:text-amber-200">¿Por qué crees que sale esto?</p>
-      <p className="text-sm text-zinc-700 dark:text-zinc-300">
+    <div className="mt-3 flex flex-col gap-2 border-t border-amber-300/70 pt-3">
+      <p className="font-semibold text-amber-900">¿Por qué crees que sale esto?</p>
+      <p className="text-sm text-zinc-700">
         Cuéntaselo al Tutor. En el chat tienes una pregunta preparada con lo que esperabas y lo que sale: cámbiala si
         quieres y envíala.
       </p>
       <button
         type="button"
         onClick={onAsk}
-        className={`inline-flex items-center gap-2 self-start rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-sm font-semibold text-amber-900 transition-colors hover:bg-amber-100 dark:border-amber-400/40 dark:bg-transparent dark:text-amber-200 dark:hover:bg-amber-400/15 ${FOCO}`}
+        className={`inline-flex items-center gap-2 self-start rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-sm font-semibold text-amber-900 transition-colors hover:bg-amber-100 ${FOCO}`}
       >
         <IconoTutor className="size-4" />
         Escribir al Tutor

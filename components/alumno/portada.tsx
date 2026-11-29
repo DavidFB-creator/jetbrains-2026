@@ -28,7 +28,7 @@ export function ElegirEntrada({ sesiones }: { sesiones: Sesiones }) {
         <Opcion
           href={sesiones.profe ? "/profesor" : "/profesor/entrar"}
           icono={<IconoProfe className="size-5 sm:size-6" />}
-          tesela="bg-violet-100 text-violet-800 dark:bg-violet-400/15 dark:text-violet-300"
+          tesela="bg-violet-100 text-violet-800"
           titulo={sesiones.profe ? "Seguir como profe" : "Soy profe"}
           texto="Mira cómo va la clase"
           kodee="tarjeta-profe"
@@ -38,7 +38,7 @@ export function ElegirEntrada({ sesiones }: { sesiones: Sesiones }) {
         <Opcion
           href={sesiones.familia ? "/familia" : "/familia/entrar"}
           icono={<IconoFamilia className="size-5 sm:size-6" />}
-          tesela="bg-emerald-100 text-emerald-800 dark:bg-emerald-400/15 dark:text-emerald-300"
+          tesela="bg-emerald-100 text-emerald-800"
           titulo={sesiones.familia ? `Seguir como la familia de ${sesiones.familia}` : "Soy familia"}
           texto="Mira lo que ha aprendido vuestro hijo o hija"
           kodee="tarjeta-familia"
@@ -49,11 +49,11 @@ export function ElegirEntrada({ sesiones }: { sesiones: Sesiones }) {
 }
 
 const TARJETA =
-  "rounded-xl border border-zinc-300 bg-white dark:border-white/10 dark:bg-[#1b1c20]";
+  "rounded-xl border border-zinc-300 bg-white";
 // A whole card that is a link: at least 44 px to touch (it is about 96), a clear hover and the
 // app's visible focus.
-const OPCION = `${TARJETA} group flex w-full items-center gap-3 p-3 text-left sm:gap-4 sm:p-4 transition-colors hover:border-sky-700 hover:bg-sky-50 dark:hover:border-sky-400 dark:hover:bg-sky-400/10 ${FOCO}`;
-const TESELA_ALUMNO = "bg-sky-100 text-sky-800 dark:bg-sky-400/15 dark:text-sky-300";
+const OPCION = `${TARJETA} group flex w-full items-center gap-3 p-3 text-left sm:gap-4 sm:p-4 transition-colors hover:border-sky-700 hover:bg-sky-50 ${FOCO}`;
+const TESELA_ALUMNO = "bg-sky-100 text-sky-800";
 
 function Contenido({ icono, tesela, titulo, texto, kodee, flecha, tituloId }: {
   icono: ReactNode;
@@ -75,16 +75,16 @@ function Contenido({ icono, tesela, titulo, texto, kodee, flecha, tituloId }: {
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         {/* The arrow goes with the last word, so a long title never leaves it alone on a line. */}
-        <Titulo id={tituloId} className="text-lg leading-snug font-bold text-zinc-950 dark:text-zinc-50">
+        <Titulo id={tituloId} className="text-lg leading-snug font-bold text-zinc-950">
           {inicio}
           <span className="whitespace-nowrap">
             {ultima}
             {flecha && (
-              <IconoFlecha className="ml-1.5 inline size-4 align-[-2px] text-zinc-500 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none dark:text-zinc-400" />
+              <IconoFlecha className="ml-1.5 inline size-4 align-[-2px] text-zinc-500 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
             )}
           </span>
         </Titulo>
-        <span className="text-sm text-zinc-700 dark:text-zinc-300">{texto}</span>
+        <span className="text-sm text-zinc-700">{texto}</span>
       </span>
       <Kodee pose={kodee} size="sm" className="max-sm:[&_img]:size-12" />
     </>
@@ -115,7 +115,7 @@ function Alumno({ nombre }: { nombre: string | null }) {
         <div className="flex items-center gap-3 p-3 sm:gap-4 sm:p-4">
           <Contenido {...cabecera} titulo="Soy alumno o alumna" texto="Practica Python con un tutor" tituloId={`${formId}-titulo`} />
         </div>
-        <div className="border-t border-zinc-200 p-3 sm:p-4 dark:border-white/[0.07]">
+        <div className="border-t border-zinc-200 p-3 sm:p-4">
           <EntradaForm />
         </div>
       </section>
@@ -132,7 +132,7 @@ function Alumno({ nombre }: { nombre: string | null }) {
         aria-expanded={otro}
         aria-controls={formId}
         onClick={() => setOtro((o) => !o)}
-        className={`self-start rounded px-1 text-sm font-medium text-sky-800 underline underline-offset-4 hover:text-sky-950 dark:text-sky-300 dark:hover:text-white ${FOCO}`}
+        className={`self-start rounded px-1 text-sm font-medium text-sky-800 underline underline-offset-4 hover:text-sky-950 ${FOCO}`}
       >
         {otro ? "Mejor sigo como " + nombre : "Entrar con otro nombre"}
       </button>

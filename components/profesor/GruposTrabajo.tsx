@@ -82,13 +82,13 @@ export function GruposTrabajo() {
             Copiar
           </Boton>
         )}
-        <span role="status" className="text-base text-zinc-700 dark:text-zinc-300">
+        <span role="status" className="text-base text-zinc-700">
           {busy ? "Haciendo los grupos…" : news}
         </span>
       </div>
 
       {state.kind === "error" && (
-        <p role="alert" className="rounded-md bg-red-50 p-3 text-lg text-red-800 ring-1 ring-red-200 dark:bg-red-400/10 dark:text-red-200 dark:ring-red-400/30">
+        <p role="alert" className="rounded-md bg-red-50 p-3 text-lg text-red-800 ring-1 ring-red-200">
           {state.message}
         </p>
       )}
@@ -99,19 +99,19 @@ export function GruposTrabajo() {
             {view.length === 0 ? "Sin grupos" : `${view.length} grupos de trabajo`}
           </h3>
           {view.length === 0 ? (
-            <p className="text-lg text-zinc-700 dark:text-zinc-300">Hacen falta al menos 2 alumnos para hacer grupos.</p>
+            <p className="text-lg text-zinc-700">Hacen falta al menos 2 alumnos para hacer grupos.</p>
           ) : (
             <ol className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               {view.map((group, i) => {
                 const note = projector ? null : shown.groups[i].note;
                 return (
-                  <li key={group.members.map((m) => m.id).join(" ")} className="flex flex-col gap-3 rounded-lg bg-zinc-50 p-4 dark:bg-white/[0.04]">
-                    <p className="text-base font-semibold text-zinc-600 dark:text-zinc-400">Grupo {i + 1}</p>
+                  <li key={group.members.map((m) => m.id).join(" ")} className="flex flex-col gap-3 rounded-lg bg-zinc-50 p-4">
+                    <p className="text-base font-semibold text-zinc-600">Grupo {i + 1}</p>
                     <ul className="flex flex-col gap-1.5" aria-label={`Grupo ${i + 1}`}>
                       {group.members.map((m) => {
                         const look = looks.get(m.id);
                         return (
-                          <li key={m.id} className="flex items-center gap-2 text-xl font-semibold text-zinc-950 dark:text-zinc-50">
+                          <li key={m.id} className="flex items-center gap-2 text-xl font-semibold text-zinc-950">
                             {look && <Alumnito apariencia={look} size="sm" />}
                             {m.name}
                           </li>
@@ -119,12 +119,12 @@ export function GruposTrabajo() {
                       })}
                     </ul>
                     {group.exercise && (
-                      <p className="text-lg text-zinc-900 dark:text-zinc-100">
+                      <p className="text-lg text-zinc-900">
                         <span className="font-semibold">Ejercicio:</span> {group.exercise.title}
                       </p>
                     )}
                     {note && (
-                      <p className="text-base text-zinc-700 dark:text-zinc-300">
+                      <p className="text-base text-zinc-700">
                         <span className="font-semibold">Solo para ti:</span> {note}
                       </p>
                     )}

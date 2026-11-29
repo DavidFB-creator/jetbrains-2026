@@ -35,11 +35,11 @@ export function AnimoClase({ onOpen, nameOf }: { onOpen: (student: MapStudent) =
     >
 
       {!mood ? (
-        <p className="text-lg text-zinc-700 dark:text-zinc-300" role="status">
+        <p className="text-lg text-zinc-700" role="status">
           {status.kind === "loading" && status.failed ? "No se puede conectar con el servidor. Reintentando…" : "Cargando el ánimo de la clase…"}
         </p>
       ) : answered === 0 ? (
-        <p className="text-lg text-zinc-700 dark:text-zinc-300">Todavía nadie ha dicho cómo le ha ido.</p>
+        <p className="text-lg text-zinc-700">Todavía nadie ha dicho cómo le ha ido.</p>
       ) : (
         <div className="flex flex-col gap-3">
           {/* Only the counts, also with projector mode on (projectableMood never has names). */}
@@ -49,11 +49,11 @@ export function AnimoClase({ onOpen, nameOf }: { onOpen: (student: MapStudent) =
               return (
                 <li
                   key={id}
-                  className={`flex flex-col items-center rounded-lg p-1.5 text-center ${count === 0 ? "opacity-60" : "bg-zinc-50 dark:bg-white/[0.04]"}`}
+                  className={`flex flex-col items-center rounded-lg p-1.5 text-center ${count === 0 ? "opacity-60" : "bg-zinc-50"}`}
                 >
                   <Kodee pose={MOODS[id].pose} size="sm" />
-                  <span className="text-base font-semibold text-zinc-900 dark:text-zinc-100">{MOODS[id].label}</span>
-                  <span className="text-xl font-bold tabular-nums text-zinc-950 dark:text-zinc-50">
+                  <span className="text-base font-semibold text-zinc-900">{MOODS[id].label}</span>
+                  <span className="text-xl font-bold tabular-nums text-zinc-950">
                     <span className="sr-only">: </span>
                     {count}
                   </span>
@@ -63,24 +63,24 @@ export function AnimoClase({ onOpen, nameOf }: { onOpen: (student: MapStudent) =
           </ul>
           {!projector && (
             <details>
-              <summary className="cursor-pointer text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+              <summary className="cursor-pointer text-lg font-semibold text-zinc-900">
                 Quién ha dicho qué ({answered})
               </summary>
               <ul className="mt-2 flex flex-col gap-2">
                 {mood.alumnos.map((a) => (
-                  <li key={a.id} className="rounded-lg bg-zinc-50 p-2.5 dark:bg-white/[0.04]">
+                  <li key={a.id} className="rounded-lg bg-zinc-50 p-2.5">
                     <p className="flex flex-wrap items-baseline gap-x-2 text-lg">
                       <button
                         type="button"
                         onClick={() => onOpen({ id: a.id, name: a.name })}
-                        className={`rounded-sm font-semibold text-sky-900 underline underline-offset-2 hover:text-sky-700 dark:text-sky-200 ${FOCO}`}
+                        className={`rounded-sm font-semibold text-sky-900 underline underline-offset-2 hover:text-sky-700 ${FOCO}`}
                       >
                         {nameOf({ id: a.id, name: a.name })}
                       </button>
-                      <span className="text-zinc-900 dark:text-zinc-100">{MOODS[a.mood].label}</span>
-                      <span className="text-base text-zinc-600 tabular-nums dark:text-zinc-400">· {formatClock(a.createdAt)}</span>
+                      <span className="text-zinc-900">{MOODS[a.mood].label}</span>
+                      <span className="text-base text-zinc-600 tabular-nums">· {formatClock(a.createdAt)}</span>
                     </p>
-                    {a.note && <p className="text-base text-zinc-800 dark:text-zinc-200">«{a.note}»</p>}
+                    {a.note && <p className="text-base text-zinc-800">«{a.note}»</p>}
                   </li>
                 ))}
               </ul>

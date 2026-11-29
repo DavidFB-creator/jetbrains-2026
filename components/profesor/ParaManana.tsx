@@ -97,28 +97,28 @@ export function ParaManana({ initial }: { initial: SavedPlan | null }) {
     >
 
       {plan && (
-        <article className="flex flex-col gap-4 rounded-lg bg-zinc-50 p-5 dark:bg-white/[0.04]">
+        <article className="flex flex-col gap-4 rounded-lg bg-zinc-50 p-5">
           <div className="flex flex-wrap items-center gap-3">
             <span className={`${ETIQUETA} text-sm ${STATUS_STYLE[plan.status].className}`}>
               {STATUS_STYLE[plan.status].label}
             </span>
-            <span className="text-base font-medium text-zinc-700 dark:text-zinc-300">{TYPE_LABEL[plan.proposal.type]}</span>
+            <span className="text-base font-medium text-zinc-700">{TYPE_LABEL[plan.proposal.type]}</span>
           </div>
-          <h3 className="text-2xl font-bold text-zinc-950 dark:text-zinc-50">{plan.proposal.title}</h3>
-          <p className="text-lg text-zinc-900 dark:text-zinc-100">{plan.proposal.statement}</p>
-          <pre className="overflow-x-auto rounded-md bg-zinc-900 p-4 font-(family-name:--font-codigo) [font-variant-ligatures:none] text-lg text-zinc-50 dark:bg-[#131417] dark:ring-1 dark:ring-white/10">{plan.proposal.code}</pre>
+          <h3 className="text-2xl font-bold text-zinc-950">{plan.proposal.title}</h3>
+          <p className="text-lg text-zinc-900">{plan.proposal.statement}</p>
+          <pre className="overflow-x-auto rounded-md bg-zinc-900 p-4 font-(family-name:--font-codigo) [font-variant-ligatures:none] text-lg text-zinc-50">{plan.proposal.code}</pre>
           <div>
-            <p className="mb-1 text-base font-semibold text-zinc-700 dark:text-zinc-300">Salida del programa correcto</p>
-            <pre className="overflow-x-auto rounded-md bg-zinc-100 p-3 font-(family-name:--font-codigo) [font-variant-ligatures:none] text-base text-zinc-900 ring-1 ring-zinc-200 dark:bg-white/[0.06] dark:text-zinc-100 dark:ring-white/[0.07]">
+            <p className="mb-1 text-base font-semibold text-zinc-700">Salida del programa correcto</p>
+            <pre className="overflow-x-auto rounded-md bg-zinc-100 p-3 font-(family-name:--font-codigo) [font-variant-ligatures:none] text-base text-zinc-900 ring-1 ring-zinc-200">
               {plan.proposal.expectedOutput}
             </pre>
           </div>
-          <p className="text-lg text-zinc-900 dark:text-zinc-100">
+          <p className="text-lg text-zinc-900">
             <span className="font-semibold">Por qué este ejercicio:</span> {plan.proposal.reason}
           </p>
 
           <div className="flex flex-col gap-2">
-            <label htmlFor="manana-notas" className="text-lg font-semibold text-zinc-950 dark:text-zinc-50">
+            <label htmlFor="manana-notas" className="text-lg font-semibold text-zinc-950">
               Tus cambios y notas
             </label>
             <textarea
@@ -159,7 +159,7 @@ export function ParaManana({ initial }: { initial: SavedPlan | null }) {
             >
               Descartar
             </Boton>
-            <span className="text-base text-zinc-700 dark:text-zinc-300" role="status">
+            <span className="text-base text-zinc-700" role="status">
               {dirty ? "Cambios sin guardar" : feedback.kind === "saved" ? `Guardado como ${STATUS_STYLE[feedback.status].label.toLowerCase()}` : ""}
             </span>
             {!dirty && feedback.kind === "saved" && feedback.status === "approved" && <Kodee pose="saltando-2" size="sm" />}
@@ -175,25 +175,25 @@ export function ParaManana({ initial }: { initial: SavedPlan | null }) {
           className={
             plan === null
               ? "rounded-md bg-sky-700 px-4 py-2 text-lg font-semibold text-white hover:bg-sky-800 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
-              : "rounded-md bg-white px-3 py-1.5 text-base font-semibold text-sky-800 ring-1 ring-sky-700 hover:bg-sky-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 dark:bg-[#1b1c20] dark:text-sky-300 dark:ring-sky-400 dark:hover:bg-sky-400/10"
+              : "rounded-md bg-white px-3 py-1.5 text-base font-semibold text-sky-800 ring-1 ring-sky-700 hover:bg-sky-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
           }
         >
           {plan === null ? "Proponer calentamiento" : "Pedir otra propuesta"}
         </Boton>
         {feedback.kind === "busy" && feedback.what === "propose" && (
-          <span className="inline-flex items-center gap-2 text-base text-zinc-700 dark:text-zinc-300" role="status">
+          <span className="inline-flex items-center gap-2 text-base text-zinc-700" role="status">
             <Kodee pose="corriendo-2" size="sm" />
             El Analista está preparando la propuesta…
           </span>
         )}
       </div>
       {feedback.kind === "notice" && (
-        <p className="rounded-md bg-amber-50 p-4 text-lg text-amber-950 ring-1 ring-amber-300 dark:bg-amber-400/10 dark:text-amber-100 dark:ring-amber-400/40" role="status">
+        <p className="rounded-md bg-amber-50 p-4 text-lg text-amber-950 ring-1 ring-amber-300" role="status">
           {feedback.message}
         </p>
       )}
       {feedback.kind === "error" && (
-        <p className="rounded-md bg-red-50 p-4 text-lg text-red-800 ring-1 ring-red-200 dark:bg-red-400/10 dark:text-red-300 dark:ring-red-400/30" role="alert">
+        <p className="rounded-md bg-red-50 p-4 text-lg text-red-800 ring-1 ring-red-200" role="alert">
           {feedback.message}
         </p>
       )}

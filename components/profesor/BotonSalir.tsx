@@ -38,7 +38,7 @@ export function BotonSalir() {
         {busy ? "Saliendo…" : "Salir"}
       </Boton>
       {error && (
-        <span role="alert" className="text-base text-red-800 dark:text-red-300">
+        <span role="alert" className="text-base text-red-800">
           No se ha podido salir. Prueba otra vez.
         </span>
       )}

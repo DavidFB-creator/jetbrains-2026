@@ -5,7 +5,7 @@ import { BotonSalir } from "@/components/profesor/BotonSalir";
 import { InterruptorProyector } from "@/components/profesor/InterruptorProyector";
 import { ResumenClase } from "@/components/profesor/ResumenClase";
 import { SesionCaducada } from "@/components/profesor/SesionCaducada";
-import { BARRA, FOCO_SOBRE_BARRA, FONDO } from "@/components/ui/estilos";
+import { BARRA, FOCO, FONDO } from "@/components/ui/estilos";
 import { fuenteCodigo, fuenteTexto } from "@/components/ui/fuentes";
 import { RadarIlustracion } from "@/components/ui/radar";
 
@@ -17,19 +17,18 @@ export const metadata: Metadata = { title: "Resumen de la clase · Radar de clas
 export default function ResumenPage() {
   return (
     <main
-      data-theme="light"
       className={`flex flex-1 flex-col ${FONDO} ${fuenteCodigo.variable} ${fuenteTexto.className} print:bg-white print:[background-image:none] print:text-black print:**:bg-white! print:**:text-black!`}
     >
       <header className={`${BARRA} print:hidden`}>
         <div className="mx-auto flex w-full max-w-6xl items-center gap-3 px-6 py-2.5 sm:px-10 md:py-3">
-          <p className="hidden text-sm font-semibold whitespace-nowrap text-zinc-300 sm:block">Radar de clase</p>
-          <span aria-hidden className="hidden h-4 w-px bg-white/15 sm:block" />
+          <p className="hidden text-sm font-semibold whitespace-nowrap text-zinc-700 sm:block">Radar de clase</p>
+          <span aria-hidden className="hidden h-4 w-px bg-zinc-300 sm:block" />
           <nav aria-label="Estás en" className="min-w-0 flex-1">
             <ol className="flex items-center gap-2 text-sm font-semibold">
               <li>
                 <Link
                   href="/profesor"
-                  className={`rounded text-zinc-300 underline-offset-4 hover:text-white hover:underline ${FOCO_SOBRE_BARRA}`}
+                  className={`rounded text-zinc-700 underline-offset-4 hover:text-zinc-950 hover:underline ${FOCO}`}
                 >
                   Profesor
                 </Link>

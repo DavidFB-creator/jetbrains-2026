@@ -72,7 +72,7 @@ export function Kodee({ pose, size = "md", className = "" }: { pose: KodeePose; 
   return (
     // On dark backgrounds, a light backdrop: Kodee's face is black and the guidelines ask not to
     // place it where it is hard to see. The image itself is never changed.
-    <span aria-hidden="true" data-kodee={pose} className={`inline-flex shrink-0 rounded-2xl dark:bg-zinc-100 dark:p-1 ${className}`}>
+    <span aria-hidden="true" data-kodee={pose} className={`inline-flex shrink-0 rounded-2xl ${className}`}>
       {quieto ? (
         <picture>
           <source media="(prefers-reduced-motion: reduce)" srcSet={quieto} />

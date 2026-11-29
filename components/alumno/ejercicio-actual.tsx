@@ -55,7 +55,7 @@ export function EjercicioActual({ exercise, position, total, solved, nextExercis
           <p className={`${CODIGO} text-sm font-semibold tabular-nums`}>
             <span className="sr-only">Ejercicio {position} de {total}</span>
             <span aria-hidden>{String(position).padStart(2, "0")}</span>
-            <span aria-hidden className="text-zinc-600 dark:text-zinc-400">
+            <span aria-hidden className="text-zinc-600">
               /{String(total).padStart(2, "0")}
             </span>
           </p>
@@ -67,13 +67,13 @@ export function EjercicioActual({ exercise, position, total, solved, nextExercis
             <span aria-hidden className={`text-4xl font-semibold tracking-tight sm:text-5xl ${tipo.numero}`}>
               {String(position).padStart(2, "0")}
             </span>
-            <span aria-hidden className="block pt-1 text-xs font-medium text-zinc-600 dark:text-zinc-400">
+            <span aria-hidden className="block pt-1 text-xs font-medium text-zinc-600">
               de {String(total).padStart(2, "0")}
             </span>
           </p>
           <div className="flex min-w-0 flex-col gap-1.5">
             <h2 className="text-2xl font-bold tracking-tight text-balance">{exercise.title}</h2>
-            <p className="text-zinc-700 dark:text-zinc-300">{exercise.statement}</p>
+            <p className="text-zinc-700">{exercise.statement}</p>
           </div>
         </header>
         {/* `key` resets the exercise state when the student moves to another one. */}

@@ -69,10 +69,10 @@ export function EntradaForm() {
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
           placeholder="Por ejemplo, Laura"
-          className={`${CAMPO} py-3 text-base aria-invalid:border-red-600 dark:aria-invalid:border-red-400`}
+          className={`${CAMPO} py-3 text-base aria-invalid:border-red-600`}
         />
         {error === SIN_CONEXION && <Kodee pose="patinando" size="sm" className="self-center" />}
-        <p id={errorId} role="alert" className="min-h-5 text-sm text-red-600 dark:text-red-400">
+        <p id={errorId} role="alert" className="min-h-5 text-sm text-red-600">
           {error}
         </p>
       </div>

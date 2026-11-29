@@ -68,15 +68,15 @@ export function AvisoPizarra() {
       <div role="status">
         {pizarra.shared && (
           <div
-            className={`border-b border-sky-200 bg-sky-50 text-sky-950 dark:border-sky-400/20 dark:bg-sky-400/10 dark:text-sky-100 ${APARECE}`}
+            className={`border-b border-sky-200 bg-sky-50 text-sky-950 ${APARECE}`}
           >
             <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 sm:px-6">
-              <IconoPizarra className="size-5 shrink-0 text-sky-700 dark:text-sky-300" />
+              <IconoPizarra className="size-5 shrink-0 text-sky-700" />
               <p className="flex-1 text-sm font-semibold">El profe está usando la pizarra</p>
               <button
                 type="button"
                 onClick={abrir}
-                className={`rounded-md text-sm font-semibold text-sky-800 underline underline-offset-4 hover:text-sky-950 dark:text-sky-300 dark:hover:text-white ${FOCO}`}
+                className={`rounded-md text-sm font-semibold text-sky-800 underline underline-offset-4 hover:text-sky-950 ${FOCO}`}
               >
                 Ver la pizarra
               </button>
@@ -89,11 +89,11 @@ export function AvisoPizarra() {
         ref={dialogo}
         aria-labelledby="pizarra-titulo"
         onClose={() => setAbierta(false)}
-        className={`${ISLA} m-auto w-[min(72rem,calc(100vw-1.5rem))] max-w-none p-0 text-zinc-900 backdrop:bg-zinc-950/60 dark:text-zinc-100`}
+        className={`${ISLA} m-auto w-[min(72rem,calc(100vw-1.5rem))] max-w-none p-0 text-zinc-900 backdrop:bg-zinc-950/60`}
       >
-        <div className="flex items-center justify-between gap-3 border-b border-zinc-200 px-4 py-2.5 dark:border-white/[0.07]">
+        <div className="flex items-center justify-between gap-3 border-b border-zinc-200 px-4 py-2.5">
           <h2 id="pizarra-titulo" className="flex items-center gap-2 text-base font-semibold">
-            <IconoPizarra className="size-5 text-sky-700 dark:text-sky-300" />
+            <IconoPizarra className="size-5 text-sky-700" />
             Pizarra del profe
           </h2>
           <form method="dialog">
@@ -113,17 +113,17 @@ export function AvisoPizarra() {
                 className="mx-auto w-[min(100%,calc((100dvh-9rem)*16/9))]"
               >
                 {pizarra.strokes.length === 0 && (
-                  <p className="absolute inset-0 grid place-items-center text-lg font-semibold text-zinc-500 dark:text-zinc-400">
+                  <p className="absolute inset-0 grid place-items-center text-lg font-semibold text-zinc-500">
                     El profe aún no ha dibujado nada
                   </p>
                 )}
               </Lienzo>
-              <p className="mt-3 text-sm text-zinc-600 dark:text-zinc-400">
+              <p className="mt-3 text-sm text-zinc-600">
                 Se actualiza sola mientras el profe dibuja. Solo puedes mirarla.
               </p>
             </>
           ) : (
-            <p className="py-10 text-center text-zinc-700 dark:text-zinc-300">El profe ha dejado de compartir la pizarra.</p>
+            <p className="py-10 text-center text-zinc-700">El profe ha dejado de compartir la pizarra.</p>
           )}
         </div>
       </dialog>

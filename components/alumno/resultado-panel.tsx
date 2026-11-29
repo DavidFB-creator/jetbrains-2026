@@ -29,7 +29,7 @@ export function ResultadoPanel({ exerciseId, verdict, expectedOutput, nextExerci
     case "wrong":
       return (
         <Caja tone="amber" title="Todavía no coincide" kodee="sentado">
-          <p className="mt-1 text-sm text-zinc-700 dark:text-zinc-300">
+          <p className="mt-1 text-sm text-zinc-700">
             Mira la primera línea marcada: ahí empiezan a ser distintas. ¿Por qué crees que pasa?
           </p>
           <Comparacion output={verdict.output} expected={expectedOutput} />
@@ -49,7 +49,7 @@ export function ResultadoPanel({ exerciseId, verdict, expectedOutput, nextExerci
     case "timeout":
       return (
         <Caja tone="amber" title="Tu programa no termina" icon={IconoReloj} kodee="sentado">
-          <p className="mt-1 text-sm text-zinc-700 dark:text-zinc-300">
+          <p className="mt-1 text-sm text-zinc-700">
             Ha tardado más de 3 segundos y lo hemos parado. ¿Hay algún bucle que no acabe nunca?
           </p>
         </Caja>
@@ -66,11 +66,11 @@ function Comparacion({ output, expected }: { output: string; expected: string })
   const lineas = compararLineas(output, expected);
   const primera = lineas.findIndex((linea) => !linea.igual);
   return (
-    <div className="mt-3 overflow-x-auto rounded-md border border-black/5 bg-white/80 dark:border-white/10 dark:bg-black/30">
+    <div className="mt-3 overflow-x-auto rounded-md border border-black/5 bg-white/80">
       <table className={`w-full border-collapse text-left text-sm ${CODIGO}`}>
         <caption className="sr-only">Tu salida comparada con la esperada, línea a línea</caption>
         <thead>
-          <tr className="border-b border-black/5 text-xs text-zinc-700 dark:border-white/10 dark:text-zinc-300">
+          <tr className="border-b border-black/5 text-xs text-zinc-700">
             <th scope="col" className="w-10 px-2 py-1.5 text-right font-semibold">
               <span aria-hidden>#</span>
               <span className="sr-only">Línea</span>
@@ -94,18 +94,18 @@ function Comparacion({ output, expected }: { output: string; expected: string })
                 linea.igual
                   ? ""
                   : index === primera
-                    ? "bg-amber-200/60 dark:bg-amber-400/20"
-                    : "bg-amber-100/60 dark:bg-amber-400/10"
+                    ? "bg-amber-200/60"
+                    : "bg-amber-100/60"
               }
             >
-              <td className="px-2 py-0.5 text-right text-zinc-600 tabular-nums dark:text-zinc-300">{linea.numero}</td>
+              <td className="px-2 py-0.5 text-right text-zinc-600 tabular-nums">{linea.numero}</td>
               <td className="px-2 py-0.5 whitespace-pre">{linea.tuya ?? <Nada />}</td>
               <td className="px-2 py-0.5 whitespace-pre">{linea.esperada ?? <Nada />}</td>
               <td className="px-2 py-0.5 text-center">
                 {linea.igual ? (
-                  <IconoCheck className="inline size-3.5 text-emerald-700 dark:text-emerald-400" />
+                  <IconoCheck className="inline size-3.5 text-emerald-700" />
                 ) : (
-                  <span aria-hidden className="font-bold text-amber-800 dark:text-amber-300">
+                  <span aria-hidden className="font-bold text-amber-800">
                     ≠
                   </span>
                 )}
@@ -122,7 +122,7 @@ function Comparacion({ output, expected }: { output: string; expected: string })
 }
 
 function Nada() {
-  return <span className="text-zinc-600 italic dark:text-zinc-400">(nada)</span>;
+  return <span className="text-zinc-600 italic">(nada)</span>;
 }
 
 const FRASES_ACIERTO = ["¡Correcto!", "¡Eso es!", "¡Bien visto!", "¡Clavado!", "¡Perfecto!"];
@@ -153,7 +153,7 @@ export function Correcto({
 }) {
   return (
     <Caja tone="green" title={fraseAcierto(semilla)} ping kodee={kodee}>
-      <p className="mt-1 text-sm text-zinc-700 dark:text-zinc-300">{children}</p>
+      <p className="mt-1 text-sm text-zinc-700">{children}</p>
       {nextExerciseId && (
         <Link
           href={`/alumno?ejercicio=${encodeURIComponent(nextExerciseId)}`}
@@ -173,21 +173,21 @@ type Icon = (props: { className?: string }) => ReactNode;
 
 const TONES: Record<"green" | "amber" | "red", { box: string; title: string; icon: string; Icon: Icon }> = {
   green: {
-    box: "border-emerald-300/70 bg-emerald-50 dark:border-emerald-400/25 dark:bg-emerald-400/[0.08]",
-    title: "text-emerald-900 dark:text-emerald-200",
-    icon: "text-emerald-700 dark:text-emerald-400",
+    box: "border-emerald-300/70 bg-emerald-50",
+    title: "text-emerald-900",
+    icon: "text-emerald-700",
     Icon: IconoCheck,
   },
   amber: {
-    box: "border-amber-300/70 bg-amber-50 dark:border-amber-400/25 dark:bg-amber-400/[0.08]",
-    title: "text-amber-900 dark:text-amber-200",
-    icon: "text-amber-700 dark:text-amber-400",
+    box: "border-amber-300/70 bg-amber-50",
+    title: "text-amber-900",
+    icon: "text-amber-700",
     Icon: IconoAviso,
   },
   red: {
-    box: "border-red-300/70 bg-red-50 dark:border-red-400/25 dark:bg-red-400/[0.08]",
-    title: "text-red-900 dark:text-red-200",
-    icon: "text-red-700 dark:text-red-400",
+    box: "border-red-300/70 bg-red-50",
+    title: "text-red-900",
+    icon: "text-red-700",
     Icon: IconoError,
   },
 };
@@ -236,11 +236,11 @@ export function Caja({
 export function Salida({ title, text }: { title: string; text: string }) {
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
-      <h4 className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">{title}</h4>
+      <h4 className="text-xs font-semibold text-zinc-700">{title}</h4>
       <pre
-        className={`overflow-x-auto rounded-md border border-black/5 bg-white/80 p-3 text-sm dark:border-white/10 dark:bg-black/30 ${CODIGO}`}
+        className={`overflow-x-auto rounded-md border border-black/5 bg-white/80 p-3 text-sm ${CODIGO}`}
       >
-        {text === "" ? <span className="text-zinc-500 italic dark:text-zinc-400">(nada)</span> : text}
+        {text === "" ? <span className="text-zinc-500 italic">(nada)</span> : text}
       </pre>
     </div>
   );
@@ -287,7 +287,7 @@ export function BotonComprobar({ onClick, checking, loading, disabled = false, d
           </kbd>
         )}
       </button>
-      <p role="status" className="text-sm text-zinc-600 dark:text-zinc-400">
+      <p role="status" className="text-sm text-zinc-600">
         {loading ? "Preparando Python en tu navegador. La primera vez tarda unos segundos." : null}
       </p>
     </div>
@@ -297,7 +297,7 @@ export function BotonComprobar({ onClick, checking, loading, disabled = false, d
 /** A key, as written in the help texts. */
 export function Tecla({ children }: { children: ReactNode }) {
   return (
-    <kbd className="rounded border border-zinc-300 bg-white px-1 py-px font-sans text-[11px] font-semibold text-zinc-700 dark:border-white/15 dark:bg-white/[0.06] dark:text-zinc-300">
+    <kbd className="rounded border border-zinc-300 bg-white px-1 py-px font-sans text-[11px] font-semibold text-zinc-700">
       {children}
     </kbd>
   );
@@ -306,7 +306,7 @@ export function Tecla({ children }: { children: ReactNode }) {
 export function SalidaEsperada({ text }: { text: string }) {
   return (
     <div className="flex flex-col gap-2">
-      <h3 className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">Salida esperada</h3>
+      <h3 className="text-xs font-semibold text-zinc-700">Salida esperada</h3>
       <pre className={`overflow-x-auto p-3 text-sm max-sm:leading-[1.15rem] sm:p-4 ${HUECO} ${CODIGO}`}>{text}</pre>
     </div>
   );

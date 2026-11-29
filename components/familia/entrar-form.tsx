@@ -85,16 +85,16 @@ export function FormularioFamilia() {
         onChange={(e) => setCodigo(e.target.value)}
         aria-invalid={error !== null || undefined}
         aria-describedby={error ? `${ERROR_ID} ${AYUDA_ID}` : AYUDA_ID}
-        className={`${CAMPO} text-center font-(family-name:--font-codigo) text-2xl font-semibold tracking-[0.2em] uppercase aria-invalid:border-red-700 dark:aria-invalid:border-red-400`}
+        className={`${CAMPO} text-center font-(family-name:--font-codigo) text-2xl font-semibold tracking-[0.2em] uppercase aria-invalid:border-red-700`}
       />
-      <p id={AYUDA_ID} className="text-sm text-zinc-700 dark:text-zinc-300">
+      <p id={AYUDA_ID} className="text-sm text-zinc-700">
         Son 10 letras y números. Os lo da el profe en papel o con un código QR.
       </p>
       {error && (
         <p
           id={ERROR_ID}
           role="alert"
-          className="rounded-md bg-red-50 p-3 text-sm font-medium text-red-800 ring-1 ring-red-300 dark:bg-red-400/10 dark:text-red-300 dark:ring-red-400/30"
+          className="rounded-md bg-red-50 p-3 text-sm font-medium text-red-800 ring-1 ring-red-300"
         >
           {error}
         </p>

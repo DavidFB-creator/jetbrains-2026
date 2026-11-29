@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useId, useReducer, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Alumnito } from "@/components/ui/alumnito";
-import { BOTON_PRIMARIO, BOTON_SECUNDARIO, FOCO, FOCO_SOBRE_BARRA } from "@/components/ui/estilos";
+import { BOTON_PRIMARIO, BOTON_SECUNDARIO, FOCO } from "@/components/ui/estilos";
 import { IconoCheck } from "@/components/ui/iconos";
 import { describirApariencia, type Apariencia } from "@/lib/alumnitos/apariencia";
 import { COLORES, COLORES_SECRETOS, OBJETOS, OBJETOS_SECRETOS, RANURAS, type Ranura } from "@/lib/alumnitos/catalogo";
@@ -141,10 +141,10 @@ export function MiAlumnito({ inicial, elegido: elegidoAlEntrar, secreto = false,
         ref={dialogo}
         aria-labelledby={tituloId}
         onClose={alCerrar}
-        className="m-0 ml-auto h-dvh max-h-none w-full max-w-none border-l border-zinc-300/70 bg-[#eceef2] p-0 text-zinc-900 backdrop:bg-zinc-950/50 sm:w-[44rem] dark:border-white/[0.07] dark:bg-[#131417] dark:text-zinc-100"
+        className="m-0 ml-auto h-dvh max-h-none w-full max-w-none border-l border-zinc-300/70 bg-[#eceef2] p-0 text-zinc-900 backdrop:bg-zinc-950/50 sm:w-[44rem]"
       >
         <div className="flex h-full flex-col">
-          <div className="flex items-center justify-between gap-3 border-b border-zinc-300/70 bg-white px-4 py-3 dark:border-white/[0.07] dark:bg-[#1b1c20]">
+          <div className="flex items-center justify-between gap-3 border-b border-zinc-300/70 bg-white px-4 py-3">
             <h2 id={tituloId} className="text-lg font-bold">
               Mi alumnito
             </h2>
@@ -158,7 +158,7 @@ export function MiAlumnito({ inicial, elegido: elegidoAlEntrar, secreto = false,
           {/* #239: the preview stays in view while the options scroll. It is outside the scrolling
               area: a column on the left from 640 px, a strip on top (smaller) on a phone. */}
           <div className="flex min-h-0 flex-1 flex-col sm:flex-row">
-            <div className="flex shrink-0 items-center justify-center border-b border-zinc-300/70 bg-white px-4 py-2 sm:w-52 sm:border-r sm:border-b-0 sm:py-6 dark:border-white/[0.07] dark:bg-[#1b1c20]">
+            <div className="flex shrink-0 items-center justify-center border-b border-zinc-300/70 bg-white px-4 py-2 sm:w-52 sm:border-r sm:border-b-0 sm:py-6">
               <Alumnito apariencia={estado.borrador} size="lg" etiqueta className="max-sm:size-20 sm:size-44" />
               {/* #257: what it wears is already in the drawing (and in its label). Only screen
                   readers hear the change when an option is picked. */}
@@ -169,7 +169,7 @@ export function MiAlumnito({ inicial, elegido: elegidoAlEntrar, secreto = false,
 
             <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto overscroll-contain p-4">
               {avisoSecreto && (
-                <p role="status" className="rounded-lg bg-amber-100 px-3 py-2 text-sm font-semibold text-amber-950 dark:bg-amber-400/15 dark:text-amber-100">
+                <p role="status" className="rounded-lg bg-amber-100 px-3 py-2 text-sm font-semibold text-amber-950">
                   <span aria-hidden>🐾 </span>¡Has encontrado un disfraz secreto!
                 </p>
               )}
@@ -184,7 +184,7 @@ export function MiAlumnito({ inicial, elegido: elegidoAlEntrar, secreto = false,
                     {/* Kodee has no outline: a thin ring keeps each swatch visible on both themes. */}
                     <span
                       aria-hidden
-                      className="size-7 rounded-full ring-1 ring-black/15 dark:ring-white/25"
+                      className="size-7 rounded-full ring-1 ring-black/15"
                       style={{ background: c.cuerpo }}
                     />
                   </Opcion>
@@ -200,7 +200,7 @@ export function MiAlumnito({ inicial, elegido: elegidoAlEntrar, secreto = false,
                     nombre="Nada"
                     onClick={() => dispatch({ type: "objeto", ranura, id: null })}
                   >
-                    <IconoNada className="size-10 text-zinc-500 dark:text-zinc-400" />
+                    <IconoNada className="size-10 text-zinc-500" />
                   </Ficha>
                   {OBJETOS[ranura].map((objeto) => (
                     <Muestra
@@ -213,7 +213,7 @@ export function MiAlumnito({ inicial, elegido: elegidoAlEntrar, secreto = false,
                     />
                   ))}
                   {OBJETOS[ranura].length === 0 && (
-                    <p className="basis-full text-sm text-zinc-600 dark:text-zinc-400">{NOMBRE_RANURA[ranura].vacia}</p>
+                    <p className="basis-full text-sm text-zinc-600">{NOMBRE_RANURA[ranura].vacia}</p>
                   )}
                 </Grupo>
               ))}
@@ -248,9 +248,9 @@ export function MiAlumnito({ inicial, elegido: elegidoAlEntrar, secreto = false,
             </div>
           </div>
 
-          <div className="flex shrink-0 flex-col gap-2 border-t border-zinc-300/70 bg-white px-4 py-3 dark:border-white/[0.07] dark:bg-[#1b1c20]">
+          <div className="flex shrink-0 flex-col gap-2 border-t border-zinc-300/70 bg-white px-4 py-3">
             {error && (
-              <p role="alert" className="text-sm font-medium text-red-700 dark:text-red-400">
+              <p role="alert" className="text-sm font-medium text-red-700">
                 {error}
               </p>
             )}
@@ -285,7 +285,7 @@ export function BotonAlumnito() {
       aria-label={`Mi alumnito: ${describirApariencia(apariencia)}. Cambiarlo`}
       title="Mi alumnito"
       onClick={(e) => abrir(e.currentTarget)}
-      className={`grid size-9 shrink-0 place-items-center rounded-lg hover:bg-white/10 ${FOCO_SOBRE_BARRA}`}
+      className={`grid size-9 shrink-0 place-items-center rounded-lg hover:bg-zinc-100 ${FOCO}`}
     >
       <Alumnito apariencia={apariencia} size="sm" className="size-8" />
     </button>
@@ -297,7 +297,7 @@ export function InvitacionAlumnito() {
   const { apariencia, elegido, abrir, saltar } = useMiAlumnito();
   if (elegido) return null;
   return (
-    <div className="border-b border-violet-200 bg-violet-50 text-violet-950 dark:border-violet-400/20 dark:bg-violet-400/10 dark:text-violet-100">
+    <div className="border-b border-violet-200 bg-violet-50 text-violet-950">
       <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 sm:px-6">
         <Alumnito apariencia={apariencia} size="sm" className="size-8" />
         <p className="flex-1 text-sm">
@@ -306,14 +306,14 @@ export function InvitacionAlumnito() {
         <button
           type="button"
           onClick={(e) => abrir(e.currentTarget)}
-          className={`rounded-md text-sm font-semibold text-violet-800 underline underline-offset-4 hover:text-violet-950 dark:text-violet-300 dark:hover:text-white ${FOCO}`}
+          className={`rounded-md text-sm font-semibold text-violet-800 underline underline-offset-4 hover:text-violet-950 ${FOCO}`}
         >
           Elegir mi alumnito
         </button>
         <button
           type="button"
           onClick={() => void saltar()}
-          className={`rounded-md text-sm text-violet-900/80 hover:text-violet-950 dark:text-violet-200/80 dark:hover:text-white ${FOCO}`}
+          className={`rounded-md text-sm text-violet-900/80 hover:text-violet-950 ${FOCO}`}
         >
           Ahora no
         </button>
@@ -325,7 +325,7 @@ export function InvitacionAlumnito() {
 function Grupo({ legend, redondas = false, children }: { legend: ReactNode; redondas?: boolean; children: ReactNode }) {
   return (
     <fieldset>
-      <legend className="mb-2 text-base font-bold text-zinc-950 dark:text-zinc-50">{legend}</legend>
+      <legend className="mb-2 text-base font-bold text-zinc-950">{legend}</legend>
       {/* Every thumbnail the same size, in a grid: easier to compare. */}
       <div className={redondas ? "flex flex-wrap gap-2.5" : "grid grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-2"}>{children}</div>
     </fieldset>
@@ -333,13 +333,13 @@ function Grupo({ legend, redondas = false, children }: { legend: ReactNode; redo
 }
 
 const PULSADA =
-  "aria-pressed:border-sky-700 aria-pressed:bg-sky-50 aria-pressed:ring-2 aria-pressed:ring-sky-700 dark:aria-pressed:border-sky-400 dark:aria-pressed:bg-sky-400/10 dark:aria-pressed:ring-sky-400";
+  "aria-pressed:border-sky-700 aria-pressed:bg-sky-50 aria-pressed:ring-2 aria-pressed:ring-sky-700";
 
 /** The chosen one shows more than a colour: a tick in the corner. */
 function Marca({ pulsada }: { pulsada: boolean }) {
   if (!pulsada) return null;
   return (
-    <span aria-hidden className="absolute -top-1.5 -right-1.5 grid size-5 place-items-center rounded-full bg-sky-700 text-white ring-2 ring-white dark:bg-sky-400 dark:text-zinc-950 dark:ring-[#131417]">
+    <span aria-hidden className="absolute -top-1.5 -right-1.5 grid size-5 place-items-center rounded-full bg-sky-700 text-white ring-2 ring-white">
       <IconoCheck className="size-3" />
     </span>
   );
@@ -364,7 +364,7 @@ function Opcion({ pulsada, nombre, onClick, children }: { pulsada: boolean; nomb
       aria-label={nombre}
       title={nombre}
       onClick={onClick}
-      className={`relative grid size-11 place-items-center rounded-full border border-zinc-300 bg-white hover:bg-zinc-50 dark:border-white/10 dark:bg-[#1b1c20] dark:hover:bg-white/[0.06] ${PULSADA} ${FOCO}`}
+      className={`relative grid size-11 place-items-center rounded-full border border-zinc-300 bg-white hover:bg-zinc-50 ${PULSADA} ${FOCO}`}
     >
       {children}
       <Marca pulsada={pulsada} />
@@ -387,7 +387,7 @@ function Ficha({ pulsada, etiqueta, nombre, onClick, children }: {
       aria-pressed={pulsada}
       aria-label={etiqueta}
       onClick={onClick}
-      className={`relative flex h-28 flex-col items-center justify-center gap-1 rounded-lg border border-zinc-300 bg-white px-1 py-2 hover:bg-zinc-50 dark:border-white/10 dark:bg-[#1b1c20] dark:hover:bg-white/[0.06] ${PULSADA} ${FOCO}`}
+      className={`relative flex h-28 flex-col items-center justify-center gap-1 rounded-lg border border-zinc-300 bg-white px-1 py-2 hover:bg-zinc-50 ${PULSADA} ${FOCO}`}
     >
       <span className="grid size-14 place-items-center">{children}</span>
       <span className="line-clamp-2 text-center text-xs leading-tight font-medium">{nombre}</span>

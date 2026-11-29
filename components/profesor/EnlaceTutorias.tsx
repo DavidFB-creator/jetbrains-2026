@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { FOCO_SOBRE_BARRA } from "@/components/ui/estilos";
+import { FOCO } from "@/components/ui/estilos";
 import { INBOX_REFRESH_MS, unreadCount, type InboxMessage } from "./tutorias";
 import { usePolling } from "./use-polling";
 
@@ -17,7 +17,7 @@ export function EnlaceTutoriasVista({ unread }: { unread: number | null }) {
     <Link
       href="/profesor/tutorias"
       // Same look as «Pizarra», next to it in the title bar.
-      className={`inline-flex items-center gap-2 rounded-md px-2 py-1 text-sm font-semibold text-zinc-200 hover:bg-white/10 hover:text-white ${FOCO_SOBRE_BARRA}`}
+      className={`inline-flex items-center gap-2 rounded-md px-2 py-1 text-sm font-semibold text-zinc-800 hover:bg-zinc-100 hover:text-zinc-950 ${FOCO}`}
     >
       Tutorías
       <span aria-live="polite" className="inline-flex">

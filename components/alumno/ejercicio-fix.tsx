@@ -56,7 +56,7 @@ export function EjercicioFix({ exercise, nextExerciseId, kodeeAcierto }: Props) 
           }}
         />
         <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
-          <p id={helpId} className="text-xs text-zinc-600 dark:text-zinc-400">
+          <p id={helpId} className="text-xs text-zinc-600">
             Cambia lo mínimo para arreglarlo.
             {/* Keyboard keys: not on touch screens. */}
             <span className="hidden sm:inline">
@@ -66,18 +66,18 @@ export function EjercicioFix({ exercise, nextExerciseId, kodeeAcierto }: Props) 
             </span>
           </p>
           {resumen && (
-            <p className="flex shrink-0 items-center gap-2 text-xs text-zinc-700 dark:text-zinc-300">
+            <p className="flex shrink-0 items-center gap-2 text-xs text-zinc-700">
               <span className="flex items-center gap-1.5">
-                <span aria-hidden className="h-3 w-0.5 rounded-full bg-blue-600 dark:bg-blue-400" />
+                <span aria-hidden className="h-3 w-0.5 rounded-full bg-blue-600" />
                 {resumen}
               </span>
-              <span aria-hidden className="text-zinc-500 dark:text-zinc-400">
+              <span aria-hidden className="text-zinc-500">
                 ·
               </span>
               <button
                 type="button"
                 onClick={restaurar}
-                className={`rounded font-semibold text-sky-800 underline-offset-2 hover:underline dark:text-sky-300 ${FOCO}`}
+                className={`rounded font-semibold text-sky-800 underline-offset-2 hover:underline ${FOCO}`}
               >
                 Restaurar el original
               </button>
@@ -100,7 +100,7 @@ export function EjercicioFix({ exercise, nextExerciseId, kodeeAcierto }: Props) 
           />
         )}
         {notice && (
-          <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+          <p role="alert" className="text-sm text-red-600">
             {notice}
           </p>
         )}

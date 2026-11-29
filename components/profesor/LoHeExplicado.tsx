@@ -27,7 +27,7 @@ export function ResumenExplicado({ mark }: { mark: TeachingStatus }) {
     <span className="inline-flex flex-wrap items-center gap-2">
     <span
       className={`mt-2 inline-flex flex-wrap items-center gap-x-2 rounded-md px-2.5 py-1 text-base font-semibold ${
-        all ? "bg-emerald-100 text-emerald-900 dark:bg-emerald-400/15 dark:text-emerald-200" : "bg-sky-100 text-sky-950 dark:bg-sky-400/15 dark:text-sky-100"
+        all ? "bg-emerald-100 text-emerald-900" : "bg-sky-100 text-sky-950"
       }`}
     >
       <span>
@@ -93,9 +93,9 @@ export function BotonesExplicado({
   }
 
   return (
-    <div className="flex flex-col gap-2 border-t border-zinc-200 pt-4 dark:border-white/[0.07]">
-      <h3 className="text-lg font-semibold text-zinc-950 dark:text-zinc-50">¿Ha funcionado la explicación?</h3>
-      <p className="text-base text-zinc-700 dark:text-zinc-300">
+    <div className="flex flex-col gap-2 border-t border-zinc-200 pt-4">
+      <h3 className="text-lg font-semibold text-zinc-950">¿Ha funcionado la explicación?</h3>
+      <p className="text-base text-zinc-700">
         {mark
           ? "Cuenta, de los alumnos que estaban en el grupo cuando lo explicaste, cuántos lo han resuelto después."
           : "Si lo explicas a la clase, márcalo: desde ese momento verás cuántos de este grupo lo resuelven."}
@@ -109,7 +109,7 @@ export function BotonesExplicado({
             onClick={() => send("POST")}
             className={
               mark
-                ? "rounded-md bg-white px-3 py-1.5 text-base font-semibold text-sky-900 ring-1 ring-sky-700 hover:bg-sky-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 dark:bg-[#1b1c20] dark:text-sky-200 dark:ring-sky-400 dark:hover:bg-sky-400/10"
+                ? "rounded-md bg-white px-3 py-1.5 text-base font-semibold text-sky-900 ring-1 ring-sky-700 hover:bg-sky-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
                 : "rounded-md bg-sky-700 px-4 py-2 text-lg font-semibold text-white hover:bg-sky-800 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
             }
           >
@@ -121,7 +121,7 @@ export function BotonesExplicado({
             type="button"
             inactive={busy}
             onClick={() => send("DELETE")}
-            className="text-base font-medium text-zinc-800 underline aria-disabled:cursor-not-allowed aria-disabled:opacity-50 dark:text-zinc-200"
+            className="text-base font-medium text-zinc-800 underline aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
           >
             Deshacer
           </Boton>
@@ -131,7 +131,7 @@ export function BotonesExplicado({
         {done}
       </p>
       {error && (
-        <p className="rounded-md bg-red-50 p-3 text-base text-red-800 ring-1 ring-red-200 dark:bg-red-400/10 dark:text-red-300 dark:ring-red-400/30" role="alert">
+        <p className="rounded-md bg-red-50 p-3 text-base text-red-800 ring-1 ring-red-200" role="alert">
           {error}
         </p>
       )}

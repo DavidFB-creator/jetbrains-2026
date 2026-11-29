@@ -5,43 +5,26 @@ import { ALTO, ANCHO, strokeWidth, type ColorId, type Stroke } from "./trazos";
 export type Paleta = { fondo: string } & Record<ColorId, string>;
 
 /**
- * Each ink in each theme. All of them have at least 3:1 contrast on their background (WCAG
- * 1.4.11, graphics): the 700s on white and the 300–400s on the dark panel.
+ * Each ink, on the white board (the app is light only, #264). All of them have at least 3:1
+ * contrast on white (WCAG 1.4.11, graphics): the 600–700s.
  */
-export const PALETAS: Record<"light" | "dark", Paleta> = {
-  light: {
-    fondo: "#ffffff",
-    tinta: "#18181b",
-    azul: "#0369a1",
-    rojo: "#dc2626",
-    verde: "#15803d",
-    naranja: "#c2410c",
-  },
-  dark: {
-    fondo: "#1b1c20",
-    tinta: "#f4f4f5",
-    azul: "#38bdf8",
-    rojo: "#f87171",
-    verde: "#4ade80",
-    naranja: "#fb923c",
-  },
+export const PALETA: Paleta = {
+  fondo: "#ffffff",
+  tinta: "#18181b",
+  azul: "#0369a1",
+  rojo: "#dc2626",
+  verde: "#15803d",
+  naranja: "#c2410c",
 };
 
 /** Names for the colour buttons and for screen readers. */
 export const NOMBRE_COLOR: Record<ColorId, string> = {
-  tinta: "Tinta (negra en claro, blanca en oscuro)",
+  tinta: "Tinta negra",
   azul: "Azul",
   rojo: "Rojo",
   verde: "Verde",
   naranja: "Naranja",
 };
-
-/** The theme an element is shown in: its nearest data-theme, or the system's. */
-export function temaDe(element: Element): "light" | "dark" {
-  const forced = element.closest("[data-theme]")?.getAttribute("data-theme");
-  if (forced === "light" || forced === "dark") return forced;
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-}
 
 /** One stroke, on a context already scaled to whiteboard units. The eraser clears what is under it. */
 export function dibujarTrazo(ctx: CanvasRenderingContext2D, stroke: Stroke, paleta: Paleta) {
@@ -88,13 +71,13 @@ export function pizarraPng(strokes: readonly Stroke[]): Promise<Blob | null> {
   const layer = document.createElement("canvas");
   layer.width = ANCHO;
   layer.height = ALTO;
-  dibujarPizarra(layer, strokes, PALETAS.light);
+  dibujarPizarra(layer, strokes, PALETA);
   const out = document.createElement("canvas");
   out.width = ANCHO;
   out.height = ALTO;
   const ctx = out.getContext("2d");
   if (!ctx) return Promise.resolve(null);
-  ctx.fillStyle = PALETAS.light.fondo;
+  ctx.fillStyle = PALETA.fondo;
   ctx.fillRect(0, 0, ANCHO, ALTO);
   ctx.drawImage(layer, 0, 0);
   return new Promise((resolve) => out.toBlob(resolve, "image/png"));

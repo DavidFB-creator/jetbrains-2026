@@ -94,7 +94,7 @@ export function EjercicioParsons({ exercise, nextExerciseId, kodeeAcierto }: Pro
       }}
     >
       <div className="flex flex-col gap-1.5 sm:gap-2">
-        <p id={helpId} className="text-xs text-zinc-600 dark:text-zinc-400">
+        <p id={helpId} className="text-xs text-zinc-600">
           {/* On touch screens lines cannot be dragged: only the buttons. */}
           <span className="hidden sm:inline">Arrastra las líneas para ordenarlas, o usa</span>
           <span className="sm:hidden">Usa</span> ↑ ↓ para moverlas y ← → para la sangría.
@@ -123,14 +123,14 @@ export function EjercicioParsons({ exercise, nextExerciseId, kodeeAcierto }: Pro
                 setDropAt(null);
               }}
               // Code first, whole: when it and the buttons do not fit on one line, the buttons wrap below.
-              className={`flex flex-nowrap items-center gap-x-2 gap-y-1 rounded-lg border sm:flex-wrap bg-zinc-50 px-2 py-1.5 transition-colors sm:px-2.5 sm:py-2 dark:bg-[#131417] ${
+              className={`flex flex-nowrap items-center gap-x-2 gap-y-1 rounded-lg border sm:flex-wrap bg-zinc-50 px-2 py-1.5 transition-colors sm:px-2.5 sm:py-2 ${
                 dropAt === index && dragFrom !== index
                   ? "border-sky-500 ring-3 ring-sky-500/20"
-                  : "border-zinc-200 hover:border-zinc-300 dark:border-white/[0.07] dark:hover:border-white/15"
+                  : "border-zinc-200 hover:border-zinc-300"
               } ${dragFrom === index ? "opacity-50" : ""}`}
             >
               <span className="flex min-w-0 max-w-full grow items-center gap-2">
-                <span aria-hidden className="shrink-0 cursor-grab select-none px-1 text-zinc-500 max-sm:hidden dark:text-zinc-400">
+                <span aria-hidden className="shrink-0 cursor-grab select-none px-1 text-zinc-500 max-sm:hidden">
                   ⠿
                 </span>
                 <code className={`overflow-x-auto text-[13px] whitespace-pre sm:text-sm ${CODIGO}`}>
@@ -193,7 +193,7 @@ export function EjercicioParsons({ exercise, nextExerciseId, kodeeAcierto }: Pro
           />
         )}
         {notice && (
-          <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+          <p role="alert" className="text-sm text-red-600">
             {notice}
           </p>
         )}
@@ -238,7 +238,7 @@ function BotonLinea({
       disabled={disabled}
       aria-label={`${BUTTON[action].label} «${line.text}»`}
       title={`${BUTTON[action].label} la línea`}
-      className={`size-6 rounded-md text-sm font-semibold sm:size-8 sm:rounded-lg sm:text-base text-zinc-700 transition-colors hover:bg-sky-50 hover:text-sky-800 disabled:opacity-30 disabled:hover:bg-transparent dark:text-zinc-300 dark:hover:bg-sky-400/10 dark:hover:text-sky-200 ${FOCO}`}
+      className={`size-6 rounded-md text-sm font-semibold sm:size-8 sm:rounded-lg sm:text-base text-zinc-700 transition-colors hover:bg-sky-50 hover:text-sky-800 disabled:opacity-30 disabled:hover:bg-transparent ${FOCO}`}
     >
       {BUTTON[action].symbol}
     </button>

@@ -69,23 +69,23 @@ export function ListaMensajes({
           Bandeja de mensajes
         </h2>
         {messages && messages.length > 0 && (
-          <p className="text-[13px] text-zinc-600 dark:text-zinc-400">{unread === 1 ? "1 sin leer" : `${unread} sin leer`}</p>
+          <p className="text-[13px] text-zinc-600">{unread === 1 ? "1 sin leer" : `${unread} sin leer`}</p>
         )}
       </header>
       <div className="flex flex-col gap-4 p-5">
         {messages === null ? (
-          <p role="status" className="text-lg text-zinc-700 dark:text-zinc-300">
+          <p role="status" className="text-lg text-zinc-700">
             {loadFailed ? "No se pueden cargar los mensajes. Reintentando…" : "Cargando los mensajes…"}
           </p>
         ) : messages.length === 0 ? (
           <div className="flex items-center gap-4">
             <Kodee pose="relajado" size="sm" />
-            <p className="text-lg text-zinc-700 dark:text-zinc-300">No hay mensajes. Cuando un alumno o una familia te escriba, saldrá aquí.</p>
+            <p className="text-lg text-zinc-700">No hay mensajes. Cuando un alumno o una familia te escriba, saldrá aquí.</p>
           </div>
         ) : (
           <>
             {loadFailed && (
-              <p role="status" className="text-base text-amber-800 dark:text-amber-300">
+              <p role="status" className="text-base text-amber-800">
                 Sin conexión: mostrando los últimos mensajes recibidos.
               </p>
             )}
@@ -121,19 +121,19 @@ function MensajeTutoria({ message, name, onReply, onRead }: { message: InboxMess
 
   return (
     <article
-      className={`flex flex-col gap-3 rounded-xl p-4 ring-1 ${unread ? "bg-sky-50 ring-sky-300 dark:bg-sky-400/10 dark:ring-sky-400/40" : "bg-white ring-zinc-300 dark:bg-white/[0.03] dark:ring-white/10"}`}
+      className={`flex flex-col gap-3 rounded-xl p-4 ring-1 ${unread ? "bg-sky-50 ring-sky-300" : "bg-white ring-zinc-300"}`}
     >
       <header className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <h3 className="text-xl font-bold">{senderLabel(message, name)}</h3>
-        <p className="text-base text-zinc-700 dark:text-zinc-300">{formatWhen(message.createdAt)}</p>
+        <p className="text-base text-zinc-700">{formatWhen(message.createdAt)}</p>
         {unread && <span className="rounded-full bg-sky-700 px-2.5 py-0.5 text-sm font-semibold text-white">Sin leer</span>}
       </header>
       {/* Plain text: React escapes it, and nothing turns it into links or HTML. */}
       <p className="text-lg break-words whitespace-pre-wrap">{message.body}</p>
 
       {message.reply !== null && (
-        <div className="rounded-lg bg-zinc-100 p-3 dark:bg-white/[0.06]">
-          <p className="text-base font-semibold text-zinc-700 dark:text-zinc-300">
+        <div className="rounded-lg bg-zinc-100 p-3">
+          <p className="text-base font-semibold text-zinc-700">
             Tu respuesta{message.repliedAt ? `, ${formatWhen(message.repliedAt)}` : ""}
           </p>
           <p className="text-lg break-words whitespace-pre-wrap">{message.reply}</p>
@@ -169,7 +169,7 @@ function MensajeTutoria({ message, name, onReply, onRead }: { message: InboxMess
           )}
         </div>
         {error && (
-          <p role="alert" className="text-base text-red-700 dark:text-red-300">
+          <p role="alert" className="text-base text-red-700">
             {error}
           </p>
         )}

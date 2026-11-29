@@ -114,7 +114,7 @@ export function TutorChat({ exerciseId, initialMessages, hasFailed }: Props) {
         {shown.length === 0 && (
           <div className="m-auto flex max-w-60 flex-col items-center gap-3 text-center">
             <RadarTutor className="size-10" />
-            <p className="text-sm text-zinc-600 dark:text-zinc-400">
+            <p className="text-sm text-zinc-600">
               Soy tu tutor. Si te atascas, cuéntame qué crees que pasa y lo pensamos juntos. La solución la pones tú.
             </p>
           </div>
@@ -125,7 +125,7 @@ export function TutorChat({ exerciseId, initialMessages, hasFailed }: Props) {
             className={`max-w-[85%] rounded-lg px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap ${APARECE} ${
               message.role === "student"
                 ? "self-end bg-sky-700 text-white"
-                : "self-start bg-zinc-100 text-zinc-900 dark:bg-white/[0.06] dark:text-zinc-100"
+                : "self-start bg-zinc-100 text-zinc-900"
             }`}
           >
             <span className="sr-only">{message.role === "student" ? "Tú: " : "Tutor: "}</span>
@@ -134,7 +134,7 @@ export function TutorChat({ exerciseId, initialMessages, hasFailed }: Props) {
         ))}
         {sending && (
           <p
-            className={`flex items-center gap-2 self-start rounded-lg bg-zinc-100 px-3 py-2 text-sm text-zinc-600 italic dark:bg-white/[0.06] dark:text-zinc-300 ${APARECE}`}
+            className={`flex items-center gap-2 self-start rounded-lg bg-zinc-100 px-3 py-2 text-sm text-zinc-600 italic ${APARECE}`}
           >
             <Kodee pose="corriendo-1" size="sm" />
             El tutor está pensando…
@@ -142,7 +142,7 @@ export function TutorChat({ exerciseId, initialMessages, hasFailed }: Props) {
         )}
       </div>
 
-      <form onSubmit={send} className="flex flex-col gap-2 border-t border-zinc-200 p-3 dark:border-white/[0.07]">
+      <form onSubmit={send} className="flex flex-col gap-2 border-t border-zinc-200 p-3">
         <label htmlFor={inputId} className="sr-only">
           Mensaje para el tutor
         </label>
@@ -166,7 +166,7 @@ export function TutorChat({ exerciseId, initialMessages, hasFailed }: Props) {
           <div className="flex items-center gap-2">
             {/* The AI failed, never the student's fault (#197). */}
             <Kodee pose="triste-1" size="sm" />
-            <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+            <p role="alert" className="text-sm text-red-600">
               {error}
             </p>
           </div>

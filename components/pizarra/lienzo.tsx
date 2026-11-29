@@ -10,7 +10,7 @@ import {
   type Ref,
   type RefObject,
 } from "react";
-import { dibujarPizarra, PALETAS, temaDe } from "./dibujar";
+import { dibujarPizarra, PALETA } from "./dibujar";
 import type { Stroke } from "./trazos";
 
 export type LienzoHandle = { redibujar: () => void };
@@ -29,9 +29,8 @@ type Props = {
 } & Pick<ComponentProps<"canvas">, "onPointerDown" | "onPointerMove" | "onPointerUp" | "onPointerCancel">;
 
 /**
- * The whiteboard (#201): a 16:9 canvas that draws the strokes at its size and in the theme
- * of the page, sharp on any screen (devicePixelRatio). It redraws at most once per frame,
- * when the strokes, its size or the theme change.
+ * The whiteboard (#201): a 16:9 canvas that draws the strokes at its size, sharp on any screen
+ * (devicePixelRatio). It redraws at most once per frame, when the strokes or its size change.
  */
 export function Lienzo({ strokes, live, handle, label, className = "", children, ...pointer }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -57,7 +56,7 @@ export function Lienzo({ strokes, live, handle, label, className = "", children,
       canvas.height = height;
     }
     const current = liveRef.current?.current;
-    dibujarPizarra(canvas, current ? [...strokesRef.current, current] : strokesRef.current, PALETAS[temaDe(canvas)]);
+    dibujarPizarra(canvas, current ? [...strokesRef.current, current] : strokesRef.current, PALETA);
   }, []);
 
   const redraw = useCallback(() => {
@@ -71,21 +70,14 @@ export function Lienzo({ strokes, live, handle, label, className = "", children,
     redraw();
   }, [strokes, redraw]);
 
-  // Its size, the theme switch of the page and the system theme.
+  // Its size.
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const resize = new ResizeObserver(redraw);
     resize.observe(canvas);
-    const theme = new MutationObserver(redraw);
-    const root = canvas.closest("[data-tema-raiz]");
-    if (root) theme.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
-    const system = window.matchMedia("(prefers-color-scheme: dark)");
-    system.addEventListener("change", redraw);
     return () => {
       resize.disconnect();
-      theme.disconnect();
-      system.removeEventListener("change", redraw);
       cancelAnimationFrame(frame.current);
       frame.current = 0;
     };
@@ -93,7 +85,7 @@ export function Lienzo({ strokes, live, handle, label, className = "", children,
 
   return (
     <div
-      className={`relative aspect-video overflow-hidden rounded-xl bg-white ring-1 ring-zinc-300 dark:bg-[#1b1c20] dark:ring-white/15 ${className}`}
+      className={`relative aspect-video overflow-hidden rounded-xl bg-white ring-1 ring-zinc-300 ${className}`}
     >
       <canvas ref={canvasRef} role="img" aria-label={label} className="block size-full touch-none" {...pointer} />
       {children}

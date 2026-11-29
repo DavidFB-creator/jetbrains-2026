@@ -53,7 +53,7 @@ function marcasDeCambios(original: string) {
   ];
 }
 
-// Inherit the page colours so the editor works in light and dark mode.
+// Inherit the page colours.
 const theme = EditorView.theme({
   "&": { backgroundColor: "transparent", color: "inherit", fontSize: "14px" },
   "&.cm-focused": { outline: "none" },
@@ -71,10 +71,8 @@ const theme = EditorView.theme({
   ".cm-marca-borrada": { backgroundColor: "var(--cm-borrada)", height: "5px", alignSelf: "flex-start" },
 });
 
-// Syntax colours from CSS variables set on the editor's box (SYNTAX_COLOURS),
-// one palette for light mode and one for dark: each one has at least 4.5:1
-// contrast on its background (WCAG AA). CodeMirror's default ones are for
-// light mode only, and one set of mid tones failed in both.
+// Syntax colours from CSS variables set on the editor's box (SYNTAX_COLOURS), with at
+// least 4.5:1 contrast on its light background (WCAG AA). CodeMirror's default ones didn't reach it.
 const highlight = HighlightStyle.define([
   { tag: [tags.keyword, tags.controlKeyword, tags.operatorKeyword], color: "var(--cm-keyword)" },
   { tag: [tags.number, tags.bool, tags.null], color: "var(--cm-number)" },
@@ -84,13 +82,11 @@ const highlight = HighlightStyle.define([
   { tag: [tags.definition(tags.variableName), tags.variableName], color: "inherit" },
 ]);
 
-// Light: Tailwind 600–800 tones. Dark: 400 tones. The line numbers and the
-// change markers too (markers: at least 3:1 against the editor, WCAG 1.4.11).
+// Tailwind 600–800 tones. The line numbers and the change markers too (markers: at least 3:1
+// against the editor, WCAG 1.4.11).
 const SYNTAX_COLOURS =
   "[--cm-keyword:#7e22ce] [--cm-number:#92400e] [--cm-string:#166534] [--cm-comment:#52525b] [--cm-function:#1d4ed8] [--cm-gutter:#52525b] " +
-  "[--cm-nueva:#16a34a] [--cm-cambiada:#2563eb] [--cm-borrada:#dc2626] " +
-  "dark:[--cm-keyword:#c084fc] dark:[--cm-number:#fbbf24] dark:[--cm-string:#4ade80] dark:[--cm-comment:#a1a1aa] dark:[--cm-function:#60a5fa] dark:[--cm-gutter:#a1a1aa] " +
-  "dark:[--cm-nueva:#4ade80] dark:[--cm-cambiada:#60a5fa] dark:[--cm-borrada:#f87171]";
+  "[--cm-nueva:#16a34a] [--cm-cambiada:#2563eb] [--cm-borrada:#dc2626]";
 
 type Props = {
   /** Code shown when the editor mounts. To start over with other code, remount with a new `key`. */
@@ -163,7 +159,7 @@ export function EditorCodigo({ initialCode, onChange, label, describedBy, onRun,
 
   return (
     <div
-      className={`overflow-hidden rounded-lg border border-zinc-300 bg-zinc-50 transition-shadow focus-within:border-sky-600 focus-within:ring-3 focus-within:ring-sky-500/20 dark:border-white/10 dark:bg-[#131417] dark:focus-within:border-sky-400 ${SYNTAX_COLOURS}`}
+      className={`overflow-hidden rounded-lg border border-zinc-300 bg-zinc-50 transition-shadow focus-within:border-sky-600 focus-within:ring-3 focus-within:ring-sky-500/20 ${SYNTAX_COLOURS}`}
     >
       <PestanaArchivo detalle={<EstadoPython estado={estadoPython} />} />
       <div ref={parent} />

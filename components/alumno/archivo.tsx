@@ -13,13 +13,13 @@ export function PestanaArchivo({ nombre = "programa.py", detalle }: { nombre?: s
   return (
     <div
       aria-hidden
-      className="hidden items-end gap-2 border-b border-zinc-200 bg-zinc-100 px-2 pt-1.5 text-xs sm:flex dark:border-white/[0.07] dark:bg-[#18191c]"
+      className="hidden items-end gap-2 border-b border-zinc-200 bg-zinc-100 px-2 pt-1.5 text-xs sm:flex"
     >
-      <span className="-mb-px flex items-center gap-1.5 rounded-t-md border border-b-0 border-zinc-200 bg-zinc-50 px-3 py-1.5 font-semibold text-zinc-800 dark:border-white/[0.07] dark:bg-[#131417] dark:text-zinc-200">
-        <IconoArchivo className="size-3.5 text-sky-700 dark:text-sky-400" />
+      <span className="-mb-px flex items-center gap-1.5 rounded-t-md border border-b-0 border-zinc-200 bg-zinc-50 px-3 py-1.5 font-semibold text-zinc-800">
+        <IconoArchivo className="size-3.5 text-sky-700" />
         {nombre}
       </span>
-      {detalle && <span className="ml-auto pr-1 pb-1.5 text-zinc-600 dark:text-zinc-400">{detalle}</span>}
+      {detalle && <span className="ml-auto pr-1 pb-1.5 text-zinc-600">{detalle}</span>}
     </div>
   );
 }

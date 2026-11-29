@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { PanelEscribir, useTutorias } from "@/components/familia/escribir-al-profe";
 import { IconoCerrar, IconoSobre } from "@/components/familia/iconos";
-import { BOTON_SECUNDARIO, FOCO_SOBRE_BARRA } from "@/components/ui/estilos";
+import { BOTON_SECUNDARIO, FOCO } from "@/components/ui/estilos";
 
 /**
  * «Escribe al profe» (#200): a discreet link in the student's title bar that opens a panel of
@@ -27,13 +27,13 @@ export function EscribeAlProfe({ quien, aviso }: { quien: string; aviso?: string
         type="button"
         aria-haspopup="dialog"
         onClick={abrir}
-        className={`relative inline-flex size-8 shrink-0 items-center justify-center gap-1.5 rounded-md text-sm text-zinc-300 hover:bg-white/10 hover:text-white xl:size-auto xl:px-2 xl:py-1.5 ${FOCO_SOBRE_BARRA}`}
+        className={`relative inline-flex size-8 shrink-0 items-center justify-center gap-1.5 rounded-md text-sm text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 xl:size-auto xl:px-2 xl:py-1.5 ${FOCO}`}
       >
         <IconoSobre className="size-4" />
         <span className="max-xl:sr-only">Escribe al profe</span>
         {nuevas > 0 && (
           <>
-            <span aria-hidden className="absolute top-1 right-1 size-2 rounded-full bg-emerald-400 ring-2 ring-[#111216]" />
+            <span aria-hidden className="absolute top-1 right-1 size-2 rounded-full bg-emerald-500 ring-2 ring-white" />
             <span className="sr-only">: el profe te ha contestado</span>
           </>
         )}
@@ -43,12 +43,12 @@ export function EscribeAlProfe({ quien, aviso }: { quien: string; aviso?: string
         ref={dialogo}
         aria-labelledby="escribe-titulo"
         onClose={() => tutorias.mostrar(false)}
-        className="m-0 ml-auto h-dvh max-h-none w-full max-w-none border-l border-zinc-300/70 bg-[#eceef2] p-0 text-zinc-900 backdrop:bg-zinc-950/50 sm:w-[28rem] dark:border-white/[0.07] dark:bg-[#131417] dark:text-zinc-100"
+        className="m-0 ml-auto h-dvh max-h-none w-full max-w-none border-l border-zinc-300/70 bg-[#eceef2] p-0 text-zinc-900 backdrop:bg-zinc-950/50 sm:w-[28rem]"
       >
         <div className="flex h-full flex-col">
-          <div className="flex items-center justify-between gap-3 border-b border-zinc-300/70 bg-white px-4 py-3 dark:border-white/[0.07] dark:bg-[#1b1c20]">
+          <div className="flex items-center justify-between gap-3 border-b border-zinc-300/70 bg-white px-4 py-3">
             <h2 id="escribe-titulo" className="flex items-center gap-2 text-lg font-bold">
-              <IconoSobre className="size-5 text-violet-700 dark:text-violet-300" />
+              <IconoSobre className="size-5 text-violet-700" />
               Escribe al profe
             </h2>
             <form method="dialog">

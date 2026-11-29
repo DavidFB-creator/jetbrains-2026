@@ -51,10 +51,10 @@ export function FichaAlumno({ student, onClose }: { student: { id: string; name:
       }}
       className="m-0 ml-auto h-dvh max-h-dvh w-full max-w-3xl bg-transparent p-0 backdrop:bg-zinc-950/50"
     >
-      <div className="flex h-full flex-col bg-zinc-50 text-zinc-950 shadow-2xl dark:bg-[#131417] dark:text-zinc-50">
-        <header className="flex items-start justify-between gap-4 border-b border-zinc-300 bg-white px-6 py-5 dark:border-white/10 dark:bg-[#1b1c20]">
+      <div className="flex h-full flex-col bg-zinc-50 text-zinc-950 shadow-2xl">
+        <header className="flex items-start justify-between gap-4 border-b border-zinc-300 bg-white px-6 py-5">
           <div>
-            <p className="text-base font-medium text-zinc-600 dark:text-zinc-400">Ficha del alumno</p>
+            <p className="text-base font-medium text-zinc-600">Ficha del alumno</p>
             <h2 id="ficha-titulo" className="text-3xl font-bold tracking-tight">
               {shown}
             </h2>
@@ -64,7 +64,7 @@ export function FichaAlumno({ student, onClose }: { student: { id: string; name:
             onClick={() => dialogRef.current?.close()}
             className={`${BOTON_SECUNDARIO} px-3 py-1.5 text-base`}
           >
-            Cerrar <span className="text-zinc-500 dark:text-zinc-400">(Esc)</span>
+            Cerrar <span className="text-zinc-500">(Esc)</span>
           </button>
         </header>
 
@@ -72,7 +72,7 @@ export function FichaAlumno({ student, onClose }: { student: { id: string; name:
           {/* The family's link (#199): inside the file, so the projected panel stays as it is (#172). */}
           <FamiliaAlumno student={student} />
           {status.kind === "loading" ? (
-            <p className="text-xl text-zinc-700 dark:text-zinc-300" role="status">
+            <p className="text-xl text-zinc-700" role="status">
               {status.failed ? "No se ha podido cargar la ficha. Reintentando…" : "Cargando la ficha…"}
             </p>
           ) : (
@@ -91,14 +91,14 @@ function FileBody({ file, clean }: { file: StudentFile; clean: Clean }) {
     <div className="flex flex-col gap-5">
       {file.moods && file.moods.length > 0 && <MoodHistory moods={file.moods} clean={clean} />}
       {active.length === 0 && (
-        <p className="text-xl text-zinc-700 dark:text-zinc-300">Todavía no ha empezado ningún ejercicio.</p>
+        <p className="text-xl text-zinc-700">Todavía no ha empezado ningún ejercicio.</p>
       )}
       {active.map((exercise) => (
         <ExerciseCard key={exercise.id} exercise={exercise} clean={clean} />
       ))}
       {untouched.length > 0 && (
-        <p className="text-lg text-zinc-700 dark:text-zinc-300">
-          <span className="font-semibold text-zinc-900 dark:text-zinc-100">Sin empezar:</span> {untouched.map((e) => e.title).join(", ")}
+        <p className="text-lg text-zinc-700">
+          <span className="font-semibold text-zinc-900">Sin empezar:</span> {untouched.map((e) => e.title).join(", ")}
         </p>
       )}
     </div>
@@ -112,13 +112,13 @@ function ExerciseCard({ exercise, clean }: { exercise: FileExercise; clean: Clea
       <header className="flex flex-wrap items-center gap-3">
         <h3 className="text-2xl font-bold">{exercise.title}</h3>
         <span className={`${ETIQUETA} text-sm ${state.className}`}>{state.label}</span>
-        <span className="text-base text-zinc-700 tabular-nums dark:text-zinc-300">
+        <span className="text-base text-zinc-700 tabular-nums">
           {exercise.attempts} {exercise.attempts === 1 ? "intento" : "intentos"}
         </span>
       </header>
 
       {exercise.solvedAfterExplanation && (
-        <p className="rounded-lg bg-emerald-50 p-3 text-lg text-emerald-950 ring-1 ring-emerald-200 dark:bg-emerald-400/10 dark:text-emerald-100 dark:ring-emerald-400/30">
+        <p className="rounded-lg bg-emerald-50 p-3 text-lg text-emerald-950 ring-1 ring-emerald-200">
           Lo resolvió después de que explicaras a la clase «{exercise.solvedAfterExplanation.name}» a las{" "}
           {formatClock(exercise.solvedAfterExplanation.explainedAt)}.
         </p>
@@ -136,13 +136,13 @@ function ExerciseCard({ exercise, clean }: { exercise: FileExercise; clean: Clea
                 >
                   {i + 1}
                 </span>
-                <div className="min-w-0 flex-1 rounded-lg bg-sky-50 p-3 ring-1 ring-sky-200 dark:bg-sky-400/10 dark:ring-sky-400/30">
+                <div className="min-w-0 flex-1 rounded-lg bg-sky-50 p-3 ring-1 ring-sky-200">
                   <p className="text-lg">
                     <span className="font-semibold">{d.name}</span>{" "}
-                    <span className="tabular-nums text-zinc-700 dark:text-zinc-300">· confianza {Math.round(d.confidence * 100)} %</span>{" "}
-                    <span className="text-base text-sky-800 dark:text-sky-300">· {SOURCE_LABEL[d.source]}</span>
+                    <span className="tabular-nums text-zinc-700">· confianza {Math.round(d.confidence * 100)} %</span>{" "}
+                    <span className="text-base text-sky-800">· {SOURCE_LABEL[d.source]}</span>
                   </p>
-                  <p className="text-base text-zinc-800 dark:text-zinc-200">{clean(d.evidence)}</p>
+                  <p className="text-base text-zinc-800">{clean(d.evidence)}</p>
                 </div>
               </li>
             ))}
@@ -153,7 +153,7 @@ function ExerciseCard({ exercise, clean }: { exercise: FileExercise; clean: Clea
       {exercise.lastAnswer !== null && (
         <section>
           <h4 className="mb-1 text-lg font-semibold">Su última respuesta</h4>
-          <pre className="overflow-x-auto rounded-md bg-zinc-900 p-3 font-(family-name:--font-codigo) [font-variant-ligatures:none] text-base text-zinc-50 dark:bg-[#131417] dark:ring-1 dark:ring-white/10">
+          <pre className="overflow-x-auto rounded-md bg-zinc-900 p-3 font-(family-name:--font-codigo) [font-variant-ligatures:none] text-base text-zinc-50">
             {exercise.lastAnswer || "(vacía)"}
           </pre>
         </section>
@@ -168,7 +168,7 @@ function ExerciseCard({ exercise, clean }: { exercise: FileExercise; clean: Clea
             {exercise.messages.map((m, i) => (
               <li
                 key={i}
-                className={`rounded-lg p-3 text-base ${m.role === "student" ? "bg-zinc-100 dark:bg-white/[0.06]" : "bg-sky-50 ring-1 ring-sky-200 dark:bg-sky-400/10 dark:ring-sky-400/30"}`}
+                className={`rounded-lg p-3 text-base ${m.role === "student" ? "bg-zinc-100" : "bg-sky-50 ring-1 ring-sky-200"}`}
               >
                 <span className="font-semibold">{m.role === "student" ? "Alumno" : "Tutor"}:</span> {clean(m.text)}
               </li>
@@ -202,10 +202,10 @@ function MoodHistory({ moods, clean }: { moods: FileMood[]; clean: Clean }) {
             <div className="min-w-0">
               <p className="text-lg">
                 <span className="font-semibold">{MOODS[m.mood].label}</span>
-                {m.exercise && <span className="text-zinc-800 dark:text-zinc-200"> tras «{m.exercise}»</span>}{" "}
-                <span className="text-base text-zinc-600 dark:text-zinc-400">· {moodWhen(String(m.createdAt))}</span>
+                {m.exercise && <span className="text-zinc-800"> tras «{m.exercise}»</span>}{" "}
+                <span className="text-base text-zinc-600">· {moodWhen(String(m.createdAt))}</span>
               </p>
-              {m.note && <p className="text-base text-zinc-800 dark:text-zinc-200">«{clean(m.note)}»</p>}
+              {m.note && <p className="text-base text-zinc-800">«{clean(m.note)}»</p>}
             </div>
           </li>
         ))}

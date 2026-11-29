@@ -122,7 +122,7 @@ export function ControlesMapa({ state }: { state: MapRows }) {
     // No card around it (#241): one row over the map.
     <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-base">
       <label className="flex items-center gap-2">
-        <span className="font-medium whitespace-nowrap text-zinc-800 dark:text-zinc-200">Ordenar por</span>
+        <span className="font-medium whitespace-nowrap text-zinc-800">Ordenar por</span>
         <select
           value={view.sort}
           onChange={(e) => state.choose(e.target.value as MapSort)}
@@ -140,9 +140,9 @@ export function ControlesMapa({ state }: { state: MapRows }) {
           type="checkbox"
           checked={view.onlyStuck}
           onChange={(e) => state.setOnlyStuck(e.target.checked)}
-          className="h-5 w-5 accent-sky-700 dark:accent-sky-400"
+          className="h-5 w-5 accent-sky-700"
         />
-        <span className="text-zinc-950 dark:text-zinc-50">Solo con algún atascado</span>
+        <span className="text-zinc-950">Solo con algún atascado</span>
       </label>
       <div className="flex flex-wrap items-center gap-3">
         <Boton
@@ -154,14 +154,14 @@ export function ControlesMapa({ state }: { state: MapRows }) {
         >
           Reordenar
         </Boton>
-        <span id="mapa-reordenar" className="text-base text-zinc-700 dark:text-zinc-300">
+        <span id="mapa-reordenar" className="text-base text-zinc-700">
           {moved === 0
             ? "El orden está al día"
             : `${moved} ${moved === 1 ? "fila cambiaría" : "filas cambiarían"} de sitio`}
         </span>
       </div>
       {view.onlyStuck && (
-        <p className="w-full text-base text-zinc-700 dark:text-zinc-300">
+        <p className="w-full text-base text-zinc-700">
           Se muestran {rows.length} de {total} alumnos.
         </p>
       )}

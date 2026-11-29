@@ -175,13 +175,13 @@ export function PanelEscribir({
 
   if (fallo === "sesion") {
     return (
-      <p role="alert" className="rounded-lg bg-amber-50 p-3 text-amber-950 ring-1 ring-amber-300 dark:bg-amber-400/10 dark:text-amber-100 dark:ring-amber-400/30">
+      <p role="alert" className="rounded-lg bg-amber-50 p-3 text-amber-950 ring-1 ring-amber-300">
         Hace falta volver a entrar para escribir al profe.
       </p>
     );
   }
   if (!horario || !mensajes) {
-    return <p className="text-zinc-600 dark:text-zinc-400">{fallo === "red" ? "No se ha podido cargar. Lo vuelvo a intentar…" : "Cargando…"}</p>;
+    return <p className="text-zinc-600">{fallo === "red" ? "No se ha podido cargar. Lo vuelvo a intentar…" : "Cargando…"}</p>;
   }
 
   const estado = estadoHorario(horario);
@@ -200,7 +200,7 @@ export function PanelEscribir({
               <>
                 El profe{m.repliedAt ? ` · ${cuando(m.repliedAt, horario.timeZone)}` : ""}
                 {destacadas.has(m.id) && (
-                  <span className="ml-1.5 rounded bg-sky-700 px-1.5 py-0.5 text-[11px] font-semibold text-white dark:bg-sky-400 dark:text-zinc-950">Nueva</span>
+                  <span className="ml-1.5 rounded bg-sky-700 px-1.5 py-0.5 text-[11px] font-semibold text-white">Nueva</span>
                 )}
               </>
             ),
@@ -216,19 +216,19 @@ export function PanelEscribir({
         <p className="flex items-center gap-2 font-semibold">
           <span
             aria-hidden
-            className={`size-2.5 shrink-0 rounded-full ${estado.abierto ? "bg-emerald-500" : "bg-zinc-400 dark:bg-zinc-500"}`}
+            className={`size-2.5 shrink-0 rounded-full ${estado.abierto ? "bg-emerald-500" : "bg-zinc-400"}`}
           />
           {estado.texto}
         </p>
         {horario.slots.length > 0 && (
-          <p className="text-sm text-zinc-700 dark:text-zinc-300">
+          <p className="text-sm text-zinc-700">
             Horario de tutorías: {horario.slots.map(describirTramo).join(", ")}.
           </p>
         )}
       </div>
 
       {nuevas.length > 0 && (
-        <p className="flex items-center gap-3 rounded-lg bg-sky-50 p-2.5 text-sm font-semibold text-sky-950 ring-1 ring-sky-200 dark:bg-sky-400/10 dark:text-sky-100 dark:ring-sky-400/30">
+        <p className="flex items-center gap-3 rounded-lg bg-sky-50 p-2.5 text-sm font-semibold text-sky-950 ring-1 ring-sky-200">
           <Kodee pose="enamorado-2" size="sm" className="-my-2" />
           {nuevas.length === 1 ? "El profe te ha contestado." : `El profe te ha contestado ${nuevas.length} mensajes.`}
         </p>
@@ -259,19 +259,19 @@ export function PanelEscribir({
           antes={
             <>
               {/* With a family cookie and a student's in the same browser, the family writes (API): say it. */}
-              <p className="text-sm text-zinc-700 dark:text-zinc-300">
-                Escribes como: <strong className="font-semibold text-zinc-950 dark:text-zinc-50">{quien}</strong>
+              <p className="text-sm text-zinc-700">
+                Escribes como: <strong className="font-semibold text-zinc-950">{quien}</strong>
               </p>
-              {aviso && <p className="text-sm text-amber-800 dark:text-amber-300">{aviso}</p>}
+              {aviso && <p className="text-sm text-amber-800">{aviso}</p>}
             </>
           }
-          estado={enviado && <span className="text-emerald-800 dark:text-emerald-300">¡Enviado! Lo leerá en su horario.</span>}
+          estado={enviado && <span className="text-emerald-800">¡Enviado! Lo leerá en su horario.</span>}
         />
       ) : (
-        <p className={`${HUECO} p-3 text-sm text-zinc-700 dark:text-zinc-300`}>
+        <p className={`${HUECO} p-3 text-sm text-zinc-700`}>
           Ahora no se pueden mandar mensajes: el profe los atiende en su horario de tutorías.
           {error && (
-            <span role="alert" className="mt-2 block font-medium text-red-800 dark:text-red-300">
+            <span role="alert" className="mt-2 block font-medium text-red-800">
               {error}
             </span>
           )}

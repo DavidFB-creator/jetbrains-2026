@@ -11,7 +11,7 @@ export function Qr({ url, className = "w-64" }: { url: string; className?: strin
     <div
       role="img"
       aria-label={`Código QR de ${url}`}
-      className={`${className} shrink-0 rounded-lg bg-white ring-1 ring-zinc-300 [&>svg]:h-auto [&>svg]:w-full dark:ring-white/10`}
+      className={`${className} shrink-0 rounded-lg bg-white ring-1 ring-zinc-300 [&>svg]:h-auto [&>svg]:w-full`}
       dangerouslySetInnerHTML={{ __html: qrSvg(url) }}
     />
   );

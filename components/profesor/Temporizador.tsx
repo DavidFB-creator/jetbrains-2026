@@ -95,7 +95,7 @@ export function Temporizador() {
       titulo={
         <>
           Temporizador
-          {busy && <span className="ml-2 font-(family-name:--font-codigo) font-normal tabular-nums text-zinc-600 dark:text-zinc-400">{formatTimer(leftMs)}</span>}
+          {busy && <span className="ml-2 font-(family-name:--font-codigo) font-normal tabular-nums text-zinc-600">{formatTimer(leftMs)}</span>}
           {timer.kind === "done" && <span className="ml-2 rounded-md bg-amber-300 px-2 py-0.5 text-base text-zinc-950">¡Tiempo!</span>}
         </>
       }
@@ -107,7 +107,7 @@ export function Temporizador() {
         {timer.kind === "done" && <Kodee pose="saltando-1" size="sm" />}
         {/* Not live: reading every second aloud would drown everything else. The end is announced below. */}
         <p
-          className={`font-(family-name:--font-codigo) font-bold tabular-nums tracking-tight text-zinc-950 dark:text-zinc-50 ${projector ? "text-9xl" : "text-6xl"}`}
+          className={`font-(family-name:--font-codigo) font-bold tabular-nums tracking-tight text-zinc-950 ${projector ? "text-9xl" : "text-6xl"}`}
         >
           {formatTimer(leftMs)}
         </p>
@@ -115,7 +115,7 @@ export function Temporizador() {
 
       <p role="alert" className="min-h-0 text-center">
         {timer.kind === "done" && (
-          <span className={`inline-block rounded-lg bg-amber-100 px-4 py-1 font-bold text-amber-950 dark:bg-amber-300/20 dark:text-amber-100 ${projector ? "text-4xl" : "text-2xl"}`}>
+          <span className={`inline-block rounded-lg bg-amber-100 px-4 py-1 font-bold text-amber-950 ${projector ? "text-4xl" : "text-2xl"}`}>
             ¡Tiempo!
           </span>
         )}
@@ -147,7 +147,7 @@ export function Temporizador() {
               type="button"
               aria-pressed={timer.durationMs === m * 60_000}
               onClick={() => choose(m)}
-              className={`${BOTON_SECUNDARIO} px-3 py-1.5 text-base aria-pressed:border-sky-700 aria-pressed:bg-sky-700 aria-pressed:text-white aria-pressed:hover:bg-sky-800 dark:aria-pressed:border-sky-500 dark:aria-pressed:bg-sky-500 dark:aria-pressed:text-zinc-950`}
+              className={`${BOTON_SECUNDARIO} px-3 py-1.5 text-base aria-pressed:border-sky-700 aria-pressed:bg-sky-700 aria-pressed:text-white aria-pressed:hover:bg-sky-800`}
             >
               {m} min
             </button>
@@ -180,7 +180,7 @@ export function Temporizador() {
         </div>
       )}
 
-      <label className="flex items-center justify-center gap-2 text-base text-zinc-700 dark:text-zinc-300">
+      <label className="flex items-center justify-center gap-2 text-base text-zinc-700">
         <input type="checkbox" checked={sound} onChange={(e) => setSound(e.target.checked)} className="size-4" />
         Sonido corto al acabar
       </label>

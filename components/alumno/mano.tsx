@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { FOCO, FOCO_SOBRE_BARRA } from "@/components/ui/estilos";
+import { FOCO } from "@/components/ui/estilos";
 
 // «Levantar la mano» (#222), on top of /api/mano (#219). One state for the button in the bar and
 // the strip under it. Asked again every 15 s while the tab is visible: the teacher may lower it
@@ -74,7 +74,7 @@ export function BotonMano({ texto = false }: { texto?: boolean }) {
       aria-disabled={cargando || undefined}
       onClick={() => !cargando && void cambiar(!raised)}
       title={raised ? "Tienes la mano levantada: pulsa para bajarla" : "Levantar la mano"}
-      className={`inline-flex min-w-8 shrink-0 items-center justify-center gap-1.5 rounded-md text-sm text-zinc-300 hover:bg-white/10 hover:text-white aria-pressed:bg-amber-400 aria-pressed:font-semibold aria-pressed:text-zinc-950 aria-pressed:hover:bg-amber-300 ${texto ? "h-10 border border-white/15 px-3" : "h-8 px-1.5 2xl:px-2"} ${FOCO_SOBRE_BARRA}`}
+      className={`inline-flex min-w-8 shrink-0 items-center justify-center gap-1.5 rounded-md text-sm text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 aria-pressed:bg-amber-400 aria-pressed:font-semibold aria-pressed:text-zinc-950 aria-pressed:hover:bg-amber-300 ${texto ? "h-10 border border-zinc-300 px-3" : "h-8 px-1.5 2xl:px-2"} ${FOCO}`}
     >
       <span aria-hidden className="text-base leading-none">
         ✋
@@ -91,7 +91,7 @@ export function AvisoMano() {
     <div role="status">
       {(raised || error) && (
         <div
-          className={`border-b ${error ? "border-red-200 bg-red-50 text-red-900 dark:border-red-400/25 dark:bg-red-400/10 dark:text-red-200" : "border-amber-200 bg-amber-50 text-amber-950 dark:border-amber-400/25 dark:bg-amber-400/10 dark:text-amber-100"}`}
+          className={`border-b ${error ? "border-red-200 bg-red-50 text-red-900" : "border-amber-200 bg-amber-50 text-amber-950"}`}
         >
           <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 sm:px-6">
             <span aria-hidden>{error ? "⚠️" : "✋"}</span>
@@ -100,7 +100,7 @@ export function AvisoMano() {
               <button
                 type="button"
                 onClick={() => void cambiar(false)}
-                className={`rounded-md text-sm font-semibold text-amber-900 underline underline-offset-4 hover:text-amber-950 dark:text-amber-200 dark:hover:text-white ${FOCO}`}
+                className={`rounded-md text-sm font-semibold text-amber-900 underline underline-offset-4 hover:text-amber-950 ${FOCO}`}
               >
                 Bajar la mano
               </button>

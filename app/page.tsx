@@ -10,8 +10,6 @@ import { RadarIlustracion } from "@/components/ui/radar";
 import { getFamily } from "@/lib/familia/servidor";
 import { PROFESOR_COOKIE, profesorCode, validSession } from "@/lib/profesor/acceso";
 import { getStudentId } from "@/lib/session";
-import { BotonTema } from "@/components/ui/tema";
-import { ScriptTema } from "@/components/ui/tema-script";
 import { TIPOS } from "@/components/alumno/tipos";
 
 const QUE_HACES = [
@@ -46,17 +44,12 @@ async function sesiones(): Promise<Sesiones> {
 
 export default function Home() {
   return (
-    // data-theme is set by ScriptTema (or the switch) before React hydrates: suppressHydrationWarning.
     <main
-      data-tema-raiz
-      suppressHydrationWarning
       className={`relative flex flex-1 flex-col overflow-hidden ${FONDO} ${fuenteTexto.className}`}
     >
-      <ScriptTema />
       <header className={BARRA}>
         <div className="mx-auto flex w-full max-w-5xl items-center gap-3 px-4 py-2.5 sm:px-6">
           <span className="flex-1 text-sm font-semibold">Radar de clase</span>
-          <BotonTema />
         </div>
         <div aria-hidden className="h-0.5 bg-linear-to-r from-sky-700 via-sky-400 to-cyan-300" />
       </header>
@@ -89,9 +82,9 @@ export default function Home() {
                 { angulo: 250, distancia: 0.5, color: TIPOS.parsons.blip },
               ]}
             />
-            <p className="text-sm font-semibold text-sky-800 dark:text-sky-300">Clase de Python</p>
+            <p className="text-sm font-semibold text-sky-800">Clase de Python</p>
             <h1 className="text-4xl font-bold tracking-tight text-balance sm:text-5xl">Radar de clase</h1>
-            <p className="text-lg text-zinc-700 dark:text-zinc-300">
+            <p className="text-lg text-zinc-700">
               Practica con programas de verdad. Nunca escribes desde cero: arreglas, predices u ordenas código.
             </p>
           </div>
@@ -102,17 +95,17 @@ export default function Home() {
                 <span className={`mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md ${tipo.chip}`}>
                   <tipo.Icon className="size-4" />
                 </span>
-                <p className="text-sm text-zinc-700 dark:text-zinc-300">
-                  <span className="font-semibold text-zinc-900 dark:text-zinc-100">{tipo.label}.</span> {texto}
+                <p className="text-sm text-zinc-700">
+                  <span className="font-semibold text-zinc-900">{tipo.label}.</span> {texto}
                 </p>
               </li>
             ))}
             <li className="flex items-start gap-3">
-              <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md bg-sky-100 text-sky-900 dark:bg-sky-400/15 dark:text-sky-200">
+              <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md bg-sky-100 text-sky-900">
                 <IconoTutor className="size-4" />
               </span>
-              <p className="text-sm text-zinc-700 dark:text-zinc-300">
-                <span className="font-semibold text-zinc-900 dark:text-zinc-100">Un tutor a tu lado.</span> Si te
+              <p className="text-sm text-zinc-700">
+                <span className="font-semibold text-zinc-900">Un tutor a tu lado.</span> Si te
                 atascas, te guía con preguntas y pistas. Nunca te da la solución.
               </p>
             </li>
@@ -134,12 +127,12 @@ export default function Home() {
         </section>
       </div>
       {/* Kodee's licence asks for credit (#208); also in the README. */}
-      <p className="relative mx-auto w-full max-w-5xl px-4 pb-4 text-xs text-zinc-600 sm:px-6 dark:text-zinc-400">
+      <p className="relative mx-auto w-full max-w-5xl px-4 pb-4 text-xs text-zinc-600 sm:px-6">
         Kodee, la mascota de Kotlin, es de JetBrains s.r.o. y tiene licencia{" "}
         <a
           href="https://creativecommons.org/licenses/by/4.0/"
           rel="license"
-          className={`rounded underline underline-offset-2 hover:text-zinc-900 dark:hover:text-zinc-100 ${FOCO}`}
+          className={`rounded underline underline-offset-2 hover:text-zinc-900 ${FOCO}`}
         >
           CC BY 4.0
         </a>
