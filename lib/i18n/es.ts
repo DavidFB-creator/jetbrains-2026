@@ -605,6 +605,15 @@ export const es: Diccionario = {
     clase: {
       cargando: "Cargando la clase…",
       vacio: "Todavía no ha entrado ningún alumno.",
+      todaLaClase: "Toda la clase",
+      resueltos: "{n|# ejercicio resuelto|# ejercicios resueltos}",
+      abrir: "{nombre}: {n|# ejercicio resuelto|# ejercicios resueltos} ({estado}). Abre su ficha.",
+      herramientas: "Herramientas de la clase",
+      azar: "Al azar",
+      temporizador: "Temporizador",
+      pizarra: "Pizarra",
+      pantallaCompleta: "Pantalla completa",
+      salirPantallaCompleta: "Salir de pantalla completa",
     },
     panel: {
       meta: "Docente",
