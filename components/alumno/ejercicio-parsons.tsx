@@ -152,7 +152,7 @@ export function EjercicioParsons({ exercise, nextExerciseId, kodeeAcierto }: Pro
                   <span key={level} aria-hidden data-guia className="ml-1 w-4 shrink-0 border-l-2 border-dashed border-sky-300 sm:w-5" />
                 ))}
                 <code
-                  className={`min-w-0 self-center rounded-md bg-zinc-50 px-2 py-1 text-[13px] break-all whitespace-pre-wrap ring-1 ring-zinc-200 sm:text-sm ${CODIGO}`}
+                  className={`min-w-0 self-center rounded-md bg-zinc-50 px-2 py-1 text-[13px] break-words whitespace-pre-wrap ring-1 ring-zinc-200 sm:text-sm ${CODIGO}`}
                 >
                   {/* Screen readers do not see the steps: say the indentation in words. */}
                   {line.indent > 0 && <span className="sr-only">({indentText(line.indent, t)}) </span>}
