@@ -3,14 +3,16 @@ import path from "node:path";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import { describirApariencia } from "./apariencia";
-import { ANCLAS, OBJETOS, RANURAS } from "./catalogo";
+import { ANCLAS, OBJETOS, OBJETOS_SECRETOS, RANURAS } from "./catalogo";
 
 const PUBLIC = path.join(process.cwd(), "public");
-const todos = RANURAS.flatMap((r) => OBJETOS[r]);
+// With the secret costume (#259): the same checks of file, anchor and size.
+const todos = RANURAS.flatMap((r) => [...OBJETOS[r], ...OBJETOS_SECRETOS[r]]);
 
 describe("disfraces de los alumnitos (#215)", () => {
   it("28 objetos: 8 sombreros, 8 para el cuello, 6 zapatos y 6 para la mano, con ids únicos", () => {
     expect(RANURAS.map((r) => OBJETOS[r].length)).toEqual([8, 8, 6, 6]);
+    expect(RANURAS.map((r) => OBJETOS_SECRETOS[r].map((o) => o.id))).toEqual([["capucha-capibara"], [], [], ["mandarina"]]); // #259
     expect(new Set(todos.map((o) => o.id)).size).toBe(todos.length);
   });
 

@@ -81,6 +81,20 @@ export const OBJETOS: Record<Ranura, readonly Objeto[]> = {
   ],
 };
 
+/**
+ * The secret costume (#259), a wink at JetBrains' fondness for capybaras: a capybara-brown body,
+ * a capybara hood and a tangerine. Only students whose first name is María see it and may wear it
+ * (secreto.ts), and the server enforces it. It is not earned or unlocked: for them it is there from
+ * day one, like everything else, and it is never shown as anything special.
+ */
+export const COLORES_SECRETOS = [{ id: "capibara", nombre: "capibara", cuerpo: "#A0714F" }] as const;
+export const OBJETOS_SECRETOS: Record<Ranura, readonly Objeto[]> = {
+  sombrero: [objeto("sombrero", "capucha-capibara", "capucha de capibara")],
+  cuello: [],
+  zapatos: [],
+  mano: [objeto("mano", "mandarina", "una mandarina")],
+};
+
 type Rect = { x0: number; x1: number; y0: number; y1: number; nota: string };
 
 /**
@@ -99,9 +113,15 @@ export const ANCLAS = {
 /** Drawing order, from the back to the front: the official Kodee (in its own order), then the items. */
 export const CAPAS = ["kodee", "zapatos", "cuello", "sombrero", "mano"] as const;
 
-export type ColorId = (typeof COLORES)[number]["id"];
-export const COLOR_IDS = COLORES.map((c) => c.id) as [ColorId, ...ColorId[]];
+type ColorNormalId = (typeof COLORES)[number]["id"];
+type ColorSecretoId = (typeof COLORES_SECRETOS)[number]["id"];
+export type ColorId = ColorNormalId | ColorSecretoId;
+/** The colours anyone may choose; the secret ones are apart (COLOR_IDS_SECRETOS). */
+export const COLOR_IDS = COLORES.map((c) => c.id) as [ColorNormalId, ...ColorNormalId[]];
+export const COLOR_IDS_SECRETOS = COLORES_SECRETOS.map((c) => c.id) as [ColorSecretoId, ...ColorSecretoId[]];
 
-export const colorDe = (id: ColorId) => COLORES.find((c) => c.id === id)!;
+// Drawing and naming know the secret ones too: who may wear them is decided in apariencia.ts.
+const TODOS_LOS_COLORES = [...COLORES, ...COLORES_SECRETOS];
+export const colorDe = (id: ColorId) => TODOS_LOS_COLORES.find((c) => c.id === id)!;
 export const objetoDe = (ranura: Ranura, id: string | null | undefined) =>
-  id ? OBJETOS[ranura].find((o) => o.id === id) : undefined;
+  id ? (OBJETOS[ranura].find((o) => o.id === id) ?? OBJETOS_SECRETOS[ranura].find((o) => o.id === id)) : undefined;
