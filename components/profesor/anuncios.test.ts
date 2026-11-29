@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { connectionChange, countChange, groupChanges, markChanges, type MarkProgress } from "./anuncios";
+import { tDe } from "@/lib/i18n/traducir";
+import * as anuncios from "./anuncios";
+import type { GroupSize, MarkProgress } from "./anuncios";
+
+// In Spanish, the language these tests were written in; the other two at the end (#273).
+const es = tDe("es");
+const groupChanges = (a: GroupSize[], b: GroupSize[]) => anuncios.groupChanges(a, b, es);
+const markChanges = (a: MarkProgress[], b: MarkProgress[]) => anuncios.markChanges(a, b, es);
+const countChange = (label: string, a: number, b: number) => anuncios.countChange(label, a, b, es);
+const connectionChange = (a: boolean, b: boolean) => anuncios.connectionChange(a, b, es);
 
 const range = { category: "range_includes_end", name: "Cree que range(n) incluye n" };
 const acc = { category: "accumulator_reset", name: "Reinicia el acumulador dentro del bucle" };
@@ -60,5 +69,14 @@ describe("countChange y connectionChange", () => {
     expect(connectionChange(false, false)).toEqual([]);
     expect(connectionChange(false, true)).toEqual(["Sin conexión con el servidor: se muestran los últimos datos"]);
     expect(connectionChange(true, false)).toEqual(["Conexión recuperada"]);
+  });
+});
+
+describe("en catalán y en inglés (#273)", () => {
+  it("los mismos avisos, en el idioma elegido", () => {
+    const sizes = [{ ...range, size: 2 }];
+    expect(anuncios.groupChanges([], sizes, tDe("ca"))).toEqual(["Nou error repetit: «Cree que range(n) incluye n», 2 alumnes"]);
+    expect(anuncios.countChange("Need support", 1, 1 + 1, tDe("en"))).toEqual(["Need support: now 2 students"]);
+    expect(anuncios.connectionChange(true, false, tDe("ca"))).toEqual(["Connexió recuperada"]);
   });
 });

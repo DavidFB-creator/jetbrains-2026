@@ -3,25 +3,22 @@
 import { useRef, useState } from "react";
 import { Kodee } from "@/components/ui/kodee";
 import type { TeachingStatus } from "@/lib/clase/explicado-servidor";
-import type { ExplanationStyle, MisconceptionId } from "@/lib/types";
+import type { MisconceptionId } from "@/lib/types";
 import { Boton } from "./Boton";
 import { noteSession } from "./sesion";
+import { LOCALE, type Idioma } from "@/lib/i18n/idiomas";
+import { useIdioma, useT } from "@/lib/i18n/cliente";
 
 /** The «Errores repetidos» heading: where the focus goes when a card disappears. */
 export const GROUPS_HEADING_ID = "grupos-titulo";
 
-const STYLE_LABEL: Record<ExplanationStyle, string> = {
-  analogia: "la analogía",
-  dibujo: "el dibujo",
-  ejemplo: "el ejemplo",
-};
-
-export function formatClock(iso: string): string {
-  return new Date(iso).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+export function formatClock(iso: string, idioma: Idioma = "es"): string {
+  return new Date(iso).toLocaleTimeString(LOCALE[idioma], { hour: "2-digit", minute: "2-digit" });
 }
 
 /** «Explicado a las 10:42 · desde entonces, 3 de 6 lo han resuelto». Never names anyone. */
 export function ResumenExplicado({ mark }: { mark: TeachingStatus }) {
+  const { idioma, t } = useIdioma();
   const all = mark.total > 0 && mark.solved === mark.total;
   return (
     <span className="inline-flex flex-wrap items-center gap-2">
@@ -31,12 +28,14 @@ export function ResumenExplicado({ mark }: { mark: TeachingStatus }) {
       }`}
     >
       <span>
-        Explicado a las {formatClock(mark.explainedAt)}
-        {mark.explanation && <span className="font-normal"> con {STYLE_LABEL[mark.explanation.style]}</span>}
+        {t("profesor.explicado.explicadoA", { hora: formatClock(mark.explainedAt, idioma) })}
+        {mark.explanation && (
+          <span className="font-normal">{t("profesor.explicado.con", { estilo: t(`profesor.explicado.estilo.${mark.explanation.style}`) })}</span>
+        )}
       </span>
       <span aria-hidden>·</span>
       <span className="tabular-nums">
-        desde entonces, {mark.solved} de {mark.total} lo {mark.solved === 1 ? "ha" : "han"} resuelto
+        {t(mark.solved === 1 ? "profesor.explicado.desdeUno" : "profesor.explicado.desde", { resueltos: mark.solved, total: mark.total })}
       </span>
     </span>
     {/* The explanation worked (#197). */}
@@ -58,6 +57,7 @@ export function BotonesExplicado({
   /** False when the group is empty now: there is nobody to explain it to again. */
   canMarkAgain?: boolean;
 }) {
+  const t = useT();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const markRef = useRef<HTMLButtonElement>(null);
@@ -78,10 +78,10 @@ export function BotonesExplicado({
       if (!res.ok) {
         const data: unknown = await res.json().catch(() => null);
         const message = (data as { error?: unknown } | null)?.error;
-        throw new Error(typeof message === "string" ? message : "No se ha podido conectar con el servidor.");
+        throw new Error(typeof message === "string" ? message : t("profesor.comun.sinConexionServidor"));
       }
       onChange();
-      setDone(method === "POST" ? "Marcado como explicado ahora." : "Marca quitada.");
+      setDone(method === "POST" ? t("profesor.explicado.marcado") : t("profesor.explicado.quitada"));
       // «Deshacer» disappears with the mark: leave the focus on the button that stays,
       // or on the section title when the whole card goes away (an emptied group).
       if (method === "DELETE") (markRef.current ?? document.getElementById(GROUPS_HEADING_ID))?.focus();
@@ -94,11 +94,11 @@ export function BotonesExplicado({
 
   return (
     <div className="flex flex-col gap-2 border-t border-zinc-200 pt-4">
-      <h3 className="text-lg font-semibold text-zinc-950">¿Ha funcionado la explicación?</h3>
+      <h3 className="text-lg font-semibold text-zinc-950">{t("profesor.explicado.haFuncionado")}</h3>
       <p className="text-base text-zinc-700">
         {mark
-          ? "Cuenta, de los alumnos que estaban en el grupo cuando lo explicaste, cuántos lo han resuelto después."
-          : "Si lo explicas a la clase, márcalo: desde ese momento verás cuántos de este grupo lo resuelven."}
+          ? t("profesor.explicado.cuentaMarcado")
+          : t("profesor.explicado.siLoExplicas")}
       </p>
       <div className="flex flex-wrap items-center gap-3">
         {canMarkAgain && (
@@ -113,7 +113,7 @@ export function BotonesExplicado({
                 : "rounded-md bg-sky-700 px-4 py-2 text-lg font-semibold text-white hover:bg-sky-800 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
             }
           >
-            {mark ? "Lo he vuelto a explicar" : "Lo he explicado"}
+            {mark ? t("profesor.explicado.vuelto") : t("profesor.explicado.explicado")}
           </Boton>
         )}
         {mark && (
@@ -123,7 +123,7 @@ export function BotonesExplicado({
             onClick={() => send("DELETE")}
             className="text-base font-medium text-zinc-800 underline aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
           >
-            Deshacer
+            {t("profesor.explicado.deshacer")}
           </Boton>
         )}
       </div>

@@ -11,6 +11,7 @@ import { useProjectorMode } from "./modo-proyector";
 import { Cuenta, Seccion } from "./Seccion";
 import { noteSession } from "./sesion";
 import { usePolling } from "./use-polling";
+import { useIdioma } from "@/lib/i18n/cliente";
 
 export const HANDS_HEADING_ID = "manos-titulo";
 
@@ -24,6 +25,7 @@ const prefersReducedMotion = () => typeof matchMedia === "function" && matchMedi
  * is not shown (only how many): just the chosen name, big, which the teacher says aloud anyway.
  */
 export function ManosLevantadas({ aparienciaDe }: { aparienciaDe: AparienciaDe }) {
+  const { idioma, t } = useIdioma();
   const status = usePolling<{ hands: Hand[] }>("/api/clase/manos");
   const projector = useProjectorMode();
   const hands = status.kind === "ready" ? status.data.hands : null;
@@ -37,13 +39,13 @@ export function ManosLevantadas({ aparienciaDe }: { aparienciaDe: AparienciaDe }
     const result = pickRaisedHand(hands ?? []);
     if (!result.ok) {
       setPicked(null);
-      setNews(result.message);
+      setNews(t("profesor.manos.nadie"));
       return;
     }
     const chosen = result.hand;
     const land = () => {
       setPicked({ studentId: chosen.studentId, name: chosen.name, final: true });
-      setNews(`Ha salido ${chosen.name}.`);
+      setNews(t("profesor.manos.haSalido", { nombre: chosen.name }));
     };
     const all = hands ?? [];
     // A short shuffle through the raised hands (about 1 s), none with «reduce motion» or one hand.
@@ -69,7 +71,7 @@ export function ManosLevantadas({ aparienciaDe }: { aparienciaDe: AparienciaDe }
       if (!res.ok) throw new Error();
       setNews(done);
     } catch {
-      setNews("No se ha podido bajar la mano. Vuelve a probar.");
+      setNews(t("profesor.manos.bajarFallo"));
     }
     status.refresh();
   }
@@ -79,15 +81,15 @@ export function ManosLevantadas({ aparienciaDe }: { aparienciaDe: AparienciaDe }
   return (
     <Seccion
       id={HANDS_HEADING_ID}
-      titulo={<>Manos levantadas {hands && <Cuenta n={count} />}</>}
+      titulo={<>{t("profesor.secciones.manos")} {hands && <Cuenta n={count} />}</>}
       acciones={
         <>
           <Boton type="button" onClick={pick} className={`${BOTON_PRIMARIO} px-3 py-1.5 text-base`}>
-            Sacar a alguien
+            {t("profesor.manos.sacar")}
           </Boton>
           {!projector && count > 1 && (
-            <Boton type="button" onClick={() => lower("/api/clase/manos/bajar-todas", "Manos bajadas.")} className={`${BOTON_SECUNDARIO} px-3 py-1.5 text-base`}>
-              Bajar todas
+            <Boton type="button" onClick={() => lower("/api/clase/manos/bajar-todas", t("profesor.manos.bajadas"))} className={`${BOTON_SECUNDARIO} px-3 py-1.5 text-base`}>
+              {t("profesor.manos.bajarTodas")}
             </Boton>
           )}
         </>
@@ -111,10 +113,10 @@ export function ManosLevantadas({ aparienciaDe }: { aparienciaDe: AparienciaDe }
 
       {!hands ? (
         <p className="text-lg text-zinc-700">
-          {status.kind === "loading" && status.failed ? "No se puede conectar con el servidor. Reintentando…" : "Cargando las manos…"}
+          {status.kind === "loading" && status.failed ? t("profesor.comun.sinServidor") : t("profesor.manos.cargando")}
         </p>
       ) : count === 0 ? (
-        <Vacio pose="sentado">Nadie ha levantado la mano.</Vacio>
+        <Vacio pose="sentado">{t("profesor.manos.nadie")}</Vacio>
       ) : projector ? null : (
         <ol className="flex flex-col gap-2">
           {hands.map((h) => (
@@ -122,16 +124,16 @@ export function ManosLevantadas({ aparienciaDe }: { aparienciaDe: AparienciaDe }
               <ConAlumnito apariencia={aparienciaDe(h.studentId)}>
                 <span className="text-lg">
                   <span className="font-semibold">{h.name}</span>{" "}
-                  <span className="text-base text-zinc-600 tabular-nums">· {formatClock(h.since)}</span>
+                  <span className="text-base text-zinc-600 tabular-nums">· {formatClock(h.since, idioma)}</span>
                 </span>
               </ConAlumnito>
               <Boton
                 type="button"
-                onClick={() => lower(`/api/clase/manos/${h.studentId}/bajar`, `Mano de ${h.name} bajada.`)}
+                onClick={() => lower(`/api/clase/manos/${h.studentId}/bajar`, t("profesor.manos.bajada", { nombre: h.name }))}
                 className={`${BOTON_SECUNDARIO} px-3 py-1 text-base`}
-                aria-label={`Bajar la mano de ${h.name}`}
+                aria-label={t("profesor.manos.bajarDe", { nombre: h.name })}
               >
-                Bajar
+                {t("profesor.manos.bajar")}
               </Boton>
             </li>
           ))}
