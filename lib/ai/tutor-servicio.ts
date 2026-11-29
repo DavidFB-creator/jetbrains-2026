@@ -5,6 +5,7 @@ import { getMisconceptions } from "@/lib/exercises";
 import type { Diagnosis, Exercise } from "@/lib/types";
 import { generateTutorReply, type TutorModel, type TutorReply } from "./tutor";
 import { nextHintLevel, TUTOR_OPENING, type HintLevel } from "./tutor-escalera";
+import type { Idioma } from "./idioma";
 
 export type TutorDeps = {
   model: TutorModel;
@@ -87,7 +88,8 @@ async function lastAttempt(studentId: string, exerciseId: string) {
  * the hint of the right level (never the solution) and saves the answer.
  */
 export async function answerStudent(
-  input: { studentId: string; exercise: Exercise; message: string },
+  /** `idioma`: the student’s language (#277); #272 passes the one of the cookie. Castellano if missing. */
+  input: { studentId: string; exercise: Exercise; message: string; idioma?: Idioma },
   deps: TutorDeps,
 ): Promise<TutorReply> {
   const { studentId, exercise, message } = input;
@@ -126,6 +128,7 @@ export async function answerStudent(
         misconceptionName: misconceptions.find((m) => m.id === diagnosis?.category)?.name ?? null,
         lastAttempt: before,
         conversation,
+        idioma: input.idioma,
       },
       deps.model,
     ),
