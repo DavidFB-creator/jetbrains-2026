@@ -39,3 +39,6 @@ yarn-error.log*
 
 # Pyodide served by the app itself (npm run pyodide:local, #157): generated from node_modules
 /public/pyodide/
+
+# Drafts of npm run banco:generar (#261): reviewed by hand before they go into the bank
+/lib/exercises/banco/borradores/

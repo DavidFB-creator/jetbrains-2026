@@ -1,0 +1,16 @@
+{
+  "id": "el-horno-que-se-enfria",
+  "type": "fix",
+  "title": "El horno que se enfría",
+  "statement": "Un horno está a 200 grados y en cada una de sus 3 pausas baja 20 grados, así que al final tendría que marcar 140. Ahora no baja nada. Arréglalo cambiando lo mínimo.",
+  "targetMisconception": "assign_vs_compare",
+  "code": "temperatura = 200\nfor pausa in range(3):\n    temperatura == temperatura - 20\nprint(\"Temperatura final:\", temperatura)\n",
+  "solution": "temperatura = 200\nfor pausa in range(3):\n    temperatura = temperatura - 20\nprint(\"Temperatura final:\", temperatura)\n",
+  "expectedOutput": "Temperatura final: 140\n",
+  "hints": [
+    "Ejecútalo: ¿cambia la temperatura en alguna vuelta?",
+    "Mira la línea de dentro del for: ¿guarda un valor nuevo en temperatura o solo pregunta algo?",
+    "Ejemplo parecido: x == 5 pregunta si x vale 5, pero no cambia x."
+  ],
+  "entendidoFamilia": "Sabe distinguir entre guardar un valor en una variable y preguntar si vale algo."
+}

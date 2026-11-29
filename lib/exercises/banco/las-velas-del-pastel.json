@@ -1,0 +1,16 @@
+{
+  "id": "las-velas-del-pastel",
+  "type": "fix",
+  "title": "Las velas del pastel",
+  "statement": "Es un cumpleaños de 6 años: el programa enciende las velas una a una y luego invita a soplarlas. Ahora se enciende una vela de menos. Arréglalo cambiando lo mínimo.",
+  "targetMisconception": "range_includes_end",
+  "code": "edad = 6\nfor vela in range(1, edad):\n    print(\"🕯️ Vela\", vela)\nprint(\"¡A soplar las\", edad, \"velas!\")\n",
+  "solution": "edad = 6\nfor vela in range(1, edad + 1):\n    print(\"🕯️ Vela\", vela)\nprint(\"¡A soplar las\", edad, \"velas!\")\n",
+  "expectedOutput": "🕯️ Vela 1\n🕯️ Vela 2\n🕯️ Vela 3\n🕯️ Vela 4\n🕯️ Vela 5\n🕯️ Vela 6\n¡A soplar las 6 velas!\n",
+  "hints": [
+    "Ejecútalo y cuenta las velas encendidas. ¿Coinciden con las que dice el último mensaje?",
+    "Mira el segundo número de range: ¿llega la variable vela a tomar ese valor?",
+    "Ejemplo parecido: range(1, 3) da 1 y 2. El 3 solo marca dónde parar."
+  ],
+  "entendidoFamilia": "Sabe hacer que un bucle llegue justo hasta el número que necesita, sin quedarse a uno."
+}

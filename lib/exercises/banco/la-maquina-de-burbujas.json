@@ -1,0 +1,15 @@
+{
+  "id": "la-maquina-de-burbujas",
+  "type": "predict",
+  "title": "La máquina de burbujas",
+  "statement": "Una máquina sopla tres veces para hacer burbujas. Lee el programa y escribe exactamente lo que imprimirá, una línea por cada print.",
+  "targetMisconception": "assign_vs_compare",
+  "code": "burbujas = 2\nfor soplido in range(3):\n    burbujas == burbujas + 1\n    print(\"Burbujas:\", burbujas)\nprint(\"Fin\")\n",
+  "expectedOutput": "Burbujas: 2\nBurbujas: 2\nBurbujas: 2\nFin\n",
+  "hints": [
+    "¿Qué valor tiene burbujas justo antes de cada print?",
+    "Mira con atención la línea del bucle que tiene dos signos iguales: ¿cambia el valor de burbujas?",
+    "Ejemplo parecido: si x vale 5, la línea x == x + 1 pregunta algo, pero x sigue valiendo 5."
+  ],
+  "entendidoFamilia": "Sabe prever que una comparación no cambia el valor de una variable."
+}

@@ -1,0 +1,16 @@
+{
+  "id": "las-puertas-del-laberinto",
+  "type": "fix",
+  "title": "Las puertas del laberinto",
+  "statement": "Para salir del laberinto hay que abrir las puertas 1, 2, 3, 4 y 5, en ese orden. Ahora el programa se salta una. Arréglalo cambiando lo mínimo.",
+  "targetMisconception": "off_by_one",
+  "code": "for puerta in range(2, 6):\n    print(\"🚪 Abro la puerta\", puerta)\nprint(\"¡Salida del laberinto!\")\n",
+  "solution": "for puerta in range(1, 6):\n    print(\"🚪 Abro la puerta\", puerta)\nprint(\"¡Salida del laberinto!\")\n",
+  "expectedOutput": "🚪 Abro la puerta 1\n🚪 Abro la puerta 2\n🚪 Abro la puerta 3\n🚪 Abro la puerta 4\n🚪 Abro la puerta 5\n¡Salida del laberinto!\n",
+  "hints": [
+    "Ejecútalo: ¿qué puerta falta en la salida?",
+    "Mira el primer número de range: es la primera puerta que se abre.",
+    "Ejemplo parecido: range(3, 6) empieza en el 3, así que el 1 y el 2 no salen."
+  ],
+  "entendidoFamilia": "Sabe revisar dónde empieza un bucle para que no se salte el primer paso."
+}

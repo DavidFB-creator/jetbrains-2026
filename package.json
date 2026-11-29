@@ -17,6 +17,7 @@
     "eval:diagnosticador": "tsx --conditions=react-server scripts/eval-diagnosticador.ts",
     "eval:comparar": "tsx --conditions=react-server scripts/eval-diagnosticador.ts --comparar low,medium,minimal",
     "eval:calibracion": "tsx --conditions=react-server scripts/eval-diagnosticador.ts --calibracion",
+    "banco:generar": "tsx --conditions=react-server scripts/banco-generar.ts",
     "docs:proceso": "tsx scripts/proceso-agentes.ts",
     "carga": "tsx scripts/carga.ts",
     "smoke": "tsx scripts/smoke.ts"

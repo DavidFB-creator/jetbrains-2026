@@ -1,0 +1,15 @@
+{
+  "id": "los-aplausos-del-teatro",
+  "type": "predict",
+  "title": "Los aplausos del teatro",
+  "statement": "Al acabar la función, el público aplaude en varias rondas y la última es especial. Lee el programa y escribe exactamente lo que imprimirá.",
+  "targetMisconception": "range_includes_end",
+  "code": "for ronda in range(1, 5):\n    if ronda == 4:\n        print(\"👏 ¡Bravo!\")\n    else:\n        print(\"👏\", ronda)\n",
+  "expectedOutput": "👏 1\n👏 2\n👏 3\n👏 ¡Bravo!\n",
+  "hints": [
+    "¿Qué valores llega a tomar ronda en este programa?",
+    "Fíjate en cuál es la última ronda de verdad y en qué parte del if entra.",
+    "Ejemplo parecido: con range(2, 6), la última vuelta es la del 5, no la del 6."
+  ],
+  "entendidoFamilia": "Sabe prever qué hace un bucle con una condición dentro, vuelta a vuelta, hasta la última."
+}

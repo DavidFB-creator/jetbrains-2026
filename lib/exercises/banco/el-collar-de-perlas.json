@@ -1,0 +1,16 @@
+{
+  "id": "el-collar-de-perlas",
+  "type": "fix",
+  "title": "El collar de perlas",
+  "statement": "El programa ensarta 5 perlas azules en un collar, una en cada vuelta, y al final lo enseña. Ahora el collar sale con una sola perla. Arréglalo cambiando lo mínimo.",
+  "targetMisconception": "accumulator_reset",
+  "code": "for perla in range(5):\n    collar = \"\"\n    collar = collar + \"🔵\"\nprint(\"Collar:\", collar)\n",
+  "solution": "collar = \"\"\nfor perla in range(5):\n    collar = collar + \"🔵\"\nprint(\"Collar:\", collar)\n",
+  "expectedOutput": "Collar: 🔵🔵🔵🔵🔵\n",
+  "hints": [
+    "Ejecútalo: ¿cuántas perlas tiene el collar? ¿Qué le pasa al collar en cada vuelta?",
+    "Mira dónde se prepara el collar vacío: ¿una vez, o cada vez que el bucle da una vuelta?",
+    "Ejemplo parecido: si vacías la mochila antes de meter cada libro, al final solo llevas el último."
+  ],
+  "entendidoFamilia": "Sabe preparar lo que se va llenando antes del bucle, para que no se vacíe en cada vuelta."
+}

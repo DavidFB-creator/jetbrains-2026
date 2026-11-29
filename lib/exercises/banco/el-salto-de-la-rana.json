@@ -1,0 +1,16 @@
+{
+  "id": "el-salto-de-la-rana",
+  "type": "fix",
+  "title": "El salto de la rana",
+  "statement": "Una rana cruza el río saltando por las piedras 1, 4, 7 y 10, y dice el número de cada una. Ahora se queda antes de la última. Arréglalo cambiando lo mínimo.",
+  "targetMisconception": "off_by_one",
+  "code": "for piedra in range(1, 10, 3):\n    print(\"🐸 Salto a la piedra\", piedra)\nprint(\"¡A salvo en la orilla!\")\n",
+  "solution": "for piedra in range(1, 11, 3):\n    print(\"🐸 Salto a la piedra\", piedra)\nprint(\"¡A salvo en la orilla!\")\n",
+  "expectedOutput": "🐸 Salto a la piedra 1\n🐸 Salto a la piedra 4\n🐸 Salto a la piedra 7\n🐸 Salto a la piedra 10\n¡A salvo en la orilla!\n",
+  "hints": [
+    "Ejecútalo: ¿en qué piedra se queda la rana? ¿Es la última de la historia?",
+    "Mira el tercer número de range y el límite final: piensa si el siguiente salto cabe antes del límite.",
+    "Ejemplo parecido: range(0, 9, 4) da 0 y 4, pero no el 8: el límite nunca llega a salir."
+  ],
+  "entendidoFamilia": "Sabe ajustar el final de un bucle que avanza a saltos para que no se quede corto."
+}

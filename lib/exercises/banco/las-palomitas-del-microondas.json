@@ -1,0 +1,16 @@
+{
+  "id": "las-palomitas-del-microondas",
+  "type": "fix",
+  "title": "Las palomitas del microondas",
+  "statement": "El microondas calienta las palomitas 3 minutos y, al terminar, avisa una sola vez de que están listas. Ahora avisa en cada minuto. Arréglalo cambiando lo mínimo.",
+  "targetMisconception": "indentation_scope",
+  "code": "for minuto in range(1, 4):\n    print(\"🍿 Calentando, minuto\", minuto)\n    print(\"¡Palomitas listas!\")\n",
+  "solution": "for minuto in range(1, 4):\n    print(\"🍿 Calentando, minuto\", minuto)\nprint(\"¡Palomitas listas!\")\n",
+  "expectedOutput": "🍿 Calentando, minuto 1\n🍿 Calentando, minuto 2\n🍿 Calentando, minuto 3\n¡Palomitas listas!\n",
+  "hints": [
+    "Ejecútalo: ¿cuántas veces sale el aviso de que están listas?",
+    "Mira la sangría de las dos líneas que hay debajo del for: ¿cuáles forman parte del bucle?",
+    "Ejemplo parecido: una tostadora calienta 4 veces y después dice «¡Tostada lista!» una sola vez."
+  ],
+  "entendidoFamilia": "Sabe usar la sangría para decidir qué se repite en un bucle y qué pasa una sola vez al final."
+}
