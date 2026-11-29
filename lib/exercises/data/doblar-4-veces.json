@@ -1,16 +1,40 @@
 {
   "id": "doblar-4-veces",
   "type": "fix",
-  "title": "El secreto del recreo",
-  "statement": "Una persona cuenta un secreto. En cada recreo, cada una de las que lo saben se lo cuenta a otra, así que se duplican. Después de 5 recreos deberían saberlo 32, pero el programa dice que 1.",
+  "title": {
+    "ca": "El secret de l'esbarjo",
+    "es": "El secreto del recreo",
+    "en": "The secret at break time"
+  },
+  "statement": {
+    "ca": "Una persona explica un secret. A cada esbarjo, cadascuna de les que el saben l'explica a una altra, així que es dupliquen. Després de 5 esbarjos l'haurien de saber 32, però el programa diu que 1.",
+    "es": "Una persona cuenta un secreto. En cada recreo, cada una de las que lo saben se lo cuenta a otra, así que se duplican. Después de 5 recreos deberían saberlo 32, pero el programa dice que 1.",
+    "en": "One person tells a secret. At every break, each person who knows it tells someone else, so the number doubles. After 5 breaks, 32 people should know it, but the program says 1."
+  },
   "targetMisconception": "assign_vs_compare",
   "code": "saben = 1\nfor recreo in range(5):\n    saben == saben * 2\nprint(\"Lo saben\", saben)\n",
   "solution": "saben = 1\nfor recreo in range(5):\n    saben = saben * 2\nprint(\"Lo saben\", saben)\n",
   "expectedOutput": "Lo saben 32\n",
   "hints": [
-    "Imprime 1: ¿cambia el valor de saben en alguna vuelta del bucle?",
-    "Fíjate en el signo de la línea que debería duplicar el número. ¿Guarda algo o solo pregunta algo?",
-    "Ejemplo parecido: preguntar «¿la caja está llena?» no llena la caja."
+    {
+      "ca": "Imprimeix 1: canvia el valor de saben en alguna volta del bucle?",
+      "es": "Imprime 1: ¿cambia el valor de saben en alguna vuelta del bucle?",
+      "en": "It prints 1: does the value of saben change at any point in the loop?"
+    },
+    {
+      "ca": "Fixa't en el signe de la línia que hauria de duplicar el nombre. Desa alguna cosa o només pregunta alguna cosa?",
+      "es": "Fíjate en el signo de la línea que debería duplicar el número. ¿Guarda algo o solo pregunta algo?",
+      "en": "Look at the sign in the line that should double the number. Does it store something, or does it only ask something?"
+    },
+    {
+      "ca": "Exemple semblant: preguntar «la capsa és plena?» no omple la capsa.",
+      "es": "Ejemplo parecido: preguntar «¿la caja está llena?» no llena la caja.",
+      "en": "A similar example: asking ‘is the box full?’ does not fill the box."
+    }
   ],
-  "entendidoFamilia": "Sabe distinguir entre guardar un valor nuevo y comparar dos valores."
+  "entendidoFamilia": {
+    "ca": "Sap distingir entre desar un valor nou i comparar dos valors.",
+    "es": "Sabe distinguir entre guardar un valor nuevo y comparar dos valores.",
+    "en": "Can tell the difference between storing a new value and comparing two values."
+  }
 }

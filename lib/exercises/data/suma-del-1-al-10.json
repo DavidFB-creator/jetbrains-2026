@@ -1,16 +1,40 @@
 {
   "id": "suma-del-1-al-10",
   "type": "fix",
-  "title": "Las oes del cocodrilo",
-  "statement": "El programa cuenta cuántas letras «o» tiene la palabra «cocodrilo». Tiene 3, pero el programa dice que 1.",
+  "title": {
+    "ca": "La lletra o del cocodril",
+    "es": "Las oes del cocodrilo",
+    "en": "The crocodile's letter o"
+  },
+  "statement": {
+    "ca": "El programa compta quantes vegades surt la lletra «o» a la paraula «cocodrilo». Hi surt 3 vegades, però el programa diu que 1.",
+    "es": "El programa cuenta cuántas letras «o» tiene la palabra «cocodrilo». Tiene 3, pero el programa dice que 1.",
+    "en": "The program counts how many times the letter ‘o’ appears in the word ‘cocodrilo’ (Spanish for crocodile). It appears 3 times, but the program says 1."
+  },
   "targetMisconception": "accumulator_reset",
   "code": "for letra in \"cocodrilo\":\n    total = 0\n    if letra == \"o\":\n        total = total + 1\nprint(total)\n",
   "solution": "total = 0\nfor letra in \"cocodrilo\":\n    if letra == \"o\":\n        total = total + 1\nprint(total)\n",
   "expectedOutput": "3\n",
   "hints": [
-    "Imprime 1 en lugar de 3. ¿Qué valor tiene total al empezar cada vuelta del bucle?",
-    "Fíjate en qué líneas se repiten con cada letra y cuáles solo deberían ocurrir una vez.",
-    "Ejemplo parecido: si cada vez que ves una o borras la pizarra antes de apuntarla, al final solo queda una marca."
+    {
+      "ca": "Imprimeix 1 en lloc de 3. Quin valor té total en començar cada volta del bucle?",
+      "es": "Imprime 1 en lugar de 3. ¿Qué valor tiene total al empezar cada vuelta del bucle?",
+      "en": "It prints 1 instead of 3. What is the value of total at the start of each time round the loop?"
+    },
+    {
+      "ca": "Fixa't en quines línies es repeteixen amb cada lletra i quines només haurien de passar una vegada.",
+      "es": "Fíjate en qué líneas se repiten con cada letra y cuáles solo deberían ocurrir una vez.",
+      "en": "Look at which lines repeat for every letter and which should only happen once."
+    },
+    {
+      "ca": "Exemple semblant: si cada vegada que veus una o esborres la pissarra abans d'apuntar-la, al final només queda una marca.",
+      "es": "Ejemplo parecido: si cada vez que ves una o borras la pizarra antes de apuntarla, al final solo queda una marca.",
+      "en": "A similar example: if every time you see an o you wipe the board before marking it down, in the end there is only one mark left."
+    }
   ],
-  "entendidoFamilia": "Sabe ir contando cosas una a una sin perder la cuenta por el camino."
+  "entendidoFamilia": {
+    "ca": "Sap anar comptant coses una a una sense perdre el compte pel camí.",
+    "es": "Sabe ir contando cosas una a una sin perder la cuenta por el camino.",
+    "en": "Can count things one by one without losing count along the way."
+  }
 }

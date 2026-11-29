@@ -1,15 +1,39 @@
 {
   "id": "predecir-sangria",
   "type": "predict",
-  "title": "El loro que repite",
-  "statement": "Un loro repite lo que oye y, al final, se despide. Lee el programa y escribe exactamente lo que imprimirá, una línea por cada print.",
+  "title": {
+    "ca": "El lloro que repeteix",
+    "es": "El loro que repite",
+    "en": "The parrot that repeats"
+  },
+  "statement": {
+    "ca": "Un lloro repeteix el que sent i, al final, s'acomiada. Llegeix el programa i escriu exactament el que imprimirà, una línia per cada print.",
+    "es": "Un loro repite lo que oye y, al final, se despide. Lee el programa y escribe exactamente lo que imprimirá, una línea por cada print.",
+    "en": "A parrot repeats what it hears and, at the end, says goodbye. Read the program and write exactly what it will print, one line for each print."
+  },
   "targetMisconception": "indentation_scope",
   "code": "for vez in range(2):\n    print(\"hola\")\n    print(\"lorito\")\nprint(\"a dormir\")\n",
   "expectedOutput": "hola\nlorito\nhola\nlorito\na dormir\n",
   "hints": [
-    "¿Qué líneas tienen sangría debajo del for? Esas son las que se repiten.",
-    "Cuenta cuántas vueltas da el bucle y qué se imprime en cada una.",
-    "Ejemplo parecido: si un bucle de 3 vueltas tiene dos prints con sangría, salen 6 líneas, y la que no tiene sangría sale una vez."
+    {
+      "ca": "Quines línies tenen sagnat sota el for? Aquestes són les que es repeteixen.",
+      "es": "¿Qué líneas tienen sangría debajo del for? Esas son las que se repiten.",
+      "en": "Which lines are indented under the for? Those are the ones that repeat."
+    },
+    {
+      "ca": "Compta quantes voltes fa el bucle i què s'imprimeix a cadascuna.",
+      "es": "Cuenta cuántas vueltas da el bucle y qué se imprime en cada una.",
+      "en": "Count how many times the loop goes round and what is printed each time."
+    },
+    {
+      "ca": "Exemple semblant: si un bucle de 3 voltes té dos print amb sagnat, surten 6 línies, i la que no té sagnat surt una vegada.",
+      "es": "Ejemplo parecido: si un bucle de 3 vueltas tiene dos prints con sangría, salen 6 líneas, y la que no tiene sangría sale una vez.",
+      "en": "A similar example: if a loop that goes round 3 times has two indented prints, 6 lines come out, and the line that is not indented comes out once."
+    }
   ],
-  "entendidoFamilia": "Sabe prever, solo leyéndolo, qué partes de un programa se repiten y cuáles no."
+  "entendidoFamilia": {
+    "ca": "Sap preveure, només llegint-lo, quines parts d'un programa es repeteixen i quines no.",
+    "es": "Sabe prever, solo leyéndolo, qué partes de un programa se repiten y cuáles no.",
+    "en": "Can predict, just by reading it, which parts of a program repeat and which do not."
+  }
 }
