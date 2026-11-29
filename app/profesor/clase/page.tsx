@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BotonAzar, HerramientasDocente } from "@/components/profesor/BarraHerramientas";
 import Link from "next/link";
 import { BotonSalir } from "@/components/profesor/BotonSalir";
 import { SesionCaducada } from "@/components/profesor/SesionCaducada";
@@ -43,7 +44,10 @@ export default async function ClasePage() {
               </li>
             </ol>
           </nav>
-          <SelectorIdioma className="ml-auto" />
+          {/* The class's tools, in the bar like the rest of the teacher's pages. */}
+          <BotonAzar />
+          <HerramientasDocente />
+          <SelectorIdioma />
           <BotonSalir />
         </div>
         <div aria-hidden className="h-0.5 bg-linear-to-r from-sky-700 via-sky-400 to-cyan-300" />

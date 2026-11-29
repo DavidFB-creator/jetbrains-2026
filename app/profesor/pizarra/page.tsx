@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { HerramientasDocente } from "@/components/profesor/BarraHerramientas";
 import Link from "next/link";
 import { BotonSalir } from "@/components/profesor/BotonSalir";
 import { connection } from "next/server";
@@ -47,6 +48,7 @@ export default async function PizarraPage() {
               </li>
             </ol>
           </nav>
+          <HerramientasDocente />
           <SelectorIdioma className="ml-auto" />
           <BotonSalir />
         </div>

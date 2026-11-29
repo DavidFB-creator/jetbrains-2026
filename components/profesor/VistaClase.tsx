@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Alumnito } from "@/components/ui/alumnito";
 import { FOCO } from "@/components/ui/estilos";
@@ -9,6 +8,7 @@ import type { ClassMap, MapStudent } from "@/lib/clase/mapa";
 import { useT } from "@/lib/i18n/cliente";
 import type { Clave } from "@/lib/i18n/tipos";
 import type { CellState } from "@/lib/types";
+import { EVENTO_AZAR } from "./BarraHerramientas";
 import { FichaAlumno } from "./FichaAlumno";
 import { Cuenta, TITULO_SECCION } from "./Seccion";
 import { usePolling } from "./use-polling";
@@ -42,8 +42,8 @@ const reducedMotion = () => typeof matchMedia === "function" && matchMedia("(pre
 
 /**
  * «La classe» (#348): the class at a glance, laid out like a classroom view. A card per student with
- * their alumnito standing on it, a badge with what they've solved, a «whole class» card first and a
- * toolbar at the bottom. Never in projector mode: real names and alumnitos always.
+ * their alumnito standing on it, a badge with what they've solved, a «whole class» card first; its tools
+ * («A l'atzar», full screen…) are in the page's title bar. Never in projector mode: real names and alumnitos always.
  */
 export function VistaClase() {
   const t = useT();
@@ -65,6 +65,24 @@ export function VistaClase() {
     return () => clearTimeout(timer);
   }, [picked, jumping]);
 
+  // «A l'atzar» is in the title bar: it sends an event, and this picks from the latest list.
+  const ultimos = useRef({ students, t });
+  useEffect(() => {
+    ultimos.current = { students, t };
+  });
+  useEffect(() => {
+    const onAzar = () => {
+      const { students: lista, t: tr } = ultimos.current;
+      if (lista.length === 0) return;
+      const s = lista[Math.floor(Math.random() * lista.length)];
+      setPicked(s.id);
+      setJumping(true);
+      setNews(tr("profesor.manos.haSalido", { nombre: s.name }));
+    };
+    window.addEventListener(EVENTO_AZAR, onAzar);
+    return () => window.removeEventListener(EVENTO_AZAR, onAzar);
+  }, []);
+
   if (status.kind === "loading") {
     return (
       <p className="text-2xl text-zinc-700" role="status">
@@ -78,15 +96,9 @@ export function VistaClase() {
   const solvedOf = (id: string) => statesOf(id).filter((s) => s === "solved").length;
   const total = cells.filter((c) => c.state === "solved").length;
 
-  function pickRandom() {
-    const s = students[Math.floor(Math.random() * students.length)];
-    setPicked(s.id);
-    setJumping(true);
-    setNews(t("profesor.manos.haSalido", { nombre: s.name }));
-  }
 
   return (
-    <section aria-labelledby="clase-alumnos" className="flex flex-col gap-3 pb-28">
+    <section aria-labelledby="clase-alumnos" className="flex flex-col gap-3">
       {/* The number of students like the panel's sections: «Alumnes (24)». */}
       <h2 id="clase-alumnos" className={TITULO_SECCION}>
         {t("profesor.resumen.alumnos")} <Cuenta n={students.length} />
@@ -131,7 +143,6 @@ export function VistaClase() {
       <p role="status" aria-live="polite" className="sr-only">
         {news}
       </p>
-      <BarraClase onRandom={pickRandom} />
       {selected && <FichaAlumno key={selected.id} student={selected} onClose={() => setSelected(null)} />}
     </section>
   );
@@ -165,41 +176,3 @@ function TarjetaClase({ students, total }: { students: StudentLook[]; total: num
   );
 }
 
-const BOTON_BARRA = `inline-flex items-center justify-center rounded-xl px-4 py-2.5 text-lg font-semibold text-zinc-800 hover:bg-zinc-100 ${FOCO}`;
-
-/** The toolbar fixed at the bottom: random student, timer, whiteboard and full screen. */
-function BarraClase({ onRandom }: { onRandom: () => void }) {
-  const t = useT();
-  const [full, setFull] = useState(false);
-
-  useEffect(() => {
-    const sync = () => setFull(document.fullscreenElement !== null);
-    document.addEventListener("fullscreenchange", sync);
-    return () => document.removeEventListener("fullscreenchange", sync);
-  }, []);
-
-  function toggleFull() {
-    if (document.fullscreenElement) void document.exitFullscreen();
-    else void document.documentElement.requestFullscreen?.().catch(() => undefined);
-  }
-
-  return (
-    <nav
-      aria-label={t("profesor.clase.herramientas")}
-      className="fixed inset-x-0 bottom-4 z-30 mx-auto flex w-fit max-w-[calc(100%-2rem)] flex-wrap items-center justify-center gap-1 rounded-2xl bg-white/95 p-1.5 shadow-lg ring-1 ring-zinc-200 backdrop-blur"
-    >
-      <button type="button" onClick={onRandom} className={BOTON_BARRA}>
-        {t("profesor.clase.azar")}
-      </button>
-      <Link href="/profesor/temporizador" className={BOTON_BARRA}>
-        {t("profesor.clase.temporizador")}
-      </Link>
-      <Link href="/profesor/pizarra" className={BOTON_BARRA}>
-        {t("profesor.clase.pizarra")}
-      </Link>
-      <button type="button" onClick={toggleFull} aria-pressed={full} className={BOTON_BARRA}>
-        {full ? t("profesor.clase.salirPantallaCompleta") : t("profesor.clase.pantallaCompleta")}
-      </button>
-    </nav>
-  );
-}
