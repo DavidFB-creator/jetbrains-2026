@@ -31,7 +31,7 @@ export function ElegirEntrada({ sesiones }: { sesiones: Sesiones }) {
           tesela="bg-violet-100 text-violet-800 dark:bg-violet-400/15 dark:text-violet-300"
           titulo={sesiones.profe ? "Seguir como profe" : "Soy profe"}
           texto="Mira cómo va la clase"
-          kodee="sosteniendo"
+          kodee="tarjeta-profe"
         />
       </li>
       <li>
@@ -41,7 +41,7 @@ export function ElegirEntrada({ sesiones }: { sesiones: Sesiones }) {
           tesela="bg-emerald-100 text-emerald-800 dark:bg-emerald-400/15 dark:text-emerald-300"
           titulo={sesiones.familia ? `Seguir como la familia de ${sesiones.familia}` : "Soy familia"}
           texto="Mira lo que ha aprendido vuestro hijo o hija"
-          kodee="mono"
+          kodee="tarjeta-familia"
         />
       </li>
     </ul>
@@ -107,7 +107,7 @@ function Opcion(props: { href: string; icono: ReactNode; tesela: string; titulo:
 function Alumno({ nombre }: { nombre: string | null }) {
   const [otro, setOtro] = useState(false);
   const formId = useId();
-  const cabecera = { icono: <IconoAlumno className="size-5 sm:size-6" />, tesela: TESELA_ALUMNO, kodee: "saludo" as const };
+  const cabecera = { icono: <IconoAlumno className="size-5 sm:size-6" />, tesela: TESELA_ALUMNO, kodee: "tarjeta-alumno" as const };
 
   if (!nombre) {
     return (
