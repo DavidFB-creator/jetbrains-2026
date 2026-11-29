@@ -28,7 +28,8 @@ npm run demo:preparar          # base de datos, build, servidor, comprobación y
 ```
 
 Al acabar enseña las direcciones:
-- **Profesor:** http://localhost:3000/profesor. Pide un **código de profesor** de 6 cifras: lo imprime `demo:preparar` en esa misma línea («código de profesor: …»). Si quieres que sea siempre el mismo, añade `PROFESOR_CODIGO=<6 cifras>` a `.env.local` antes de preparar.
+- **Modo demo** (`MODO_DEMO=1`, por defecto en `demo:preparar` y en `.env.example`): el docente entra sin código y las familias con el nombre del alumno. **Cualquiera que abra la URL ve el panel del profesor y las vistas de las familias**: es aceptable porque los datos son de demo; con datos reales, pon `MODO_DEMO=0`.
+- **Profesor:** http://localhost:3000/profesor. Sin el modo demo, pide un **código de profesor** de 6 cifras: lo imprime `demo:preparar` en esa misma línea («código de profesor: …»). Si quieres que sea siempre el mismo, añade `PROFESOR_CODIGO=<6 cifras>` a `.env.local` antes de preparar.
 - **Alumno:** http://localhost:3000/alumno (sin sesión, te lleva a la portada para poner un nombre)
 - **Familia:** la línea «Familia:», con un código de familia para Hugo Medina, el alumno del guion. La demo deja también un horario de tutorías abierto a esa hora y dos mensajes en la bandeja del profesor (#202), y 3 respuestas a «¿Cómo os ha ido?», una mano levantada y una entrada del diario de clase (#223).
 
