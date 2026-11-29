@@ -803,13 +803,8 @@ export const es: Diccionario = {
     },
     acceso: {
       boton: "Cómo entran los alumnos",
-      red: "Desde cualquier equipo o móvil conectado a la misma red que este ordenador.",
-      buscando: "Buscando la dirección de la red…",
-      sinRed: "No hay red local: los alumnos no podrán entrar desde otros equipos",
-      sinRedTexto: "Este ordenador no tiene ninguna dirección en una red. En cuanto se conecte a la wifi o a un cable de la clase, la dirección aparecerá aquí sola.",
+      red: "Desde cualquier ordenador o móvil con internet: que abran esta dirección o escaneen el código.",
       direccion: "Dirección para los alumnos",
-      varias: "Este ordenador tiene varias redes. La primera suele ser la de la clase.",
-      vpn: " (VPN o adaptador virtual: desde otros equipos no suele funcionar)",
     },
     manana: {
       tipo: {

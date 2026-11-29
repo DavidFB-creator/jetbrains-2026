@@ -803,13 +803,8 @@ export const en: Diccionario = {
     },
     acceso: {
       boton: "How students join",
-      red: "From any computer or phone on the same network as this computer.",
-      buscando: "Looking for the network address…",
-      sinRed: "No local network: students won't be able to join from other computers",
-      sinRedTexto: "This computer has no address on a network. As soon as it connects to the class Wi-Fi or a cable, the address will appear here by itself.",
+      red: "From any computer or phone with internet access: they open this address or scan the code.",
       direccion: "Address for students",
-      varias: "This computer has several networks. The first one is usually the class's.",
-      vpn: " (VPN or virtual adapter: it usually doesn't work from other computers)",
     },
     manana: {
       tipo: {
