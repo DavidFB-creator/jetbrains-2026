@@ -1,12 +1,12 @@
 import { connection } from "next/server";
-import { whiteboardState, whiteboardStrokesJson } from "./datos";
+import { isLive, whiteboardState, whiteboardStrokesJson } from "./datos";
 import { jsonErrorT } from "@/lib/i18n/servidor";
 
 const HEADERS = { "content-type": "application/json", "cache-control": "no-store" };
 
 /**
  * GET /api/pizarra → { shared: false } or { shared: true, updatedAt, strokes } (#201).
- * Open to the students. Without sharing, never the strokes. They ask every 2 s, so it
+ * Open to the students. Without sharing (or with the teacher's page closed), never the strokes. They ask every 2 s, so it
  * answers 304 when nothing changed since their copy (ETag / If-None-Match).
  */
 export async function GET(request: Request) {
@@ -14,7 +14,10 @@ export async function GET(request: Request) {
   // route as dynamic, and the catch below must not swallow that.
   await connection();
   try {
-    const { shared, updatedAt } = await whiteboardState();
+    const state = await whiteboardState();
+    const { updatedAt } = state;
+    // Shared is not enough: the teacher's whiteboard page has to be open (closing it ends it).
+    const shared = isLive(state);
     // Not shared: one tag, so the drawing the teacher does meanwhile changes nothing here.
     const etag = shared ? `"s-${updatedAt.getTime()}"` : `"n"`;
     if (request.headers.get("if-none-match") === etag) {

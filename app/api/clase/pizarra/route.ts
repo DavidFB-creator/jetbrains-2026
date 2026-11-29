@@ -1,5 +1,5 @@
 import { MAX_BYTES, whiteboardBodySchema } from "@/components/pizarra/trazos";
-import { saveWhiteboard } from "@/app/api/pizarra/datos";
+import { markPresence, saveWhiteboard } from "@/app/api/pizarra/datos";
 import { jsonErrorT } from "@/lib/i18n/servidor";
 
 const TOO_BIG = "profesor.api.pizarraLlena";
@@ -32,6 +32,27 @@ export async function PUT(request: Request) {
     return Response.json({ ok: true, updatedAt: updatedAt.toISOString() });
   } catch (e) {
     console.error("PUT /api/clase/pizarra", e);
+    return jsonErrorT("profesor.api.guardarPizarra", 500);
+  }
+}
+
+/**
+ * PATCH /api/clase/pizarra { presente: boolean } → { ok: true }: the teacher's whiteboard page
+ * says it is still open (every 20 s) or that it has closed (on leaving). Only the teacher.
+ */
+export async function PATCH(request: Request) {
+  let presente: unknown;
+  try {
+    presente = ((await request.json()) as { presente?: unknown }).presente;
+  } catch {
+    return jsonErrorT("profesor.api.pizarraJson", 400);
+  }
+  if (typeof presente !== "boolean") return jsonErrorT("profesor.api.pizarraFormato", 400);
+  try {
+    await markPresence(presente);
+    return Response.json({ ok: true });
+  } catch (e) {
+    console.error("PATCH /api/clase/pizarra", e);
     return jsonErrorT("profesor.api.guardarPizarra", 500);
   }
 }

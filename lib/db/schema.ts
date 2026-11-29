@@ -169,6 +169,9 @@ export const whiteboards = sqliteTable("whiteboards", {
   updatedAt: integer("updated_at", { mode: "timestamp_ms" })
     .notNull()
     .$defaultFn(() => new Date()),
+  // Last sign of life from the teacher's whiteboard page. «Shared» is a setting that survives
+  // closing the tab; the students' notice also needs the page to be open (see PRESENCIA_MS).
+  seenAt: integer("seen_at", { mode: "timestamp_ms" }),
 });
 
 /**
