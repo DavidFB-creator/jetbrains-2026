@@ -63,7 +63,7 @@ export const ca = {
     },
     quienEres: "Qui ets?",
     alumno: {
-      titulo: "Sóc alumne o alumna",
+      titulo: "Soc alumne o alumna",
       texto: "Practica Python amb un tutor",
       seguir: "Continua com a {nombre}",
       volver: "Torna als teus exercicis",
@@ -71,12 +71,12 @@ export const ca = {
       mejorSigo: "Millor continuo com a {nombre}",
     },
     profe: {
-      titulo: "Sóc docent",
+      titulo: "Soc docent",
       seguir: "Continua com a docent",
       texto: "Mira com va la classe",
     },
     familia: {
-      titulo: "Sóc de la família",
+      titulo: "Soc de la família",
       seguir: "Continua com a família de {nombre}",
       texto: "Mireu què ha après el vostre fill o filla",
     },

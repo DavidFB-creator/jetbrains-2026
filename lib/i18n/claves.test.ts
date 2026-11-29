@@ -43,7 +43,8 @@ describe("diccionarios (#265)", () => {
   });
 
   it("català: sense els diacrítics que va treure l'ortografia del 2016", () => {
-    const antics = /\b(dóna|dónes|dónen|ós|pèl|sèu|véns|vénen|néts|móra|bóta|bótes|cóc|cóm|féu|séc|séu|sòl|ús)\b/i;
+    // Els que van perdre l'accent el 2016 («pèl», «sòl», «ús», «és»… el conserven).
+    const antics = /(?<!\p{L})(sóc|dóna|dónes|dónen|ós|óssos|véns|vénen|néts|móra|bóta|bótes|cóc|cóm|féu|fóra|séc|séu|sèu|pòl|vés)(?!\p{L})/iu;
     for (const [clave, texto] of textos.ca) expect(antics.test(texto), `${clave}: «${texto}»`).toBe(false);
   });
 
