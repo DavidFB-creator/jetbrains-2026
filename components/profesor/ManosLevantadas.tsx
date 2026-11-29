@@ -31,6 +31,8 @@ export function ManosLevantadas({ aparienciaDe }: { aparienciaDe: AparienciaDe }
   const hands = status.kind === "ready" ? status.data.hands : null;
   const [picked, setPicked] = useState<{ studentId: string; name: string; final: boolean } | null>(null);
   const [news, setNews] = useState("");
+  // «Ha sortit Elena Rubio»: the card already shows it, so only screen readers hear it (#313).
+  const [newsOnlyRead, setNewsOnlyRead] = useState(false);
   const timer = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
   useEffect(() => () => clearInterval(timer.current), []);
 
@@ -40,12 +42,14 @@ export function ManosLevantadas({ aparienciaDe }: { aparienciaDe: AparienciaDe }
     if (!result.ok) {
       setPicked(null);
       setNews(t("profesor.manos.nadie"));
+      setNewsOnlyRead(false);
       return;
     }
     const chosen = result.hand;
     const land = () => {
       setPicked({ studentId: chosen.studentId, name: chosen.name, final: true });
       setNews(t("profesor.manos.haSalido", { nombre: chosen.name }));
+      setNewsOnlyRead(true);
     };
     const all = hands ?? [];
     // A short shuffle through the raised hands (about 1 s), none with «reduce motion» or one hand.
@@ -70,8 +74,10 @@ export function ManosLevantadas({ aparienciaDe }: { aparienciaDe: AparienciaDe }
       noteSession(res);
       if (!res.ok) throw new Error();
       setNews(done);
+      setNewsOnlyRead(false);
     } catch {
       setNews(t("profesor.manos.bajarFallo"));
+      setNewsOnlyRead(false);
     }
     status.refresh();
   }
@@ -95,7 +101,7 @@ export function ManosLevantadas({ aparienciaDe }: { aparienciaDe: AparienciaDe }
         </>
       }
     >
-      <span role="status" className="text-base text-zinc-700 empty:hidden">
+      <span role="status" className={newsOnlyRead ? "sr-only" : "text-base text-zinc-700 empty:hidden"}>
         {news}
       </span>
 
