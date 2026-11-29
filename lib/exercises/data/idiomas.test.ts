@@ -78,19 +78,20 @@ describe("contenido en català, castellano e inglés (#276)", () => {
     expect(problemas).toEqual([]);
   });
 
-  it("en cada idioma, el mismo ejercicio cambia sus textos y su código, y la salida cambia con él (#357)", async () => {
+  it("en cada idioma cambian los textos, pero el código y su salida son siempre los de inglés", async () => {
     const es = await getExercises("es");
     for (const idioma of ["ca", "en"] as const) {
       (await getExercises(idioma)).forEach((ejercicio, i) => {
         const original = es[i];
         expect(ejercicio.id).toBe(original.id);
         expect(ejercicio.type).toBe(original.type);
-        expect(ejercicio.code, `${ejercicio.id} en ${idioma}`).not.toBe(original.code);
+        expect(ejercicio.code, `${ejercicio.id} en ${idioma}`).toBe(original.code);
+        expect(ejercicio.expectedOutput, `${ejercicio.id} en ${idioma}`).toBe(original.expectedOutput);
         expect(ejercicio.title, `${ejercicio.id} en ${idioma}`).not.toBe(original.title);
       });
     }
-    expect((await getExercise("contar-hasta-5", "ca"))?.expectedOutput).toContain("Fins a dalt de tot!");
-    expect((await getExercise("contar-hasta-5", "en"))?.code).toContain('print("All the way to the top!")');
+    expect((await getExercise("contar-hasta-5", "ca"))?.expectedOutput).toContain("All the way to the top!");
+    expect((await getExercise("contar-hasta-5", "es"))?.code).toContain('print("All the way to the top!")');
     // Spanish by default: the app reads the same as before #276 until #265 picks the language.
     expect(await getExercises()).toEqual(es);
     expect((await getExercise("contar-hasta-5"))?.title).toBe("La escalera de bloques");

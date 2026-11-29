@@ -103,13 +103,13 @@
   },
   {
     "exerciseId": "ordenar-suma",
-    "answer": "cromos = 0\nfor pagina in range(1, 4):\n    cromos = cromos + 6\n    print(\"Cromos en el álbum:\", cromos)\n",
+    "answer": "stickers = 0\nfor page in range(1, 4):\n    stickers = stickers + 6\n    print(\"Stickers in the album:\", stickers)\n",
     "studentMessage": "me sale el total tres veces: 6, 12 y 18, pero solo quería el 18",
     "expectedCategory": "indentation_scope"
   },
   {
     "exerciseId": "ordenar-suma",
-    "answer": "cromos = 0\nfor pagina in range(1, 4):\ncromos = cromos + 6\nprint(\"Cromos en el álbum:\", cromos)\n",
+    "answer": "stickers = 0\nfor page in range(1, 4):\nstickers = stickers + 6\nprint(\"Stickers in the album:\", stickers)\n",
     "studentMessage": "me da un error de indent, qué es eso",
     "expectedCategory": "indentation_scope"
   },
@@ -121,7 +121,7 @@
   },
   {
     "exerciseId": "ordenar-pares",
-    "answer": "fundidas = 0\nfor farola in range(1, 11):\n    if farola % 2 == 0:\n    fundidas = fundidas + 1\nprint(\"Bombillas que cambiar:\", fundidas)\n",
+    "answer": "blown = 0\nfor light in range(1, 11):\n    if light % 2 == 0:\n    blown = blown + 1\nprint(\"Bulbs to change:\", blown)\n",
     "studentMessage": "",
     "expectedCategory": "indentation_scope"
   },
@@ -139,13 +139,13 @@
   },
   {
     "exerciseId": "ordenar-pares",
-    "answer": "for farola in range(1, 11):\n    fundidas = 0\n    if farola % 2 == 0:\n        fundidas = fundidas + 1\nprint(\"Bombillas que cambiar:\", fundidas)\n",
+    "answer": "for light in range(1, 11):\n    blown = 0\n    if light % 2 == 0:\n        blown = blown + 1\nprint(\"Bulbs to change:\", blown)\n",
     "studentMessage": "me sale 0 y deberían ser 5 bombillas",
     "expectedCategory": "accumulator_reset"
   },
   {
     "exerciseId": "ordenar-suma",
-    "answer": "for pagina in range(1, 4):\n    cromos = 0\n    cromos = cromos + 6\nprint(\"Cromos en el álbum:\", cromos)\n",
+    "answer": "for page in range(1, 4):\n    stickers = 0\n    stickers = stickers + 6\nprint(\"Stickers in the album:\", stickers)\n",
     "studentMessage": "",
     "expectedCategory": "accumulator_reset"
   },

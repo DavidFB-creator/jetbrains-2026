@@ -84,14 +84,16 @@ function exerciseIn(file: ExerciseFile, idioma: Idioma): Exercise {
   const { solution, title, statement, hints, entendidoFamilia, code, expectedOutput, ...rest } = file;
   const texts = {
     // The code and its output in the same language (#357): the check uses this output.
-    code: enIdioma(code, idioma),
-    expectedOutput: enIdioma(expectedOutput, idioma),
+    // The program is always in English, whatever the student's language: the code, what it prints and
+    // the fix stay one and the same, so changing language mid-exercise never breaks the check.
+    code: enIdioma(code, "en"),
+    expectedOutput: enIdioma(expectedOutput, "en"),
     title: enIdioma(title, idioma),
     statement: enIdioma(statement, idioma),
     hints: hints.map((hint) => enIdioma(hint, idioma)) as [string, string, string],
     ...(entendidoFamilia === undefined ? {} : { entendidoFamilia: enIdioma(entendidoFamilia, idioma) }),
   };
-  return (rest.type === "fix" ? { ...rest, ...texts, solution: enIdioma(solution!, idioma) } : { ...rest, ...texts }) as Exercise;
+  return (rest.type === "fix" ? { ...rest, ...texts, solution: enIdioma(solution!, "en") } : { ...rest, ...texts }) as Exercise;
 }
 
 function misconceptionIn(file: MisconceptionFile, idioma: Idioma): Misconception {
