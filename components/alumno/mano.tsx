@@ -82,10 +82,12 @@ function IconoMano({ className }: { className?: string }) {
 const GLOBO_MANO = "radar.globo.mano";
 
 /**
- * «Aixeca la mà» (#290): a big floating button, bottom left (the Tutor is on the right), with a hand
+ * «Aixeca la mà» (#290): a big floating button, bottom right since #301, with a hand
  * and the words, instead of the ✋ of the bar. Amber while the hand is up. The words say what a
  * press will do; a status line tells screen readers that the teacher sees it. The first time, a
  * bubble next to it, but never at the same time as the alumnito's: after that one is gone.
+ * It never covers the Tutor's box or «Envia»: the page leaves room for it at the bottom (pb-24), and
+ * on wide screens the Tutor's column stops above it (app/alumno/page.tsx).
  */
 export function ManoFlotante() {
   const t = useT();
@@ -95,9 +97,9 @@ export function ManoFlotante() {
   const [visto, marcar] = useUnaVez(GLOBO_MANO);
   const globo = !visto && (elegido || alumnitoVisto);
   return (
-    <div className="fixed bottom-4 left-4 z-30 flex flex-col items-start gap-3 sm:bottom-6 sm:left-6">
+    <div className="fixed right-4 bottom-4 z-30 flex flex-col items-end gap-3 sm:right-6 sm:bottom-6">
       {globo && (
-        <Globo data-globo="mano" flecha="abajo" onCerrar={marcar} etiquetaCerrar={t("alumno.cerrar")}>
+        <Globo data-globo="mano" flecha="abajo" lado="derecha" onCerrar={marcar} etiquetaCerrar={t("alumno.cerrar")}>
           {t("alumno.globos.mano")}
         </Globo>
       )}

@@ -50,12 +50,14 @@ export function useUnaVez(clave: string): [boolean, () => void] {
  * The bubble: white text on the app's blue, a little arrow towards what it talks about, and ×.
  * Where it goes is the caller's (`className`: `absolute top-full mt-3`, or in the flow).
  * `flecha`: «arriba» points up (the bubble is under its anchor), «abajo» points down.
+ * `lado`: which end of the bubble the arrow sits at, over its anchor (the hand is on the right, #301).
  */
 export function Globo({
   children,
   onCerrar,
   etiquetaCerrar,
   flecha = "arriba",
+  lado = "izquierda",
   className = "",
   ...datos
 }: {
@@ -64,6 +66,7 @@ export function Globo({
   /** «Tanca», in the page's language. */
   etiquetaCerrar: string;
   flecha?: "arriba" | "abajo";
+  lado?: "izquierda" | "derecha";
   className?: string;
   [data: `data-${string}`]: string;
 }) {
@@ -72,7 +75,7 @@ export function Globo({
       <div className="relative flex items-start gap-2 rounded-xl bg-sky-700 py-2 pr-1.5 pl-3 text-sm font-semibold text-white shadow-lg">
         <span
           aria-hidden
-          className={`absolute left-4 size-3 rotate-45 bg-sky-700 ${flecha === "arriba" ? "-top-1.5" : "-bottom-1.5"}`}
+          className={`absolute ${lado === "derecha" ? "right-4" : "left-4"} size-3 rotate-45 bg-sky-700 ${flecha === "arriba" ? "-top-1.5" : "-bottom-1.5"}`}
         />
         <p className="relative py-0.5">{children}</p>
         <button
