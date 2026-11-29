@@ -64,7 +64,7 @@ return jsonErrorT("errores.faltaFamilia", 401);
 return jsonErrorT("errores.demasiadosIntentos", 429, { variables: { segundos }, headers: { "retry-after": String(segundos) } });
 ```
 
-`jsonErrorT` es asíncrono (lee la cookie). `jsonError(texto, status)` sigue valiendo para los mensajes que aún no se han pasado a clave; pásalos a `jsonErrorT` cuando traduzcas tu zona. En el proxy, que no tiene `cookies()`, se usa `tDe(idiomaDeCookies(request.headers.get("cookie")))`.
+`jsonErrorT` es asíncrono (lee la cookie). `jsonError(texto, status)` sigue valiendo para los mensajes que aún no se han pasado a clave; pásalos a `jsonErrorT` cuando traduzcas tu zona. Fuera de una petición (los tests de las rutas) sale en castellano. Los validadores de `lib/` (Zod) pueden devolver una clave como mensaje: la ruta la pasa con `jsonErrorT(mensaje as Clave, 400)` y, si no es una clave, sale el texto tal cual. En el proxy, que no tiene `cookies()`, se usa `tDe(idiomaDeCookies(request.headers.get("cookie")))`.
 
 ## Norma de cada lengua
 
@@ -101,4 +101,15 @@ Siempre el mismo término para lo mismo, en toda la app.
 | pissarra | pizarra | whiteboard |
 | mode projector | modo proyector | projector mode |
 | alumnet | alumnito | buddy |
+| repte | reto | challenge |
+| Diagnosticador | Diagnosticador | Diagnostician |
+| Analista | Analista | Analyst |
+| escalfament | calentamiento | warm-up |
+| encallat | atascado | stuck |
+| fitxa (de l'alumne) | ficha (del alumno) | (student) file |
+| mapa de la classe | mapa de la clase | class map |
+| franja (de tutories) | tramo (de tutorías) | slot |
+| enllaç (de la família) | enlace (de la familia) | link |
+| àlies | alias | alias |
+| diari de les famílies | diario de las familias | families' diary |
 | Radar de clase | Radar de clase | Radar de clase (nombre propio: no se traduce) |
