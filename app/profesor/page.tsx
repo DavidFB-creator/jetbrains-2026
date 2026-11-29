@@ -22,7 +22,7 @@ import type { Clave } from "@/lib/i18n/tipos";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
-  return { title: `${t("profesor.panel.meta")} · ${t("comun.app")}` };
+  return { title: `${t("profesor.panel.meta")} - ${t("comun.app")}` };
 }
 
 /** The skip links, in the order of the page (#241): each section's heading and its title. */

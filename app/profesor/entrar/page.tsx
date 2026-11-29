@@ -9,7 +9,7 @@ import { FormularioEntrar } from "./formulario";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
-  return { title: `${t("profesor.entrar.meta")} · ${t("comun.app")}` };
+  return { title: `${t("profesor.entrar.meta")} - ${t("comun.app")}` };
 }
 
 // Light, high-contrast and big on purpose: this screen may be projected (#161).

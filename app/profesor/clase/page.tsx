@@ -11,7 +11,7 @@ import { NOMBRE_APP } from "@/lib/marca";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
-  return { title: `${t("profesor.paginas.clase")} · ${t("comun.app")}` };
+  return { title: `${t("profesor.paginas.clase")} - ${t("comun.app")}` };
 }
 
 // The whole class at a glance (like ClassDojo's class view): every student's alumnito and name.

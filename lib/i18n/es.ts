@@ -103,7 +103,7 @@ export const es: Diccionario = {
   // ── alumno (#272, Jan) ───────────────────────────────────────────────────────────────────────
   alumno: {
     meta: {
-      titulo: `Tus ejercicios · ${NOMBRE_APP}`,
+      titulo: `Tus ejercicios - ${NOMBRE_APP}`,
     },
     api: {
       sinSesion: "No encontramos tu sesión. Vuelve a entrar con tu nombre.",
@@ -455,8 +455,8 @@ export const es: Diccionario = {
   // ── familia (#272, Jan) ──────────────────────────────────────────────────────────────────────
   familia: {
     meta: {
-      titulo: `Familia · ${NOMBRE_APP}`,
-      entrar: `Entrada de la familia · ${NOMBRE_APP}`,
+      titulo: `Familia - ${NOMBRE_APP}`,
+      entrar: `Entrada de la familia - ${NOMBRE_APP}`,
     },
     barra: "Familia de {nombre}",
     hola: "Hola, familia de {nombre}",

@@ -12,7 +12,7 @@ import { NOMBRE_APP } from "@/lib/marca";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
-  return { title: `${t("profesor.paginas.tutorias")} · ${t("comun.app")}` };
+  return { title: `${t("profesor.paginas.tutorias")} - ${t("comun.app")}` };
 }
 
 // Office hours and the inbox (#199). A page of its own, so the projected panel (#172) stays as it is.

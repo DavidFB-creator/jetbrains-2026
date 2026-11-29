@@ -12,7 +12,7 @@ import { NOMBRE_APP } from "@/lib/marca";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
-  return { title: `${t("profesor.paginas.pizarra")} · ${t("comun.app")}` };
+  return { title: `${t("profesor.paginas.pizarra")} - ${t("comun.app")}` };
 }
 
 // The teacher's whiteboard (#201). The teacher code is asked by proxy.ts, like the rest of
