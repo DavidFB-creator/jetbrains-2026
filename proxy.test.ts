@@ -38,7 +38,7 @@ describe("proxy (#159)", () => {
     expect(res.status).toBe(401);
     expect(await res.json()).toEqual({ error: "Necessites el codi de docent. Posa'l a /profesor/entrar." });
     for (const [idioma, texto] of [
-      ["es", "Necesitas el código de profesor. Ponlo en /profesor/entrar."],
+      ["es", "Necesitas el código de docente. Ponlo en /profesor/entrar."],
       ["en", "You need the teacher code. Enter it at /profesor/entrar."],
     ]) {
       const conIdioma = proxy(new NextRequest("http://localhost:3000/api/clase/mapa", { headers: { cookie: `idioma=${idioma}` } }));

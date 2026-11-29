@@ -25,7 +25,7 @@ describe("horario de tutorías en palabras (#200)", () => {
 
   it("abierto: «Ahora el profe atiende mensajes», sin la próxima apertura (que apuntaría a la semana que viene)", () => {
     const estado = estadoHorario({ slots: [], openNow: true, nextOpen: "2026-12-08T15:00:00.000Z", timeZone: TZ }, es, "es");
-    expect(estado).toEqual({ abierto: true, texto: "Ahora el profe atiende mensajes" });
+    expect(estado).toEqual({ abierto: true, texto: "Ahora el docente atiende mensajes" });
   });
 
   it("cerrado: la próxima tutoría; sin horario, lo dice", () => {
