@@ -138,7 +138,7 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
                 page's top padding (sm:pt-6 = 1.5rem), so it never moves before sticking; it scrolls inside
                 only when it does not fit. On a phone it
                 stays folded on top, as before. Taller than the screen (projector), it scrolls inside. */}
-            <aside className="md:sticky md:top-[calc(var(--alto-barra,0px)+1.5rem)] md:max-h-[calc(100dvh-var(--alto-barra,0px)-3rem)] md:w-60 md:shrink-0 md:self-start md:overflow-y-auto">
+            <aside className="md:sticky md:top-[calc(var(--alto-barra,0px)+1.5rem)] md:w-60 md:shrink-0 md:self-start">
               <ListaEjercicios exercises={publicExercises} solvedIds={solvedIds} currentId={current?.id ?? null} t={t} />
             </aside>
             {/* The Tutor is a third column only when it fits; below that it goes under the exercise. */}
