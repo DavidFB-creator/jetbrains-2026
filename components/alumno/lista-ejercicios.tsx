@@ -35,20 +35,21 @@ export function ListaEjercicios({ exercises, solvedIds, currentId, t }: Props) {
               href={`/alumno?ejercicio=${encodeURIComponent(exercise.id)}`}
               aria-current={current ? "page" : undefined}
               className={`flex items-center gap-3 rounded-lg px-2 py-1.5 transition-colors ${FOCO} ${
-                current ? "bg-sky-50" : "hover:bg-zinc-100"
+                current ? "bg-sky-50 text-sky-950" : "hover:bg-zinc-100"
               }`}
             >
               <span
                 aria-hidden
-                className={`flex size-6 shrink-0 items-center justify-center rounded-md text-xs font-semibold tabular-nums ${
+                // No box around the number: the row's soft background already marks the current one.
+                className={`flex size-6 shrink-0 items-center justify-center text-sm tabular-nums ${
                   solved
-                    ? "bg-emerald-600 text-white"
+                    ? "text-emerald-700"
                     : current
-                      ? "bg-sky-700 text-white"
-                      : "text-zinc-700"
+                      ? "font-bold text-sky-800"
+                      : "font-semibold text-zinc-600"
                 }`}
               >
-                {solved ? <IconoCheck className="size-3.5" /> : index + 1}
+                {solved ? <IconoCheck className="size-4" /> : index + 1}
               </span>
               <span className="flex min-w-0 flex-1 flex-col">
                 <span
