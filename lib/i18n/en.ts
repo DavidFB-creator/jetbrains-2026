@@ -562,6 +562,12 @@ export const en: Diccionario = {
 
   // ── profesor (#273) ──────── ──────────────────────────────────────────────────────────────────
   profesor: {
+    pestanas: {
+      label: "Class views",
+      clase: "The class",
+      directo: "Live",
+      resumen: "Summary",
+    },
     comun: {
       profesor: "Teacher",
       pizarra: "Whiteboard",

@@ -564,6 +564,12 @@ export const ca = {
 
   // ── profesor (#273) ──────── ──────────────────────────────────────────────────────────────────
   profesor: {
+    pestanas: {
+      label: "Vistes de la classe",
+      clase: "La classe",
+      directo: "En directe",
+      resumen: "Resum",
+    },
     comun: {
       profesor: "Docent",
       pizarra: "Pissarra",

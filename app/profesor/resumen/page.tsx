@@ -4,6 +4,7 @@ import Link from "next/link";
 import { BotonSalir } from "@/components/profesor/BotonSalir";
 import { InterruptorProyector } from "@/components/profesor/InterruptorProyector";
 import { ResumenClase } from "@/components/profesor/ResumenClase";
+import { PestanasClase } from "@/components/profesor/PestanasClase";
 import { SesionCaducada } from "@/components/profesor/SesionCaducada";
 import { BARRA, FOCO, FONDO } from "@/components/ui/estilos";
 import { SelectorIdioma } from "@/components/ui/selector-idioma";
@@ -56,6 +57,7 @@ export default async function ResumenPage() {
 
       <div className="mx-auto flex w-full max-w-[100rem] flex-1 flex-col gap-6 px-6 py-8 sm:px-10 print:max-w-none print:px-1 print:py-0">
         <SesionCaducada />
+        <PestanasClase />
         <div className="flex flex-wrap items-end justify-between gap-6">
           {/* #302: only the title, no logo next to it. */}
           <h1 className="text-3xl font-bold tracking-tight">{t("profesor.paginas.resumen")}</h1>

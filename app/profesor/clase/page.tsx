@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { BotonAzar, HerramientasDocente } from "@/components/profesor/BarraHerramientas";
 import Link from "next/link";
 import { BotonSalir } from "@/components/profesor/BotonSalir";
+import { PestanasClase } from "@/components/profesor/PestanasClase";
 import { SesionCaducada } from "@/components/profesor/SesionCaducada";
 import { VistaClase } from "@/components/profesor/VistaClase";
 import { BARRA, FOCO, FONDO } from "@/components/ui/estilos";
@@ -55,6 +56,7 @@ export default async function ClasePage() {
 
       <div className="mx-auto flex w-full max-w-[100rem] flex-1 flex-col gap-6 px-6 py-8 sm:px-10">
         <SesionCaducada />
+        <PestanasClase />
         <div className="flex flex-wrap items-end justify-between gap-6">
           <h1 className="text-3xl font-bold tracking-tight">{t("profesor.paginas.clase")}</h1>
           <div className="flex flex-wrap items-center gap-3">

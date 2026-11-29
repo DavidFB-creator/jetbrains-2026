@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { HerramientasDocente } from "@/components/profesor/BarraHerramientas";
-import Link from "next/link";
 import { Suspense } from "react";
 import { BotonSalir } from "@/components/profesor/BotonSalir";
 import { ComoEntran } from "@/components/profesor/ComoEntran";
@@ -12,6 +11,7 @@ import { InterruptorProyector } from "@/components/profesor/InterruptorProyector
 import { LineaClase } from "@/components/profesor/LineaClase";
 import { MapaClase } from "@/components/profesor/MapaClase";
 import { ParaMananaServidor } from "@/components/profesor/ParaMananaServidor";
+import { PestanasClase } from "@/components/profesor/PestanasClase";
 import { SesionCaducada } from "@/components/profesor/SesionCaducada";
 import { BARRA, BOTON_SECUNDARIO, FONDO } from "@/components/ui/estilos";
 import { SelectorIdioma } from "@/components/ui/selector-idioma";
@@ -78,6 +78,7 @@ export default async function ProfesorPage() {
 
       <div className="mx-auto flex w-full max-w-[100rem] flex-1 flex-col gap-6 px-6 py-8 sm:px-10">
         <SesionCaducada />
+        <PestanasClase />
         {/* One quiet row (#241): the title and the actions, no illustration or subtitle. */}
         <div className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
@@ -88,12 +89,6 @@ export default async function ProfesorPage() {
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <ComoEntran />
-              <Link href="/profesor/clase" className={`${BOTON_SECUNDARIO} px-3 py-1.5 text-base`}>
-                {t("profesor.panel.clase")}
-              </Link>
-              <Link href="/profesor/resumen" className={`${BOTON_SECUNDARIO} px-3 py-1.5 text-base`}>
-                {t("profesor.panel.resumen")}
-              </Link>
               {/* Projecting in class: hide the names (also with ?proyector=1). */}
               <InterruptorProyector />
             </div>
