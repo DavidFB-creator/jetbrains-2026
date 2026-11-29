@@ -5,7 +5,7 @@ import { MarcoTutorias } from "../marco";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
-  return { title: `${t("profesor.tutorias.horario.titulo")} · ${t("comun.app")}` };
+  return { title: `${t("profesor.tutorias.horario.titulo")} - ${t("comun.app")}` };
 }
 
 // The office hours timetable (#199), on its own page (#330): not on the same screen as the chat.
