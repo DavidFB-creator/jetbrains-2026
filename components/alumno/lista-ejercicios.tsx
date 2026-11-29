@@ -3,12 +3,15 @@ import type { PublicExercise } from "@/lib/types";
 import { CargandoEnlace } from "@/components/ui/cargando-enlace";
 import { CABECERA_ISLA, FOCO, ISLA, TITULO_ISLA } from "@/components/ui/estilos";
 import { IconoCheck } from "@/components/ui/iconos";
+import type { T } from "@/lib/i18n/tipos";
 import { TIPOS } from "./tipos";
 
 type Props = {
   exercises: PublicExercise[];
   solvedIds: ReadonlySet<string>;
   currentId: string | null;
+  /** t() of the page, in the student's language (#272): this list renders on the server. */
+  t: T;
 };
 
 /**
@@ -16,7 +19,7 @@ type Props = {
  * On phones it is folded, so the exercise fits on the first screen; from `md`
  * up it is always open, next to the exercise.
  */
-export function ListaEjercicios({ exercises, solvedIds, currentId }: Props) {
+export function ListaEjercicios({ exercises, solvedIds, currentId, t }: Props) {
   // Count only exercises that still exist: attempts may refer to removed ones.
   const solvedCount = exercises.filter((exercise) => solvedIds.has(exercise.id)).length;
 
@@ -53,10 +56,10 @@ export function ListaEjercicios({ exercises, solvedIds, currentId }: Props) {
                 >
                   {exercise.title}
                 </span>
-                <span className="text-xs text-zinc-600">{tipo.short}</span>
+                <span className="text-xs text-zinc-600">{t(tipo.short)}</span>
               </span>
               <CargandoEnlace />
-              <span className="sr-only">{`(ejercicio ${index + 1}${solved ? ", resuelto" : ""})`}</span>
+              <span className="sr-only">{solved ? t("alumno.lista.srResuelto", { n: index + 1 }) : t("alumno.lista.sr", { n: index + 1 })}</span>
             </Link>
           </li>
         );
@@ -73,7 +76,7 @@ export function ListaEjercicios({ exercises, solvedIds, currentId }: Props) {
         >
           {/* On phones the title bar has no room for the progress: it lives here, as one segment per exercise. */}
           <span className="flex min-w-0 flex-1 flex-col gap-1.5">
-            {`Ejercicios · ${solvedCount} de ${exercises.length} resueltos`}
+            {t("alumno.lista.resumen", { n: solvedCount, total: exercises.length })}
             <span aria-hidden className="flex gap-1">
               {exercises.map((exercise) => (
                 <span
@@ -96,17 +99,17 @@ export function ListaEjercicios({ exercises, solvedIds, currentId }: Props) {
             ▾
           </span>
         </summary>
-        <nav aria-label="Ejercicios" className="border-t border-zinc-200 p-2">
+        <nav aria-label={t("alumno.lista.titulo")} className="border-t border-zinc-200 p-2">
           {list}
         </nav>
       </details>
 
-      <nav aria-label="Ejercicios" className={`hidden md:block ${ISLA}`}>
+      <nav aria-label={t("alumno.lista.titulo")} className={`hidden md:block ${ISLA}`}>
         <div className={CABECERA_ISLA}>
-          <h2 className={TITULO_ISLA}>Ejercicios</h2>
+          <h2 className={TITULO_ISLA}>{t("alumno.lista.titulo")}</h2>
           <span className="text-xs font-medium text-zinc-600 tabular-nums">
             {solvedCount}/{exercises.length}
-            <span className="sr-only"> resueltos</span>
+            <span className="sr-only"> {t("alumno.lista.resueltos")}</span>
           </span>
         </div>
         <div className="p-2">{list}</div>

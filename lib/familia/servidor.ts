@@ -3,7 +3,7 @@ import "server-only";
 import { and, asc, desc, eq, isNull } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { db, schema } from "@/lib/db";
-import { getExercises, getMisconceptions } from "@/lib/exercises";
+import { getExercises, getMisconceptions, IDIOMA_POR_DEFECTO, type Idioma } from "@/lib/exercises";
 import { getSlots, studentExists } from "@/lib/tutorias/servidor";
 import { officeHoursStatus } from "@/lib/tutorias/horario";
 import {
@@ -98,13 +98,14 @@ export async function getFamily(now = Date.now()): Promise<Family | null> {
 }
 
 /** What the family sees (see ./resumen.ts for what never goes in). Null if the student no longer exists. */
-export async function getFamilySummary(studentId: string, now = new Date()): Promise<FamilySummary | null> {
+export async function getFamilySummary(studentId: string, now = new Date(), idioma: Idioma = IDIOMA_POR_DEFECTO): Promise<FamilySummary | null> {
   const [student] = await db.select({ name: schema.students.name }).from(schema.students).where(eq(schema.students.id, studentId));
   if (!student) return null;
 
   const [exercises, misconceptions, attempts, slots, [lastAttempt], [lastMessage]] = await Promise.all([
-    getExercises(),
-    getMisconceptions(),
+    // The exercises' and the topics' texts in the family's language (#272).
+    getExercises(idioma),
+    getMisconceptions(idioma),
     db
       .select({ exerciseId: schema.attempts.exerciseId, passed: schema.attempts.passed })
       .from(schema.attempts)

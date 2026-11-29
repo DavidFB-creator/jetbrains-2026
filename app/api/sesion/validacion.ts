@@ -1,15 +1,17 @@
 import { z } from "zod";
+import type { T } from "@/lib/i18n/tipos";
 import { NAME_MAX_LENGTH } from "./limites";
 
-/** Body of POST /api/sesion. The name is trimmed and inner spaces are collapsed. */
-export const sesionBodySchema = z.object({
-  name: z
-    .string({ error: "Escribe tu nombre para entrar." })
-    .transform((name) => name.trim().replace(/\s+/g, " "))
-    .pipe(
-      z
-        .string()
-        .min(1, "Escribe tu nombre para entrar.")
-        .max(NAME_MAX_LENGTH, `El nombre puede tener como mucho ${NAME_MAX_LENGTH} caracteres.`),
-    ),
-});
+/** Body of POST /api/sesion, with its errors in `t`'s language (#272). The name is trimmed and inner spaces are collapsed. */
+export const sesionBodySchema = (t: T) =>
+  z.object({
+    name: z
+      .string({ error: t("alumno.api.nombreVacio") })
+      .transform((name) => name.trim().replace(/\s+/g, " "))
+      .pipe(
+        z
+          .string()
+          .min(1, t("alumno.api.nombreVacio"))
+          .max(NAME_MAX_LENGTH, t("alumno.api.nombreLargo", { max: NAME_MAX_LENGTH })),
+      ),
+  });

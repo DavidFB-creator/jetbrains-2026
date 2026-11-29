@@ -21,13 +21,18 @@ import { elegirParecido } from "@/lib/clase/parecido";
 import { getExercises, toPublic } from "@/lib/exercises";
 import { getBanco } from "@/lib/exercises/banco";
 import { getFamily } from "@/lib/familia/servidor";
+import { getIdioma, getT } from "@/lib/i18n/servidor";
+import type { T } from "@/lib/i18n/tipos";
 import { getStudentId } from "@/lib/session";
 import type { Exercise } from "@/lib/types";
 import { findStudent, getSolvedExerciseIds, hasFailedAttempt, miAlumnito, pendingExplanation } from "./datos";
 import { nextUnsolvedExercise, pickCurrentExercise } from "./progreso";
 
-// Each screen has its own title: it is the first thing a screen reader says.
-export const metadata: Metadata = { title: "Tus ejercicios · Radar de clase" };
+// Each screen has its own title: it is the first thing a screen reader says. In the student's language (#272).
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("alumno.meta.titulo") };
+}
 
 export default function AlumnoPage({ searchParams }: PageProps<"/alumno">) {
   return (
@@ -47,12 +52,14 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
   const student = await findStudent(studentId);
   if (!student) redirect("/");
 
+  // The exercises (and the bank's retos) in the student's language (#272): titles, statements and hints.
+  const [idioma, t] = await Promise.all([getIdioma(), getT()]);
   const [exercises, banco, solvedIds, params, escribe, alumnito] = await Promise.all([
-    getExercises(),
-    getBanco(),
+    getExercises(idioma),
+    getBanco(idioma),
     getSolvedExerciseIds(studentId),
     searchParams,
-    quienEscribe(student),
+    quienEscribe(student, t),
     miAlumnito(studentId),
   ]);
   const requestedId = typeof params.ejercicio === "string" ? params.ejercicio : undefined;
@@ -84,12 +91,12 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
         <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-2 px-4 py-2.5 sm:px-6 md:gap-8 md:py-3">
           <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
             {/* The name of the app only on very wide screens: «Hola, …» needs the room (#221). No logo (#236). */}
-            <p className="hidden text-sm font-semibold whitespace-nowrap text-zinc-700 2xl:block">Radar de clase</p>
+            <p className="hidden text-sm font-semibold whitespace-nowrap text-zinc-700 2xl:block">{t("comun.app")}</p>
             <span aria-hidden className="hidden h-4 w-px bg-zinc-300 2xl:block" />
             <BotonAlumnito />
-            <h1 className="min-w-0 truncate text-sm font-semibold">Hola, {student.name}</h1>
+            <h1 className="min-w-0 truncate text-sm font-semibold">{t("alumno.barra.hola", { nombre: student.name })}</h1>
             {/* On phones the link goes next to the name; from md, at the end of the bar. */}
-            <NoSoy name={student.name} className="md:hidden" corto />
+            <NoSoy name={student.name} className="md:hidden" corto t={t} />
           </div>
           <div className="flex shrink-0 items-center gap-2 md:gap-4">
             {/* #222: raise the hand, compact (the text only on very wide screens). On phones, in a row of its own below.
@@ -101,10 +108,10 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
             <BuscarEjercicio
               exercises={exercises.map(({ id, title, type }) => ({ id, title, type, solved: solvedIds.has(id) }))}
             />
-            <Progreso exercises={exercises} solvedIds={solvedIds} currentId={current?.id ?? null} />
+            <Progreso exercises={exercises} solvedIds={solvedIds} currentId={current?.id ?? null} t={t} />
             {/* Up to 1280 px the bar is full (the projector is 1024): «No soy yo», short. */}
-            <NoSoy name={student.name} className="hidden md:inline xl:hidden" corto />
-            <NoSoy name={student.name} className="hidden xl:inline" />
+            <NoSoy name={student.name} className="hidden md:inline xl:hidden" corto t={t} />
+            <NoSoy name={student.name} className="hidden xl:inline" t={t} />
             <SelectorIdioma className="max-sm:hidden" />
           </div>
         </div>
@@ -122,15 +129,13 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
       <div className="mx-auto w-full max-w-7xl flex-1 px-4 py-4 sm:px-6 sm:py-6">
         {exercises.length === 0 ? (
           <section className={`${ISLA} p-8 text-center`}>
-            <h2 className="text-lg font-bold">Todavía no hay ejercicios</h2>
-            <p className="mt-2 text-zinc-600">
-              Cuando el profesor los prepare, aparecerán aquí. Puedes recargar la página dentro de un rato.
-            </p>
+            <h2 className="text-lg font-bold">{t("alumno.vacio.titulo")}</h2>
+            <p className="mt-2 text-zinc-600">{t("alumno.vacio.texto")}</p>
           </section>
         ) : (
           <div className="flex flex-col gap-3 sm:gap-4 md:flex-row">
             <aside className="md:w-60 md:shrink-0">
-              <ListaEjercicios exercises={publicExercises} solvedIds={solvedIds} currentId={current?.id ?? null} />
+              <ListaEjercicios exercises={publicExercises} solvedIds={solvedIds} currentId={current?.id ?? null} t={t} />
             </aside>
             {/* The Tutor is a third column only when it fits; below that it goes under the exercise. */}
             <div className="flex min-w-0 flex-1 flex-col gap-3 sm:gap-4 xl:flex-row">
@@ -152,6 +157,7 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
                       pendingPrediction={pendingPrediction}
                       solvedCount={solvedInClass}
                       extra={reto !== null}
+                      t={t}
                     />
                   </OtroParecidoProvider>
                 ) : (
@@ -165,7 +171,7 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
                         color: "#10b981",
                       }))}
                     />
-                    <h2 className="text-xl font-bold">Has resuelto todos los ejercicios</h2>
+                    <h2 className="text-xl font-bold">{t("alumno.todoResuelto")}</h2>
                   </div>
                 )}
               </section>
@@ -196,10 +202,12 @@ function Progreso({
   exercises,
   solvedIds,
   currentId,
+  t,
 }: {
   exercises: Exercise[];
   solvedIds: ReadonlySet<string>;
   currentId: string | null;
+  t: T;
 }) {
   const solved = exercises.filter((exercise) => solvedIds.has(exercise.id)).length;
   const total = exercises.length;
@@ -207,11 +215,11 @@ function Progreso({
     <div className="hidden items-center gap-3 md:flex md:w-40 lg:w-44 xl:w-64 2xl:w-[26rem]">
       <div
         role="progressbar"
-        aria-label="Ejercicios resueltos"
+        aria-label={t("alumno.progreso.label")}
         aria-valuemin={0}
         aria-valuemax={total}
         aria-valuenow={solved}
-        aria-valuetext={`${solved} de ${total}`}
+        aria-valuetext={t("alumno.progreso.valor", { n: solved, total })}
         className="flex flex-1 gap-1"
       >
         {exercises.map((exercise) => (
@@ -229,7 +237,7 @@ function Progreso({
       </div>
       <span className="shrink-0 text-sm font-semibold tabular-nums">
         {solved}/{total}
-        <span className="sr-only"> ejercicios resueltos</span>
+        <span className="sr-only"> {t("alumno.progreso.sr")}</span>
       </span>
     </div>
   );
@@ -240,13 +248,13 @@ function Progreso({
  * (the computer at home), POST /api/tutorias/mensajes writes as the family: say so before the
  * student writes, so it is never a surprise.
  */
-async function quienEscribe(student: { id: string; name: string }): Promise<{ quien: string; aviso?: string }> {
+async function quienEscribe(student: { id: string; name: string }, t: T): Promise<{ quien: string; aviso?: string }> {
   const family = await getFamily();
   if (!family) return { quien: student.name };
   const child = family.studentId === student.id ? student : await findStudent(family.studentId);
   return {
-    quien: `la familia de ${child?.name ?? "otro alumno"}`,
-    aviso: "En este navegador también ha entrado una familia, así que el mensaje irá en su nombre. Para escribir como tú, la familia tiene que salir desde su página.",
+    quien: t("familia.quien", { nombre: child?.name ?? t("alumno.escribe.otroAlumno") }),
+    aviso: t("alumno.escribe.avisoFamilia"),
   };
 }
 
@@ -254,13 +262,13 @@ async function quienEscribe(student: { id: string; name: string }): Promise<{ qu
  * Back to the home page, to enter with another name. On the dark title bar. `corto` (phones):
  * «No soy yo», since the greeting next to it already says the name and the bar is narrow.
  */
-function NoSoy({ name, className, corto = false }: { name: string; className: string; corto?: boolean }) {
+function NoSoy({ name, className, corto = false, t }: { name: string; className: string; corto?: boolean; t: T }) {
   return (
     <Link
       href="/"
       className={`shrink-0 rounded text-sm text-zinc-700 underline-offset-4 hover:text-zinc-950 hover:underline ${FOCO} ${className}`}
     >
-      {corto ? "No soy yo" : `No soy ${name}`}
+      {corto ? t("alumno.noSoy.corto") : t("alumno.noSoy.largo", { nombre: name })}
     </Link>
   );
 }

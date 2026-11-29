@@ -1,11 +1,13 @@
 "use client";
 
+import { useT } from "@/lib/i18n/cliente";
+import type { Clave, T } from "@/lib/i18n/tipos";
 import { createContext, useContext, useId, useReducer, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Alumnito } from "@/components/ui/alumnito";
 import { BOTON_PRIMARIO, BOTON_SECUNDARIO, FOCO } from "@/components/ui/estilos";
 import { IconoCheck } from "@/components/ui/iconos";
-import { describirApariencia, type Apariencia } from "@/lib/alumnitos/apariencia";
-import { COLORES, COLORES_SECRETOS, OBJETOS, OBJETOS_SECRETOS, RANURAS, type Ranura } from "@/lib/alumnitos/catalogo";
+import type { Apariencia } from "@/lib/alumnitos/apariencia";
+import { COLORES, COLORES_SECRETOS, OBJETOS, OBJETOS_SECRETOS, objetoDe, RANURAS, type Ranura } from "@/lib/alumnitos/catalogo";
 import { hayCambios, probador, probadorInicial, type AccionProbador } from "./probador";
 
 type Contexto = {
@@ -25,12 +27,26 @@ const useMiAlumnito = () => {
 };
 
 const mayuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-const NOMBRE_RANURA: Record<Ranura, { titulo: string; vacia: string }> = {
-  sombrero: { titulo: "Sombrero", vacia: "Todavía no hay sombreros para elegir." },
-  cuello: { titulo: "Cuello", vacia: "Todavía no hay nada para el cuello." },
-  zapatos: { titulo: "Zapatos", vacia: "Todavía no hay zapatos para elegir." },
-  mano: { titulo: "En la mano", vacia: "Todavía no hay nada para la mano." },
+// Keys of lib/i18n (#272).
+const NOMBRE_RANURA: Record<Ranura, { titulo: Clave; vacia: Clave }> = {
+  sombrero: { titulo: "alumno.alumnito.ranuras.sombrero.titulo", vacia: "alumno.alumnito.ranuras.sombrero.vacia" },
+  cuello: { titulo: "alumno.alumnito.ranuras.cuello.titulo", vacia: "alumno.alumnito.ranuras.cuello.vacia" },
+  zapatos: { titulo: "alumno.alumnito.ranuras.zapatos.titulo", vacia: "alumno.alumnito.ranuras.zapatos.vacia" },
+  mano: { titulo: "alumno.alumnito.ranuras.mano.titulo", vacia: "alumno.alumnito.ranuras.mano.vacia" },
 };
+
+/** A colour's and an object's name in `t`'s language (#272): the catalogue's ids are keys. */
+const nombreColor = (id: string, t: T) => t(`alumno.alumnito.colores.${id}` as Clave);
+const nombreObjeto = (id: string, t: T) => t(`alumno.alumnito.objetos.${id}` as Clave);
+
+/** «Kodee verde con gorra de béisbol, pajarita y botas de agua», for screen readers, in `t`'s language. */
+function describir(a: Apariencia, t: T): string {
+  const cosas = RANURAS.map((r) => objetoDe(r, a[r])).filter((o) => o !== undefined).map((o) => nombreObjeto(o.id, t));
+  const base = t("alumno.alumnito.describir.base", { tono: nombreColor(a.color, t) });
+  if (cosas.length === 0) return base;
+  const lista = cosas.length === 1 ? cosas[0] : t("alumno.alumnito.describir.y", { antes: cosas.slice(0, -1).join(", "), ultimo: cosas.at(-1)! });
+  return t("alumno.alumnito.describir.con", { base, lista });
+}
 
 const SECRETO_VISTO = "radar.alumnito.secreto-visto";
 let secretoVistoEnEstaPagina = false;
@@ -63,7 +79,7 @@ async function guardar(apariencia: Apariencia): Promise<Apariencia> {
     body: JSON.stringify({ appearance: apariencia }),
   });
   const data = (await res.json().catch(() => null)) as { appearance?: Apariencia; error?: string } | null;
-  if (!res.ok || !data?.appearance) throw new Error(data?.error ?? "No se ha podido guardar tu alumnito. Prueba otra vez.");
+  if (!res.ok || !data?.appearance) throw new Error(data?.error ?? "");
   return data.appearance;
 }
 
@@ -80,6 +96,7 @@ export function MiAlumnito({ inicial, elegido: elegidoAlEntrar, secreto = false,
   secreto?: boolean;
   children: ReactNode;
 }) {
+  const t = useT();
   const [estado, dispatch] = useReducer(probador, inicial, probadorInicial);
   const [elegido, setElegido] = useState(elegidoAlEntrar);
   const [guardando, setGuardando] = useState(false);
@@ -116,7 +133,7 @@ export function MiAlumnito({ inicial, elegido: elegidoAlEntrar, secreto = false,
       setElegido(true);
       dialogo.current?.close();
     } catch (e) {
-      setError((e as Error).message);
+      setError((e as Error).message || t("alumno.api.apariencia.noGuarda"));
     } finally {
       setGuardando(false);
     }
@@ -146,11 +163,11 @@ export function MiAlumnito({ inicial, elegido: elegidoAlEntrar, secreto = false,
         <div className="flex h-full flex-col">
           <div className="flex items-center justify-between gap-3 border-b border-zinc-300/70 bg-white px-4 py-3">
             <h2 id={tituloId} className="text-lg font-bold">
-              Mi alumnito
+              {t("alumno.alumnito.titulo")}
             </h2>
             <form method="dialog">
-              <button className={`${BOTON_SECUNDARIO} px-3 py-1.5 text-sm`} aria-label="Cerrar sin guardar">
-                Cerrar
+              <button className={`${BOTON_SECUNDARIO} px-3 py-1.5 text-sm`} aria-label={t("alumno.alumnito.cerrarSinGuardar")}>
+                {t("alumno.cerrar")}
               </button>
             </form>
           </div>
@@ -159,26 +176,26 @@ export function MiAlumnito({ inicial, elegido: elegidoAlEntrar, secreto = false,
               area: a column on the left from 640 px, a strip on top (smaller) on a phone. */}
           <div className="flex min-h-0 flex-1 flex-col sm:flex-row">
             <div className="flex shrink-0 items-center justify-center border-b border-zinc-300/70 bg-white px-4 py-2 sm:w-52 sm:border-r sm:border-b-0 sm:py-6">
-              <Alumnito apariencia={estado.borrador} size="lg" etiqueta className="max-sm:size-20 sm:size-44" />
+              <Alumnito apariencia={estado.borrador} size="lg" etiqueta={describir(estado.borrador, t)} className="max-sm:size-20 sm:size-44" />
               {/* #257: what it wears is already in the drawing (and in its label). Only screen
                   readers hear the change when an option is picked. */}
               <p aria-live="polite" className="sr-only">
-                {describirApariencia(estado.borrador)}
+                {describir(estado.borrador, t)}
               </p>
             </div>
 
             <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto overscroll-contain p-4">
               {avisoSecreto && (
                 <p role="status" className="rounded-lg bg-amber-100 px-3 py-2 text-sm font-semibold text-amber-950">
-                  <span aria-hidden>🐾 </span>¡Has encontrado un disfraz secreto!
+                  <span aria-hidden>🐾 </span>{t("alumno.alumnito.secretoEncontrado")}
                 </p>
               )}
-              <Grupo legend="Color" redondas>
+              <Grupo legend={t("alumno.alumnito.color")} redondas>
                 {COLORES.map((c) => (
                   <Opcion
                     key={c.id}
                     pulsada={estado.borrador.color === c.id}
-                    nombre={`Color ${c.nombre}`}
+                    nombre={t("alumno.alumnito.colorDe", { tono: nombreColor(c.id, t) })}
                     onClick={() => dispatch({ type: "color", valor: c.id })}
                   >
                     {/* Kodee has no outline: a thin ring keeps each swatch visible on both themes. */}
@@ -192,12 +209,12 @@ export function MiAlumnito({ inicial, elegido: elegidoAlEntrar, secreto = false,
               </Grupo>
 
               {RANURAS.map((ranura) => (
-                <Grupo key={ranura} legend={NOMBRE_RANURA[ranura].titulo}>
+                <Grupo key={ranura} legend={t(NOMBRE_RANURA[ranura].titulo)}>
                   {/* «Nada» first, the same size as the rest, with its own icon. */}
                   <Ficha
                     pulsada={estado.borrador[ranura] === null}
-                    etiqueta={`${NOMBRE_RANURA[ranura].titulo}: nada`}
-                    nombre="Nada"
+                    etiqueta={t("alumno.alumnito.ranuraNada", { ranura: t(NOMBRE_RANURA[ranura].titulo) })}
+                    nombre={t("alumno.alumnito.nada")}
                     onClick={() => dispatch({ type: "objeto", ranura, id: null })}
                   >
                     <IconoNada className="size-10 text-zinc-500" />
@@ -205,7 +222,7 @@ export function MiAlumnito({ inicial, elegido: elegidoAlEntrar, secreto = false,
                   {OBJETOS[ranura].map((objeto) => (
                     <Muestra
                       key={objeto.id}
-                      nombre={mayuscula(objeto.nombre)}
+                      nombre={mayuscula(nombreObjeto(objeto.id, t))}
                       pulsada={estado.borrador[ranura] === objeto.id}
                       apariencia={{ ...estado.borrador, [ranura]: objeto.id }}
                       accion={{ type: "objeto", ranura, id: objeto.id }}
@@ -220,11 +237,11 @@ export function MiAlumnito({ inicial, elegido: elegidoAlEntrar, secreto = false,
 
               {/* #259: the secret capybara costume, last, only for María. Nobody else gets a hint. */}
               {secreto && (
-                <Grupo legend={<><span aria-hidden>🐾 </span>Secreto</>}>
+                <Grupo legend={<><span aria-hidden>🐾 </span>{t("alumno.alumnito.secreto")}</>}>
                   {COLORES_SECRETOS.map((c) => (
                     <Muestra
                       key={c.id}
-                      nombre={`Color ${c.nombre}`}
+                      nombre={t("alumno.alumnito.colorDe", { tono: nombreColor(c.id, t) })}
                       pulsada={estado.borrador.color === c.id}
                       apariencia={{ ...estado.borrador, color: c.id }}
                       accion={{ type: "color", valor: c.id }}
@@ -235,7 +252,7 @@ export function MiAlumnito({ inicial, elegido: elegidoAlEntrar, secreto = false,
                     OBJETOS_SECRETOS[ranura].map((objeto) => (
                       <Muestra
                         key={objeto.id}
-                        nombre={mayuscula(objeto.nombre)}
+                        nombre={mayuscula(nombreObjeto(objeto.id, t))}
                         pulsada={estado.borrador[ranura] === objeto.id}
                         apariencia={{ ...estado.borrador, [ranura]: objeto.id }}
                         accion={{ type: "objeto", ranura, id: objeto.id }}
@@ -256,7 +273,7 @@ export function MiAlumnito({ inicial, elegido: elegidoAlEntrar, secreto = false,
             )}
             <div className="flex justify-end gap-2">
               <form method="dialog">
-                <button className={`${BOTON_SECUNDARIO} px-4 py-2`}>Cancelar</button>
+                <button className={`${BOTON_SECUNDARIO} px-4 py-2`}>{t("alumno.alumnito.cancelar")}</button>
               </form>
               <button
                 type="button"
@@ -264,7 +281,7 @@ export function MiAlumnito({ inicial, elegido: elegidoAlEntrar, secreto = false,
                 disabled={guardando}
                 className={`${BOTON_PRIMARIO} px-4 py-2`}
               >
-                {guardando ? "Guardando…" : hayCambios(estado) ? "Guardar" : "Guardar así"}
+                {guardando ? t("alumno.alumnito.guardando") : hayCambios(estado) ? t("alumno.alumnito.guardar") : t("alumno.alumnito.guardarAsi")}
               </button>
             </div>
           </div>
@@ -276,14 +293,15 @@ export function MiAlumnito({ inicial, elegido: elegidoAlEntrar, secreto = false,
 
 /** The alumnito next to «Hola, …» in the student's title bar: opens «Mi alumnito». */
 export function BotonAlumnito() {
+  const t = useT();
   const { apariencia, abrir, boton } = useMiAlumnito();
   return (
     <button
       ref={boton}
       type="button"
       aria-haspopup="dialog"
-      aria-label={`Mi alumnito: ${describirApariencia(apariencia)}. Cambiarlo`}
-      title="Mi alumnito"
+      aria-label={t("alumno.alumnito.boton", { descripcion: describir(apariencia, t) })}
+      title={t("alumno.alumnito.titulo")}
       onClick={(e) => abrir(e.currentTarget)}
       className={`grid size-9 shrink-0 place-items-center rounded-lg hover:bg-zinc-100 ${FOCO}`}
     >
@@ -294,6 +312,7 @@ export function BotonAlumnito() {
 
 /** The first time (nothing chosen yet): a quiet invitation under the bar, which can be skipped. */
 export function InvitacionAlumnito() {
+  const t = useT();
   const { apariencia, elegido, abrir, saltar } = useMiAlumnito();
   if (elegido) return null;
   return (
@@ -301,21 +320,21 @@ export function InvitacionAlumnito() {
       <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 sm:px-6">
         <Alumnito apariencia={apariencia} size="sm" className="size-8" />
         <p className="flex-1 text-sm">
-          <span className="font-semibold">Elige tu alumnito:</span> el personaje que te acompaña en clase.
+          <span className="font-semibold">{t("alumno.alumnito.invita")}</span> {t("alumno.alumnito.invitaTexto")}
         </p>
         <button
           type="button"
           onClick={(e) => abrir(e.currentTarget)}
           className={`rounded-md text-sm font-semibold text-violet-800 underline underline-offset-4 hover:text-violet-950 ${FOCO}`}
         >
-          Elegir mi alumnito
+          {t("alumno.alumnito.elegir")}
         </button>
         <button
           type="button"
           onClick={() => void saltar()}
           className={`rounded-md text-sm text-violet-900/80 hover:text-violet-950 ${FOCO}`}
         >
-          Ahora no
+          {t("alumno.alumnito.ahoraNo")}
         </button>
       </div>
     </div>

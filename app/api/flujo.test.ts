@@ -54,7 +54,7 @@ const students: Record<"Ana" | "Bruno" | "Carla", string> = { Ana: "", Bruno: ""
 
 const json = (body: unknown) => ({
   method: "POST",
-  headers: { "content-type": "application/json" },
+  headers: { "content-type": "application/json", cookie: "idioma=es" },
   body: JSON.stringify(body),
 });
 const as = (name: keyof typeof students) => vi.mocked(getStudentId).mockResolvedValue(students[name]);

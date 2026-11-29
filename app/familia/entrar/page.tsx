@@ -5,8 +5,12 @@ import { FONDO, ISLA } from "@/components/ui/estilos";
 import { SelectorIdioma } from "@/components/ui/selector-idioma";
 import { fuenteCodigo, fuenteTexto } from "@/components/ui/fuentes";
 import { Kodee } from "@/components/ui/kodee";
+import { getT } from "@/lib/i18n/servidor";
 
-export const metadata: Metadata = { title: "Entrar como familia · Radar de clase" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT();
+  return { title: t("familia.meta.entrar") };
+}
 
 // The families' door (#200). Families open it on a phone, from the QR the teacher hands out
 // (?codigo= fills the field): one column that fits at 375 px.
@@ -19,18 +23,26 @@ export default function EntrarFamiliaPage() {
         {/* No title bar on this door: the language selector goes at the top of the panel (#265). */}
         <SelectorIdioma className="self-end" />
         <Kodee pose="mono" size="md" />
-        <header className="text-center">
-          <p className="text-sm font-semibold text-zinc-600">Radar de clase</p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight text-balance">Hola, familia</h1>
-          <p className="mt-2 text-zinc-700">
-            Con vuestro código veréis lo que vuestro hijo o hija ya ha entendido y podréis escribir al profe.
-          </p>
-        </header>
+        <Suspense fallback={null}>
+          <Cabecera />
+        </Suspense>
         {/* The form reads ?codigo= and ?siguiente= in the browser: the page itself stays static. */}
-        <Suspense fallback={<p className="text-zinc-700">Cargando…</p>}>
+        <Suspense fallback={null}>
           <FormularioFamilia />
         </Suspense>
       </div>
     </main>
+  );
+}
+
+/** The greeting, in the language of the cookie (#272): it reads it, so it goes inside Suspense. */
+async function Cabecera() {
+  const t = await getT();
+  return (
+    <header className="text-center">
+      <p className="text-sm font-semibold text-zinc-600">{t("comun.app")}</p>
+      <h1 className="mt-2 text-3xl font-bold tracking-tight text-balance">{t("familia.entrar.hola")}</h1>
+      <p className="mt-2 text-zinc-700">{t("familia.entrar.texto")}</p>
+    </header>
   );
 }

@@ -4,6 +4,8 @@ import { CargandoEnlace } from "@/components/ui/cargando-enlace";
 import { APARECE, BOTON_PRIMARIO, CODIGO, FOCO, HUECO } from "@/components/ui/estilos";
 import { IconoAviso, IconoCheck, IconoError, IconoFlecha, IconoPlay, IconoReloj } from "@/components/ui/iconos";
 import { Kodee, type KodeePose } from "@/components/ui/kodee";
+import { useT } from "@/lib/i18n/cliente";
+import type { Clave } from "@/lib/i18n/tipos";
 import { AnimoSiEsDeClase, BotonOtroParecido } from "./otro-parecido";
 import { compararLineas, type Verdict } from "./resultado";
 
@@ -19,39 +21,36 @@ type Props = {
 
 /** What a «Comprobar» produced, for fix and parsons. */
 export function ResultadoPanel({ exerciseId, verdict, expectedOutput, nextExerciseId, kodeeAcierto }: Props) {
+  const t = useT();
   switch (verdict.kind) {
     case "passed":
       return (
         <Correcto nextExerciseId={nextExerciseId} semilla={exerciseId} kodee={kodeeAcierto}>
-          Tu programa imprime justo lo que se esperaba.
+          {t("alumno.resultado.correcto")}
         </Correcto>
       );
     case "wrong":
       return (
-        <Caja tone="amber" title="Todavía no coincide" kodee="sentado">
-          <p className="mt-1 text-sm text-zinc-700">
-            Mira la primera línea marcada: ahí empiezan a ser distintas. ¿Por qué crees que pasa?
-          </p>
+        <Caja tone="amber" title={t("alumno.resultado.noCoincide")} kodee="sentado">
+          <p className="mt-1 text-sm text-zinc-700">{t("alumno.resultado.mira")}</p>
           <Comparacion output={verdict.output} expected={expectedOutput} />
         </Caja>
       );
     case "error":
       return (
-        <Caja tone="red" title="Python ha dado un error" kodee="sentado">
+        <Caja tone="red" title={t("alumno.resultado.error")} kodee="sentado">
           <pre className={`mt-2 overflow-x-auto text-sm whitespace-pre-wrap ${CODIGO}`}>{verdict.error}</pre>
           {verdict.output && (
             <div className="mt-3">
-              <Salida title="Antes del error imprimió" text={verdict.output} />
+              <Salida title={t("alumno.resultado.antesDelError")} text={verdict.output} />
             </div>
           )}
         </Caja>
       );
     case "timeout":
       return (
-        <Caja tone="amber" title="Tu programa no termina" icon={IconoReloj} kodee="sentado">
-          <p className="mt-1 text-sm text-zinc-700">
-            Ha tardado más de 3 segundos y lo hemos parado. ¿Hay algún bucle que no acabe nunca?
-          </p>
+        <Caja tone="amber" title={t("alumno.resultado.noTermina")} icon={IconoReloj} kodee="sentado">
+          <p className="mt-1 text-sm text-zinc-700">{t("alumno.resultado.parado")}</p>
         </Caja>
       );
   }
@@ -63,26 +62,27 @@ export function ResultadoPanel({ exerciseId, verdict, expectedOutput, nextExerci
  * comparing two blocks by eye. A real table, so screen readers read it row by row.
  */
 function Comparacion({ output, expected }: { output: string; expected: string }) {
+  const t = useT();
   const lineas = compararLineas(output, expected);
   const primera = lineas.findIndex((linea) => !linea.igual);
   return (
     <div className="mt-3 overflow-x-auto rounded-md border border-black/5 bg-white/80">
       <table className={`w-full border-collapse text-left text-sm ${CODIGO}`}>
-        <caption className="sr-only">Tu salida comparada con la esperada, línea a línea</caption>
+        <caption className="sr-only">{t("alumno.resultado.tabla.caption")}</caption>
         <thead>
           <tr className="border-b border-black/5 text-xs text-zinc-700">
             <th scope="col" className="w-10 px-2 py-1.5 text-right font-semibold">
               <span aria-hidden>#</span>
-              <span className="sr-only">Línea</span>
+              <span className="sr-only">{t("alumno.resultado.tabla.linea")}</span>
             </th>
             <th scope="col" className="px-2 py-1.5 font-semibold">
-              Tu programa
+              {t("alumno.resultado.tabla.tuPrograma")}
             </th>
             <th scope="col" className="px-2 py-1.5 font-semibold">
-              Se esperaba
+              {t("alumno.resultado.tabla.seEsperaba")}
             </th>
             <th scope="col" className="w-8 px-2 py-1.5">
-              <span className="sr-only">¿Igual?</span>
+              <span className="sr-only">{t("alumno.resultado.tabla.igual")}</span>
             </th>
           </tr>
         </thead>
@@ -110,7 +110,7 @@ function Comparacion({ output, expected }: { output: string; expected: string })
                   </span>
                 )}
                 <span className="sr-only">
-                  {linea.igual ? "igual" : linea.tuya === null ? "falta" : linea.esperada === null ? "sobra" : "distinta"}
+                  {t(linea.igual ? "alumno.resultado.tabla.si" : linea.tuya === null ? "alumno.resultado.tabla.falta" : linea.esperada === null ? "alumno.resultado.tabla.sobra" : "alumno.resultado.tabla.distinta")}
                 </span>
               </td>
             </tr>
@@ -122,13 +122,20 @@ function Comparacion({ output, expected }: { output: string; expected: string })
 }
 
 function Nada() {
-  return <span className="text-zinc-600 italic">(nada)</span>;
+  const t = useT();
+  return <span className="text-zinc-600 italic">{t("alumno.resultado.nada")}</span>;
 }
 
-const FRASES_ACIERTO = ["¡Correcto!", "¡Eso es!", "¡Bien visto!", "¡Clavado!", "¡Perfecto!"];
+const FRASES_ACIERTO: Clave[] = [
+  "alumno.resultado.frases.correcto",
+  "alumno.resultado.frases.esoEs",
+  "alumno.resultado.frases.bienVisto",
+  "alumno.resultado.frases.clavado",
+  "alumno.resultado.frases.perfecto",
+];
 
-/** The same phrase for the same exercise (no randomness: it renders the same every time). */
-function fraseAcierto(semilla: string): string {
+/** The same phrase for the same exercise (no randomness: it renders the same every time). A key of lib/i18n. */
+function fraseAcierto(semilla: string): Clave {
   let hash = 0;
   for (const char of semilla) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
   return FRASES_ACIERTO[hash % FRASES_ACIERTO.length];
@@ -152,8 +159,9 @@ export function Correcto({
   /** Kodee keeps the student company (#197): Happy unless it is the first one, half or all of them. */
   kodee?: KodeePose;
 }) {
+  const t = useT();
   return (
-    <Caja tone="green" title={fraseAcierto(semilla)} ping kodee={kodee}>
+    <Caja tone="green" title={t(fraseAcierto(semilla))} ping kodee={kodee}>
       <p className="mt-1 text-sm text-zinc-700">{children}</p>
       <div className="flex flex-wrap gap-x-2">
         {nextExerciseId && (
@@ -161,7 +169,7 @@ export function Correcto({
             href={`/alumno?ejercicio=${encodeURIComponent(nextExerciseId)}`}
             className={`mt-3 inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-3.5 py-2 text-sm font-semibold text-white transition-colors hover:bg-emerald-800 ${FOCO}`}
           >
-            Siguiente ejercicio
+            {t("alumno.resultado.siguiente")}
             <IconoFlecha className="size-4" />
             <CargandoEnlace />
           </Link>
@@ -238,13 +246,14 @@ export function Caja({
 }
 
 export function Salida({ title, text }: { title: string; text: string }) {
+  const t = useT();
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
       <h4 className="text-xs font-semibold text-zinc-700">{title}</h4>
       <pre
         className={`overflow-x-auto rounded-md border border-black/5 bg-white/80 p-3 text-sm ${CODIGO}`}
       >
-        {text === "" ? <span className="text-zinc-500 italic">(nada)</span> : text}
+        {text === "" ? <span className="text-zinc-500 italic">{t("alumno.resultado.nada")}</span> : text}
       </pre>
     </div>
   );
@@ -267,6 +276,7 @@ type BotonProps = {
  * the keyboard focus, and the student would be sent back to the top of the page.
  */
 export function BotonComprobar({ onClick, checking, loading, disabled = false, describedBy, atajo = false }: BotonProps) {
+  const t = useT();
   const unavailable = checking || loading || disabled;
   return (
     <div className="flex flex-wrap items-center gap-3">
@@ -281,7 +291,7 @@ export function BotonComprobar({ onClick, checking, loading, disabled = false, d
         className={`${BOTON_PRIMARIO} px-5 py-2.5 text-base`}
       >
         {!checking && !loading && <IconoPlay className="size-4" />}
-        {checking ? "Comprobando…" : loading ? "Cargando Python…" : "Comprobar"}
+        {checking ? t("alumno.comprobar.comprobando") : loading ? t("alumno.comprobar.cargandoPython") : t("alumno.comprobar.boton")}
         {atajo && !checking && !loading && (
           <kbd
             aria-hidden
@@ -292,7 +302,7 @@ export function BotonComprobar({ onClick, checking, loading, disabled = false, d
         )}
       </button>
       <p role="status" className="text-sm text-zinc-600">
-        {loading ? "Preparando Python en tu navegador. La primera vez tarda unos segundos." : null}
+        {loading ? t("alumno.comprobar.preparando") : null}
       </p>
     </div>
   );
@@ -308,9 +318,10 @@ export function Tecla({ children }: { children: ReactNode }) {
 }
 
 export function SalidaEsperada({ text }: { text: string }) {
+  const t = useT();
   return (
     <div className="flex flex-col gap-2">
-      <h3 className="text-xs font-semibold text-zinc-700">Salida esperada</h3>
+      <h3 className="text-xs font-semibold text-zinc-700">{t("alumno.resultado.salidaEsperada")}</h3>
       <pre className={`overflow-x-auto p-3 text-sm max-sm:leading-[1.15rem] sm:p-4 ${HUECO} ${CODIGO}`}>{text}</pre>
     </div>
   );

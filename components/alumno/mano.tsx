@@ -1,5 +1,7 @@
 "use client";
 
+import type { Clave } from "@/lib/i18n/tipos";
+import { useT } from "@/lib/i18n/cliente";
 import { useSyncExternalStore } from "react";
 import { FOCO } from "@/components/ui/estilos";
 
@@ -55,7 +57,8 @@ async function cambiar(raised: boolean) {
     if (!res.ok) throw new Error();
     set({ raised: ((await res.json()) as { raised: boolean }).raised });
   } catch {
-    set({ raised: antes, error: raised ? "No se ha podido levantar la mano. Prueba otra vez." : "No se ha podido bajar la mano. Prueba otra vez." });
+    // A key of lib/i18n (#272): the store has no t(); AvisoMano says it in the student's language.
+    set({ raised: antes, error: raised ? "alumno.mano.noLevanta" : "alumno.mano.noBaja" });
   }
 }
 
@@ -66,6 +69,7 @@ const useMano = () => useSyncExternalStore(subscribe, () => estado, () => EN_EL_
  * (pressed = the hand is up). The text shows from very wide screens; before, the ✋ and its tooltip.
  */
 export function BotonMano({ texto = false }: { texto?: boolean }) {
+  const t = useT();
   const { raised, cargando } = useMano();
   return (
     <button
@@ -73,19 +77,20 @@ export function BotonMano({ texto = false }: { texto?: boolean }) {
       aria-pressed={raised}
       aria-disabled={cargando || undefined}
       onClick={() => !cargando && void cambiar(!raised)}
-      title={raised ? "Tienes la mano levantada: pulsa para bajarla" : "Levantar la mano"}
+      title={raised ? t("alumno.mano.levantada") : t("alumno.mano.levantar")}
       className={`inline-flex min-w-8 shrink-0 items-center justify-center gap-1.5 rounded-md text-sm text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 aria-pressed:bg-amber-400 aria-pressed:font-semibold aria-pressed:text-zinc-950 aria-pressed:hover:bg-amber-300 ${texto ? "h-10 border border-zinc-300 px-3" : "h-8 px-1.5 2xl:px-2"} ${FOCO}`}
     >
       <span aria-hidden className="text-base leading-none">
         ✋
       </span>
-      <span className={texto ? "" : "max-2xl:sr-only"}>Levantar la mano</span>
+      <span className={texto ? "" : "max-2xl:sr-only"}>{t("alumno.mano.levantar")}</span>
     </button>
   );
 }
 
 /** Under the bar, while the hand is up (or if raising it failed): what is going on, and lowering it. */
 export function AvisoMano() {
+  const t = useT();
   const { raised, error } = useMano();
   return (
     <div role="status">
@@ -95,14 +100,14 @@ export function AvisoMano() {
         >
           <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 sm:px-6">
             <span aria-hidden>{error ? "⚠️" : "✋"}</span>
-            <p className="flex-1 text-sm font-semibold">{error ?? "El profe ve que tienes la mano levantada."}</p>
+            <p className="flex-1 text-sm font-semibold">{error ? t(error as Clave) : t("alumno.mano.ve")}</p>
             {raised && (
               <button
                 type="button"
                 onClick={() => void cambiar(false)}
                 className={`rounded-md text-sm font-semibold text-amber-900 underline underline-offset-4 hover:text-amber-950 ${FOCO}`}
               >
-                Bajar la mano
+                {t("alumno.mano.bajar")}
               </button>
             )}
           </div>

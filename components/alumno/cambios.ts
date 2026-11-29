@@ -1,3 +1,4 @@
+import type { T } from "@/lib/i18n/tipos";
 // What the student changed in the code, line by line, like the change markers
 // of an IDE's version control: new lines, changed lines and where lines were
 // deleted. Pure, so it can be tested and used both in the editor and in its tab.
@@ -68,8 +69,8 @@ export function compararCodigo(original: string, actual: string): Cambios {
   return { marcas, total };
 }
 
-/** «1 línea cambiada», «3 líneas cambiadas»; null without changes. */
-export function resumenCambios(total: number): string | null {
+/** «1 línea cambiada», «3 líneas cambiadas», in `t`'s language (#272); null without changes. */
+export function resumenCambios(total: number, t: T): string | null {
   if (total === 0) return null;
-  return total === 1 ? "1 línea cambiada" : `${total} líneas cambiadas`;
+  return total === 1 ? t("alumno.fix.unaLinea") : t("alumno.fix.lineas", { n: total });
 }

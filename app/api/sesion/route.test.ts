@@ -10,7 +10,7 @@ function post(body: string) {
   return POST(
     new Request("http://localhost/api/sesion", {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: { "content-type": "application/json", cookie: "idioma=es" },
       body,
     }),
   );

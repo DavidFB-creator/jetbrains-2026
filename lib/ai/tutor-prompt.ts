@@ -36,13 +36,14 @@ const TYPE_TASK: Record<Exercise["type"], string> = {
 
 /**
  * Rule 6, the only one that depends on the language (#277). In castellano, word for word the one
- * the Tutor always had. In the others, also: the exercise, its hints and the reference hint are
- * in castellano, so they must be written again in the student's language, never copied.
+ * the Tutor always had. In the others, also: whatever comes in another language (the exercise of
+ * an old attempt, a misconception's name, the student writing in another one) is said again in
+ * the student's language, never copied. Since #272 the exercise and its hints come in it.
  */
 const LANGUAGE_RULE: Record<Idioma, string> = {
   es: "6. Escribe en castellano cercano y nunca condescendiente, de 1 a 3 frases. Termina con una pregunta siempre que puedas.",
-  ca: `6. Escribe en ${NOMBRE_IDIOMA.ca}, cercano y nunca condescendiente, tratando al alumno de tú, de 1 a 3 frases. Termina con una pregunta siempre que puedas. El ejercicio y la pista de referencia están en castellano: no los copies, dilo todo en catalán, aunque el alumno te escriba en otra lengua.`,
-  en: `6. Escribe en ${NOMBRE_IDIOMA.en}, cercano y nunca condescendiente, de 1 a 3 frases. Termina con una pregunta siempre que puedas. El ejercicio y la pista de referencia están en castellano: no los copies, dilo todo en inglés, aunque el alumno te escriba en otra lengua.`,
+  ca: `6. Escribe en ${NOMBRE_IDIOMA.ca}, cercano y nunca condescendiente, tratando al alumno de tú, de 1 a 3 frases. Termina con una pregunta siempre que puedas. Si algo del ejercicio o del diagnóstico está en otra lengua, no lo copies: dilo todo en catalán, aunque el alumno te escriba en otra lengua.`,
+  en: `6. Escribe en ${NOMBRE_IDIOMA.en}, cercano y nunca condescendiente, de 1 a 3 frases. Termina con una pregunta siempre que puedas. Si algo del ejercicio o del diagnóstico está en otra lengua, no lo copies: dilo todo en inglés, aunque el alumno te escriba en otra lengua.`,
 };
 
 const rules = (idioma: Idioma) => `Eres el Tutor de Radar de clase, una herramienta para una clase de programación en Python con alumnos que empiezan.

@@ -1,5 +1,7 @@
 "use client";
 
+import { useT } from "@/lib/i18n/cliente";
+import type { Clave, T } from "@/lib/i18n/tipos";
 import { useCallback, useEffect, useId, useRef, useState, type DragEvent } from "react";
 import type { PublicExercise } from "@/lib/types";
 import {
@@ -29,6 +31,7 @@ type Action = "up" | "down" | "outdent" | "indent";
 
 /** «Ordena las líneas»: put the lines in order and indent them, by dragging or with the buttons. */
 export function EjercicioParsons({ exercise, nextExerciseId, kodeeAcierto }: Props) {
+  const t = useT();
   // Frozen at mount (#197): after a correct answer the page refreshes and this exercise already
   // counts as solved, which would turn «the first one» into an ordinary Happy.
   const [kodee] = useState(kodeeAcierto);
@@ -70,8 +73,8 @@ export function EjercicioParsons({ exercise, nextExerciseId, kodeeAcierto }: Pro
     const position = next.findIndex((item) => item.id === line.id);
     setAnnouncement(
       action === "up" || action === "down"
-        ? `«${line.text}» ahora es la línea ${position + 1} de ${next.length}.`
-        : `«${line.text}»: ${indentText(next[position].indent)}.`,
+        ? t("alumno.parsons.movida", { linea: line.text, n: position + 1, total: next.length })
+        : t("alumno.parsons.sangrada", { linea: line.text, sangria: indentText(next[position].indent, t) }),
     );
   }
 
@@ -96,14 +99,14 @@ export function EjercicioParsons({ exercise, nextExerciseId, kodeeAcierto }: Pro
       <div className="flex flex-col gap-1.5 sm:gap-2">
         <p id={helpId} className="text-xs text-zinc-600">
           {/* On touch screens lines cannot be dragged: only the buttons. */}
-          <span className="hidden sm:inline">Arrastra las líneas para ordenarlas, o usa</span>
-          <span className="sm:hidden">Usa</span> ↑ ↓ para moverlas y ← → para la sangría.
+          <span className="hidden sm:inline">{t("alumno.parsons.arrastra")}</span>
+          <span className="sm:hidden">{t("alumno.parsons.usa")}</span> {t("alumno.parsons.flechas")}
           <span className="hidden sm:inline">
             {" "}
-            <Tecla>Ctrl</Tecla> + <Tecla>Enter</Tecla> comprueba.
+            <Tecla>Ctrl</Tecla> + <Tecla>Enter</Tecla> {t("alumno.fix.teclas.comprueba")}
           </span>
         </p>
-        <ol aria-label="Líneas del programa" aria-describedby={helpId} className="flex flex-col gap-1.5 sm:gap-2">
+        <ol aria-label={t("alumno.parsons.lineas")} aria-describedby={helpId} className="flex flex-col gap-1.5 sm:gap-2">
           {lines.map((line, index) => (
             <li
               key={line.id}
@@ -135,7 +138,7 @@ export function EjercicioParsons({ exercise, nextExerciseId, kodeeAcierto }: Pro
                 </span>
                 <code className={`overflow-x-auto text-[13px] whitespace-pre sm:text-sm ${CODIGO}`}>
                   {/* Screen readers skip the spaces: say the indentation in words. */}
-                  {line.indent > 0 && <span className="sr-only">({indentText(line.indent)}) </span>}
+                  {line.indent > 0 && <span className="sr-only">({indentText(line.indent, t)}) </span>}
                   <span aria-hidden>{INDENT.repeat(line.indent)}</span>
                   {line.text}
                 </code>
@@ -202,18 +205,19 @@ export function EjercicioParsons({ exercise, nextExerciseId, kodeeAcierto }: Pro
   );
 }
 
-function indentText(indent: number): string {
-  if (indent === 0) return "sin sangría";
-  return indent === 1 ? "1 nivel de sangría" : `${indent} niveles de sangría`;
+function indentText(indent: number, t: T): string {
+  if (indent === 0) return t("alumno.parsons.sinSangria");
+  return indent === 1 ? t("alumno.parsons.unNivel") : t("alumno.parsons.niveles", { n: indent });
 }
 
 const OPPOSITE: Record<Action, Action> = { up: "down", down: "up", indent: "outdent", outdent: "indent" };
 
-const BUTTON: Record<Action, { symbol: string; label: string }> = {
-  outdent: { symbol: "←", label: "Quitar sangría a" },
-  indent: { symbol: "→", label: "Añadir sangría a" },
-  up: { symbol: "↑", label: "Subir" },
-  down: { symbol: "↓", label: "Bajar" },
+// The labels are keys of lib/i18n (#272): «Subir «for i in range(3):»» and «Subir la línea».
+const BUTTON: Record<Action, { symbol: string; aria: Clave; title: Clave }> = {
+  outdent: { symbol: "←", aria: "alumno.parsons.boton.outdent.aria", title: "alumno.parsons.boton.outdent.title" },
+  indent: { symbol: "→", aria: "alumno.parsons.boton.indent.aria", title: "alumno.parsons.boton.indent.title" },
+  up: { symbol: "↑", aria: "alumno.parsons.boton.up.aria", title: "alumno.parsons.boton.up.title" },
+  down: { symbol: "↓", aria: "alumno.parsons.boton.down.aria", title: "alumno.parsons.boton.down.title" },
 };
 
 function BotonLinea({
@@ -229,6 +233,7 @@ function BotonLinea({
   onClick: () => void;
   register: (key: string, element: HTMLButtonElement | null) => void;
 }) {
+  const t = useT();
   const key = `${line.id}:${action}`;
   return (
     <button
@@ -236,8 +241,8 @@ function BotonLinea({
       ref={(element) => register(key, element)}
       onClick={onClick}
       disabled={disabled}
-      aria-label={`${BUTTON[action].label} «${line.text}»`}
-      title={`${BUTTON[action].label} la línea`}
+      aria-label={t(BUTTON[action].aria, { linea: line.text })}
+      title={t(BUTTON[action].title)}
       className={`size-6 rounded-md text-sm font-semibold sm:size-8 sm:rounded-lg sm:text-base text-zinc-700 transition-colors hover:bg-sky-50 hover:text-sky-800 disabled:opacity-30 disabled:hover:bg-transparent ${FOCO}`}
     >
       {BUTTON[action].symbol}

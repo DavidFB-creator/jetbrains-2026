@@ -3,6 +3,8 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { RunResult } from "@/lib/pyodide";
 import { formatPythonError } from "@/lib/pyodide";
+import { useT } from "@/lib/i18n/cliente";
+import type { T } from "@/lib/i18n/tipos";
 import { usePythonRunner } from "@/lib/pyodide/use-python-runner";
 import type { PublicExercise } from "@/lib/types";
 import { saveAttempt, useAfterAttempt } from "./intento";
@@ -35,6 +37,7 @@ type Checked = { passed: boolean; prediction: string };
  * output without thinking teaches nothing.
  */
 export function EjercicioPredict({ exercise, nextExerciseId, pendingPrediction, kodeeAcierto }: Props) {
+  const t = useT();
   // Frozen at mount (#197): after a correct answer the page refreshes and this exercise already
   // counts as solved, which would turn «the first one» into an ordinary Happy.
   const [kodee] = useState(kodeeAcierto);
@@ -70,8 +73,8 @@ export function EjercicioPredict({ exercise, nextExerciseId, pendingPrediction, 
     if (!mustExplain || !checked || checked.passed || !real || real.kind === "running") return;
     if (proposedFor.current === lastCheck.current) return;
     proposedFor.current = lastCheck.current;
-    proposeToTutor({ exerciseId: exercise.id, text: explanationMessage(checked.prediction, real), focus: false });
-  }, [mustExplain, checked, real, exercise.id]);
+    proposeToTutor({ exerciseId: exercise.id, text: explanationMessage(checked.prediction, real, t), focus: false });
+  }, [mustExplain, checked, real, exercise.id, t]);
 
   // The student wrote to the Tutor: they can check again.
   useEffect(
@@ -84,12 +87,12 @@ export function EjercicioPredict({ exercise, nextExerciseId, pendingPrediction, 
 
   function askTutor() {
     if (!checked) return;
-    proposeToTutor({ exerciseId: exercise.id, text: explanationMessage(checked.prediction, real), focus: true });
+    proposeToTutor({ exerciseId: exercise.id, text: explanationMessage(checked.prediction, real, t), focus: true });
   }
 
   async function check() {
     if (prediction.trim() === "") {
-      setNotice("Escribe qué crees que imprimirá el programa.");
+      setNotice(t("alumno.predict.escribe"));
       return;
     }
     const id = ++lastCheck.current;
@@ -100,7 +103,7 @@ export function EjercicioPredict({ exercise, nextExerciseId, pendingPrediction, 
       { exerciseId: exercise.id, prediction },
       {
         run: () => run(exercise.code),
-        save: saveAttempt,
+        save: (body) => saveAttempt(body, t),
         // Only the latest «Comprobar» shows its run.
         onRealOutput: (output) => {
           if (lastCheck.current === id) setReal(output);
@@ -120,7 +123,7 @@ export function EjercicioPredict({ exercise, nextExerciseId, pendingPrediction, 
   return (
     <div className="flex flex-col gap-4 sm:gap-5">
       <div className={`overflow-hidden ${HUECO}`}>
-        <PestanaArchivo detalle="Solo lectura" />
+        <PestanaArchivo detalle={t("alumno.python.soloLectura")} />
         <pre className={`overflow-x-auto p-3 text-sm sm:p-4 ${CODIGO}`}>
           <code>{exercise.code}</code>
         </pre>
@@ -128,7 +131,7 @@ export function EjercicioPredict({ exercise, nextExerciseId, pendingPrediction, 
 
       <div className="flex flex-col gap-2">
         <label htmlFor={inputId} className="text-sm font-semibold">
-          ¿Qué imprimirá? Escribe cada línea de la salida en una línea.
+          {t("alumno.predict.pregunta")}
         </label>
         <textarea
           id={inputId}
@@ -150,7 +153,7 @@ export function EjercicioPredict({ exercise, nextExerciseId, pendingPrediction, 
           className={`${CAMPO} p-3 text-sm ${CODIGO}`}
         />
         <p id={`${inputId}-atajo`} className="hidden text-xs text-zinc-600 sm:block">
-          <Tecla>Ctrl</Tecla> + <Tecla>Enter</Tecla> comprueba.
+          <Tecla>Ctrl</Tecla> + <Tecla>Enter</Tecla> {t("alumno.fix.teclas.comprueba")}
         </p>
       </div>
 
@@ -165,7 +168,7 @@ export function EjercicioPredict({ exercise, nextExerciseId, pendingPrediction, 
       />
       {mustExplain && (
         <p id={lockId} className="-mt-3 text-sm text-zinc-600">
-          Para volver a comprobar, primero cuéntale al Tutor por qué crees que sale esto.
+          {t("alumno.predict.bloqueado")}
         </p>
       )}
 
@@ -173,32 +176,26 @@ export function EjercicioPredict({ exercise, nextExerciseId, pendingPrediction, 
         {checked &&
           (checked.passed ? (
             <Correcto nextExerciseId={nextExerciseId} semilla={exercise.id} kodee={kodee}>
-              Has acertado lo que imprime el programa.
+              {t("alumno.predict.acierto")}
             </Correcto>
           ) : real?.kind === "failed" ? (
-            <Caja tone="amber" title="No es lo que imprime" kodee="sentado">
-              <p className="mt-1 text-sm text-zinc-700">
-                No se ha podido ejecutar el programa en tu navegador, así que no puedo enseñarte lo que imprime. Síguelo
-                línea a línea y apunta qué imprime cada vez que pasa por un print.
-              </p>
+            <Caja tone="amber" title={t("alumno.predict.noEs")} kodee="sentado">
+              <p className="mt-1 text-sm text-zinc-700">{t("alumno.predict.sinEjecutar")}</p>
               <div className="mt-3 grid gap-3">
-                <Salida title="Tu predicción" text={checked.prediction} />
+                <Salida title={t("alumno.predict.tuPrediccion")} text={checked.prediction} />
               </div>
               <Explicar mustExplain={mustExplain} onAsk={askTutor} />
             </Caja>
           ) : (
-            <Caja tone="amber" title="No es lo que imprime" kodee="sentado">
-              <p className="mt-1 text-sm text-zinc-700">
-                Compara tu predicción con lo que ha impreso el programa al ejecutarlo. ¿En qué línea empiezan a
-                diferenciarse?
-              </p>
+            <Caja tone="amber" title={t("alumno.predict.noEs")} kodee="sentado">
+              <p className="mt-1 text-sm text-zinc-700">{t("alumno.predict.compara")}</p>
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                <Salida title="Tu predicción" text={checked.prediction} />
+                <Salida title={t("alumno.predict.tuPrediccion")} text={checked.prediction} />
                 {real?.kind === "ran" ? (
-                  <Salida title="Salida real" text={realOutput(real.result)} />
+                  <Salida title={t("alumno.predict.salidaReal")} text={realOutput(real.result, t)} />
                 ) : (
                   <p className="text-sm text-zinc-500">
-                    Ejecutando el programa en tu navegador para enseñarte lo que imprime…
+                    {t("alumno.predict.ejecutando")}
                   </p>
                 )}
               </div>
@@ -217,19 +214,19 @@ export function EjercicioPredict({ exercise, nextExerciseId, pendingPrediction, 
 
 /** After a wrong prediction: ask why, in the Tutor's chat, before checking again. */
 function Explicar({ mustExplain, onAsk }: { mustExplain: boolean; onAsk: () => void }) {
+  const t = useT();
   if (!mustExplain) {
     return (
       <p className="mt-3 text-sm text-zinc-700">
-        Cuando lo tengas claro, cambia tu predicción y vuelve a comprobar.
+        {t("alumno.predict.cuandoClaro")}
       </p>
     );
   }
   return (
     <div className="mt-3 flex flex-col gap-2 border-t border-amber-300/70 pt-3">
-      <p className="font-semibold text-amber-900">¿Por qué crees que sale esto?</p>
+      <p className="font-semibold text-amber-900">{t("alumno.predict.porQue")}</p>
       <p className="text-sm text-zinc-700">
-        Cuéntaselo al Tutor. En el chat tienes una pregunta preparada con lo que esperabas y lo que sale: cámbiala si
-        quieres y envíala.
+        {t("alumno.predict.cuentaselo")}
       </p>
       <button
         type="button"
@@ -237,13 +234,13 @@ function Explicar({ mustExplain, onAsk }: { mustExplain: boolean; onAsk: () => v
         className={`inline-flex items-center gap-2 self-start rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-sm font-semibold text-amber-900 transition-colors hover:bg-amber-100 ${FOCO}`}
       >
         <IconoTutor className="size-4" />
-        Escribir al Tutor
+        {t("alumno.predict.escribirTutor")}
       </button>
     </div>
   );
 }
 
-function realOutput(result: RunResult): string {
-  if (result.timedOut) return "(el programa no termina)";
+function realOutput(result: RunResult, t: T): string {
+  if (result.timedOut) return t("alumno.predict.noTermina");
   return result.error ? `${result.output}${formatPythonError(result.error)}` : result.output;
 }

@@ -4,7 +4,7 @@ import { db, schema } from "@/lib/db";
 import { getMisconceptions } from "@/lib/exercises";
 import type { Diagnosis, Exercise } from "@/lib/types";
 import { generateTutorReply, type TutorModel, type TutorReply } from "./tutor";
-import { nextHintLevel, TUTOR_OPENING, type HintLevel } from "./tutor-escalera";
+import { nextHintLevel, TUTOR_OPENING_IDIOMA, type HintLevel } from "./tutor-escalera";
 import type { Idioma } from "./idioma";
 
 export type TutorDeps = {
@@ -103,7 +103,7 @@ export async function answerStudent(
   if (previous.length === 0 && before && !before.passed) {
     await db
       .insert(schema.tutorMessages)
-      .values({ studentId, exerciseId: exercise.id, role: "tutor", text: TUTOR_OPENING });
+      .values({ studentId, exerciseId: exercise.id, role: "tutor", text: TUTOR_OPENING_IDIOMA[input.idioma ?? "es"] });
   }
   await db.insert(schema.tutorMessages).values({ studentId, exerciseId: exercise.id, role: "student", text: message });
 
@@ -116,7 +116,8 @@ export async function answerStudent(
   const [diagnosis, conversation, misconceptions] = await Promise.all([
     latestDiagnosis(studentId, exercise.id),
     getConversation(studentId, exercise.id),
-    getMisconceptions(),
+    // The misconception's name in the student's language, like the exercise (#272).
+    getMisconceptions(input.idioma),
   ]);
 
   const [reply] = await Promise.all([

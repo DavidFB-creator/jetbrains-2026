@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { ChatCaja, ChatLog, type Burbuja } from "@/components/ui/chat";
 import { HUECO } from "@/components/ui/estilos";
 import { Kodee } from "@/components/ui/kodee";
+import { useIdioma } from "@/lib/i18n/cliente";
 import {
   cuando,
   describirTramo,
@@ -18,6 +19,9 @@ import {
 /** How often the timetable and the messages are asked again (replies arrive without reloading). */
 export const CADA_MS = 15_000;
 const MAX = 500;
+
+/** Who writes (#272): the student, «tú», or the family, «vosotros» (lib/i18n/README.md). */
+export type Trato = "alumno" | "familia";
 
 export type Tutorias = {
   horario: OfficeHoursStatus | null;
@@ -37,7 +41,8 @@ export type Tutorias = {
  * again every 15 s while the tab is visible. `siempreVisible`: the family's page, where the
  * messages are always on screen.
  */
-export function useTutorias(siempreVisible = false): Tutorias {
+export function useTutorias(siempreVisible = false, trato: Trato = "alumno"): Tutorias {
+  const { t } = useIdioma();
   const [horario, setHorario] = useState<OfficeHoursStatus | null>(null);
   const [mensajes, setMensajes] = useState<OwnMessage[] | null>(null);
   const [fallo, setFallo] = useState<Tutorias["fallo"]>(null);
@@ -116,9 +121,9 @@ export function useTutorias(siempreVisible = false): Tutorias {
       setRonda((n) => n + 1); // the new message, or the timetable that has just closed (409)
       if (res.ok) return { ok: true };
       const data = (await res.json().catch(() => null)) as { error?: string } | null;
-      return { ok: false, error: data?.error ?? "No se ha podido enviar. Prueba otra vez." };
+      return { ok: false, error: data?.error ?? t(`familia.chat.${trato}.noEnviado`) };
     } catch {
-      return { ok: false, error: "No se ha podido conectar con el servidor. Prueba otra vez." };
+      return { ok: false, error: t(`familia.chat.${trato}.sinConexion`) };
     }
   }
 
@@ -138,13 +143,18 @@ export function PanelEscribir({
   tutorias,
   aviso,
   llenar = false,
+  trato = "alumno",
 }: {
   quien: string;
   tutorias: Tutorias;
   aviso?: string;
   llenar?: boolean;
+  trato?: Trato;
 }) {
   const { horario, mensajes, fallo, destacadas } = tutorias;
+  const { t, idioma } = useIdioma();
+  // The texts that depend on who writes: «tú» for the student, «vosotros» for the family.
+  const persona = (clave: "yo" | "mensajes" | "vacio" | "escribesComo" | "contestado" | "escribeMensaje") => t(`familia.chat.${trato}.${clave}`);
   const id = useId();
   const [texto, setTexto] = useState("");
   const [enviando, setEnviando] = useState(false);
@@ -155,7 +165,7 @@ export function PanelEscribir({
   async function enviar() {
     if (enviando) return;
     if (!texto.trim()) {
-      setError("Escribe el mensaje.");
+      setError(persona("escribeMensaje"));
       campo.current?.focus();
       return;
     }
@@ -176,31 +186,38 @@ export function PanelEscribir({
   if (fallo === "sesion") {
     return (
       <p role="alert" className="rounded-lg bg-amber-50 p-3 text-amber-950 ring-1 ring-amber-300">
-        Hace falta volver a entrar para escribir al profe.
+        {t("familia.chat.hayQueEntrar")}
       </p>
     );
   }
   if (!horario || !mensajes) {
-    return <p className="text-zinc-600">{fallo === "red" ? "No se ha podido cargar. Lo vuelvo a intentar…" : "Cargando…"}</p>;
+    return <p className="text-zinc-600">{fallo === "red" ? t("familia.chat.noCarga") : t("comun.cargando")}</p>;
   }
 
-  const estado = estadoHorario(horario);
+  const estado = estadoHorario(horario, t, idioma);
   const nuevas = mensajes.filter((m) => destacadas.has(m.id));
   // Oldest first, like any chat: each message, and the teacher's reply right after it.
   const burbujas: Burbuja[] = mensajes.flatMap((m) => [
-    { key: `m${m.id}`, mia: true, quien: "Tú", text: m.body, pie: `${cuando(m.createdAt, horario.timeZone)} · ${m.readAt ? "Leído" : "Sin leer"}` },
+    {
+      key: `m${m.id}`,
+      mia: true,
+      quien: persona("yo"),
+      text: m.body,
+      pie: `${cuando(m.createdAt, idioma, horario.timeZone)} · ${m.readAt ? t("familia.chat.leido") : t("familia.chat.sinLeer")}`,
+    },
     ...(m.reply !== null
       ? [
           {
             key: `r${m.id}`,
             mia: false,
-            quien: "El profe",
+            quien: t("familia.chat.elProfe"),
             text: m.reply,
             pie: (
               <>
-                El profe{m.repliedAt ? ` · ${cuando(m.repliedAt, horario.timeZone)}` : ""}
+                {t("familia.chat.elProfe")}
+                {m.repliedAt ? ` · ${cuando(m.repliedAt, idioma, horario.timeZone)}` : ""}
                 {destacadas.has(m.id) && (
-                  <span className="ml-1.5 rounded bg-sky-700 px-1.5 py-0.5 text-[11px] font-semibold text-white">Nueva</span>
+                  <span className="ml-1.5 rounded bg-sky-700 px-1.5 py-0.5 text-[11px] font-semibold text-white">{t("familia.chat.nueva")}</span>
                 )}
               </>
             ),
@@ -222,7 +239,7 @@ export function PanelEscribir({
         </p>
         {horario.slots.length > 0 && (
           <p className="text-sm text-zinc-700">
-            Horario de tutorías: {horario.slots.map(describirTramo).join(", ")}.
+            {t("familia.chat.horario", { tramos: horario.slots.map((slot) => describirTramo(slot, t, idioma)).join(", ") })}
           </p>
         )}
       </div>
@@ -230,14 +247,14 @@ export function PanelEscribir({
       {nuevas.length > 0 && (
         <p className="flex items-center gap-3 rounded-lg bg-sky-50 p-2.5 text-sm font-semibold text-sky-950 ring-1 ring-sky-200">
           <Kodee pose="enamorado-2" size="sm" className="-my-2" />
-          {nuevas.length === 1 ? "El profe te ha contestado." : `El profe te ha contestado ${nuevas.length} mensajes.`}
+          {nuevas.length === 1 ? persona("contestado") : t(`familia.chat.${trato}.contestadoN`, { n: nuevas.length })}
         </p>
       )}
 
-      <h3 className="sr-only">Tus mensajes con el profe</h3>
+      <h3 className="sr-only">{persona("mensajes")}</h3>
       <ChatLog
         burbujas={burbujas}
-        vacio="Todavía no has escrito ningún mensaje."
+        vacio={persona("vacio")}
         className={llenar ? "min-h-40 flex-1 py-1" : "max-h-[28rem] min-h-40 py-1"}
       />
 
@@ -245,7 +262,7 @@ export function PanelEscribir({
         <ChatCaja
           ref={campo}
           id={`${id}-mensaje`}
-          etiqueta="Mensaje para el profe"
+          etiqueta={t("familia.chat.etiqueta")}
           value={texto}
           onChange={(value) => {
             setTexto(value);
@@ -260,16 +277,16 @@ export function PanelEscribir({
             <>
               {/* With a family cookie and a student's in the same browser, the family writes (API): say it. */}
               <p className="text-sm text-zinc-700">
-                Escribes como: <strong className="font-semibold text-zinc-950">{quien}</strong>
+                {persona("escribesComo")} <strong className="font-semibold text-zinc-950">{quien}</strong>
               </p>
               {aviso && <p className="text-sm text-amber-800">{aviso}</p>}
             </>
           }
-          estado={enviado && <span className="text-emerald-800">¡Enviado! Lo leerá en su horario.</span>}
+          estado={enviado && <span className="text-emerald-800">{t("familia.chat.enviado")}</span>}
         />
       ) : (
         <p className={`${HUECO} p-3 text-sm text-zinc-700`}>
-          Ahora no se pueden mandar mensajes: el profe los atiende en su horario de tutorías.
+          {t("familia.chat.cerrado")}
           {error && (
             <span role="alert" className="mt-2 block font-medium text-red-800">
               {error}
@@ -283,6 +300,6 @@ export function PanelEscribir({
 
 /** For the family's page: the panel with its own data, always on screen. */
 export function EscribirAlProfe({ quien }: { quien: string }) {
-  const tutorias = useTutorias(true);
-  return <PanelEscribir quien={quien} tutorias={tutorias} />;
+  const tutorias = useTutorias(true, "familia");
+  return <PanelEscribir quien={quien} tutorias={tutorias} trato="familia" />;
 }

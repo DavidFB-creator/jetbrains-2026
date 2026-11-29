@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { RunnerStatus } from "@/lib/pyodide";
 import { IconoArchivo } from "@/components/ui/iconos";
+import { useT } from "@/lib/i18n/cliente";
 import { RadarTutor } from "@/components/ui/radar";
 
 /**
@@ -26,18 +27,19 @@ export function PestanaArchivo({ nombre = "programa.py", detalle }: { nombre?: s
 
 /** Python's state in the editor tab, like the interpreter in an IDE's status bar. */
 export function EstadoPython({ estado }: { estado: RunnerStatus }) {
+  const t = useT();
   if (estado === "loading") {
     return (
       <span className="flex items-center gap-1.5">
         <RadarTutor pensando className="size-3.5" />
-        Preparando Python…
+        {t("alumno.python.preparando")}
       </span>
     );
   }
   return (
     <span className="flex items-center gap-1.5">
       <span className={`size-2 rounded-full ${estado === "failed" ? "bg-red-500" : "bg-emerald-500"}`} />
-      {estado === "failed" ? "Python no disponible" : "Python"}
+      {estado === "failed" ? t("alumno.python.noDisponible") : "Python"}
     </span>
   );
 }
