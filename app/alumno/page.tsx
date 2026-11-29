@@ -14,7 +14,6 @@ import { BotonSalirAlumno } from "@/components/alumno/salir";
 import { SelectorIdioma } from "@/components/ui/selector-idioma";
 import { fuenteCodigo, fuenteTexto } from "@/components/ui/fuentes";
 import { ListaEjercicios } from "@/components/alumno/lista-ejercicios";
-import { BuscarEjercicio } from "@/components/alumno/buscar";
 import { Kodee } from "@/components/ui/kodee";
 import { TutorChat } from "@/components/alumno/tutor-chat";
 import { getConversation } from "@/lib/ai/tutor-servicio";
@@ -104,9 +103,6 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
           </div>
           <div className="flex shrink-0 items-center gap-2 md:gap-4">
             <EscribeAlProfe quien={escribe.quien} aviso={escribe.aviso} />
-            <BuscarEjercicio
-              exercises={exercises.map(({ id, title, type }) => ({ id, title, type, solved: solvedIds.has(id) }))}
-            />
             <Progreso exercises={exercises} solvedIds={solvedIds} t={t} />
             <SelectorIdioma className="max-sm:hidden" />
             <BotonSalirAlumno />
