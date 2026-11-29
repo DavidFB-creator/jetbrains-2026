@@ -256,8 +256,8 @@ function Manana({ summary, nameOf }: { summary: ClassSummaryWithPlan; nameOf: Na
       {!plan ? (
         <p className={VACIO}>No hay un calentamiento aprobado para mañana.</p>
       ) : (
-        <div className={`flex flex-col gap-3 ${ISLA} border-t-[3px] border-t-violet-600 p-6`}>
-          <p className={`${CHIP} w-fit bg-violet-50 text-violet-800 ring-1 ring-violet-200`}>
+        <div className={`flex flex-col gap-3 ${ISLA} border-t-[3px] border-t-sky-600 p-6`}>
+          <p className={`${CHIP} w-fit bg-sky-50 text-sky-800 ring-1 ring-sky-200`}>
             Calentamiento aprobado · {TYPE_LABEL[plan.type as ExerciseType] ?? plan.type}
           </p>
           <p className="text-2xl font-bold">{clean(plan.title)}</p>
