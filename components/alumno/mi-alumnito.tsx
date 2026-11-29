@@ -200,10 +200,10 @@ export function MiAlumnito({ inicial, elegido: elegidoAlEntrar, secreto = false,
                     nombre={t("alumno.alumnito.colorDe", { tono: nombreColor(c.id, t) })}
                     onClick={() => dispatch({ type: "color", valor: c.id })}
                   >
-                    {/* Kodee has no outline: a thin ring keeps each swatch visible on both themes. */}
+                    {/* Kodee has no outline: a thin ring keeps each swatch visible. 44 px: a finger's size (#301). */}
                     <span
                       aria-hidden
-                      className="size-7 rounded-full ring-1 ring-black/15"
+                      className="size-11 rounded-full ring-1 ring-black/15"
                       style={{ background: c.cuerpo }}
                     />
                   </Opcion>
@@ -342,7 +342,7 @@ function Grupo({ legend, redondas = false, children }: { legend: ReactNode; redo
     <fieldset>
       <legend className="mb-2 text-base font-bold text-zinc-950">{legend}</legend>
       {/* Every thumbnail the same size, in a grid: easier to compare. */}
-      <div className={redondas ? "flex flex-wrap gap-2.5" : "grid grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-2"}>{children}</div>
+      <div className={redondas ? "flex flex-wrap gap-3" : "grid grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-2"}>{children}</div>
     </fieldset>
   );
 }
@@ -379,7 +379,7 @@ function Opcion({ pulsada, nombre, onClick, children }: { pulsada: boolean; nomb
       aria-label={nombre}
       title={nombre}
       onClick={onClick}
-      className={`relative grid size-11 place-items-center rounded-full border border-zinc-300 bg-white hover:bg-zinc-50 ${PULSADA} ${FOCO}`}
+      className={`relative grid size-14 place-items-center rounded-full border border-zinc-300 bg-white hover:bg-zinc-50 ${PULSADA} ${FOCO}`}
     >
       {children}
       <Marca pulsada={pulsada} />
