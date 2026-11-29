@@ -170,9 +170,10 @@ export const whiteboards = sqliteTable("whiteboards", {
 });
 
 /**
- * «¿Cómo os ha ido?» (#218): how a student felt, one of the 6 options with Kodee, and an
- * optional sentence (at most 140 characters). At most 1 per student every 30 minutes: a second
- * answer within that time replaces the first one (lib/clase/animo-servidor.ts).
+ * «¿Cómo te ha ido?» (#218, #237): how a student felt after solving an exercise, one of the 6
+ * options with Kodee, and an optional sentence (at most 140 characters). One per student and
+ * exercise: answering the same exercise again replaces it (lib/clase/animo-servidor.ts).
+ * `exerciseId` is null in the rows from before #237, when the question was a general one.
  */
 export const moodCheckins = sqliteTable(
   "mood_checkins",
@@ -184,6 +185,7 @@ export const moodCheckins = sqliteTable(
     mood: text("mood", { enum: MOOD_IDS }).notNull(),
     note: text("note"),
     createdAt: createdAt(),
+    exerciseId: text("exercise_id"), // #237; null in the old rows
   },
   (t) => [index("mood_checkins_student_idx").on(t.studentId, t.createdAt)],
 );
