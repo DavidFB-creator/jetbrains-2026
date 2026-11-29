@@ -1,9 +1,9 @@
 // Kodee, the Kotlin mascot (#197), from the official files of JetBrains (kotlin_mascot_2.zip,
 // https://kotlinlang.org/docs/kotlin-brand-assets.html#kotlin-mascot), copied to public/kodee/
 // unchanged: no redrawing, no recoloring, no cropping (the PNGs as lossless WebP, with the same
-// pixels). Two exceptions, below: «Drawing» and the home page's cards, reframed. It only keeps
-// someone company: no points, badges or comparisons. Decorative: the text next to it already says
-// what is going on.
+// pixels). Three exceptions, below: «Drawing», the home page's cards (reframed) and the six of
+// «¿Cómo te ha ido?» (rescaled). It only keeps someone company: no points, badges or comparisons.
+// Decorative: the text next to it already says what is going on.
 
 /** Each pose and its official file. `quieto`: a still image for «reduce motion» (the animated GIFs). */
 const POSES = {
