@@ -5,8 +5,9 @@ import {
   buildWorkGroups,
   groupSizes,
   projectableGroups,
-  WORK_GROUP_MAX,
   WORK_GROUP_MIN,
+  WORK_GROUP_SIZES,
+  parseWorkGroupSize,
   workGroupsText,
   type WorkGroup,
 } from "./grupos-trabajo";
@@ -39,31 +40,54 @@ function diag(name: string, exerciseId: string, category: GroupDiagnosis["catego
 
 const everyId = (groups: WorkGroup[]) => groups.flatMap((g) => g.members.map((m) => m.id));
 
-function checkShape(groups: WorkGroup[], studentCount: number) {
+function checkShape(groups: WorkGroup[], studentCount: number, size = 3) {
   const ids = everyId(groups);
   expect(new Set(ids).size).toBe(ids.length); // nobody twice
   expect(ids).toHaveLength(studentCount); // nobody left out
   for (const g of groups) {
     expect(g.members.length).toBeGreaterThanOrEqual(WORK_GROUP_MIN);
-    expect(g.members.length).toBeLessThanOrEqual(WORK_GROUP_MAX);
+    // The chosen size; one more only when a single one would be left over (#305).
+    expect(g.members.length).toBeLessThanOrEqual(size + 1);
   }
 }
 
-describe("groupSizes", () => {
-  it("reparte en grupos de 2 a 4, lo más iguales posible, y nunca de 1", () => {
-    expect(groupSizes(0)).toEqual([]);
-    expect(groupSizes(1)).toEqual([]);
-    expect(groupSizes(2)).toEqual([2]);
-    expect(groupSizes(3)).toEqual([3]);
-    expect(groupSizes(4)).toEqual([2, 2]);
-    expect(groupSizes(5)).toEqual([3, 2]);
-    expect(groupSizes(7)).toEqual([3, 2, 2]);
-    for (let n = 2; n <= 40; n++) {
-      const sizes = groupSizes(n);
-      expect(sizes.reduce((a, b) => a + b, 0)).toBe(n);
-      expect(Math.min(...sizes)).toBeGreaterThanOrEqual(2);
-      expect(Math.max(...sizes)).toBeLessThanOrEqual(4);
+describe("groupSizes (#305)", () => {
+  it("grupos del tamaño elegido; el último, los que sobran", () => {
+    expect(groupSizes(23, 4)).toEqual([4, 4, 4, 4, 4, 3]);
+    expect(groupSizes(24, 4)).toEqual([4, 4, 4, 4, 4, 4]);
+    expect(groupSizes(8, 3)).toEqual([3, 3, 2]);
+  });
+
+  it("nunca un grupo de 1: si sobraría uno solo, se suma al grupo anterior", () => {
+    expect(groupSizes(21, 4)).toEqual([4, 4, 4, 4, 5]);
+    expect(groupSizes(7, 3)).toEqual([3, 4]);
+    expect(groupSizes(5, 2)).toEqual([2, 3]);
+  });
+
+  it("con menos alumnos que el tamaño, un solo grupo; con menos de 2, ninguno", () => {
+    expect(groupSizes(0, 4)).toEqual([]);
+    expect(groupSizes(1, 4)).toEqual([]);
+    expect(groupSizes(2, 6)).toEqual([2]);
+    expect(groupSizes(5, 6)).toEqual([5]);
+  });
+
+  it("con cualquier tamaño de 2 a 6 y cualquier clase: todos una vez, nunca de 1", () => {
+    for (const size of WORK_GROUP_SIZES) {
+      for (let n = 2; n <= 40; n++) {
+        const sizes = groupSizes(n, size);
+        expect(sizes.reduce((x, y) => x + y, 0)).toBe(n);
+        expect(Math.min(...sizes)).toBeGreaterThanOrEqual(2);
+        expect(Math.max(...sizes)).toBeLessThanOrEqual(size + 1);
+        // All of the chosen size except, at most, the last one.
+        expect(sizes.slice(0, -1).every((x) => x === size)).toBe(true);
+      }
     }
+  });
+
+  it("un tamaño de fuera que no vale se queda en 3", () => {
+    expect(parseWorkGroupSize("4")).toBe(4);
+    expect(parseWorkGroupSize(6)).toBe(6);
+    for (const bad of [null, "", "1", "7", "04", "x", 2.5]) expect(parseWorkGroupSize(bad)).toBe(3);
   });
 });
 
@@ -170,6 +194,75 @@ describe("buildWorkGroups", () => {
     const input = { students, exercises, active: [], solved: new Set<string>(), misconceptions };
     expect(buildWorkGroups({ ...input, seed: 9 })).toEqual(buildWorkGroups({ ...input, seed: 9 }));
     expect(buildWorkGroups({ ...input, seed: 9 })).not.toEqual(buildWorkGroups({ ...input, seed: 10 }));
+  });
+
+  it("sin datos, todos al azar en grupos del tamaño elegido (#305)", () => {
+    const sizes = (n: number, size: number) =>
+      buildWorkGroups({
+        students: Array.from({ length: n }, (_, i) => student(`Alumno${i}`)),
+        exercises,
+        active: [],
+        solved: new Set(),
+        misconceptions,
+        seed: 4,
+        size,
+      }).map((g) => g.members.length);
+    expect(sizes(23, 4)).toEqual([4, 4, 4, 4, 4, 3]);
+    expect(sizes(21, 4)).toEqual([4, 4, 4, 4, 5]);
+  });
+
+  it("con datos y cualquier tamaño de 2 a 6: cada alumno una vez y nunca grupos de 1", () => {
+    for (const size of WORK_GROUP_SIZES) {
+      for (let n = 2; n <= 30; n++) {
+        const all = Array.from({ length: n }, (_, i) => student(`Alumno${i}`));
+        const active = all.slice(0, Math.floor(n / 2)).map((s, i) => diag(s.name, i % 2 ? "contar" : "sumar", i % 2 ? "range_includes_end" : "accumulator_reset"));
+        const solved = new Set(all.slice(Math.floor(n / 2)).flatMap((s) => [`${s.id} contar`, `${s.id} sumar`]));
+        for (const seed of [1, 2, 3]) {
+          const groups = buildWorkGroups({ students: all, exercises, active, solved, misconceptions, seed, size });
+          checkShape(groups, n, size);
+          // Always the shape of groupSizes: of the chosen size, the last one whoever is left.
+          expect(groups.map((g) => g.members.length)).toEqual(groupSizes(n, size));
+          // Every group with someone who solved it has exactly one who did.
+          for (const g of groups.filter((g) => g.exercise)) expect(g.note).toMatch(/ya lo ha resuelto/);
+        }
+      }
+    }
+  });
+
+  it("un error con pocos alumnos deja sitio: se llena con los demás y solo el último grupo es más pequeño (#305)", () => {
+    // 1 with each error (2 groups of 2 before), and 9 more with nothing pending: 13 in 4s.
+    const all = ["Ana", "Bea", "Carlos", "Dani", "Elena", "Hugo", "Iker", "Marta", "Nora", "Óscar", "Pablo", "Raquel", "Sara"].map(student);
+    const groups = buildWorkGroups({
+      students: all,
+      exercises,
+      active: [diag("Ana", "contar", "range_includes_end"), diag("Bea", "sumar", "accumulator_reset")],
+      solved: new Set(["marta contar", "óscar sumar"]),
+      misconceptions,
+      seed: 6,
+      size: 4,
+    });
+    checkShape(groups, all.length, 4);
+    expect(groups.map((g) => g.members.length)).toEqual([4, 4, 5]);
+    // Who joined a group with an exercise is in the note, as «también».
+    for (const g of groups.filter((g) => g.exercise)) expect(g.note).toMatch(/También va /);
+  });
+
+  it("de 4: 1 que lo ha resuelto y 3 con el error", () => {
+    const stuck = ["Ana", "Bea", "Carlos", "Dani", "Elena", "Hugo"];
+    const all = [...stuck, "Iker", "Marta", "Óscar", "Pablo"].map(student);
+    const groups = buildWorkGroups({
+      students: all,
+      exercises,
+      active: stuck.map((n) => diag(n, "contar", "range_includes_end")),
+      solved: new Set(["iker", "marta", "óscar", "pablo"].map((id) => `${id} contar`)),
+      misconceptions,
+      seed: 2,
+      size: 4,
+    });
+    checkShape(groups, all.length, 4);
+    expect(groups.filter((g) => g.exercise).map((g) => g.members.length)).toEqual([4, 4]);
+    // The 2 who solved it and are left over: a group of 2 at random.
+    expect(groups.filter((g) => !g.exercise).map((g) => g.members.length)).toEqual([2]);
   });
 });
 
