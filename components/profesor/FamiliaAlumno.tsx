@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useState } from "react";
 import { BOTON_PELIGRO, BOTON_PRIMARIO, BOTON_SECUNDARIO, CODIGO, ISLA } from "@/components/ui/estilos";
-import type { AccessUrl } from "@/lib/clase/acceso";
+import { URL_ALUMNOS } from "./ComoEntran";
 import { useIdioma } from "@/lib/i18n/cliente";
 import { Boton } from "./Boton";
 import { Qr, qrSvg } from "./Qr";
@@ -101,19 +101,12 @@ export function FamiliaAlumno({ student }: { student: { id: string; name: string
   );
 }
 
-/** The address the families' phones can reach: the class network's (as in «Cómo entran»), or this page's. */
+/**
+ * The families' link always points to the app's public address, the same as «Com entren els
+ * alumnes» (URL_ALUMNOS), so it works from any phone, at home too, not only on the class network.
+ */
 async function classAddress(): Promise<string> {
-  try {
-    const res = await fetch("/api/clase/acceso", { cache: "no-store" });
-    if (res.ok) {
-      const { urls } = (await res.json()) as { urls: AccessUrl[] };
-      const best = urls.find((u) => u.likely) ?? urls[0];
-      if (best) return best.url;
-    }
-  } catch {
-    // Without it, this page's address still works on this computer.
-  }
-  return window.location.origin;
+  return URL_ALUMNOS;
 }
 
 /** Prints only the family's sheet, from a hidden frame: the panel stays as it is. */

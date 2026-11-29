@@ -103,18 +103,6 @@ export const en: Diccionario = {
 
   // ── alumno (#272, Jan) ───────────────────────────────────────────────────────────────────────
   alumno: {
-    familia: {
-      boton: "Family",
-      titulo: "A link for your family",
-      texto: "Share this link with your family: opening it takes them straight to how you are doing, and they can write to your teacher.",
-      crear: "Create the link",
-      creando: "Creating the link…",
-      copiar: "Copy the link",
-      copiado: "Copied!",
-      otro: "Create a new one",
-      aviso: "If you create a new one, the old one stops working.",
-      error: "The link could not be created. Try again.",
-    },
     salir: "Sign out",
     meta: {
       titulo: `Your exercises - ${NOMBRE_APP}`,

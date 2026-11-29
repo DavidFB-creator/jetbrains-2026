@@ -103,18 +103,6 @@ export const es: Diccionario = {
 
   // ── alumno (#272, Jan) ───────────────────────────────────────────────────────────────────────
   alumno: {
-    familia: {
-      boton: "Familia",
-      titulo: "Enlace para tu familia",
-      texto: "Comparte este enlace con tu familia: al abrirlo, entrarán directamente a ver cómo te va y podrán escribir al docente.",
-      crear: "Crear el enlace",
-      creando: "Creando el enlace…",
-      copiar: "Copiar el enlace",
-      copiado: "¡Copiado!",
-      otro: "Crear uno nuevo",
-      aviso: "Si creas uno nuevo, el anterior deja de funcionar.",
-      error: "No se ha podido crear el enlace. Vuelve a intentarlo.",
-    },
     salir: "Salir",
     meta: {
       titulo: `Tus ejercicios - ${NOMBRE_APP}`,
