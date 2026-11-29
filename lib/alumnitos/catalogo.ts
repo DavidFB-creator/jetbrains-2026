@@ -61,7 +61,7 @@ export const OBJETOS: Record<Ranura, readonly Objeto[]> = {
     objeto("cuello", "collar-cuentas", "collar de cuentas"),
     objeto("cuello", "auriculares", "auriculares al cuello"),
     objeto("cuello", "silbato", "silbato"),
-    objeto("cuello", "lazo", "lazo"),
+    objeto("cuello", "collar-flores", "collar de flores"), // #242: in place of «lazo», too much like the bow tie
   ],
   zapatos: [
     objeto("zapatos", "zapatillas-deportivas", "zapatillas deportivas"),

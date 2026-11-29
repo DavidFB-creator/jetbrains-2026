@@ -30,11 +30,22 @@ describe("apariencia del Kodee de cada alumno (#214)", () => {
     expect(aparienciaSchema.parse({ color: "rojo" })).toEqual({ color: "rojo", sombrero: null, cuello: null, zapatos: null, mano: null });
   });
 
-  it("una guardada que ya no vale (el catálogo cambió, o es de antes) vuelve a la de por defecto del alumno", () => {
-    expect(resolverApariencia({ ...valida, color: "dorado-brillante" }, ANA)).toEqual(aparienciaDesde(ANA));
-    expect(resolverApariencia({ color: "verde", ojos: "gafas", antena: "rayo" }, ANA)).toEqual(aparienciaDesde(ANA));
+  it("lo que ya no vale se cae campo a campo (#242): un color que ya no existe vuelve al de por defecto y lo demás se queda", () => {
+    expect(resolverApariencia({ ...valida, color: "dorado-brillante", sombrero: "gorra-beisbol" }, ANA)).toEqual({
+      ...valida,
+      color: aparienciaDesde(ANA).color,
+      sombrero: "gorra-beisbol",
+    });
+    // One saved in the old format (eyes and antenna): it keeps its colour, without items.
+    expect(resolverApariencia({ color: "verde", ojos: "gafas", antena: "rayo" }, ANA)).toEqual(valida);
     expect(resolverApariencia(null, ANA)).toEqual(aparienciaDesde(ANA));
+    expect(resolverApariencia("roto", ANA)).toEqual(aparienciaDesde(ANA));
     expect(resolverApariencia(valida, ANA)).toEqual(valida);
+  });
+
+  it("un alumno con un id de cuello que ya no existe se pinta sin él, y conserva lo demás (#242)", () => {
+    const guardada = { color: "rosa", sombrero: "corona-carton", cuello: "cuello-que-ya-no-existe", zapatos: "patines", mano: "globo" };
+    expect(resolverApariencia(guardada, ANA)).toEqual({ color: "rosa", sombrero: "corona-carton", cuello: null, zapatos: "patines", mano: "globo" });
   });
 
   it("la descripción para lectores de pantalla dice que es Kodee y su color", () => {

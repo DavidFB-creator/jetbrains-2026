@@ -70,7 +70,16 @@ export function aparienciaDesde(semilla: string): Apariencia {
 /** The saved one if it is still valid (the catalogue may change), otherwise the student's default. */
 export function resolverApariencia(guardada: unknown, studentId: string): Apariencia {
   const parsed = aparienciaSchema.safeParse(guardada);
-  return parsed.success ? parsed.data : aparienciaDesde(studentId);
+  if (parsed.success) return parsed.data;
+  const defecto = aparienciaDesde(studentId);
+  if (!guardada || typeof guardada !== "object") return defecto;
+  // What no longer holds goes, field by field (#242): an item that is no longer in the catalogue is
+  // just taken off (the student keeps everything else), and a colour that no longer exists goes
+  // back to the student's default one.
+  const g = guardada as Record<string, unknown>;
+  const color = COLOR_IDS.includes(g.color as ColorId) ? (g.color as ColorId) : defecto.color;
+  const ranura = (r: Ranura) => (typeof g[r] === "string" && OBJETOS[r].some((o) => o.id === g[r]) ? (g[r] as string) : null);
+  return { color, sombrero: ranura("sombrero"), cuello: ranura("cuello"), zapatos: ranura("zapatos"), mano: ranura("mano") };
 }
 
 /** «Kodee verde con gorra de béisbol, pajarita y botas de agua», for screen readers when it is not decorative. */
