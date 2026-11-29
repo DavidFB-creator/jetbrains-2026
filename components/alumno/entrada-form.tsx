@@ -77,7 +77,8 @@ export function EntradaForm() {
           className={`${CAMPO} py-3 text-base aria-invalid:border-red-600`}
         />
         {sinConexion && <Kodee pose="patinando" size="sm" className="self-center" />}
-        <p id={errorId} role="alert" className="min-h-5 text-sm text-red-600">
+        {/* Takes no room until there is an error: the button sits right under the field. */}
+        <p id={errorId} role="alert" className="text-sm text-red-600 empty:hidden">
           {error}
         </p>
       </div>

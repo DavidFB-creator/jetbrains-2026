@@ -18,12 +18,12 @@ export const SIN_SESION: Sesiones = { alumno: null, profe: false, familia: null 
  * same card, so a student still enters in one step; the teacher's and the family's are links
  * to their doors. With a session, the choice says «Seguir como …» and goes straight in.
  */
-export function ElegirEntrada({ sesiones }: { sesiones: Sesiones }) {
+export function ElegirEntrada({ sesiones, otroNombre = false }: { sesiones: Sesiones; otroNombre?: boolean }) {
   const t = useT();
   return (
     <ul className="flex flex-col gap-3">
       <li>
-        <Alumno nombre={sesiones.alumno} />
+        <Alumno nombre={sesiones.alumno} otroInicial={otroNombre} />
       </li>
       <li>
         <Opcion
@@ -91,9 +91,9 @@ function Opcion(props: { href: string; titulo: string; kodee: KodeePose }) {
  * The student's card. Without a session: its heading and the name form, in one card. With one:
  * «Seguir como Laura» (a link to /alumno) and «Entrar con otro nombre», which opens the form.
  */
-function Alumno({ nombre }: { nombre: string | null }) {
+function Alumno({ nombre, otroInicial = false }: { nombre: string | null; otroInicial?: boolean }) {
   const t = useT();
-  const [otro, setOtro] = useState(false);
+  const [otro, setOtro] = useState(otroInicial);
   const formId = useId();
   const cabecera = { kodee: "tarjeta-alumno" as const };
 

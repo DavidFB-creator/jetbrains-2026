@@ -255,13 +255,13 @@ async function quienEscribe(student: { id: string; name: string }, t: T): Promis
 }
 
 /**
- * Back to the home page, to enter with another name. On the dark title bar. `corto` (phones):
+ * Back to the home page with the name form already open and «Better go on as …» (?otro=1). On the dark title bar. `corto` (phones):
  * «No soy yo», since the greeting next to it already says the name and the bar is narrow.
  */
 function NoSoy({ name, className, corto = false, t }: { name: string; className: string; corto?: boolean; t: T }) {
   return (
     <Link
-      href="/"
+      href="/?otro=1"
       className={`shrink-0 rounded text-sm text-zinc-700 underline-offset-4 hover:text-zinc-950 hover:underline ${FOCO} ${className}`}
     >
       {corto ? t("alumno.noSoy.corto") : t("alumno.noSoy.largo", { nombre: name })}
