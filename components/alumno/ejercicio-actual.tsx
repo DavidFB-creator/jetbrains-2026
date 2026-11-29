@@ -4,7 +4,7 @@ import type { PublicExercise } from "@/lib/types";
 import { EjercicioFix } from "./ejercicio-fix";
 import { EjercicioParsons } from "./ejercicio-parsons";
 import { EjercicioPredict } from "./ejercicio-predict";
-import { CABECERA_ISLA, CODIGO, ETIQUETA, ISLA, TONO } from "@/components/ui/estilos";
+import { CODIGO, ETIQUETA, ISLA, TONO } from "@/components/ui/estilos";
 import { IconoCheck } from "@/components/ui/iconos";
 import { poseAcierto } from "./kodee-acierto";
 import { TIPOS } from "./tipos";
@@ -58,18 +58,10 @@ export function EjercicioActual({
     </p>
   );
   return (
-    // The stripe on top has the colour of the kind of exercise.
-    <article className={`${ISLA} border-t-[3px] ${tipo.franja}`}>
-      {/* From sm: a header row with the kind of exercise. On phones it goes inside, to save a row. */}
-      <div className={`${CABECERA_ISLA} max-sm:hidden`}>
-        <p className={`${ETIQUETA} text-xs ${tipo.chip}`}>
-          {t(tipo.label)}
-        </p>
-        {reto}
-        {resuelto}
-      </div>
+    // No coloured header or stripe: the label already says the kind of exercise, with its colour.
+    <article className={ISLA}>
       <div className="flex flex-col gap-3 p-4 sm:gap-5 sm:p-6">
-        <div className="flex items-center justify-between gap-2 sm:hidden">
+        <div className="flex items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
             <p className={`${ETIQUETA} text-xs ${tipo.chip}`}>
               {t(tipo.label)}
@@ -87,7 +79,6 @@ export function EjercicioActual({
         </div>
         <header className="flex items-start gap-4">
           <div className="flex min-w-0 flex-col gap-1.5">
-            <span className="sr-only max-sm:hidden">{t("alumno.ejercicio.posicion", { n: position, total })}</span>
             <h2 className="text-2xl font-bold tracking-tight text-balance">{exercise.title}</h2>
             <p className="text-zinc-700">
               <TextoConCodigo>{exercise.statement}</TextoConCodigo>
