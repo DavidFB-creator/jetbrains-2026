@@ -6,7 +6,6 @@ import { FONDO, ISLA } from "@/components/ui/estilos";
 import { SelectorIdioma } from "@/components/ui/selector-idioma";
 import { fuenteCodigo, fuenteTexto } from "@/components/ui/fuentes";
 import { Kodee } from "@/components/ui/kodee";
-import { classStudents } from "@/lib/familia/servidor";
 import { getT } from "@/lib/i18n/servidor";
 import { modoDemo } from "@/lib/profesor/acceso";
 
@@ -51,10 +50,9 @@ async function Cabecera() {
   );
 }
 
-/** The code form or, in MODO_DEMO (#285), the name form with the class's names as suggestions. */
+/** The code form or, in MODO_DEMO (#285), the name form (no list of names). */
 async function Formulario() {
   await connection();
   if (!modoDemo()) return <FormularioFamilia />;
-  const nombres = [...new Set((await classStudents()).map((s) => s.name))];
-  return <FormularioFamiliaNombre nombres={nombres} />;
+  return <FormularioFamiliaNombre />;
 }
