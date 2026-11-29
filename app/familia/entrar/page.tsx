@@ -46,7 +46,7 @@ async function Cabecera() {
     <header className="text-center">
       <p className="text-sm font-semibold text-zinc-600">{t("comun.app")}</p>
       <h1 className="mt-2 text-3xl font-bold tracking-tight text-balance">{t("familia.entrar.hola")}</h1>
-      <p className="mt-2 text-zinc-700">{t(modoDemo() ? "familia.entrar.textoNombre" : "familia.entrar.texto")}</p>
+      {!modoDemo() && <p className="mt-2 text-zinc-700">{t("familia.entrar.texto")}</p>}
     </header>
   );
 }
