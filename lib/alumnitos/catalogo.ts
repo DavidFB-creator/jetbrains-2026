@@ -106,7 +106,8 @@ export const ANCLAS = {
   sombrero: { x0: 0, x1: 256, y0: 0, y1: 70, nota: "la cabeza, entre y sobre las orejas, hasta el borde de arriba del visor" },
   cara: { x0: 53, x1: 189, y0: 70, y1: 142, nota: "el visor con los ojos (desde y 76) y la boca: ningún objeto la tapa" },
   cuello: { x0: 30, x1: 210, y0: 142, y1: 204, nota: "debajo del visor, sobre el borde del cuerpo" },
-  zapatos: { x0: 0, x1: 256, y0: 206, y1: 256, nota: "los pies (el izquierdo apunta a la izquierda y el derecho a la derecha)" },
+  // From y 196 (it was 206): the boots and the tap shoes go a little higher to cover the whole foot (#303).
+  zapatos: { x0: 0, x1: 256, y0: 196, y1: 256, nota: "los pies y los tobillos (el izquierdo apunta a la izquierda y el derecho a la derecha)" },
   mano: { x0: 190, x1: 256, y0: 0, y1: 112, nota: "lo que sujeta con la mano levantada (su punta, hacia x 246, y 40)" },
 } as const satisfies Record<Ranura | "cara", Rect>;
 
