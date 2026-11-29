@@ -942,6 +942,7 @@ export const ca = {
       vacioTexto: "Quan els alumnes entrin i treballin, aquí sortiran les xifres de la classe, els errors del dia (i, si els vas explicar, quants els van resoldre després), l'escalfament aprovat per a demà i una línia per alumne amb el que més li ha costat.",
       nadie: "ningú",
       cifras: "Xifres de la classe",
+      alumnos: "Alumnes",
       resueltos: "exercicis resolts de {celdas} (cada alumne en té {n})",
       apoyo: "necessiten suport",
       sobrados: "van sobrats",

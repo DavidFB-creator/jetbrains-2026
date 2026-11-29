@@ -940,6 +940,7 @@ export const es: Diccionario = {
       vacioTexto: "Cuando los alumnos entren y trabajen, aquí saldrán las cifras de la clase, los errores del día (y si los explicaste, cuántos lo resolvieron después), el calentamiento aprobado para mañana y una línea por alumno con lo que más le ha costado.",
       nadie: "nadie",
       cifras: "Cifras de la clase",
+      alumnos: "Alumnos",
       resueltos: "ejercicios resueltos de {celdas} (cada alumno tiene {n})",
       apoyo: "necesitan apoyo",
       sobrados: "van sobrados",

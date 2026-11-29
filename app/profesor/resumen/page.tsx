@@ -56,7 +56,7 @@ export default async function ResumenPage() {
         <SesionCaducada />
         <div className="flex flex-wrap items-end justify-between gap-6">
           {/* #302: only the title, no logo next to it. */}
-          <h1 className="text-4xl font-bold tracking-tight">{t("profesor.paginas.resumen")}</h1>
+          <h1 className="text-3xl font-bold tracking-tight">{t("profesor.paginas.resumen")}</h1>
           <div className="flex flex-wrap items-center gap-3 print:hidden">
             <InterruptorProyector />
           </div>

@@ -73,7 +73,7 @@ export async function MarcoTutorias({
       <div className={`mx-auto flex w-full max-w-6xl flex-1 flex-col gap-4 px-4 py-4 sm:px-6 sm:py-5 ${alto ? "min-h-0" : ""}`}>
         <SesionCaducada />
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{titulo}</h1>
+          <h1 className="text-3xl font-bold tracking-tight">{titulo}</h1>
           <div className="flex flex-wrap items-center gap-3">
             <Link
               href={enlace.href}

@@ -49,10 +49,10 @@ export default async function ClasePage() {
         <div aria-hidden className="h-0.5 bg-linear-to-r from-sky-700 via-sky-400 to-cyan-300" />
       </header>
 
-      <div className="mx-auto flex w-full max-w-[100rem] flex-1 flex-col gap-10 px-6 py-8 sm:px-10">
+      <div className="mx-auto flex w-full max-w-[100rem] flex-1 flex-col gap-6 px-6 py-8 sm:px-10">
         <SesionCaducada />
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <h1 className="text-4xl font-bold tracking-tight">{t("profesor.paginas.clase")}</h1>
+          <h1 className="text-3xl font-bold tracking-tight">{t("profesor.paginas.clase")}</h1>
           <div className="flex flex-wrap items-center gap-3">
           </div>
         </div>
