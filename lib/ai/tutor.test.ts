@@ -64,6 +64,23 @@ describe("nextHintLevel", () => {
 });
 
 describe("buildTutorMessages", () => {
+  it("answers in the student's language (#277); castellano when none is given", () => {
+    const rules = (idioma?: TutorContext["idioma"]) => buildTutorMessages(context({ idioma }))[0].content;
+    expect(rules()).toContain("6. Escribe en castellano cercano y nunca condescendiente, de 1 a 3 frases.");
+    expect(rules("es")).toBe(rules());
+    expect(rules("ca")).toContain("6. Escribe en catalán estándar (normativa del IEC");
+    expect(rules("ca")).toContain("tratando al alumno de tú");
+    expect(rules("en")).toContain("6. Escribe en inglés británico");
+    for (const idioma of ["ca", "en"] as const) {
+      // Never the solution, in every language: only rule 6 changes.
+      expect(rules(idioma)).toContain("1. NUNCA des la solución.");
+      expect(rules(idioma)).toContain("2. En «predecir la salida», nunca digas qué imprime el programa.");
+      const differing = rules(idioma).split("\n").filter((l) => !rules().split("\n").includes(l));
+      expect(differing, idioma).toHaveLength(1);
+      expect(differing[0]).toMatch(/^6\. /);
+    }
+  });
+
   it("never gives the model the solution of a fix", () => {
     const text = allText(buildTutorMessages(context()));
     expect(text).not.toContain("range(1, 6)");

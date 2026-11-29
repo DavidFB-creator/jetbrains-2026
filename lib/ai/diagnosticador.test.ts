@@ -8,6 +8,7 @@ import { fixRaw, predictRaw } from "@/lib/exercises/test-fixtures";
 import {
   DIAGNOSE_PROMPTS,
   diagnose,
+  diagnoseInstructions,
   diagnoseStudent,
   isDiagnosePrompt,
   normalizeDiagnosis,
@@ -165,6 +166,40 @@ describe("diagnose (cliente de OpenAI simulado)", () => {
       expect(DIAGNOSE_PROMPTS.calibrado).toMatch(/Entre 0\.5 y 0\.65 si el caso es ambiguo/);
       expect(isDiagnosePrompt("calibrado")).toBe(true);
       expect(isDiagnosePrompt("constructor")).toBe(false);
+    });
+  });
+
+  describe("idioma de la frase para el profesor (#277)", () => {
+    const sentInstructions = () => String(create.mock.calls.at(-1)?.[0].instructions);
+    const answer = () => reply({ category: "off_by_one", confidence: 0.6, evidence: "Usa range(1, 5)." });
+
+    it("sin idioma, castellano: exactamente el prompt de siempre", async () => {
+      answer();
+      await diagnose(input());
+      expect(sentInstructions()).toBe(DIAGNOSE_PROMPTS.actual);
+      expect(diagnoseInstructions("actual", "es")).toBe(DIAGNOSE_PROMPTS.actual);
+      expect(diagnoseInstructions("calibrado", "es")).toBe(DIAGNOSE_PROMPTS.calibrado);
+    });
+
+    it("en catalán y en inglés solo cambia la regla de evidence", async () => {
+      answer();
+      await diagnose(input({ idioma: "ca" }));
+      expect(sentInstructions()).toContain("evidence: una sola frase en catalán estándar (normativa del IEC");
+      expect(sentInstructions()).toContain("«L'alumne…»");
+      const lines = (p: string) => p.split("\n");
+      for (const idioma of ["ca", "en"] as const) {
+        const differing = lines(diagnoseInstructions("actual", idioma)).filter((l) => !lines(DIAGNOSE_PROMPTS.actual).includes(l));
+        expect(differing, idioma).toHaveLength(1);
+        expect(differing[0]).toMatch(/^3\. evidence:/);
+      }
+      expect(diagnoseInstructions("actual", "en")).toContain("inglés británico");
+      // The rules about the solution do not change with the language.
+      expect(diagnoseInstructions("actual", "en")).toContain("ni la solución, ni cómo arreglarlo");
+    });
+
+    it("si la frase citaba la solución, la sustituye otra en el idioma pedido", async () => {
+      reply({ category: "range_includes_end", confidence: 0.9, evidence: `Escribe ${fixRaw.solution.split("\n")[0]}` });
+      expect((await diagnose(input({ idioma: "ca" }))).evidence).toBe("La resposta de l'alumne encaixa amb aquest error típic.");
     });
   });
 });
