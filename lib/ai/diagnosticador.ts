@@ -3,6 +3,7 @@ import { and, desc, eq } from "drizzle-orm";
 import { zodTextFormat } from "openai/helpers/zod";
 import { z } from "zod";
 import { aiErrorHint, AiUnavailableError, getAiClient, reasoningParams, type AiClient } from "@/lib/ai/client";
+import { IDIOMA_POR_DEFECTO, NOMBRE_IDIOMA, type Idioma } from "@/lib/ai/idioma";
 import { literal, REGLA_LITERAL, REGLA_SALIDAS, salida } from "@/lib/ai/literal";
 import { db, schema } from "@/lib/db";
 import { buscarEjercicio } from "@/lib/clase/retos-servidor";
@@ -27,6 +28,8 @@ export type DiagnoseInput = {
   conversation: { role: "student" | "tutor"; text: string }[];
   misconceptions: Misconception[];
   previous: PreviousDiagnosis[]; // oldest first: the student's memory
+  /** Language of `evidence`, which the teacher reads (#277). Castellano if missing. */
+  idioma?: Idioma;
 };
 
 // What the model must return (strict JSON schema). The answer is then parsed
@@ -59,7 +62,17 @@ const CALIBRATED_CONFIDENCE_RULE = `2. confidence: de 0 a 1, y calibrada: si dic
    - Ejercicio «imprime los múltiplos de 3 del 3 al 30», respuesta for i in range(3, 30, 3): print(i), sin mensaje. Encaja con range_includes_end y con off_by_one, y la salida no los distingue: la categoría que veas más probable, con confidence 0.55.
    - Ejercicio «escribe 7 líneas», respuesta for i in range(1, 7), y el alumno dice «creía que range(1, 7) llegaba hasta el 7»: range_includes_end con confidence 0.9.`;
 
-const instructions = (confidenceRule: string) => `Eres el Diagnosticador de Radar de clase, una herramienta para clases de programación en Python (bucles y range).
+/** How the sentence for the teacher starts, in each language (#277). */
+const SUJETO: Record<Idioma, string> = { es: "«El alumno…»", ca: "«L'alumne…»", en: "«The student…»" };
+
+/** If the evidence quoted the solution, this replaces it (#277: in the teacher's language). */
+const EVIDENCIA_GENERICA: Record<Idioma, string> = {
+  es: "La respuesta del alumno encaja con este error típico.",
+  ca: "La resposta de l'alumne encaixa amb aquest error típic.",
+  en: "The student's answer fits this typical mistake.",
+};
+
+const instructions = (confidenceRule: string, idioma: Idioma = IDIOMA_POR_DEFECTO) => `Eres el Diagnosticador de Radar de clase, una herramienta para clases de programación en Python (bucles y range).
 No hablas con el alumno: tu diagnóstico lo usan el sistema y el profesor.
 
 Tu tarea: identificar la idea equivocada de fondo que explica el error del alumno, no solo el síntoma. Usa el ejercicio, la respuesta del alumno, la salida de su código, su conversación con el Tutor y sus diagnósticos anteriores.
@@ -69,7 +82,7 @@ ${REGLA_LITERAL} ${REGLA_SALIDAS}
 Reglas:
 1. category: uno de los ids de la lista de errores típicos. Si ninguno encaja con claridad, usa "other".
 ${confidenceRule}
-3. evidence: una sola frase en castellano, en tercera persona («El alumno…»), que cite su código o algo que haya dicho y describa lo que hace o cree. No digas cuál es el resultado o el comportamiento correcto (nada de «en vez de…» ni valores esperados), ni la solución, ni cómo arreglarlo: esta frase puede llegar al alumno.
+3. evidence: una sola frase en ${NOMBRE_IDIOMA[idioma]}, en tercera persona (${SUJETO[idioma]}), que cite su código o algo que haya dicho y describa lo que hace o cree. No digas cuál es el resultado o el comportamiento correcto (nada de «en vez de…» ni valores esperados), ni la solución, ni cómo arreglarlo: esta frase puede llegar al alumno.
 4. El error típico que trabaja el ejercicio es una pista, no una respuesta: decide por lo que ha hecho el alumno.`;
 
 /** The Diagnosticador's prompts. The app uses `actual`; `calibrado` is the experiment of #131. */
@@ -80,6 +93,15 @@ export const DIAGNOSE_PROMPTS = {
 export type DiagnosePrompt = keyof typeof DIAGNOSE_PROMPTS;
 
 export const isDiagnosePrompt = (value: string): value is DiagnosePrompt => Object.hasOwn(DIAGNOSE_PROMPTS, value);
+
+/**
+ * The instructions in the language of the sentence for the teacher (#277). In castellano they are
+ * exactly DIAGNOSE_PROMPTS; in the others only rule 3 changes (the language of `evidence`).
+ */
+export function diagnoseInstructions(prompt: DiagnosePrompt, idioma: Idioma = IDIOMA_POR_DEFECTO): string {
+  if (idioma === IDIOMA_POR_DEFECTO) return DIAGNOSE_PROMPTS[prompt];
+  return instructions(prompt === "calibrado" ? CALIBRATED_CONFIDENCE_RULE : CONFIDENCE_RULE, idioma);
+}
 
 /**
  * `actual`, unless DIAGNOSTICADOR_PROMPT=calibrado. Only to measure the variant with a server
@@ -105,7 +127,7 @@ export async function diagnose(
   const response = await ai.client.responses.create({
     model: ai.model,
     ...reasoningParams(ai),
-    instructions: DIAGNOSE_PROMPTS[prompt],
+    instructions: diagnoseInstructions(prompt, input.idioma),
     input: buildPrompt(input),
     text: { format: zodTextFormat(modelSchema, "diagnosis") },
   }, DIAGNOSE_REQUEST);
@@ -117,16 +139,18 @@ export async function diagnose(
  * Loads the student's data, diagnoses it and saves a new row in `diagnoses`
  * (the latest one is their current memory). Never throws: if the AI is not
  * configured or fails, it returns `null` and the caller goes on without a diagnosis.
+ * `idioma`: the language of the sentence for the teacher (#277); #272 passes the teacher's.
  */
 export async function diagnoseStudent(
   studentId: string,
   exerciseId: string,
   attemptId?: number,
+  idioma: Idioma = IDIOMA_POR_DEFECTO,
 ): Promise<Diagnosis | null> {
   try {
     const input = await loadInput(studentId, exerciseId, attemptId);
     if (!input) return null;
-    const diagnosis = await diagnose(input);
+    const diagnosis = await diagnose({ ...input, idioma });
     await db.insert(schema.diagnoses).values({ studentId, exerciseId, attemptId: attemptId ?? null, ...diagnosis });
     return diagnosis;
   } catch (error) {
@@ -210,7 +234,7 @@ function protectSolution(diagnosis: Diagnosis, input: DiagnoseInput): Diagnosis 
     .map((l) => l.trim())
     .filter((l) => l.length >= 4 && !studentLines.has(l));
   if (!fixedLines.some((line) => diagnosis.evidence.includes(line))) return diagnosis;
-  return { ...diagnosis, evidence: "La respuesta del alumno encaja con este error típico." };
+  return { ...diagnosis, evidence: EVIDENCIA_GENERICA[input.idioma ?? IDIOMA_POR_DEFECTO] };
 }
 
 /** The prompt for one attempt. Code and outputs go between tags, literal (#269): see lib/ai/literal.ts. */
