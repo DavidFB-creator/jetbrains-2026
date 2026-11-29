@@ -3,7 +3,7 @@ import { z } from "zod";
 import { familyFromRequest } from "@/lib/familia/servidor";
 import { getStudentId } from "@/lib/session";
 import { jsonErrorT, readBody } from "@/lib/tutorias/peticion";
-import { listOwnMessages, sendMessage, studentExists, type Sender } from "@/lib/tutorias/servidor";
+import { listOwnMessages, markRepliesRead, sendMessage, studentExists, type Sender } from "@/lib/tutorias/servidor";
 import type { Clave } from "@/lib/i18n/tipos";
 import { idiomaContenido } from "@/lib/i18n/servidor";
 
@@ -66,6 +66,26 @@ export async function GET(request: Request) {
     return Response.json({ messages: await listOwnMessages(who.studentId, who.from) }, { headers: { "cache-control": "no-store" } });
   } catch (e) {
     console.error("GET /api/tutorias/mensajes", e);
+    return jsonErrorT("profesor.api.mensajes", 500);
+  }
+}
+
+const vistosSchema = z.object({ vistos: z.array(z.number().int().positive()).max(200) });
+
+/**
+ * PATCH /api/tutorias/mensajes { vistos: [ids] } → { marcados } (#346): the student or the family
+ * has the conversation in front of them and sees these replies. Only their own messages with a
+ * reply count; the teacher then sees the double blue tick.
+ */
+export async function PATCH(request: Request) {
+  try {
+    const who = await whoIsWriting(request);
+    if (!who) return jsonErrorT(NO_ONE, 401);
+    const body = await readBody(request, vistosSchema, "profesor.api.jsonMalo");
+    if (!body.ok) return jsonErrorT("profesor.api.jsonMalo", 400);
+    return Response.json({ marcados: await markRepliesRead(who.studentId, who.from, body.data.vistos) });
+  } catch (e) {
+    console.error("PATCH /api/tutorias/mensajes", e);
     return jsonErrorT("profesor.api.mensajes", 500);
   }
 }

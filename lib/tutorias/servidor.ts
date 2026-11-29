@@ -1,6 +1,6 @@
 // Office hours and messages to the teacher (#198): the database part. Server only.
 import "server-only";
-import { and, asc, desc, eq, gt, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, isNotNull, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db";
 import type { Idioma } from "@/lib/i18n/idiomas";
 import { tDe } from "@/lib/i18n/traducir";
@@ -44,6 +44,8 @@ export type OwnMessage = {
   readAt: string | null;
   reply: string | null;
   repliedAt: string | null;
+  /** When the student or the family saw the reply (#346); null if not yet, or if there is none. */
+  replyReadAt: string | null;
 };
 /** What the teacher sees in the inbox. */
 export type InboxMessage = OwnMessage & { studentId: string; studentName: string; from: Sender };
@@ -100,7 +102,29 @@ export async function listOwnMessages(studentId: string, from: Sender): Promise<
     readAt: iso(m.readAt),
     reply: m.reply,
     repliedAt: iso(m.repliedAt),
+    replyReadAt: iso(m.replyReadAt),
   }));
+}
+
+/**
+ * The student or the family saw these replies (#346): only their own messages (this student and
+ * this sender) that have a reply; it keeps the first time. How many it marked.
+ */
+export async function markRepliesRead(studentId: string, from: Sender, ids: readonly number[], now = new Date()): Promise<number> {
+  if (ids.length === 0) return 0;
+  const updated = await db
+    .update(schema.messages)
+    .set({ replyReadAt: sql`coalesce(${schema.messages.replyReadAt}, ${now.getTime()})` })
+    .where(
+      and(
+        eq(schema.messages.studentId, studentId),
+        eq(schema.messages.from, from),
+        inArray(schema.messages.id, [...ids]),
+        isNotNull(schema.messages.reply),
+      ),
+    )
+    .returning({ id: schema.messages.id });
+  return updated.length;
 }
 
 /** Every message, the unread ones first and then the newest. */
@@ -120,14 +144,15 @@ export async function listInbox(): Promise<InboxMessage[]> {
     readAt: iso(m.readAt),
     reply: m.reply,
     repliedAt: iso(m.repliedAt),
+    replyReadAt: iso(m.replyReadAt),
   }));
 }
 
-/** The teacher's reply (it replaces an earlier one); it also marks the message as read. */
+/** The teacher's reply (it replaces an earlier one, which then is unseen again, #346); it also marks the message as read. */
 export async function replyToMessage(id: number, reply: string, now = new Date()): Promise<boolean> {
   const updated = await db
     .update(schema.messages)
-    .set({ reply, repliedAt: now, readAt: sql`coalesce(${schema.messages.readAt}, ${now.getTime()})` })
+    .set({ reply, repliedAt: now, replyReadAt: null, readAt: sql`coalesce(${schema.messages.readAt}, ${now.getTime()})` })
     .where(eq(schema.messages.id, id))
     .returning({ id: schema.messages.id });
   return updated.length > 0;

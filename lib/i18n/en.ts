@@ -999,6 +999,7 @@ export const en: Diccionario = {
         tu: "You",
         enviado: "Sent",
         respuestaPara: "Reply to {nombre}",
+        respuestaLeida: "Read",
       },
       horario: {
         titulo: "Office hours",

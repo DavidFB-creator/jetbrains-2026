@@ -1001,6 +1001,7 @@ export const ca = {
         tu: "Tu",
         enviado: "Enviat",
         respuestaPara: "Resposta per a {nombre}",
+        respuestaLeida: "Llegit",
       },
       horario: {
         titulo: "Horari de tutories",
