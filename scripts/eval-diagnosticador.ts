@@ -8,6 +8,8 @@
  *   npm run eval:comparar                             # low, medium and minimal → docs/eval-esfuerzo.md
  *   npm run eval:diagnosticador -- --comparar low,medium
  *   npm run eval:diagnosticador -- --prompt calibrado # the same with the prompt variant of #131
+ *   npm run eval:diagnosticador -- --idioma ca        # the sentence for the teacher in Catalan (#277)
+ *                                                     # → docs/eval-diagnosticador-ca.md
  *   npm run eval:calibracion                          # actual vs calibrado, 2 passes + demo groups
  *                                                     # → docs/eval-calibracion.md (~8 min)
  *   npm run eval:calibracion -- --pasadas 1 --sin-grupos   # quicker, without demo:preparar
@@ -27,6 +29,7 @@ import type OpenAI from "openai";
 import type { Response } from "openai/resources/responses/responses";
 import { DIAGNOSE_PROMPTS, diagnose, isDiagnosePrompt, type DiagnosePrompt } from "@/lib/ai/diagnosticador";
 import { aiErrorHint, EFFORTS, getAiClient, type AiClient } from "@/lib/ai/client";
+import { esIdioma, IDIOMA_POR_DEFECTO, IDIOMAS, type Idioma } from "@/lib/ai/idioma";
 import { getExercises, getMisconceptions } from "@/lib/exercises";
 import type { ApiGroup } from "@/lib/seed/resolver";
 import { runPython } from "@/lib/seed/python";
@@ -48,6 +51,8 @@ import {
 } from "./eval-report";
 
 const OUT = path.join("docs", "eval-diagnosticador.md");
+/** With --idioma ca or en, the report goes to its own file: the main one stays the castellano one. */
+const outFor = (idioma: Idioma) => (idioma === IDIOMA_POR_DEFECTO ? OUT : path.join("docs", `eval-diagnosticador-${idioma}.md`));
 const OUT_COMPARE = path.join("docs", "eval-esfuerzo.md");
 const OUT_CALIBRATION = path.join("docs", "eval-calibracion.md");
 /** eval:calibracion measures the demo's groups here, away from a demo on the usual 3000. */
@@ -100,6 +105,15 @@ function readPrompt(argv: string[]): DiagnosePrompt | null {
   if (!isDiagnosePrompt(value)) {
     throw new UserError(`--prompt: «${value}» no es un prompt. Usa uno de estos: ${Object.keys(DIAGNOSE_PROMPTS).join(", ")}.`);
   }
+  return value;
+}
+
+/** --idioma ca|es|en: the language of the sentence for the teacher (#277). Castellano by default. */
+function readIdioma(argv: string[]): Idioma {
+  const i = argv.indexOf("--idioma");
+  if (i < 0) return IDIOMA_POR_DEFECTO;
+  const value = argv[i + 1] ?? "";
+  if (!esIdioma(value)) throw new UserError(`--idioma: «${value}» no es un idioma. Usa uno de estos: ${IDIOMAS.join(", ")}.`);
   return value;
 }
 
@@ -163,6 +177,7 @@ async function runCases(
   ctx: Context,
   timeoutMs?: number,
   prompt?: DiagnosePrompt,
+  idioma: Idioma = IDIOMA_POR_DEFECTO,
 ): Promise<EvalRow[]> {
   const rows: EvalRow[] = new Array(cases.length);
   let next = 0;
@@ -188,6 +203,7 @@ async function runCases(
         conversation: attempt.studentMessage ? [{ role: "student" as const, text: attempt.studentMessage }] : [],
         misconceptions: ctx.misconceptions,
         previous: [],
+        idioma,
       };
       const start = performance.now();
       try {
@@ -305,6 +321,7 @@ async function main() {
   const effort = readEffort(argv);
   const compare = readCompare(argv);
   const prompt = readPrompt(argv);
+  const idioma = readIdioma(argv);
   const calibration = readCalibration(argv);
   if (calibration && (compare || prompt)) {
     throw new UserError("--calibracion ya compara los dos prompts: no va con --comparar ni con --prompt.");
@@ -392,9 +409,9 @@ async function main() {
   }
 
   const ai = effort ? withEffort(base, effort) : base;
-  console.log(`Evaluando ${attempts.length} intentos con ${ai.model}…`);
+  console.log(`Evaluando ${attempts.length} intentos con ${ai.model}${idioma === IDIOMA_POR_DEFECTO ? "" : `, con la frase para el profesor en ${idioma}`}…`);
   // Same limit as the app: a call over 8 s fails, as it would in «Comprobar».
-  const rows = await runCases(attempts, ai, ctx, undefined, prompt ?? undefined);
+  const rows = await runCases(attempts, ai, ctx, undefined, prompt ?? undefined, idioma);
   printLatency(rows);
 
   const report = renderReport(rows, MISCONCEPTION_IDS, {
@@ -406,9 +423,10 @@ async function main() {
     effort: effort ?? undefined,
     prompt: prompt ?? undefined,
   });
-  mkdirSync(path.dirname(OUT), { recursive: true });
-  writeFileSync(OUT, report);
-  console.log(`\nInforme guardado en ${OUT}`);
+  const out = outFor(idioma);
+  mkdirSync(path.dirname(out), { recursive: true });
+  writeFileSync(out, report);
+  console.log(`\nInforme guardado en ${out}`);
 }
 
 runScript(main);
