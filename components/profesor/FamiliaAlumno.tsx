@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
-import { BOTON_PRIMARIO, BOTON_SECUNDARIO, CODIGO, FOCO } from "@/components/ui/estilos";
+import { BOTON_PELIGRO, BOTON_PRIMARIO, BOTON_SECUNDARIO, CODIGO, ISLA } from "@/components/ui/estilos";
 import type { AccessUrl } from "@/lib/clase/acceso";
 import { Boton } from "./Boton";
 import { Qr, qrSvg } from "./Qr";
@@ -11,7 +11,6 @@ import { absoluteUrl, apiError, familySheetHtml, familyStatus, type FamilyEntry 
 export type Generated = { code: string; url: string };
 
 /** Confirming something that can't be undone: red, white text (5.9:1). */
-const BOTON_PELIGRO = `inline-flex items-center justify-center gap-2 rounded-lg bg-red-700 font-semibold text-white transition-colors hover:bg-red-800 aria-disabled:cursor-not-allowed aria-disabled:opacity-55 ${FOCO}`;
 
 /**
  * «Familia» in the student's file (#199): make a link for the family, print it, revoke it.
@@ -164,7 +163,7 @@ export function FamiliaVista({
   const titleId = useId();
   const active = entry?.hasActiveCode ?? false;
   return (
-    <section aria-labelledby={titleId} className="flex flex-col gap-3 rounded-xl bg-white p-5 ring-1 ring-zinc-300 dark:bg-[#1b1c20] dark:ring-white/10">
+    <section aria-labelledby={titleId} className={`flex flex-col gap-3 ${ISLA} p-5`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 id={titleId} className="text-2xl font-bold">
@@ -174,11 +173,11 @@ export function FamiliaVista({
         </div>
         {!loading && !confirming && (
           <div className="flex flex-wrap gap-3">
-            <Boton type="button" inactive={busy} onClick={onGenerate} className={`${BOTON_PRIMARIO} px-4 py-2 text-base`}>
+            <Boton type="button" inactive={busy} onClick={onGenerate} className={`${BOTON_PRIMARIO} px-3 py-1.5 text-base`}>
               {active ? "Generar un enlace nuevo" : "Generar enlace para la familia"}
             </Boton>
             {active && (
-              <Boton type="button" inactive={busy} onClick={onAskRevoke} className={`${BOTON_SECUNDARIO} px-4 py-2 text-base`}>
+              <Boton type="button" inactive={busy} onClick={onAskRevoke} className={`${BOTON_SECUNDARIO} px-3 py-1.5 text-base`}>
                 Revocar
               </Boton>
             )}
@@ -194,10 +193,10 @@ export function FamiliaVista({
         <div role="alertdialog" aria-label="Revocar el enlace de la familia" className="flex flex-col gap-3 rounded-lg bg-amber-50 p-4 ring-1 ring-amber-300 dark:bg-amber-400/10 dark:ring-amber-400/40">
           <p className="text-lg font-semibold">¿Revocar el enlace? La familia ya no podrá entrar, ni con el código ni desde donde ya había entrado.</p>
           <div className="flex flex-wrap gap-3">
-            <Boton type="button" inactive={busy} onClick={onRevoke} className={`${BOTON_PELIGRO} px-4 py-2 text-base`}>
+            <Boton type="button" inactive={busy} onClick={onRevoke} className={`${BOTON_PELIGRO} px-3 py-1.5 text-base`}>
               Sí, revocar
             </Boton>
-            <button type="button" onClick={onCancelRevoke} className={`${BOTON_SECUNDARIO} px-4 py-2 text-base`}>
+            <button type="button" onClick={onCancelRevoke} className={`${BOTON_SECUNDARIO} px-3 py-1.5 text-base`}>
               Cancelar
             </button>
           </div>
@@ -219,7 +218,7 @@ export function FamiliaVista({
             </div>
           </div>
           <div>
-            <button type="button" onClick={onPrint} className={`${BOTON_SECUNDARIO} px-4 py-2 text-base`}>
+            <button type="button" onClick={onPrint} className={`${BOTON_SECUNDARIO} px-3 py-1.5 text-base`}>
               Imprimir la hoja para la familia
             </button>
           </div>

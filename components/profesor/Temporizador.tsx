@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { BOTON_PRIMARIO, BOTON_SECUNDARIO, FOCO } from "@/components/ui/estilos";
+import { BOTON_PRIMARIO, BOTON_SECUNDARIO, CAMPO } from "@/components/ui/estilos";
 import { Kodee } from "@/components/ui/kodee";
 import { Boton } from "./Boton";
 import { useProjectorMode } from "./modo-proyector";
@@ -147,7 +147,7 @@ export function Temporizador() {
               type="button"
               aria-pressed={timer.durationMs === m * 60_000}
               onClick={() => choose(m)}
-              className={`rounded-full px-3 py-1 text-base font-semibold ring-1 ring-zinc-300 aria-pressed:bg-sky-700 aria-pressed:text-white aria-pressed:ring-sky-700 dark:ring-white/20 ${FOCO}`}
+              className={`${BOTON_SECUNDARIO} px-3 py-1.5 text-base aria-pressed:border-sky-700 aria-pressed:bg-sky-700 aria-pressed:text-white aria-pressed:hover:bg-sky-800 dark:aria-pressed:border-sky-500 dark:aria-pressed:bg-sky-500 dark:aria-pressed:text-zinc-950`}
             >
               {m} min
             </button>
@@ -170,10 +170,10 @@ export function Temporizador() {
               max={CUSTOM_MAX}
               value={custom}
               onChange={(e) => setCustom(e.target.value)}
-              className={`w-16 rounded-md bg-white px-2 py-1 text-base ring-1 ring-zinc-400 dark:bg-[#131417] dark:ring-white/20 ${FOCO}`}
+              className={`${CAMPO} w-20 text-base`}
             />
             <span className="text-base">min</span>
-            <Boton type="submit" inactive={!customOk} className={`${BOTON_SECUNDARIO} px-3 py-1 text-base`}>
+            <Boton type="submit" inactive={!customOk} className={`${BOTON_SECUNDARIO} px-3 py-1.5 text-base`}>
               Poner
             </Boton>
           </form>

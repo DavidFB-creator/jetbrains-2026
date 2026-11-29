@@ -1,5 +1,6 @@
 "use client";
 
+import { BOTON_PELIGRO, BOTON_PRIMARIO, BOTON_SECUNDARIO, CAMPO, ETIQUETA, TONO } from "@/components/ui/estilos";
 import { useState } from "react";
 import { Kodee } from "@/components/ui/kodee";
 import type { PlanStatus, SavedPlan } from "@/lib/clase/para-manana";
@@ -15,9 +16,9 @@ const TYPE_LABEL: Record<ExerciseType, string> = {
 };
 
 const STATUS_STYLE: Record<PlanStatus, { label: string; className: string }> = {
-  draft: { label: "Borrador", className: "bg-amber-200 text-amber-950" },
-  approved: { label: "Aprobado", className: "bg-emerald-700 text-white" },
-  discarded: { label: "Descartado", className: "bg-zinc-300 text-zinc-900 dark:bg-white/20 dark:text-zinc-100" },
+  draft: { label: "Borrador", className: TONO.aviso },
+  approved: { label: "Aprobado", className: TONO.exito },
+  discarded: { label: "Descartado", className: TONO.neutro },
 };
 
 type Feedback =
@@ -98,7 +99,7 @@ export function ParaManana({ initial }: { initial: SavedPlan | null }) {
       {plan && (
         <article className="flex flex-col gap-4 rounded-lg bg-zinc-50 p-5 dark:bg-white/[0.04]">
           <div className="flex flex-wrap items-center gap-3">
-            <span className={`rounded-full px-3 py-1 text-base font-semibold ${STATUS_STYLE[plan.status].className}`}>
+            <span className={`${ETIQUETA} text-sm ${STATUS_STYLE[plan.status].className}`}>
               {STATUS_STYLE[plan.status].label}
             </span>
             <span className="text-base font-medium text-zinc-700 dark:text-zinc-300">{TYPE_LABEL[plan.proposal.type]}</span>
@@ -129,7 +130,7 @@ export function ParaManana({ initial }: { initial: SavedPlan | null }) {
               }}
               rows={4}
               placeholder="Por ejemplo: cambiar range(2, 5) por range(1, 4), o hacerlo en parejas."
-              className="w-full rounded-md bg-white p-3 text-lg text-zinc-950 ring-1 ring-zinc-300 focus:outline-none focus:ring-2 focus:ring-sky-700 dark:focus:ring-sky-400 dark:bg-[#1b1c20] dark:text-zinc-50 dark:ring-white/10"
+              className={`${CAMPO} w-full text-lg`}
             />
           </div>
 
@@ -138,7 +139,7 @@ export function ParaManana({ initial }: { initial: SavedPlan | null }) {
               type="button"
               inactive={busy || (plan.status === "approved" && !dirty)}
               onClick={() => decide("approved")}
-              className="rounded-md bg-emerald-700 px-4 py-2 text-lg font-semibold text-white hover:bg-emerald-800 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+              className={`${BOTON_PRIMARIO} px-3 py-1.5 text-base`}
             >
               {plan.status === "approved" && dirty ? "Guardar y mantener aprobado" : "Aprobar"}
             </Boton>
@@ -146,7 +147,7 @@ export function ParaManana({ initial }: { initial: SavedPlan | null }) {
               type="button"
               inactive={busy || (plan.status === "draft" && !dirty)}
               onClick={() => decide("draft")}
-              className="rounded-md bg-white px-4 py-2 text-lg font-semibold text-zinc-900 ring-1 ring-zinc-400 hover:bg-zinc-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 dark:bg-[#1b1c20] dark:text-zinc-100 dark:ring-white/20 dark:hover:bg-white/[0.04]"
+              className={`${BOTON_SECUNDARIO} px-3 py-1.5 text-base`}
             >
               {plan.status === "draft" ? "Guardar borrador" : "Volver a borrador"}
             </Boton>
@@ -154,7 +155,7 @@ export function ParaManana({ initial }: { initial: SavedPlan | null }) {
               type="button"
               inactive={busy || (plan.status === "discarded" && !dirty)}
               onClick={() => decide("discarded")}
-              className="rounded-md bg-white px-4 py-2 text-lg font-semibold text-red-800 ring-1 ring-red-700 hover:bg-red-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 dark:bg-[#1b1c20] dark:text-red-300 dark:ring-red-400 dark:hover:bg-red-400/10"
+              className={`${BOTON_PELIGRO} px-3 py-1.5 text-base`}
             >
               Descartar
             </Boton>

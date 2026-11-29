@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { BOTON_PRIMARIO, BOTON_SECUNDARIO, CAMPO, ETIQUETA, HUECO, TONO } from "@/components/ui/estilos";
 import { Kodee } from "@/components/ui/kodee";
 import type { SavedExplanation } from "@/lib/clase/explicaciones";
 import type { ExplanationStyle, MisconceptionId } from "@/lib/types";
@@ -101,7 +102,7 @@ export function Explicaciones({ category, initial }: { category: MisconceptionId
             return (
               <li
                 key={i}
-                className={`rounded-lg p-4 ${isChosen ? "bg-sky-50 ring-2 ring-sky-700 dark:bg-sky-400/10 dark:ring-sky-400" : "bg-zinc-50 ring-1 ring-zinc-200 dark:bg-[#131417] dark:ring-white/[0.07]"}`}
+                className={isChosen ? "rounded-lg border-2 border-sky-700 bg-sky-50 p-4 dark:border-sky-400 dark:bg-sky-400/10" : `${HUECO} p-4`}
               >
                 <div className="mb-2 flex items-center justify-between gap-3">
                   <span className="inline-flex items-center gap-2 text-base font-bold uppercase tracking-wide text-sky-800 dark:text-sky-300">
@@ -110,7 +111,7 @@ export function Explicaciones({ category, initial }: { category: MisconceptionId
                     {STYLE_LABEL[option.style]}
                   </span>
                   {isChosen ? (
-                    <span className="rounded-full bg-sky-700 px-3 py-0.5 text-sm font-semibold text-white">
+                    <span className={`${ETIQUETA} text-sm ${TONO.acento}`}>
                       Elegida{proposal.editedText ? " · editada" : ""}
                     </span>
                   ) : (
@@ -118,7 +119,7 @@ export function Explicaciones({ category, initial }: { category: MisconceptionId
                       type="button"
                       inactive={busy}
                       onClick={() => save(i)}
-                      className="rounded-md bg-white px-3 py-1 text-base font-semibold text-sky-800 ring-1 ring-sky-700 hover:bg-sky-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 dark:bg-[#1b1c20] dark:text-sky-300 dark:ring-sky-400 dark:hover:bg-sky-400/10"
+                      className={`${BOTON_SECUNDARIO} px-3 py-1.5 text-base`}
                     >
                       Elegir esta
                     </Boton>
@@ -145,13 +146,13 @@ export function Explicaciones({ category, initial }: { category: MisconceptionId
                         setSaved(false);
                       }}
                       rows={editorRows(draft)}
-                      className={`w-full rounded-md bg-white p-3 text-lg text-zinc-950 ring-1 ring-zinc-300 focus:outline-none focus:ring-2 focus:ring-sky-700 dark:focus:ring-sky-400 dark:bg-[#1b1c20] dark:text-zinc-50 dark:ring-white/10 ${option.style === "dibujo" ? "font-(family-name:--font-codigo) [font-variant-ligatures:none]" : ""}`}
+                      className={`${CAMPO} w-full text-lg ${option.style === "dibujo" ? "font-(family-name:--font-codigo) [font-variant-ligatures:none]" : ""}`}
                     />
                     <div className="flex flex-wrap items-center gap-3">
                       <Boton
                         type="submit"
                         inactive={busy || !dirty || !draft.trim()}
-                        className="rounded-md bg-sky-700 px-4 py-1.5 text-base font-semibold text-white hover:bg-sky-800 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+                        className={`${BOTON_PRIMARIO} px-3 py-1.5 text-base`}
                       >
                         Guardar cambios
                       </Boton>
@@ -196,9 +197,7 @@ export function Explicaciones({ category, initial }: { category: MisconceptionId
           inactive={busy}
           onClick={propose}
           className={
-            proposal === null
-              ? "rounded-md bg-sky-700 px-4 py-2 text-lg font-semibold text-white hover:bg-sky-800 aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
-              : "rounded-md bg-white px-3 py-1.5 text-base font-semibold text-sky-800 ring-1 ring-sky-700 hover:bg-sky-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 dark:bg-[#1b1c20] dark:text-sky-300 dark:ring-sky-400 dark:hover:bg-sky-400/10"
+            proposal === null ? `${BOTON_PRIMARIO} px-3 py-1.5 text-base` : `${BOTON_SECUNDARIO} px-3 py-1.5 text-base`
           }
         >
           {proposal === null ? "Proponer explicaciones" : "Pedir otras propuestas"}
@@ -214,7 +213,7 @@ export function Explicaciones({ category, initial }: { category: MisconceptionId
         <p className="text-sm text-zinc-600 dark:text-zinc-400">Si pides otras propuestas, sustituyen a estas en pantalla, con la elección y los cambios incluidos.</p>
       )}
       {request.kind === "error" && (
-        <p className="rounded-md bg-red-50 p-3 text-base text-red-800 ring-1 ring-red-200 dark:bg-red-400/10 dark:text-red-300 dark:ring-red-400/30" role="alert">
+        <p className="rounded-lg border border-red-200 bg-red-50 p-3 text-base text-red-800 dark:border-red-400/30 dark:bg-red-400/10 dark:text-red-300" role="alert">
           {request.message}
         </p>
       )}

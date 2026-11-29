@@ -8,6 +8,7 @@ import { GruposClase } from "@/components/profesor/GruposClase";
 import { GruposServidor } from "@/components/profesor/GruposServidor";
 import { GruposTrabajo } from "@/components/profesor/GruposTrabajo";
 import { InterruptorProyector } from "@/components/profesor/InterruptorProyector";
+import { LineaClase } from "@/components/profesor/LineaClase";
 import { MapaClase } from "@/components/profesor/MapaClase";
 import { ParaMananaServidor } from "@/components/profesor/ParaMananaServidor";
 import { SesionCaducada } from "@/components/profesor/SesionCaducada";
@@ -80,12 +81,16 @@ export default function ProfesorPage() {
         <div aria-hidden className="h-0.5 bg-linear-to-r from-sky-700 via-sky-400 to-cyan-300" />
       </header>
 
-      <div className="mx-auto flex w-full max-w-[100rem] flex-1 flex-col gap-10 px-6 py-8 sm:px-10">
+      <div className="mx-auto flex w-full max-w-[100rem] flex-1 flex-col gap-6 px-6 py-8 sm:px-10">
         <SesionCaducada />
         {/* One quiet row (#241): the title and the actions, no illustration or subtitle. */}
         <div className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-            <h1 className="text-3xl font-bold tracking-tight">Mapa de la clase</h1>
+            <div>
+              <h1 className="text-3xl font-bold tracking-tight text-balance">Mapa de la clase</h1>
+              {/* The day and how many students there are, in one line (#258). */}
+              <LineaClase />
+            </div>
             <div className="flex flex-wrap items-center gap-2">
               <ComoEntran />
               <Link href="/profesor/resumen" className={`${BOTON_SECUNDARIO} px-3 py-1.5 text-base`}>
@@ -102,7 +107,7 @@ export default function ProfesorPage() {
         {/* Hands, alerts, the map and the mood. */}
         <MapaClase />
         {/* What is not for right now, folded. */}
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-4 lg:gap-5">
           {/* While the saved explanations load, the groups already show (without them). */}
           <Suspense fallback={<GruposClase />}>
             <GruposServidor />

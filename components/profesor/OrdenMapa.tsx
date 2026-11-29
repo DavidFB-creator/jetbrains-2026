@@ -1,5 +1,6 @@
 "use client";
 
+import { BOTON_SECUNDARIO, CAMPO } from "@/components/ui/estilos";
 import { useState } from "react";
 import type { ClassMap, MapStudent } from "@/lib/clase/mapa";
 import { Boton } from "./Boton";
@@ -121,11 +122,11 @@ export function ControlesMapa({ state }: { state: MapRows }) {
     // No card around it (#241): one row over the map.
     <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-base">
       <label className="flex items-center gap-2">
-        <span className="font-medium text-zinc-800 dark:text-zinc-200">Ordenar por</span>
+        <span className="font-medium whitespace-nowrap text-zinc-800 dark:text-zinc-200">Ordenar por</span>
         <select
           value={view.sort}
           onChange={(e) => state.choose(e.target.value as MapSort)}
-          className="rounded-md bg-white px-2 py-1 text-base text-zinc-950 ring-1 ring-zinc-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700 dark:bg-[#1b1c20] dark:text-zinc-50 dark:ring-white/20 dark:focus-visible:ring-sky-400"
+          className={`${CAMPO} text-base`}
         >
           {MAP_SORTS.map((sort) => (
             <option key={sort} value={sort}>
@@ -149,7 +150,7 @@ export function ControlesMapa({ state }: { state: MapRows }) {
           inactive={moved === 0}
           onClick={state.reorder}
           aria-describedby="mapa-reordenar"
-          className="rounded-md bg-white px-3 py-1.5 text-base font-semibold text-sky-900 ring-1 ring-sky-700 hover:bg-sky-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 dark:bg-[#1b1c20] dark:text-sky-200 dark:ring-sky-400 dark:hover:bg-sky-400/10"
+          className={`${BOTON_SECUNDARIO} px-3 py-1.5 text-base aria-disabled:cursor-not-allowed aria-disabled:opacity-55`}
         >
           Reordenar
         </Boton>

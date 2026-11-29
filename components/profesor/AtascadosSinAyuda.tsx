@@ -2,6 +2,7 @@
 
 import type { StuckWithoutHelp } from "@/lib/clase/atascados";
 import type { MapStudent } from "@/lib/clase/mapa";
+import { ConAlumnito, Vacio, type AparienciaDe } from "./Alumno";
 import { Anuncio, useAnuncio } from "./Anuncio";
 import { countChange } from "./anuncios";
 import { Cuenta, Seccion } from "./Seccion";
@@ -23,9 +24,12 @@ function since(iso: string, now: Date): string {
 export function AtascadosSinAyuda({
   onOpen,
   nameOf,
+  aparienciaDe,
 }: {
   onOpen: (student: MapStudent) => void;
   nameOf: (student: MapStudent) => string;
+  /** Each student's alumnito, shown before the name (#258). */
+  aparienciaDe: AparienciaDe;
 }) {
   const status = usePolling<{ students: StuckWithoutHelp[] }>("/api/clase/atascados");
   const list = status.kind === "ready" ? status.data.students : null;
@@ -48,12 +52,13 @@ export function AtascadosSinAyuda({
             : "Cargando los atascados…"}
         </p>
       ) : list.length === 0 ? (
-        <p className="text-lg text-zinc-700 dark:text-zinc-300">Nadie está atascado sin haber pedido ayuda.</p>
+        <Vacio pose="contento">Nadie atascado sin pedir ayuda.</Vacio>
       ) : (
         // In half the width (#241): the name on top, one line per exercise below.
         <ul className="flex flex-col gap-3">
           {list.map(({ student, exercises }) => (
             <li key={student.id}>
+              <ConAlumnito apariencia={aparienciaDe(student.id)}>
               <button
                 type="button"
                 onClick={() => onOpen(student)}
@@ -62,6 +67,7 @@ export function AtascadosSinAyuda({
               >
                 {nameOf(student)}
               </button>
+              </ConAlumnito>
               <ul className="flex flex-col gap-0.5 px-2 text-base text-zinc-800 dark:text-zinc-200">
                 {exercises.map((e) => (
                   <li key={e.exerciseId}>

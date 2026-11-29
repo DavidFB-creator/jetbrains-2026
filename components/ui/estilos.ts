@@ -60,11 +60,26 @@ const BOTON =
  */
 export const BOTON_PRIMARIO = `${BOTON} bg-sky-700 text-white hover:bg-sky-800 aria-disabled:cursor-not-allowed aria-disabled:opacity-55 aria-disabled:hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-55 ${FOCO}`;
 
+/** Something that cannot be undone easily (revoke, discard). */
+export const BOTON_PELIGRO = `${BOTON} bg-red-700 text-white hover:bg-red-800 aria-disabled:cursor-not-allowed aria-disabled:opacity-55 aria-disabled:hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-55 ${FOCO}`;
+
 /** Second-level action. */
 export const BOTON_SECUNDARIO = `${BOTON} border border-zinc-300 bg-white text-zinc-800 hover:bg-zinc-50 dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-100 dark:hover:bg-white/[0.08] disabled:cursor-not-allowed disabled:opacity-55 ${FOCO}`;
 
-/** Small rectangular tag (exercise type). */
-export const ETIQUETA = "inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-semibold";
+/**
+ * Small rectangular tag (exercise type, a state). Without a text size: `text-xs` on the student's
+ * screen, `text-sm` on the teacher's, which is read from afar (#258). Colours: `TONO`.
+ */
+export const ETIQUETA = "inline-flex items-center gap-1.5 rounded-md px-2 py-1 font-semibold";
+
+/** The colours of a tag, the same on every screen (#258). */
+export const TONO = {
+  exito: "bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200 dark:bg-emerald-400/10 dark:text-emerald-300 dark:ring-emerald-400/30",
+  aviso: "bg-amber-100 text-amber-900 dark:bg-amber-400/15 dark:text-amber-200",
+  peligro: "bg-red-50 text-red-800 ring-1 ring-red-200 dark:bg-red-400/10 dark:text-red-300 dark:ring-red-400/30",
+  acento: "bg-sky-100 text-sky-900 dark:bg-sky-400/15 dark:text-sky-200",
+  neutro: "bg-zinc-100 text-zinc-800 dark:bg-white/10 dark:text-zinc-200",
+} as const;
 
 /**
  * Something that appears (a verdict, a message): a short fade-in, with CSS

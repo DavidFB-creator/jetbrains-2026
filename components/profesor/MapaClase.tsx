@@ -1,21 +1,22 @@
 "use client";
 
-import { useState } from "react";
-import { Alumnito } from "@/components/ui/alumnito";
-import { Kodee } from "@/components/ui/kodee";
-import { ISLA } from "@/components/ui/estilos";
+import { useEffect, useState, type ReactNode } from "react";
+import { IconoCheck } from "@/components/ui/iconos";
+import { Kodee, type KodeePose } from "@/components/ui/kodee";
 import { NEEDS_SUPPORT_MIN_STUCK, type ClassMap, type MapCell, type MapStudent } from "@/lib/clase/mapa";
 import type { Apariencia } from "@/lib/alumnitos/apariencia";
 import type { CellState } from "@/lib/types";
+import { ConAlumnito, Vacio, type AparienciaDe } from "./Alumno";
 import { AnimoClase } from "./AnimoClase";
 import { AtascadosSinAyuda } from "./AtascadosSinAyuda";
 import { Anuncio, useAnuncio } from "./Anuncio";
+import { publicarAlumnos } from "./LineaClase";
 import { connectionChange, countChange } from "./anuncios";
 import { FichaAlumno } from "./FichaAlumno";
 import { ManosLevantadas } from "./ManosLevantadas";
 import { ControlesMapa, useMapRows } from "./OrdenMapa";
 import { VistaEjercicio } from "./VistaEjercicio";
-import { useProjectorMode, useStudentName } from "./modo-proyector";
+import { useStudentName } from "./modo-proyector";
 import { Cuenta, Seccion } from "./Seccion";
 import { useSessionExpired } from "./sesion";
 import { REFRESH_MS, usePolling } from "./use-polling";
@@ -27,11 +28,17 @@ type OpenFile = (student: MapStudent) => void;
 /** Name or, in projector mode, stable alias. */
 type NameOf = (student: MapStudent) => string;
 
-const STATE_STYLE: Record<CellState, { label: string; symbol: string; className: string }> = {
-  solved: { label: "Resuelto", symbol: "✓", className: "bg-emerald-700 text-white" },
+// The same cells as the student's list of exercises (#258): its check icon, its greens and its
+// rounded squares; «Sin empezar» is an empty outlined square, like a pending exercise there.
+const STATE_STYLE: Record<CellState, { label: string; symbol: ReactNode; className: string }> = {
+  solved: {
+    label: "Resuelto",
+    symbol: <IconoCheck className="inline size-[0.9em] align-[-0.1em]" />,
+    className: "bg-emerald-600 text-white dark:bg-emerald-500 dark:text-zinc-950",
+  },
   in_progress: { label: "Trabajando", symbol: "…", className: "bg-amber-300 text-zinc-950" },
-  stuck: { label: "Atascado", symbol: "!", className: "bg-red-700 text-white" },
-  not_started: { label: "Sin empezar", symbol: "", className: "bg-zinc-100 text-zinc-500 ring-1 ring-inset ring-zinc-300 dark:bg-white/[0.06] dark:text-zinc-400 dark:ring-white/10" },
+  stuck: { label: "Atascado", symbol: "!", className: "bg-red-700 text-white dark:bg-red-500 dark:text-zinc-950" },
+  not_started: { label: "Sin empezar", symbol: "", className: "border border-zinc-300 dark:border-white/15" },
 };
 const LEGEND_ORDER: CellState[] = ["stuck", "in_progress", "solved", "not_started"];
 
@@ -52,6 +59,9 @@ export function MapaClase() {
   const connectionNews = useAnuncio(status.kind === "ready" ? status.error && !expired : null, connectionChange);
   // Order and filter of the rows, chosen by the teacher and stable across refreshes (#140).
   const mapRows = useMapRows(status.kind === "ready" ? status.data : null, nameOf);
+  // How many students there are, for the line under the page title (#258): no second request.
+  const studentCount = status.kind === "ready" ? status.data.students.length : null;
+  useEffect(() => publicarAlumnos(studentCount), [studentCount]);
 
   if (status.kind === "loading") {
     return (
@@ -62,8 +72,10 @@ export function MapaClase() {
   }
 
   const { data: map, updatedAt, error } = status;
+  const looks = new Map(map.students.map((s) => [s.id, (s as MapStudentLook).appearance]));
+  const aparienciaDe: AparienciaDe = (id) => looks.get(id);
   return (
-    <div className="flex flex-col gap-10">
+    <div className="flex flex-col gap-6">
       <Anuncio text={supportNews} />
       <Anuncio text={connectionNews} />
       <Anuncio text={mapRows.news} />
@@ -79,10 +91,10 @@ export function MapaClase() {
               below the map they were screens away, past every row (#160). */}
           {/* Two columns: the long list on the right, the three short ones stacked on the left. The last
               row is 1fr so a long right column does not spread the left ones apart. */}
-          <div className="grid items-start gap-x-12 gap-y-8 md:grid-cols-2 md:grid-rows-[auto_auto_1fr]">
-            <ManosLevantadas />
+          <div className="grid items-start gap-4 md:grid-cols-2 md:grid-rows-[auto_auto_1fr] lg:gap-5">
+            <ManosLevantadas aparienciaDe={aparienciaDe} />
             <div className="md:col-start-2 md:row-span-3 md:row-start-1">
-              <AtascadosSinAyuda onOpen={setSelected} nameOf={nameOf} />
+              <AtascadosSinAyuda onOpen={setSelected} nameOf={nameOf} aparienciaDe={aparienciaDe} />
             </div>
             <StudentList
               id="apoyo-titulo"
@@ -90,8 +102,10 @@ export function MapaClase() {
               description={`Atascados en ${NEEDS_SUPPORT_MIN_STUCK} ejercicios o más.`}
               students={map.needsSupport}
               empty="Nadie está atascado en varios ejercicios."
+              pose="relajado"
               onOpen={setSelected}
               nameOf={nameOf}
+              aparienciaDe={aparienciaDe}
             />
             <StudentList
               id="sobrados-titulo"
@@ -99,8 +113,10 @@ export function MapaClase() {
               description="Lo han resuelto todo a la primera o casi. Puedes darles un reto extra."
               students={map.ahead}
               empty="Nadie lo ha terminado todo todavía."
+              pose="dibujando"
               onOpen={setSelected}
               nameOf={nameOf}
+              aparienciaDe={aparienciaDe}
             />
           </div>
 
@@ -169,7 +185,7 @@ function Legend() {
         <li key={state} className="flex items-center gap-1.5">
           <span
             aria-hidden
-            className={`inline-flex size-5 items-center justify-center rounded text-xs font-bold ${STATE_STYLE[state].className}`}
+            className={`inline-flex size-6 items-center justify-center rounded-md text-xs font-bold ${STATE_STYLE[state].className}`}
           >
             {STATE_STYLE[state].symbol}
           </span>
@@ -195,13 +211,13 @@ function Grid({
   onOpenExercise: (exercise: { id: string; title: string }) => void;
   nameOf: NameOf;
 }) {
-  const projector = useProjectorMode();
   const cells = new Map<string, MapCell>(map.cells.map((c) => [`${c.studentId}/${c.exerciseId}`, c]));
   return (
     // relative: the screen-reader texts of the cells (absolute, sr-only) stay inside this
     // scroll box; without it they widened the whole page on a narrow screen (#134).
-    <div className={`relative ${ISLA} overflow-x-auto`}>
-      <table className="w-full border-separate border-spacing-1.5 bg-white text-lg dark:bg-[#1b1c20]">
+    // No box of its own (#258): the table lives in the block's panel, like the student's list.
+    <div className="relative -mx-1.5 overflow-x-auto">
+      <table className="w-full border-separate border-spacing-1.5 text-lg">
         <caption className="sr-only">
           Estado de cada alumno en cada ejercicio y cuántas veces ha pulsado «Comprobar»
         </caption>
@@ -237,12 +253,10 @@ function Grid({
                 scope="row"
                 className="sticky left-0 max-w-48 bg-white px-1 text-left text-lg font-semibold text-zinc-950 dark:bg-[#1b1c20] dark:text-zinc-50"
               >
-                <span className="flex items-center gap-1.5">
-                  {/* The alumnito (#214) only when not projecting: each student chose theirs, so on
-                      the big screen it would say who is stuck even with the names hidden (#217). */}
-                  <MapAlumnito student={student} hidden={projector} />
+                {/* The alumnito (#214), never when projecting (#217): see ConAlumnito. */}
+                <ConAlumnito apariencia={(student as MapStudentLook).appearance}>
                   <StudentButton student={student} onOpen={onOpen} nameOf={nameOf} />
-                </span>
+                </ConAlumnito>
               </th>
               {map.exercises.map((exercise) => {
                 const cell = cells.get(`${student.id}/${exercise.id}`);
@@ -255,7 +269,7 @@ function Grid({
                   // column headers, so they are not repeated in every cell (#134).
                   <td
                     key={exercise.id}
-                    className={`h-12 rounded-lg text-center text-xl font-bold tabular-nums ${style.className}`}
+                    className={`h-12 rounded-md text-center text-xl font-bold tabular-nums ${style.className}`}
                   >
                     {state === "not_started" ? (
                       <span className="sr-only">{style.label}</span>
@@ -287,29 +301,29 @@ function StudentList(props: {
   description: string;
   students: MapStudent[];
   empty: string;
+  /** Kodee next to the empty sentence (#258). */
+  pose: KodeePose;
   onOpen: OpenFile;
   nameOf: NameOf;
+  aparienciaDe: AparienciaDe;
 }) {
   return (
     <Seccion id={props.id} titulo={<>{props.title} <Cuenta n={props.students.length} /></>} ayuda={props.description}>
       {props.students.length === 0 ? (
-        <p className="text-lg text-zinc-700 dark:text-zinc-300">{props.empty}</p>
+        <Vacio pose={props.pose}>{props.empty}</Vacio>
       ) : (
-        <ul className="-ml-2 flex flex-wrap gap-x-1 text-lg font-medium text-zinc-950 dark:text-zinc-50">
+        <ul className="-ml-1 flex flex-wrap gap-x-2 gap-y-1 text-lg font-medium text-zinc-950 dark:text-zinc-50">
           {props.students.map((s) => (
             <li key={s.id}>
-              <StudentButton student={s} onOpen={props.onOpen} nameOf={props.nameOf} />
+              <ConAlumnito apariencia={props.aparienciaDe(s.id)}>
+                <StudentButton student={s} onOpen={props.onOpen} nameOf={props.nameOf} />
+              </ConAlumnito>
             </li>
           ))}
         </ul>
       )}
     </Seccion>
   );
-}
-
-/** The student's alumnito next to the name, unless projecting. */
-function MapAlumnito({ student, hidden }: { student: MapStudentLook; hidden: boolean }) {
-  return !hidden && student.appearance ? <Alumnito apariencia={student.appearance} size="sm" /> : null;
 }
 
 /** A student's name that opens their file. */

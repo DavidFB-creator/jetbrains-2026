@@ -1,5 +1,6 @@
 "use client";
 
+import { BOTON_SECUNDARIO, ETIQUETA, ISLA, TONO } from "@/components/ui/estilos";
 import { useEffect, useRef } from "react";
 import { Kodee } from "@/components/ui/kodee";
 import { MOODS } from "@/lib/clase/animo";
@@ -15,10 +16,10 @@ import { usePolling } from "./use-polling";
 type Clean = (text: string) => string;
 
 const STATE_LABEL: Record<CellState, { label: string; className: string }> = {
-  solved: { label: "Resuelto", className: "bg-emerald-700 text-white" },
-  in_progress: { label: "Trabajando", className: "bg-amber-300 text-zinc-950" },
-  stuck: { label: "Atascado", className: "bg-red-700 text-white" },
-  not_started: { label: "Sin empezar", className: "bg-zinc-200 text-zinc-800 dark:bg-white/10 dark:text-zinc-200" },
+  solved: { label: "Resuelto", className: TONO.exito },
+  in_progress: { label: "Trabajando", className: TONO.aviso },
+  stuck: { label: "Atascado", className: TONO.peligro },
+  not_started: { label: "Sin empezar", className: TONO.neutro },
 };
 
 const SOURCE_LABEL = { attempt: "tras un intento", tutor: "tras hablar con el Tutor" } as const;
@@ -61,7 +62,7 @@ export function FichaAlumno({ student, onClose }: { student: { id: string; name:
           <button
             type="button"
             onClick={() => dialogRef.current?.close()}
-            className="rounded-md bg-white px-4 py-2 text-lg font-semibold text-zinc-900 ring-1 ring-zinc-400 hover:bg-zinc-100 dark:bg-[#1b1c20] dark:text-zinc-100 dark:ring-white/20 dark:hover:bg-white/[0.06]"
+            className={`${BOTON_SECUNDARIO} px-3 py-1.5 text-base`}
           >
             Cerrar <span className="text-zinc-500 dark:text-zinc-400">(Esc)</span>
           </button>
@@ -107,10 +108,10 @@ function FileBody({ file, clean }: { file: StudentFile; clean: Clean }) {
 function ExerciseCard({ exercise, clean }: { exercise: FileExercise; clean: Clean }) {
   const state = STATE_LABEL[exercise.state];
   return (
-    <article className="flex flex-col gap-4 rounded-xl bg-white p-5 ring-1 ring-zinc-300 dark:bg-[#1b1c20] dark:ring-white/10">
+    <article className={`flex flex-col gap-4 ${ISLA} p-5`}>
       <header className="flex flex-wrap items-center gap-3">
         <h3 className="text-2xl font-bold">{exercise.title}</h3>
-        <span className={`rounded-full px-3 py-0.5 text-base font-semibold ${state.className}`}>{state.label}</span>
+        <span className={`${ETIQUETA} text-sm ${state.className}`}>{state.label}</span>
         <span className="text-base text-zinc-700 tabular-nums dark:text-zinc-300">
           {exercise.attempts} {exercise.attempts === 1 ? "intento" : "intentos"}
         </span>
@@ -190,7 +191,7 @@ function moodWhen(iso: string): string {
 /** «¿Cómo te ha ido?» (#218, #237): their latest answers and after which exercise. Never a score. */
 function MoodHistory({ moods, clean }: { moods: FileMood[]; clean: Clean }) {
   return (
-    <section aria-labelledby="ficha-animo-titulo" className="rounded-xl bg-white p-5 ring-1 ring-zinc-300 dark:bg-[#1b1c20] dark:ring-white/10">
+    <section aria-labelledby="ficha-animo-titulo" className={`${ISLA} p-5`}>
       <h3 id="ficha-animo-titulo" className="mb-3 text-2xl font-bold">
         Cómo dice que le ha ido
       </h3>

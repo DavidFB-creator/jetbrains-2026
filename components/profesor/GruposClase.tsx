@@ -172,8 +172,9 @@ function GroupCard({
           <span className="block text-xl font-semibold leading-tight text-balance text-zinc-950 dark:text-zinc-50">{group.name}</span>
           {mark && <ResumenExplicado mark={mark} />}
         </span>
-        <span aria-hidden className="text-xl text-zinc-500 group-open/grupo:rotate-90 motion-safe:transition-transform dark:text-zinc-400">
-          ›
+        {/* The same chevron as every folded block of the app (#258). */}
+        <span aria-hidden className="text-zinc-600 group-open/grupo:rotate-180 motion-safe:transition-transform dark:text-zinc-400">
+          ▾
         </span>
       </summary>
 
