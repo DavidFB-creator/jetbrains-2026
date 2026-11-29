@@ -106,10 +106,11 @@ async function main() {
       expect(new URL(location, url).pathname === "/profesor", `lleva a ${location}`);
       return `${door.status} · modo demo`;
     });
-    await check("GET /familia/entrar (MODO_DEMO) → pide el nombre del alumno", async () => {
+    // Since #388 the families come in with the link the teacher makes (the code), never by name.
+    await check("GET /familia/entrar (MODO_DEMO) → pide el código de familia", async () => {
       const res = await get("/familia/entrar");
       expect(res.status === 200, `respondió ${res.status}`);
-      expect((await res.text()).includes('id="nombre-familia"'), "no está el campo del nombre");
+      expect((await res.text()).includes('id="codigo-familia"'), "no está el campo del código");
       return "200";
     });
   } else {
