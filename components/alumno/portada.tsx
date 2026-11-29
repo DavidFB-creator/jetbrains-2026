@@ -89,24 +89,33 @@ function Opcion(props: { href: string; titulo: string; kodee: KodeePose }) {
 
 /**
  * The student's card. Without a session: its heading and the name form, in one card. With one:
- * «Seguir como Laura» (a link to /alumno) and «Entrar con otro nombre», which opens the form.
+ * «Seguir como Laura» (a link to /alumno) and «Entrar con otro nombre». That link swaps «Seguir
+ * como Laura» for the same card as without a session, with «Mejor sigo como Laura» under it to go back.
  */
 function Alumno({ nombre, otroInicial = false }: { nombre: string | null; otroInicial?: boolean }) {
   const t = useT();
   const [otro, setOtro] = useState(otroInicial);
   const formId = useId();
   const cabecera = { kodee: "tarjeta-alumno" as const };
+  const enlace = `self-start rounded px-1 text-sm font-medium text-sky-800 underline underline-offset-4 hover:text-sky-950 ${FOCO}`;
 
-  if (!nombre) {
+  if (!nombre || otro) {
     return (
-      <section aria-labelledby={`${formId}-titulo`} className={TARJETA}>
-        <div className="flex items-center gap-3 p-3 sm:gap-4 sm:p-4">
-          <Contenido {...cabecera} titulo={t("portada.alumno.titulo")} tituloId={`${formId}-titulo`} />
-        </div>
-        <div className="border-t border-zinc-200 p-3 sm:p-4">
-          <EntradaForm />
-        </div>
-      </section>
+      <div className="flex flex-col gap-2">
+        <section aria-labelledby={`${formId}-titulo`} className={TARJETA}>
+          <div className="flex items-center gap-3 p-3 sm:gap-4 sm:p-4">
+            <Contenido {...cabecera} titulo={t("portada.alumno.titulo")} tituloId={`${formId}-titulo`} />
+          </div>
+          <div className="border-t border-zinc-200 p-3 sm:p-4">
+            <EntradaForm />
+          </div>
+        </section>
+        {nombre && (
+          <button type="button" onClick={() => setOtro(false)} className={enlace}>
+            {t("portada.alumno.mejorSigo", { nombre })}
+          </button>
+        )}
+      </div>
     );
   }
 
@@ -115,17 +124,9 @@ function Alumno({ nombre, otroInicial = false }: { nombre: string | null; otroIn
       <Link href="/alumno" className={OPCION}>
         <Contenido {...cabecera} titulo={t("portada.alumno.seguir", { nombre })} flecha />
       </Link>
-      <button
-        type="button"
-        aria-expanded={otro}
-        aria-controls={formId}
-        onClick={() => setOtro((o) => !o)}
-        className={`self-start rounded px-1 text-sm font-medium text-sky-800 underline underline-offset-4 hover:text-sky-950 ${FOCO}`}
-      >
-        {otro ? t("portada.alumno.mejorSigo", { nombre }) : t("portada.alumno.otroNombre")}
+      <button type="button" onClick={() => setOtro(true)} className={enlace}>
+        {t("portada.alumno.otroNombre")}
       </button>
-      {/* Mounted when it opens, so the field gets the focus (autoFocus) at that moment. */}
-      <div id={formId}>{otro && <div className={`${TARJETA} p-3 sm:p-4`}><EntradaForm /></div>}</div>
     </div>
   );
 }
