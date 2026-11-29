@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { FormularioFamilia, FormularioFamiliaNombre } from "@/components/familia/entrar-form";
+import { FormularioFamilia } from "@/components/familia/entrar-form";
 import { FONDO, ISLA } from "@/components/ui/estilos";
 import { SelectorIdioma } from "@/components/ui/selector-idioma";
 import { fuenteCodigo, fuenteTexto } from "@/components/ui/fuentes";
 import { Kodee } from "@/components/ui/kodee";
 import { getT } from "@/lib/i18n/servidor";
-import { modoDemo } from "@/lib/profesor/acceso";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
@@ -28,9 +27,9 @@ export default function EntrarFamiliaPage() {
         <Suspense fallback={null}>
           <Cabecera />
         </Suspense>
-        {/* Code or, in MODO_DEMO (#285), the student's name: decided per request, inside Suspense. */}
+        {/* The code; with the student's personal link (?codigo=) it signs in by itself. */}
         <Suspense fallback={null}>
-          <Formulario />
+          <FormularioFamilia />
         </Suspense>
       </div>
     </main>
@@ -45,14 +44,8 @@ async function Cabecera() {
     <header className="text-center">
       <p className="text-sm font-semibold text-zinc-600">{t("comun.app")}</p>
       <h1 className="mt-2 text-3xl font-bold tracking-tight text-balance">{t("familia.entrar.hola")}</h1>
-      {!modoDemo() && <p className="mt-2 text-zinc-700">{t("familia.entrar.texto")}</p>}
+      <p className="mt-2 text-zinc-700">{t("familia.entrar.texto")}</p>
     </header>
   );
 }
 
-/** The code form or, in MODO_DEMO (#285), the name form (no list of names). */
-async function Formulario() {
-  await connection();
-  if (!modoDemo()) return <FormularioFamilia />;
-  return <FormularioFamiliaNombre />;
-}

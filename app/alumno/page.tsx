@@ -15,6 +15,7 @@ import { SelectorIdioma } from "@/components/ui/selector-idioma";
 import { fuenteCodigo, fuenteTexto } from "@/components/ui/fuentes";
 import { ListaEjercicios } from "@/components/alumno/lista-ejercicios";
 import { Kodee } from "@/components/ui/kodee";
+import { CompartirFamilia } from "@/components/alumno/compartir-familia";
 import { TutorChat } from "@/components/alumno/tutor-chat";
 import { getConversation } from "@/lib/ai/tutor-servicio";
 import { elegirParecido } from "@/lib/clase/parecido";
@@ -102,6 +103,7 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
             <h1 className="min-w-0 truncate text-sm font-semibold">{t("alumno.barra.hola", { nombre: student.name })}</h1>
           </div>
           <div className="flex shrink-0 items-center gap-2 md:gap-4">
+            <CompartirFamilia />
             <EscribeAlProfe quien={escribe.quien} aviso={escribe.aviso} />
             <Progreso exercises={exercises} solvedIds={solvedIds} t={t} />
             <SelectorIdioma className="max-sm:hidden" />

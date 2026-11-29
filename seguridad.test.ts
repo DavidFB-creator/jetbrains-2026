@@ -55,6 +55,7 @@ const OPEN = new Set([
   // The student's own alumnito (#214): the route only ever reads and changes the cookie's student.
   "/api/alumno/apariencia",
   "/api/alumno/salir", // the student signs out (#350): deletes only their own cookie
+  "/api/alumno/familia", // the student makes their own family link: only for themselves
   // The whiteboard the teacher shares (#201): the strokes only while it is shared. Drawing on
   // it is PUT /api/clase/pizarra, which is the teacher's.
   "/api/pizarra",

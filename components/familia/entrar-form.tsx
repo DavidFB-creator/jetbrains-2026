@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { BOTON_PRIMARIO, CAMPO } from "@/components/ui/estilos";
 import { useT } from "@/lib/i18n/cliente";
 
@@ -39,12 +39,21 @@ export function FormularioFamilia() {
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
 
   function fail(message: string) {
     setError(message);
     inputRef.current?.focus();
     inputRef.current?.select();
   }
+
+  // The student's personal link (?codigo=…): signs in by itself, nothing to press.
+  const enviadoSolo = useRef(false);
+  useEffect(() => {
+    if (enviadoSolo.current || !params.get("codigo")) return;
+    enviadoSolo.current = true;
+    formRef.current?.requestSubmit();
+  }, [params]);
 
   async function entrar(event: FormEvent) {
     event.preventDefault();
@@ -71,7 +80,7 @@ export function FormularioFamilia() {
   }
 
   return (
-    <form onSubmit={entrar} noValidate className="flex w-full flex-col gap-3">
+    <form ref={formRef} onSubmit={entrar} noValidate className="flex w-full flex-col gap-3">
       <label htmlFor="codigo-familia" className="text-lg font-semibold">
         {t("familia.entrar.etiqueta")}
       </label>

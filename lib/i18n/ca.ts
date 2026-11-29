@@ -105,6 +105,18 @@ export const ca = {
 
   // ── alumno (#272, Jan) ───────────────────────────────────────────────────────────────────────
   alumno: {
+    familia: {
+      boton: "Família",
+      titulo: "Enllaç per a la teva família",
+      texto: "Comparteix aquest enllaç amb la teva família: en obrir-lo, entraran directament a veure com et va i podran escriure al docent.",
+      crear: "Crea l'enllaç",
+      creando: "Creant l'enllaç…",
+      copiar: "Copia l'enllaç",
+      copiado: "Copiat!",
+      otro: "Crea'n un de nou",
+      aviso: "Si en crees un de nou, l'anterior deixa de funcionar.",
+      error: "No s'ha pogut crear l'enllaç. Torna-ho a provar.",
+    },
     salir: "Surt",
     meta: {
       titulo: `Els teus exercicis - ${NOMBRE_APP}`,
