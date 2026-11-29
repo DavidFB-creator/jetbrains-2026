@@ -1,8 +1,8 @@
 {
   "id": "predecir-range-3",
   "type": "predict",
-  "title": "¿Desde dónde cuenta range?",
-  "statement": "Lee el programa y escribe exactamente lo que imprimirá, una línea por cada print.",
+  "title": "El robot aspirador cuenta sus vueltas",
+  "statement": "El robot aspirador cuenta sus vueltas al salón con este programa. Léelo y escribe exactamente lo que imprimirá, una línea por cada print.",
   "targetMisconception": "range_starts_at_one",
   "code": "for i in range(3):\n    print(i)\n",
   "expectedOutput": "0\n1\n2\n",

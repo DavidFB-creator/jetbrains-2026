@@ -1,8 +1,8 @@
 {
   "id": "ordenar-pares",
   "type": "parsons",
-  "title": "Ordena el contador de pares",
-  "statement": "Ordena las líneas y ponles la sangría correcta para que el programa cuente cuántos números pares hay del 1 al 10 e imprima el resultado.",
+  "title": "Las taquillas azules",
+  "statement": "En el pasillo hay 10 taquillas, numeradas del 1 al 10, y las de número par son azules. Ordena las líneas y ponles la sangría correcta para que el programa cuente cuántas taquillas azules hay e imprima el resultado.",
   "targetMisconception": "accumulator_reset",
   "code": "pares = 0\nfor n in range(1, 11):\n    if n % 2 == 0:\n        pares = pares + 1\nprint(pares)\n",
   "expectedOutput": "5\n",

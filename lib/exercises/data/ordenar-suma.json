@@ -1,8 +1,8 @@
 {
   "id": "ordenar-suma",
   "type": "parsons",
-  "title": "Ordena la suma",
-  "statement": "Ordena las líneas y ponles la sangría correcta para que el programa sume del 1 al 3 e imprima el total una sola vez.",
+  "title": "Las canicas de los tres bolsillos",
+  "statement": "Llevas 1 canica en un bolsillo, 2 en otro y 3 en el último. Ordena las líneas y ponles la sangría correcta para que el programa sume las canicas e imprima el total una sola vez.",
   "targetMisconception": "indentation_scope",
   "code": "total = 0\nfor n in range(1, 4):\n    total = total + n\nprint(total)\n",
   "expectedOutput": "6\n",
