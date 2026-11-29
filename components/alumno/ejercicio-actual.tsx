@@ -2,7 +2,7 @@ import type { PublicExercise } from "@/lib/types";
 import { EjercicioFix } from "./ejercicio-fix";
 import { EjercicioParsons } from "./ejercicio-parsons";
 import { EjercicioPredict } from "./ejercicio-predict";
-import { CABECERA_ISLA, CODIGO, ETIQUETA, ISLA } from "@/components/ui/estilos";
+import { CABECERA_ISLA, CODIGO, ETIQUETA, ISLA, TONO } from "@/components/ui/estilos";
 import { IconoCheck } from "@/components/ui/iconos";
 import { poseAcierto } from "./kodee-acierto";
 import { TIPOS } from "./tipos";
@@ -27,7 +27,7 @@ export function EjercicioActual({ exercise, position, total, solved, nextExercis
   const kodeeAcierto = poseAcierto({ solvedBefore: solvedCount, total, alreadySolved: solved, othersLeft: nextExerciseId !== null });
   // Coming back to a solved exercise: say so, next to its kind (the list only shows a tick).
   const resuelto = solved && (
-    <p className={`${ETIQUETA} bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200 dark:bg-emerald-400/10 dark:text-emerald-300 dark:ring-emerald-400/30`}>
+    <p className={`${ETIQUETA} text-xs ${TONO.exito}`}>
       <IconoCheck className="size-3.5" />
       Ya lo resolviste
     </p>
@@ -37,7 +37,7 @@ export function EjercicioActual({ exercise, position, total, solved, nextExercis
     <article className={`${ISLA} border-t-[3px] ${tipo.franja}`}>
       {/* From sm: a header row with the kind of exercise. On phones it goes inside, to save a row. */}
       <div className={`${CABECERA_ISLA} max-sm:hidden`}>
-        <p className={`${ETIQUETA} ${tipo.chip}`}>
+        <p className={`${ETIQUETA} text-xs ${tipo.chip}`}>
           <tipo.Icon className="size-3.5" />
           {tipo.label}
         </p>
@@ -46,7 +46,7 @@ export function EjercicioActual({ exercise, position, total, solved, nextExercis
       <div className="flex flex-col gap-3 p-4 sm:gap-5 sm:p-6">
         <div className="flex items-center justify-between gap-2 sm:hidden">
           <div className="flex flex-wrap items-center gap-1.5">
-            <p className={`${ETIQUETA} ${tipo.chip}`}>
+            <p className={`${ETIQUETA} text-xs ${tipo.chip}`}>
               <tipo.Icon className="size-3.5" />
               {tipo.label}
             </p>
