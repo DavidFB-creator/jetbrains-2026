@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { RunnerStatus } from "@/lib/pyodide";
 import { IconoPython } from "@/components/ui/iconos";
 import { useT } from "@/lib/i18n/cliente";
-import { RadarTutor } from "@/components/ui/radar";
+import { Girando } from "@/components/ui/cargando-enlace";
 
 /**
  * The tab on top of the code, like an editor tab in an IDE: the program is a
@@ -31,7 +31,7 @@ export function EstadoPython({ estado }: { estado: RunnerStatus }) {
   if (estado === "loading") {
     return (
       <span className="flex items-center gap-1.5">
-        <RadarTutor pensando className="size-3.5" />
+        <Girando className="size-3.5" />
         {t("alumno.python.preparando")}
       </span>
     );

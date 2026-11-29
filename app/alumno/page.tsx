@@ -12,9 +12,9 @@ import { EsqueletoAlumno } from "@/components/alumno/esqueleto";
 import { BARRA, FOCO, FONDO, ISLA } from "@/components/ui/estilos";
 import { SelectorIdioma } from "@/components/ui/selector-idioma";
 import { fuenteCodigo, fuenteTexto } from "@/components/ui/fuentes";
-import { RadarIlustracion } from "@/components/ui/radar";
 import { ListaEjercicios } from "@/components/alumno/lista-ejercicios";
 import { BuscarEjercicio } from "@/components/alumno/buscar";
+import { Kodee } from "@/components/ui/kodee";
 import { TutorChat } from "@/components/alumno/tutor-chat";
 import { getConversation } from "@/lib/ai/tutor-servicio";
 import { elegirParecido } from "@/lib/clase/parecido";
@@ -164,15 +164,7 @@ async function AreaAlumno({ searchParams }: Pick<PageProps<"/alumno">, "searchPa
                   </OtroParecidoProvider>
                 ) : (
                   <div className={`${ISLA} flex flex-col items-center gap-3 p-10 text-center`}>
-                    {/* The whole class on the radar, all solved: one green blip per exercise. */}
-                    <RadarIlustracion
-                      className="size-40"
-                      blips={exercises.map((_, index) => ({
-                        angulo: (360 / exercises.length) * index + 20,
-                        distancia: 0.45 + (index % 3) * 0.17,
-                        color: "#10b981",
-                      }))}
-                    />
+                    <Kodee pose="saltando-1" size="lg" />
                     <h2 className="text-xl font-bold">{t("alumno.todoResuelto")}</h2>
                   </div>
                 )}
