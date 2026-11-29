@@ -1,12 +1,11 @@
 "use client";
 
 import { useT } from "@/lib/i18n/cliente";
-import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { MAX_MESSAGE_LENGTH } from "@/app/api/tutor/limites";
-import { APARECE, BOTON_PRIMARIO, CABECERA_ISLA, CAMPO, ISLA, TITULO_ISLA } from "@/components/ui/estilos";
-import { IconoEnviar } from "@/components/ui/iconos";
+import { ChatCaja } from "@/components/ui/chat";
+import { APARECE, CABECERA_ISLA, ISLA, TITULO_ISLA } from "@/components/ui/estilos";
 import { Kodee } from "@/components/ui/kodee";
-import { RadarTutor } from "@/components/ui/radar";
 import { onProposal, tutorMessageSent } from "./tutor-enlace";
 
 export type ChatMessage = { role: "student" | "tutor"; text: string };
@@ -89,32 +88,20 @@ export function TutorChat({ exerciseId, initialMessages, hasFailed }: Props) {
     setDraft((current) => (current.trim() === "" ? text : `${text}\n${current}`));
   }
 
-  function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
-    if (event.key === "Enter" && !event.shiftKey) {
-      event.preventDefault();
-      void send();
-    }
-  }
-
   return (
     <section
       aria-labelledby={`${inputId}-title`}
       className={`flex h-full max-h-[38rem] min-h-96 flex-col overflow-hidden ${ISLA}`}
     >
       <header className={CABECERA_ISLA}>
-        <div className="flex items-center gap-2.5">
-          {/* The Tutor's face is the app's radar: it sweeps while the Tutor thinks. */}
-          <RadarTutor pensando={sending} className="size-6" />
-          <h2 id={`${inputId}-title`} className={TITULO_ISLA}>
-            {t("alumno.tutor.titulo")}
-          </h2>
-        </div>
+        <h2 id={`${inputId}-title`} className={TITULO_ISLA}>
+          {t("alumno.tutor.titulo")}
+        </h2>
       </header>
 
       <div ref={logRef} role="log" aria-live="polite" className="flex flex-1 flex-col gap-2.5 overflow-y-auto p-4">
         {shown.length === 0 && (
-          <div className="m-auto flex max-w-60 flex-col items-center gap-3 text-center">
-            <RadarTutor className="size-10" />
+          <div className="m-auto max-w-60 text-center">
             <p className="text-sm text-zinc-600">
               {t("alumno.tutor.bienvenida")}
             </p>
@@ -143,44 +130,20 @@ export function TutorChat({ exerciseId, initialMessages, hasFailed }: Props) {
         )}
       </div>
 
-      <form onSubmit={send} className="flex flex-col gap-2 border-t border-zinc-200 p-3">
-        <label htmlFor={inputId} className="sr-only">
-          {t("alumno.tutor.etiqueta")}
-        </label>
-        <textarea
+      {/* The same box as the chat with the teacher (#289, components/ui/chat.tsx), right under the messages. */}
+      <div className="px-3 pb-3">
+        <ChatCaja
           ref={inputRef}
           id={inputId}
+          etiqueta={t("alumno.tutor.etiqueta")}
           value={draft}
-          onChange={(event) => setDraft(event.target.value)}
-          onKeyDown={onKeyDown}
-          rows={2}
+          onChange={setDraft}
+          onSend={() => void send()}
           maxLength={MAX_MESSAGE_LENGTH}
-          placeholder={t("comun.chat.placeholder")}
-          aria-describedby={`${inputId}-teclas`}
-          className={`resize-none text-sm ${CAMPO}`}
+          enviando={sending}
+          error={error}
         />
-        {/* The keys were in the placeholder (#235): screen readers still hear them. */}
-        <p id={`${inputId}-teclas`} className="sr-only">
-          {t("comun.chat.teclas")}
-        </p>
-        {error && (
-          <div className="flex items-center gap-2">
-            {/* The AI failed, never the student's fault (#197). */}
-            <Kodee pose="triste-1" size="sm" />
-            <p role="alert" className="text-sm text-red-600">
-              {error}
-            </p>
-          </div>
-        )}
-        <button
-          type="submit"
-          aria-disabled={sending || draft.trim() === ""}
-          className={`${BOTON_PRIMARIO} self-end px-4 py-2 text-sm`}
-        >
-          <IconoEnviar className="size-4" />
-          {t("comun.chat.enviar")}
-        </button>
-      </form>
+      </div>
     </section>
   );
 }
